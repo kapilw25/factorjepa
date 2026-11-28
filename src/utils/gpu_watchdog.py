@@ -185,7 +185,8 @@ def main():
         if time.time() - last_report >= report_every_s and samples:
             free_now = shutil.disk_usage(args.disk_path).free / 1e9
             line = (f"GPU mean {sum(samples) / len(samples):.0f}% (min {min(samples)}, max {max(samples)}, "
-                    f"{len(samples)} samples) | {get_gpu_info()} | disk {free_now:.0f} GB free | {get_running_process()}")
+                    f"{len(samples)} samples) | {get_gpu_info()} | disk {free_now:.0f} GB free | "
+                    f"{get_running_process().replace(chr(10), '; ')}")
             with open(heartbeat_file, "a") as f:
                 f.write(f"{datetime.utcnow():%Y-%m-%d %H:%M:%S} UTC {line}\n")
             if not args.dry_run:
