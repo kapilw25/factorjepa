@@ -405,6 +405,7 @@ gpu:
     cooldown_min: 30       # minutes between repeat alerts
     min_free_disk_gb: 15   # alert below this free disk on --disk-path (a full disk killed 9 SwiPO trainings silently, Nov 2026)
     stale_log_min: 20      # alert when a GPU job runs but no log in --logs-dir was written for this long (a hang)
+    report_every_min: 15   # owner rule 2026-11-28: one GPU report (mean/min/max util, memory, disk, jobs) per window, e-mailed + logs/gpu_heartbeat.log
   # GPU job queue (src/utils/gpu_queue.py, ported from the SwiPO box queue 2026-11-28): the next jobs-file line starts
   # only when fewer than max_jobs GPU jobs run AND nvidia-smi memory.free covers the job kind (train_* vs others).
   queue:

@@ -152,6 +152,9 @@ def main():
     low_count = 0
     last_alert_time = 0
     last_disk_alert = 0
+    report_every_s = _wd["report_every_min"] * 60   # owner rule 2026-11-28: a GPU report every 15 min, alert or not
+    heartbeat_file = Path(args.logs_dir) / "gpu_heartbeat.log"
+    samples, last_report = [], time.time()
 
     def deliver(subject, body):
         with open(args.alerts_file, "a") as f:
@@ -177,6 +180,21 @@ def main():
 
     while True:
         util = get_gpu_utilization()
+        if util >= 0:
+            samples.append(util)
+        if time.time() - last_report >= report_every_s and samples:
+            free_now = shutil.disk_usage(args.disk_path).free / 1e9
+            line = (f"GPU mean {sum(samples) / len(samples):.0f}% (min {min(samples)}, max {max(samples)}, "
+                    f"{len(samples)} samples) | {get_gpu_info()} | disk {free_now:.0f} GB free | {get_running_process()}")
+            with open(heartbeat_file, "a") as f:
+                f.write(f"{datetime.utcnow():%Y-%m-%d %H:%M:%S} UTC {line}\n")
+            if not args.dry_run:
+                try:
+                    send_alert(args.email, f"[GPU 15-min] {hostname}: {line[:90]}", line + "\n",
+                               gmail_password, from_email=gmail_sender)
+                except (smtplib.SMTPException, OSError) as e:
+                    print(f"[{datetime.now():%H:%M:%S}] REPORT EMAIL FAILED: {type(e).__name__}: {e}")
+            samples, last_report = [], time.time()
         free_gb = shutil.disk_usage(args.disk_path).free / 1e9
         if free_gb < min_free_gb and time.time() - last_disk_alert > args.cooldown * 60:
             deliver(f"[DISK ALERT] {hostname}: {free_gb:.0f} GB free on {args.disk_path}",
