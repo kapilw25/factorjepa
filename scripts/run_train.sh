@@ -35,6 +35,24 @@
 set -euo pipefail
 trap 'rc=$?; echo "" >&2; echo "❌ FATAL: run_train.sh aborted at line $LINENO (exit=$rc)" >&2; exit $rc' ERR
 
+# Owner rule (Sat Nov 28 2026, after the random-view POC trained 5 h and lost its heads in a finalize crash): every
+# POC/FULL training arm's output folder goes to the HF outputs repo when this script ends, on success AND on a crash,
+# through the additive no-delete uploader (auth from the repo-root .env). SANITY outputs are smoke scratch and stay
+# local. An upload failure is reported loudly and never masks the trainer's own exit code.
+upload_arm_outputs_on_exit() {
+    local rc=$?
+    if [ -n "${OUT_DIR:-}" ] && [ -d "${OUT_DIR}" ] && [ "${MODE_FLAG:-}" != "--SANITY" ]; then
+        echo "═══ $(date '+%H:%M:%S') · HF upload of ${OUT_DIR} (trainer exit=${rc}) ═══"
+        if python -u src/utils/hf_outputs.py upload-additive "${OUT_DIR}"; then
+            echo "  ✓ ${OUT_DIR} uploaded (additive)"
+        else
+            echo "❌ FATAL: HF upload of ${OUT_DIR} failed; the weights exist only on this box" >&2
+        fi
+    fi
+    exit "$rc"
+}
+trap upload_arm_outputs_on_exit EXIT
+
 cd "$(dirname "$0")/.."
 source venv_walkindia/bin/activate
 mkdir -p logs
