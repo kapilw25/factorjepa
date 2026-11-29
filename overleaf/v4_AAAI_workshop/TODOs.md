@@ -19,6 +19,25 @@ Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotat
 
 Scores are out of 100, then the judge's acceptance probability, scored at commit 52c2809c. A later Cog2Soc reviewer (Sat Nov 28) gave 69/100 and 63% for a clean four-page version. [Preview with pending results](preview_Cog2Soc_skeleton/0_main.pdf) (not for submission).
 
+## 🗓️ GPU results per submission
+
+✅ = in the draft or planned to land in time for it; ❌ = not included (too late, or off the venue's topic). Results go into a draft only after the owner's review.
+
+| 🧩 GPU task | 👥 Cog2Soc, Nov 30 | 📦 Data2AgentEx, Dec 1 | 🔁 Continual, Dec 2 | 🚗 Human-Centric, Dec 25 | 📝 Note |
+|---|---|---|---|---|---|
+| 🎬 Video held-out test | ✅ | ✅ | ✅ | ✅ | done, in all drafts |
+| 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
+| 📊 Density split | ✅ | ✅ | ✅ | ✅ | done, in v3 §5 |
+| 🌍 Western clips, 4 models | ✅ | ❌ | ✅ | ✅ | lands Sun ~1 AM |
+| 🌱 FactorJEPA seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | lands Sun ~1 PM |
+| 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | lands Sun night, Mon |
+| 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | check they exist |
+| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | code not started yet |
+| 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
+| 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | planned Dec 14 |
+| 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 |
+| 🏋️ Full fine-tuning, 115k | ❌ | ❌ | ❌ | ❌ | not planned |
+
 ## 🖥️ GPU tasks
 
 One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28; jobs run one at a time through the queue (`src/utils/gpu_queue.py`), each arm uploaded to HF on exit.
