@@ -2,18 +2,27 @@
 # Western reference clip set, CPU part (owner order Sat Nov 28 2026; src/utils/western_ref.py docstring):
 # discover source videos -> m01 download (one window per video) while m02 cuts finished downloads -> m02 once more
 # for the last downloads -> pack shards + manifest + subset + release metadata -> free raw videos and loose clips.
-# Every step runs pinned to <cpu_list> at nice 15 so a training on the same box keeps its cores.
+# Download flags come from <western_cfg> download.*. Every step runs pinned to <cpu_list> at nice 15 so a training
+# on the same box keeps its cores. Re-running resumes: discover is skipped when the sources json exists, m01 skips
+# finished videos, m02 skips cut ones.
 # USAGE (on the box, in tmux):
-#   bash scripts/western_ref_prep.sh <dataprep_venv> <western_cfg> <meta_dir> <work_dir> <dl_workers> \
-#       <clips_per_shard> <cpu_list> 2>&1 | tee logs/western_ref_prep_$(date +%Y%m%d_%H%M%S).log
+#   bash scripts/western_ref_prep.sh <dataprep_venv> <western_cfg> <meta_dir> <work_dir> <clips_per_shard> \
+#       <cpu_list> 2>&1 | tee logs/western_ref_prep_$(date +%Y%m%d_%H%M%S).log
 set -o pipefail
-if [ $# -ne 7 ]; then
-    echo "FATAL: usage: $0 <dataprep_venv> <western_cfg> <meta_dir> <work_dir> <dl_workers> <clips_per_shard> <cpu_list>"
+if [ $# -ne 6 ]; then
+    echo "FATAL: usage: $0 <dataprep_venv> <western_cfg> <meta_dir> <work_dir> <clips_per_shard> <cpu_list>"
     exit 2
 fi
-VENV=$1; CFG=$2; META=$3; WORK=$4; WORKERS=$5; PER_SHARD=$6; CPUS=$7
+VENV=$1; CFG=$2; META=$3; WORK=$4; PER_SHARD=$5; CPUS=$6
 # shellcheck disable=SC1091
 source "$VENV/bin/activate" || exit 2
+WORKERS="$(python scripts/lib/yaml_extract.py "$CFG" download.workers)" || exit 2
+TIMEOUT_S="$(python scripts/lib/yaml_extract.py "$CFG" download.timeout_s)" || exit 2
+RETRIES="$(python scripts/lib/yaml_extract.py "$CFG" download.retries)" || exit 2
+FF_ARGS="$(python scripts/lib/yaml_extract.py "$CFG" download.section_ffmpeg_args)" || exit 2
+HLS_FIRST="$(python scripts/lib/yaml_extract.py "$CFG" download.hls_first)" || exit 2
+HLS_FLAG=()
+case "$HLS_FIRST" in True|true) HLS_FLAG=(--hls-first) ;; False|false) ;; *) echo "FATAL: download.hls_first=$HLS_FIRST"; exit 2 ;; esac
 RUN=(taskset -c "$CPUS" nice -n 15)
 SRC="$META/western_sources.json"
 mkdir -p "$META" "$WORK/videos" "$WORK/clips" logs
@@ -24,12 +33,13 @@ if [ ! -f "$SRC" ]; then
     "${RUN[@]}" python -u src/utils/western_ref.py discover --config "$CFG" --js-runtime deno --out "$SRC" || exit 3
 fi
 
-echo "== $(date -u '+%F %T') UTC m01 download ($WORKERS at once) + m02 cut, concurrently"
+echo "== $(date -u '+%F %T') UTC m01 download ($WORKERS at once, ${TIMEOUT_S} s x $((RETRIES + 1)) attempts) + m02 cut"
 "${RUN[@]}" python -u src/m02_scene_detect.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
     --clips-dir "$WORK/clips" > "logs/m02_scene_detect_western_${TS}.log" 2>&1 &
 M02=$!
 "${RUN[@]}" python -u src/m01_download.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
-    --js-runtime deno --cookies-browser none --workers "$WORKERS" 2>&1 | tee "logs/m01_download_western_${TS}.log"
+    --js-runtime deno --cookies-browser none --workers "$WORKERS" --timeout-s "$TIMEOUT_S" --retries "$RETRIES" \
+    --section-ffmpeg-args "$FF_ARGS" "${HLS_FLAG[@]}" 2>&1 | tee "logs/m01_download_western_${TS}.log"
 M01_RC=$?
 wait "$M02"; M02_RC=$?
 echo "== $(date -u '+%F %T') UTC m01 exit $M01_RC, m02 exit $M02_RC; m02 again for downloads that finished after its last poll"

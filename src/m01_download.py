@@ -7,22 +7,27 @@ A video entry may carry "window": [start_sec, end_sec]; then only that window is
 "western" block ({city: {mode: [videos]}}) maps to section western/<city>/<mode>.
 --workers > 1 runs that many yt-dlp processes at once (network-bound subprocesses).
 
-USAGE:
+USAGE (common flags: --js-runtime node --cookies-browser chrome --workers 1 --timeout-s 600 --retries 0
+        --section-ffmpeg-args none, as COMMON below):
     python -u src/m01_download.py --SANITY --input-json src/data/YT_videos_raw.json --videos-dir src/data/videos \\
-        --js-runtime node --cookies-browser chrome --workers 1 2>&1 | tee logs/m01_download_sanity_$(date +%Y%m%d_%H%M%S).log
+        COMMON 2>&1 | tee logs/m01_download_sanity_$(date +%Y%m%d_%H%M%S).log
     python -u src/m01_download.py --FULL --input-json src/data/YT_videos_raw.json --videos-dir src/data/videos \\
-        --js-runtime node --cookies-browser chrome --workers 1 2>&1 | tee logs/m01_download_full_$(date +%Y%m%d_%H%M%S).log
+        COMMON 2>&1 | tee logs/m01_download_full_$(date +%Y%m%d_%H%M%S).log
     python -u src/m01_download.py --FULL --res 720 --input-json src/data/YT_videos_raw.json --videos-dir src/data/videos \\
-        --js-runtime node --cookies-browser chrome --workers 1 2>&1 | tee logs/m01_download_720p_$(date +%Y%m%d_%H%M%S).log
-    # Western reference set on a GPU box (no browser; deno from the data-prep venv):
+        COMMON 2>&1 | tee logs/m01_download_720p_$(date +%Y%m%d_%H%M%S).log
+    # Western reference set on a GPU box (no browser; deno from the data-prep venv; values from
+    # configs/western_ref.yaml download.*, read by scripts/western_ref_prep.sh):
     python -u src/m01_download.py --FULL --input-json data/western_ref/western_sources.json \\
-        --videos-dir /dev/shm/fj_western/videos --js-runtime deno --cookies-browser none --workers 6 \\
+        --videos-dir /dev/shm/fj_western/videos --js-runtime deno --cookies-browser none --workers 4 --hls-first \\
+        --timeout-s 900 --retries 2 --section-ffmpeg-args "-reconnect 1 -reconnect_streamed 1 \\
+        -reconnect_on_network_error 1 -reconnect_delay_max 5 -rw_timeout 15000000" \\
         2>&1 | tee logs/m01_download_western_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -121,11 +126,15 @@ def extract_all_videos(data: dict) -> list:
 
 def download_video(url: str, output_path: Path, max_resolution: int,  # iter18 H6: caller passes (no silent 480)
                    section: tuple, use_aria2c: bool, force: bool,
-                   js_runtime: str, cookies_browser: str) -> bool:
+                   js_runtime: str, cookies_browser: str, section_ffmpeg_args: str,
+                   timeout_s: int, retries: int, hls_first: bool) -> bool:
     """Download a video at specified max resolution.
 
     section: None for the whole video, else (start_sec, end_sec) fetched via --download-sections.
     cookies_browser: a browser name for --cookies-from-browser, or "none" (headless box).
+    section_ffmpeg_args: ffmpeg input options for section downloads, or "none".
+    timeout_s / retries: per-attempt wall-clock limit and extra attempts after a failure or timeout.
+    hls_first: try the HLS (m3u8) H.264 format at the same height cap before the DASH selector.
     """
     if output_path.exists() and not force:
         print(f"  SKIP: {output_path.name} (exists)")
@@ -135,6 +144,12 @@ def download_video(url: str, output_path: Path, max_resolution: int,  # iter18 H
     fmt = (f"bestvideo[height<={max_resolution}][ext=mp4]+bestaudio[ext=m4a]/"
            f"bestvideo[height<={max_resolution}]+bestaudio/"
            f"best[height<={max_resolution}]/best")
+    if hls_first:
+        # Same height cap, H.264 first, from YouTube's HLS playlists: ffmpeg then fetches only the window's
+        # segments. A window read from the single-file DASH stream is throttled to about playback speed per IP
+        # (240 s window: 130 s alone, 10+ min with 4 at once; HLS: 13 s, Nov 29 2026). DASH stays the fallback.
+        fmt = (f"bestvideo[protocol^=m3u8][height<={max_resolution}][vcodec^=avc1]+bestaudio[protocol^=m3u8]/"
+               + fmt)
 
     # yt-dlp writes into <videos_dir>/_incoming/ (its .part / .fNNN.mp4 pieces stay there) and the
     # finished file is moved into place with os.replace, so m02 (which polls <videos_dir>/*.mp4
@@ -142,7 +157,7 @@ def download_video(url: str, output_path: Path, max_resolution: int,  # iter18 H
     staging_path = output_path.parent / "_incoming" / output_path.name
     staging_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["yt-dlp", "-f", fmt, "-o", str(staging_path), "--merge-output-format", "mp4",
-           "--js-runtimes", js_runtime]
+           "--js-runtimes", js_runtime, "--print", "after_move:format %(format_id)s %(vcodec)s %(height)sp"]
 
     # Read fresh cookies from the browser's cookie store (avoids YouTube cookie rotation)
     if cookies_browser != "none":
@@ -153,26 +168,36 @@ def download_video(url: str, output_path: Path, max_resolution: int,  # iter18 H
 
     if section is not None:
         cmd.extend(["--download-sections", f"*{section[0]}-{section[1]}"])
+        # Section downloads stream through ffmpeg. Several at once from one IP stalled at ~15 MiB for 10+ min
+        # (Nov 29 2026, GPU box); ffmpeg input options such as -reconnect / -rw_timeout turn a stall into a
+        # resumed range request (https://ffmpeg.org/ffmpeg-protocols.html#http).
+        if section_ffmpeg_args != "none":
+            cmd.extend(["--downloader-args", f"ffmpeg_i:{section_ffmpeg_args}"])
 
     cmd.append(url)
 
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-        if result.returncode == 0 and staging_path.exists():
+    for attempt in range(retries + 1):
+        # Own process group, so a timeout kills yt-dlp AND its ffmpeg child (subprocess.run's timeout kills only
+        # the direct child and left stalled ffmpeg readers running).
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                start_new_session=True)
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            print(f"  TIMEOUT: {output_path.name} (>{timeout_s} s, attempt {attempt + 1}/{retries + 1})")
+            continue
+        if proc.returncode == 0 and staging_path.exists():
             os.replace(staging_path, output_path)
             size_mb = output_path.stat().st_size / (1024 * 1024)
-            print(f"  OK: {output_path.name} ({size_mb:.0f} MB)")
+            fmt_line = [ln for ln in stdout.splitlines() if ln.startswith("format ")]
+            print(f"  OK: {output_path.name} ({size_mb:.0f} MB, attempt {attempt + 1}, "
+                  f"{fmt_line[-1] if fmt_line else 'format not printed'})")
             return True
-        else:
-            stderr_short = result.stderr[-200:] if result.stderr else "unknown error"
-            print(f"  FAIL: {stderr_short}")
-            return False
-    except subprocess.TimeoutExpired:
-        print(f"  TIMEOUT: {output_path.name} (>10 min)")
-        return False
-    except FileNotFoundError:
-        print("ERROR: yt-dlp not found. Install with: pip install yt-dlp")
-        return False
+        stderr_short = stderr[-200:] if stderr else "unknown error"
+        print(f"  FAIL (attempt {attempt + 1}/{retries + 1}): {stderr_short}")
+    return False
 
 
 def estimate_disk_usage(videos: list, max_resolution: int) -> float:
@@ -219,6 +244,14 @@ def main():
     parser.add_argument("--cookies-browser", required=True,
                         help="browser for --cookies-from-browser (e.g. chrome), or 'none' on a headless box")
     parser.add_argument("--workers", type=int, required=True, help="parallel yt-dlp processes (network-bound)")
+    parser.add_argument("--timeout-s", type=int, required=True, help="wall-clock limit per download attempt")
+    parser.add_argument("--retries", type=int, required=True, help="extra attempts after a failed or timed-out one")
+    parser.add_argument("--section-ffmpeg-args", required=True,
+                        help="ffmpeg input options for window downloads (yt-dlp --downloader-args ffmpeg_i:...), "
+                             "or 'none'")
+    parser.add_argument("--hls-first", action="store_true",
+                        help="try YouTube's HLS H.264 format (same height cap) before the DASH selector; window "
+                             "downloads then fetch only their segments")
     args = parser.parse_args()
 
     if not (args.SANITY or args.POC or args.FULL):
@@ -291,6 +324,10 @@ def main():
             force=args.force,
             js_runtime=args.js_runtime,
             cookies_browser=args.cookies_browser,
+            section_ffmpeg_args=args.section_ffmpeg_args,
+            timeout_s=args.timeout_s,
+            retries=args.retries,
+            hls_first=args.hls_first,
         )
         return success, existed
 

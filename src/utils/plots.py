@@ -136,6 +136,13 @@ SCENE_COLORS = {
     "ghat": "#558B2F", "temple_tourist": "#FF6F00", "unknown": "#616161",
 }
 
+# Density-tag fields used as the binning axis in utils/density_split.py (2026-11-28).
+# Hue + marker per field; blue/orange pair is colour-blind safe and distinct from the arm hues.
+DENSITY_FIELD_STYLE = {
+    "crowd_density":   {"color": "#1565C0", "marker": "o"},
+    "traffic_density": {"color": "#E65100", "marker": "s"},
+}
+
 
 def init_style():
     """Set matplotlib rcParams for Tier 1 publication quality.

@@ -1,0 +1,72 @@
+# Human validation of the automatic road-user and interaction labels (m10 Grounding DINO + SAM 3 masks,
+# mine_interactions). Owner approved Sat Nov 28 2026. Read by src/utils/human_label_kit.py (sample + render
+# the 100 rater items on the box, CPU only) and src/utils/human_label_check.py (agreement, precision,
+# recall with bootstrap 95% intervals from the exported rater answers).
+
+# Rater-facing road-user groups -> m10 canonical categories (configs/train/surgery_base.yaml
+# sam3.grounding_dino.agent_taxonomy, 17 names). Raters cannot tell "pedestrian" from "person" or a
+# motorcycle from a scooter at 320 px, so the check is done at group level.
+category_groups:
+  person: [pedestrian, person, vendor, policeman]
+  car: [car]
+  bus: [bus]
+  truck: [truck]
+  motorcycle_scooter: [motorcycle, scooter]
+  bicycle: [bicycle]
+  auto_rickshaw: [auto rickshaw]
+  cycle_rickshaw: [cycle rickshaw]
+  cart: [cart]
+  cattle: [cow, bull, buffalo]
+  dog: [dog]
+
+group_labels:
+  person: Person
+  car: Car
+  bus: Bus
+  truck: Truck
+  motorcycle_scooter: Motorcycle or scooter
+  bicycle: Bicycle
+  auto_rickshaw: Auto rickshaw
+  cycle_rickshaw: Cycle rickshaw
+  cart: Cart or handcart
+  cattle: Cow, bull or buffalo
+  dog: Dog
+
+sampling:
+  seed: 20261128
+  density_field: crowd_density          # tags.json field (configs/tag_taxonomy.json: low / med / high)
+  scene_field: scene_type               # round-robin within each density cell
+  # Pair population = every pair of detected road users that share >= min_overlap_frames sampled frames
+  # (the same eligibility mine_interactions applies). Strata by the automatic label:
+  #   candidate      the pair has a mined interaction run
+  #   near_negative  no run, but the closest centre distance < near_factor * d_max
+  #   far_negative   no run and never that close
+  near_factor: 2.0
+  quota:                                # items per (stratum, density); 60 candidates + 40 negatives = 100
+    candidate: {low: 20, med: 20, high: 20}
+    near_negative: {low: 8, med: 8, high: 8}
+    far_negative: {low: 5, med: 5, high: 6}
+  example_pool:                         # extra items rendered only to pick the 2 worked examples (not rated)
+    candidate: 15
+    far_negative: 3
+  one_item_per_source_video: true
+
+render:
+  width: 320                            # px; source is 854x480, never upscaled
+  fps: 15
+  pad_sec: 1.0                          # context before and after the detection window
+  min_window_sec: 3.0
+  max_window_sec: 5.0
+  crf: 30
+  pair_thickness: 2
+  other_thickness: 1
+  color_red: [235, 40, 40]              # RGB
+  color_blue: [40, 120, 255]
+  color_other: [245, 225, 90]
+  timeline_px: 4
+
+analysis:
+  n_boot: 10000
+  ci: 0.95
+  seed: 0
+  n_raters_expected: 3

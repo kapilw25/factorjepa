@@ -81,10 +81,10 @@ for ax, (label, data) in zip(axes, PANELS):
         if v is None:
             continue
         if abs(v) >= 2.0:                        # long bar: label INSIDE the tip (toward 0), white
-            ax.annotate(f"{v:.1f}×", (v, y), xytext=(5 if v < 0 else -5, 0), textcoords="offset points",
+            ax.annotate(f"{v:.1f}", (v, y), xytext=(5 if v < 0 else -5, 0), textcoords="offset points",
                         va="center", ha="left" if v < 0 else "right", fontsize=7.5, fontweight="bold", color="white")
         else:                                    # short bar: label OUTSIDE the tip, dark
-            ax.annotate(f"{v:.1f}×", (v, y), xytext=(3 if v >= 0 else -3, 0), textcoords="offset points",
+            ax.annotate(f"{v:.1f}", (v, y), xytext=(3 if v >= 0 else -3, 0), textcoords="offset points",
                         va="center", ha="left" if v >= 0 else "right", fontsize=7.5, fontweight="bold", color="#1A1A1A")
     ax.set_xticks(ticks)
     ax.set_xticklabels(["0" if t == 0 else f"{t:g}" for t in ticks], fontsize=7.5, fontweight="bold")
