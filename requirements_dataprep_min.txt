@@ -1,0 +1,13 @@
+# Minimal CPU data-prep runtime (m01 download, m02 scene cut, src/utils/western_ref.py), installed by
+# `bash setup_env_uv.sh --data-prep-min <venv_dir>` into its OWN venv (Western reference set, Sat Nov 28 2026).
+# Separate venv on purpose: scenedetect 0.7 pulls opencv-python (GUI build) beside the GPU venv's
+# opencv-python-headless, and both own the cv2 package. scenedetect is installed --no-deps by the setup flag;
+# its runtime deps are listed here. Versions follow requirements.txt.
+yt-dlp[default]>=2024.1.0     # [default] adds yt-dlp-ejs (YouTube JS challenges) + brotli/certifi/websockets
+deno>=2.0                     # JavaScript runtime yt-dlp needs for YouTube (--js-runtimes deno); PyPI wheel ships the binary
+opencv-python-headless        # cv2 for scenedetect (headless: no libGL on a GPU box)
+click>=8.0                    # scenedetect runtime dep
+platformdirs>=3.0             # scenedetect runtime dep
+numpy>=2.3.0,<2.4
+PyYAML>=6.0
+tqdm>=4.65.0

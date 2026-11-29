@@ -93,7 +93,33 @@ if [ -z "$1" ]; then
     echo "  ./setup_env_uv.sh --gpu --from-wheels   # GPU + prebuilt FA2/FAISS wheels"
     echo "  ./setup_env_uv.sh --gpu-eval-min        # small-disk box: m12 eval stages only"
     echo "  ./setup_env_uv.sh --gpu-train-min       # small-disk box: eval-min + m09c1/m09b trainers"
+    echo "  ./setup_env_uv.sh --data-prep-min <venv_dir>  # separate CPU venv: m01 download + m02 scene cut"
     exit 1
+fi
+
+# ============================================================================
+# --data-prep-min <venv_dir> (Sat Nov 28 2026, Western reference set): a SEPARATE small CPU venv for m01_download,
+# m02_scene_detect and src/utils/western_ref.py (yt-dlp + deno + scenedetect). Kept out of venv_walkindia because
+# scenedetect 0.7 depends on opencv-python, which would overwrite the GPU venv's opencv-python-headless cv2.
+# ============================================================================
+if [ "$1" = "--data-prep-min" ]; then
+    if [ -z "$2" ]; then
+        echo "FATAL: --data-prep-min needs the venv directory, e.g. venv_dataprep (not /dev/shm: noexec on vast.ai)"
+        exit 1
+    fi
+    export UV_HTTP_TIMEOUT=600
+    if [ ! -d "$2" ]; then
+        uv venv --python 3.12 "$2"
+    fi
+    # shellcheck disable=SC1091
+    source "$2/bin/activate"
+    uv pip install -r requirements_dataprep_min.txt
+    # --no-deps: its declared opencv-python would sit beside opencv-python-headless (both own cv2).
+    uv pip install --no-deps "scenedetect>=0.6.4"
+    python -c "import cv2, scenedetect, yt_dlp; print('cv2', cv2.__version__, 'scenedetect', scenedetect.__version__, 'yt-dlp', yt_dlp.version.__version__)"
+    deno --version | head -1
+    echo "--data-prep-min setup complete: $(du -sh "$2" | cut -f1) venv at $2"
+    exit 0
 fi
 
 # Detect OS

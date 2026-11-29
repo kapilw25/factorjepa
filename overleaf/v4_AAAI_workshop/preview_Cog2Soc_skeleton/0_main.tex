@@ -1,0 +1,146 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS (anonymous, double-blind)
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\input{../common/preamble}
+\input{venue}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{2}
+
+% PREVIEW ONLY, NOT FOR SUBMISSION (owner ask Sat Nov 28 2026 ~8:30 PM PST): the Cog2Soc v3 draft
+% (../v3_Cog2Soc_fixes/0_main.tex, unchanged) plus SKELETON tables and a figure placeholder for the runs that should land
+% before the Mon Nov 30 3:59 AM PST deadline: (A) Western vs Indian held-out, (B) random-view control, (C) FactorJEPA
+% seeds. n/a = pending. Measured values: 1B 10k models on the video-disjoint set (1,702 clips, 136 videos):
+% per-clip means from outputs/heldout_video; differences from ../common/results/heldout_video_1B10k_paired.json.
+% This folder is outside build_all.py (it builds v*_* folders only) and goes over 4 pages on purpose.
+\newcommand{\na}{\textit{n/a}}
+\newcommand{\pend}[1]{{\color{red}\textbf{#1}}}
+
+\title{[PREVIEW with pending results, n/a = running] Adapting a Video World Model to Dense South Asian Street Behaviour: Staged Training and Robustness to Missing Evidence}
+
+\author{Anonymous Submission}
+\affiliations{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+On a crowded South Asian street, pedestrians, two-wheelers, auto-rickshaws, carts, and animals share one right of way and coordinate by negotiation rather than lane rules, often while partly hidden from each other. We extend the visual evidence for modelling such collective behaviour beyond the sparser, lane-structured, mostly Western scenes on which behaviour models are often calibrated. We contribute DENSEWORLD-115k, \nClips{} clips (\nHours{} hours) from \nVideos{} public YouTube videos of \nCities{} Indian cities, released as reconstructible metadata, and FactorJEPA, a curriculum that adapts the video world model V-JEPA 2.1 in the order agent-based models are built: first on clips of the street layout, then on the road users, then on their interactions. Compared with seven adaptation methods under identical clips and budgets, one fixed FactorJEPA configuration predicts masked and future content better at both 2B and 1B scale, and after full 115k-clip training it separates from the stronger of the two rivals trained at that scale on all four diagnostics of predictive structure, by \nSepLo{} to \nSepHi{} widths of the paired 95\% confidence interval. An ablation on raw clips separates two contributions: the staged adaptation carries most of this gain, and the layout, agent, and interaction clips make prediction degrade more slowly as more of the scene is masked. Competing methods lead on temporal coherence, the property a behavioural simulation needs next. We discuss what this offers the modelling and cross-cultural evaluation of collective behaviour.
+\end{abstract}
+
+\input{../common/links}
+
+\section{Introduction}
+
+\paragraph{The human phenomenon.} On South Asian streets, road edges are negotiated rather than painted, pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and who goes first is settled by local norms more than by lane rules. The coordination shows in observable behaviour: one road user yields to another by slowing or swerving, pedestrians accept gaps in moving traffic, and vehicles pass each other at small lateral distances. Behaviour models from transport research and computational social science, such as social-force and agent-based models \cite{helbing1995social}, describe these behaviours with hand-set interaction rules calibrated on observed data, which often comes from sparser, lane-structured scenes. Large driving datasets such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely.\footnote{\disclosure}
+
+\paragraph{Our approach.} We ask whether a video world model predicts crowded street scenes better when its training follows the structure of a behaviour model. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn without labels by predicting masked or future video content as embeddings rather than pixels. Agent-based models are typically built in layers: the environment, then the individuals, then their interactions. We adapt V-JEPA 2.1 in the same order and measure which part of that adaptation carries the gain. We contribute:
+\begin{itemize}
+    \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
+    \item \textbf{FactorJEPA}, a three-stage curriculum that adapts V-JEPA 2.1 on layout, agent, and interaction clips derived automatically from the video, with no extra inputs at inference.
+    \item A controlled comparison with seven adaptation methods at two model and two data scales on all 13 diagnostics, wins and losses alike, and an ablation that separates the staged adaptation from the curriculum's clips.
+\end{itemize}
+
+\input{../common/fig_teaser}
+
+\input{../common/sec_data}
+
+\input{../common/sec_method}
+
+\input{../common/sec_eval}
+
+% ---- SKELETON B + C: proposed extra rows for Table 2 (random-view control, FactorJEPA seeds) ----
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\hline
+1B, 10k, video-disjoint set & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
+\hline
+FactorJEPA, seed 1 & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
+FactorJEPA, seed 2 & \na & \na & \na & \na \\
+FactorJEPA, seed 3 & \na & \na & \na & \na \\
+FactorJEPA, mean $\pm$ SD (3 seeds) & \na & \na & \na & \na \\
+\hline
+Random-view control & \na & \na & \na & \na \\
+FactorJEPA $-$ random-view & \na & \na & \na & \na \\
+\hline
+\end{tabular}
+\caption{\pend{SKELETON (pending runs).} Proposed additions to Table~2. Random-view: the FactorJEPA recipe with every clip streaming another clip's masks, so the views keep their mask statistics but lose their meaning (ETA $\sim$1.5 to 2~h). Seeds 2 and 3 change only the data seed (ETA $\sim$15 and $\sim$22~h). Lower is better except Motion cosine.}
+\label{tab:skeleton_bc}
+\end{table}
+
+\section{What This Offers Models of Collective Behaviour}
+
+Agent-based and social-force models write interaction rules by hand and fit their parameters to observed trajectories. FactorJEPA turns the structure of those models (environment, individuals, interactions) into a training curriculum for a video world model, and our results support the first step of that use directly: one-step prediction of crowded scenes improves at every scale and data size tested, and the clips that isolate layout, road users, and their interactions make prediction degrade more slowly as more of the scene is masked. The rivals lead on temporal coherence over longer rollouts, the property a simulation needs next; Section~4 shows that the frozen backbone holds most of that lead, so adapting to the corpus at all costs some coherence learned from general video. The model needs only monocular public video, with no maps or sensors, which gives future cross-cultural comparisons one common input; the present experiments cover Indian footage. For behaviour modellers, DENSEWORLD-115k offers a dense, non-Western reference corpus, and the curriculum turns a modelling question into a testable one: if interactions carry the behaviour that sets these streets apart, the interaction clips should help most on the densest clips, which is the next test.
+
+\pend{SKELETON (pending, ETA $\sim$8 to 10~h).} \emph{Cross-cultural check.} On \na{} clips of public street video from \na{} Western cities, the adapted models \na{} (Table~\ref{tab:skeleton_a1}, Table~\ref{tab:skeleton_a2}, Figure~\ref{fig:skeleton_a}).
+
+% ---- SKELETON A: Western vs Indian held-out ----
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}
+\hline
+Model & Clips & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
+\hline
+FactorJEPA & Indian & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
+ & Western & \na & \na & \na & \na \\
+RAW & Indian & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
+ & Western & \na & \na & \na & \na \\
+Plain & Indian & 0.6057 & 0.6271 & 0.0579 & 0.0622 \\
+ & Western & \na & \na & \na & \na \\
+LoRA & Indian & 0.5945 & 0.6163 & 0.0534 & 0.0746 \\
+ & Western & \na & \na & \na & \na \\
+\hline
+\end{tabular}
+\caption{\pend{SKELETON (pending).} Each 1B 10k model on the Indian video-disjoint set (1,702 clips, 136 videos) and on Western street clips. Lower is better except Motion cosine.}
+\label{tab:skeleton_a1}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}
+\hline
+Paired difference & Clips & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
+\hline
+FactorJEPA $-$ LoRA & Indian & $-$0.0070 & $-$0.0041 & $-$0.0024 & $-$0.0212 \\
+ & Western & \na & \na & \na & \na \\
+Plain $\rightarrow$ RAW & Indian & $-$0.0208 & $-$0.0181 & $-$0.0056 & $+$0.0034 \\
+ & Western & \na & \na & \na & \na \\
+RAW $\rightarrow$ FactorJEPA & Indian & $+$0.0026 & $+$0.0031 & $-$0.0013 & $-$0.0122 \\
+ & Western & \na & \na & \na & \na \\
+\hline
+\end{tabular}
+\caption{\pend{SKELETON (pending).} Ladder differences (later minus earlier model; every Indian 95\% interval over clips and videos excludes zero) and the same differences on Western clips.}
+\label{tab:skeleton_a2}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox[c][3.2cm][c]{0.92\columnwidth}{\centering \pend{FIGURE PLACEHOLDER (pending)}\\[4pt] Western minus Indian, per diagnostic and model,\\ bars with 95\% intervals: \na{} (ETA $\sim$8 to 10~h)}}
+\caption{\pend{SKELETON.} Cross-cultural gap of each model.}
+\label{fig:skeleton_a}
+\end{figure}
+
+\input{../common/sec_scope}
+
+\clearpage  % references start on page 5: all four venues exclude them from the 4-page limit (owner TODO, Nov 27)
+{\small
+\bibliography{../common/factorjepa}
+}
+
+\end{document}

@@ -1,0 +1,50 @@
+#!/bin/bash
+# Western reference clip set, CPU part (owner order Sat Nov 28 2026; src/utils/western_ref.py docstring):
+# discover source videos -> m01 download (one window per video) while m02 cuts finished downloads -> m02 once more
+# for the last downloads -> pack shards + manifest + subset + release metadata -> free raw videos and loose clips.
+# Every step runs pinned to <cpu_list> at nice 15 so a training on the same box keeps its cores.
+# USAGE (on the box, in tmux):
+#   bash scripts/western_ref_prep.sh <dataprep_venv> <western_cfg> <meta_dir> <work_dir> <dl_workers> \
+#       <clips_per_shard> <cpu_list> 2>&1 | tee logs/western_ref_prep_$(date +%Y%m%d_%H%M%S).log
+set -o pipefail
+if [ $# -ne 7 ]; then
+    echo "FATAL: usage: $0 <dataprep_venv> <western_cfg> <meta_dir> <work_dir> <dl_workers> <clips_per_shard> <cpu_list>"
+    exit 2
+fi
+VENV=$1; CFG=$2; META=$3; WORK=$4; WORKERS=$5; PER_SHARD=$6; CPUS=$7
+# shellcheck disable=SC1091
+source "$VENV/bin/activate" || exit 2
+RUN=(taskset -c "$CPUS" nice -n 15)
+SRC="$META/western_sources.json"
+mkdir -p "$META" "$WORK/videos" "$WORK/clips" logs
+TS=$(date +%Y%m%d_%H%M%S)
+
+echo "== $(date -u '+%F %T') UTC discover"
+if [ ! -f "$SRC" ]; then
+    "${RUN[@]}" python -u src/utils/western_ref.py discover --config "$CFG" --js-runtime deno --out "$SRC" || exit 3
+fi
+
+echo "== $(date -u '+%F %T') UTC m01 download ($WORKERS at once) + m02 cut, concurrently"
+"${RUN[@]}" python -u src/m02_scene_detect.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
+    --clips-dir "$WORK/clips" > "logs/m02_scene_detect_western_${TS}.log" 2>&1 &
+M02=$!
+"${RUN[@]}" python -u src/m01_download.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
+    --js-runtime deno --cookies-browser none --workers "$WORKERS" 2>&1 | tee "logs/m01_download_western_${TS}.log"
+M01_RC=$?
+wait "$M02"; M02_RC=$?
+echo "== $(date -u '+%F %T') UTC m01 exit $M01_RC, m02 exit $M02_RC; m02 again for downloads that finished after its last poll"
+[ "$M01_RC" -eq 0 ] || exit 4
+[ "$M02_RC" -eq 0 ] || exit 4
+"${RUN[@]}" python -u src/m02_scene_detect.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
+    --clips-dir "$WORK/clips" 2>&1 | tee "logs/m02_scene_detect_western_pass2_${TS}.log" || exit 4
+
+echo "== $(date -u '+%F %T') UTC pack"
+"${RUN[@]}" python -u src/utils/western_ref.py pack --sources "$SRC" --clips-dir "$WORK/clips" \
+    --local-data "$WORK/western_ref_local" --subset-out "$META/western_ref.json" \
+    --metadata-out "$META/western_ref_clips.json" --clips-per-shard "$PER_SHARD" || exit 5
+
+echo "== $(date -u '+%F %T') UTC free raw videos and loose clips"
+python -u src/utils/western_ref.py free --sources "$SRC" --videos-dir "$WORK/videos" --clips-dir "$WORK/clips" \
+    --local-data "$WORK/western_ref_local" --cache-policy 2 || exit 6
+date -u '+%F %T' > "$WORK/western_ref_local/READY"
+echo "== $(date -u '+%F %T') UTC done: $WORK/western_ref_local ($(du -sh "$WORK/western_ref_local" | cut -f1))"

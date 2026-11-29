@@ -1,34 +1,47 @@
 """
-Download all 714 YouTube videos at 480p from YT_videos_raw.json.
-CPU-only script (M1 compatible). Skips existing files. Uses aria2c + Chrome cookies.
+Download the source YouTube videos at 480p listed in a source-video json (YT_videos_raw.json schema).
+CPU-only script (M1 compatible). Skips existing files. Uses aria2c when present, browser cookies when asked.
+
+A video entry may carry "window": [start_sec, end_sec]; then only that window is fetched
+(yt-dlp --download-sections), as for the Western reference set (src/utils/western_ref.py), whose
+"western" block ({city: {mode: [videos]}}) maps to section western/<city>/<mode>.
+--workers > 1 runs that many yt-dlp processes at once (network-bound subprocesses).
 
 USAGE:
-    python -u src/m01_download.py --SANITY 2>&1 | tee logs/m01_download_sanity.log
-    python -u src/m01_download.py --POC 2>&1 | tee logs/m01_download_poc.log
-    python -u src/m01_download.py --FULL 2>&1 | tee logs/m01_download_full.log
-    python -u src/m01_download.py --FULL --res 720 2>&1 | tee logs/m01_download_720p.log
+    python -u src/m01_download.py --SANITY --input-json src/data/YT_videos_raw.json --videos-dir src/data/videos \\
+        --js-runtime node --cookies-browser chrome --workers 1 2>&1 | tee logs/m01_download_sanity_$(date +%Y%m%d_%H%M%S).log
+    python -u src/m01_download.py --FULL --input-json src/data/YT_videos_raw.json --videos-dir src/data/videos \\
+        --js-runtime node --cookies-browser chrome --workers 1 2>&1 | tee logs/m01_download_full_$(date +%Y%m%d_%H%M%S).log
+    python -u src/m01_download.py --FULL --res 720 --input-json src/data/YT_videos_raw.json --videos-dir src/data/videos \\
+        --js-runtime node --cookies-browser chrome --workers 1 2>&1 | tee logs/m01_download_720p_$(date +%Y%m%d_%H%M%S).log
+    # Western reference set on a GPU box (no browser; deno from the data-prep venv):
+    python -u src/m01_download.py --FULL --input-json data/western_ref/western_sources.json \\
+        --videos-dir /dev/shm/fj_western/videos --js-runtime deno --cookies-browser none --workers 6 \\
+        2>&1 | tee logs/m01_download_western_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
 # Add src to path for utils import
 sys.path.insert(0, str(Path(__file__).parent))
 from utils.progress import make_pbar
-from utils.config import VIDEOS_DIR, YT_VIDEOS_JSON, OUTPUTS_DATA_PREP_DIR
+from utils.config import OUTPUTS_DATA_PREP_DIR
 from utils.config import get_sanity_clip_limit, get_pipeline_config
 from utils.data_paths import artifact  # iter18 W4: canonical artifact names (pipeline.yaml)
 
 # iter18 W7 (PLR2004): semantic named constants.
 _STALE_DOWNLOAD_DAYS = 90
+_SANITY_SECONDS = 30   # SANITY fetches this many seconds per video
 
 # Paths
-INPUT_JSON = YT_VIDEOS_JSON
 DURATIONS_JSON = OUTPUTS_DATA_PREP_DIR / artifact("video_durations")
 
 # Defaults
@@ -81,8 +94,14 @@ def extract_all_videos(data: dict) -> list:
             vid_id = v.get("id", "")
             if vid_id and vid_id not in seen_ids:
                 seen_ids.add(vid_id)
-                videos.append({"id": vid_id, "url": v["url"], "title": v["title"], "section": section})
+                entry = {"id": vid_id, "url": v["url"], "title": v["title"], "section": section}
+                if "window" in v:   # western_ref.py entries: fetch only [start, end] seconds
+                    entry["window"] = v["window"]
+                videos.append(entry)
 
+    for city, modes in data.get("western", {}).items():
+        for mode, vids in modes.items():
+            add_videos(vids, f"western/{city}/{mode}")
     for city, vids in data.get("drive_tours", {}).items():
         add_videos(vids, f"tier1/{city}/drive")
     for city, vids in data.get("drone_views", {}).items():
@@ -101,9 +120,13 @@ def extract_all_videos(data: dict) -> list:
 
 
 def download_video(url: str, output_path: Path, max_resolution: int,  # iter18 H6: caller passes (no silent 480)
-                   max_duration: int = None, use_aria2c: bool = True,
-                   force: bool = False) -> bool:
-    """Download a video at specified max resolution."""
+                   section: tuple, use_aria2c: bool, force: bool,
+                   js_runtime: str, cookies_browser: str) -> bool:
+    """Download a video at specified max resolution.
+
+    section: None for the whole video, else (start_sec, end_sec) fetched via --download-sections.
+    cookies_browser: a browser name for --cookies-from-browser, or "none" (headless box).
+    """
     if output_path.exists() and not force:
         print(f"  SKIP: {output_path.name} (exists)")
         return True
@@ -113,23 +136,30 @@ def download_video(url: str, output_path: Path, max_resolution: int,  # iter18 H
            f"bestvideo[height<={max_resolution}]+bestaudio/"
            f"best[height<={max_resolution}]/best")
 
-    cmd = ["yt-dlp", "-f", fmt, "-o", str(output_path), "--merge-output-format", "mp4",
-           "--js-runtimes", "node"]
+    # yt-dlp writes into <videos_dir>/_incoming/ (its .part / .fNNN.mp4 pieces stay there) and the
+    # finished file is moved into place with os.replace, so m02 (which polls <videos_dir>/*.mp4
+    # while m01 runs) only ever sees complete videos.
+    staging_path = output_path.parent / "_incoming" / output_path.name
+    staging_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["yt-dlp", "-f", fmt, "-o", str(staging_path), "--merge-output-format", "mp4",
+           "--js-runtimes", js_runtime]
 
-    # Read fresh cookies from Chrome's cookie store (avoids YouTube cookie rotation)
-    cmd.extend(["--cookies-from-browser", "chrome"])
+    # Read fresh cookies from the browser's cookie store (avoids YouTube cookie rotation)
+    if cookies_browser != "none":
+        cmd.extend(["--cookies-from-browser", cookies_browser])
 
     if use_aria2c and shutil.which("aria2c"):
         cmd.extend(["--downloader", "aria2c", "--downloader-args", "aria2c:-x 16 -s 16 -k 1M"])
 
-    if max_duration is not None:
-        cmd.extend(["--download-sections", f"*0-{max_duration}"])
+    if section is not None:
+        cmd.extend(["--download-sections", f"*{section[0]}-{section[1]}"])
 
     cmd.append(url)
 
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-        if result.returncode == 0 and output_path.exists():
+        if result.returncode == 0 and staging_path.exists():
+            os.replace(staging_path, output_path)
             size_mb = output_path.stat().st_size / (1024 * 1024)
             print(f"  OK: {output_path.name} ({size_mb:.0f} MB)")
             return True
@@ -172,14 +202,23 @@ def estimate_disk_usage(videos: list, max_resolution: int) -> float:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Download all 714 YouTube videos at specified resolution")
-    parser.add_argument("--SANITY", action="store_true", help=f"Download {SANITY_LIMIT} videos (30s each) for testing")
+    parser = argparse.ArgumentParser(description="Download the listed YouTube source videos at specified resolution")
+    parser.add_argument("--SANITY", action="store_true",
+                        help=f"Download {SANITY_LIMIT} videos ({_SANITY_SECONDS}s each) for testing")
     parser.add_argument("--POC", action="store_true", help="10K subset")
     parser.add_argument("--FULL", action="store_true", help="Download all videos (full length)")
     parser.add_argument("--res", type=int, default=DEFAULT_RESOLUTION, help=f"Max resolution height (default: {DEFAULT_RESOLUTION})")
     parser.add_argument("--force", action="store_true", help="Re-download even if file exists")
     parser.add_argument("--no-aria2c", action="store_true", help="Disable aria2c acceleration")
     parser.add_argument("--start", type=int, default=0, help="Start from video index N (for resuming)")
+    parser.add_argument("--input-json", type=Path, required=True,
+                        help="source-video json (YT_videos_raw.json schema, or western_ref.py's western_sources.json)")
+    parser.add_argument("--videos-dir", type=Path, required=True, help="where <video_id>.mp4 files are written")
+    parser.add_argument("--js-runtime", required=True, choices=["node", "deno"],
+                        help="JavaScript runtime yt-dlp uses for YouTube (--js-runtimes)")
+    parser.add_argument("--cookies-browser", required=True,
+                        help="browser for --cookies-from-browser (e.g. chrome), or 'none' on a headless box")
+    parser.add_argument("--workers", type=int, required=True, help="parallel yt-dlp processes (network-bound)")
     args = parser.parse_args()
 
     if not (args.SANITY or args.POC or args.FULL):
@@ -188,12 +227,13 @@ def main():
         sys.exit(1)
 
     # Load input JSON
-    if not INPUT_JSON.exists():
-        print(f"ERROR: {INPUT_JSON} not found. Run m00_data_prep.py --FULL first.")
+    if not args.input_json.exists():
+        print(f"ERROR: {args.input_json} not found. Run m00_data_prep.py --FULL (or western_ref.py discover) first.")
         sys.exit(1)
 
-    with open(INPUT_JSON, 'r', encoding='utf-8') as f:
+    with open(args.input_json, 'r', encoding='utf-8') as f:
         data = json.load(f)
+    videos_dir = args.videos_dir
 
     videos = extract_all_videos(data)
     print(f"Total unique videos: {len(videos)}")
@@ -204,10 +244,10 @@ def main():
     has_aria2c = check_aria2c()
     use_aria2c = has_aria2c and not args.no_aria2c
 
-    VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
+    videos_dir.mkdir(parents=True, exist_ok=True)
 
     # Count existing
-    existing = sum(1 for v in videos if (VIDEOS_DIR / f"{v['id']}.mp4").exists())
+    existing = sum(1 for v in videos if (videos_dir / f"{v['id']}.mp4").exists())
     print(f"\nAlready downloaded: {existing}/{len(videos)}")
 
     # Estimate disk usage
@@ -216,51 +256,57 @@ def main():
         print(f"Estimated total size at {args.res}p: ~{est_gb:.0f} GB")
 
     if args.SANITY:
-        print(f"\n=== SANITY MODE: Download {SANITY_LIMIT} videos (30s each, {args.res}p) ===")
+        print(f"\n=== SANITY MODE: Download {SANITY_LIMIT} videos ({_SANITY_SECONDS}s each, {args.res}p) ===")
         videos = videos[:SANITY_LIMIT]
-        max_duration = 30
     else:
         print(f"\n=== FULL MODE: Download {len(videos)} videos at {args.res}p ===")
         if args.start > 0:
             print(f"Resuming from index {args.start}")
             videos = videos[args.start:]
-        max_duration = None
 
-    # Download loop
+    def section_for(video: dict):
+        """(start, end) seconds to fetch, or None for the whole video."""
+        start = video["window"][0] if "window" in video else 0
+        if args.SANITY:
+            return (start, start + _SANITY_SECONDS)
+        return tuple(video["window"]) if "window" in video else None
+
+    # Download loop (args.workers yt-dlp subprocesses at once; threads only wait on subprocesses)
     ok_count = 0
     fail_count = 0
     skip_count = 0
     start_time = time.time()
     pbar = make_pbar(total=len(videos), desc="m01_download", unit="video")
 
-    for i, video in enumerate(videos, 1):
-        vid_id = video["id"]
-        output_path = VIDEOS_DIR / f"{vid_id}.mp4"
-
-        elapsed = time.time() - start_time
-        rate = (ok_count + skip_count) / elapsed if elapsed > 0 else 0
-        remaining = len(videos) - i
-        eta = remaining / rate if rate > 0 else 0
-
-        print(f"\n[{i}/{len(videos)}] {video['title'][:60]}")
-        print(f"  Section: {video['section']} | ID: {vid_id} | ETA: {int(eta/60)}m")
-
+    def fetch(video: dict) -> tuple:
+        output_path = videos_dir / f"{video['id']}.mp4"
+        existed = output_path.exists() and not args.force
+        print(f"\n[start] {video['title'][:60]}\n  Section: {video['section']} | ID: {video['id']} "
+              f"| window: {section_for(video)}", flush=True)
         success = download_video(
             video["url"], output_path,
             max_resolution=args.res,
-            max_duration=max_duration,
+            section=section_for(video),
             use_aria2c=use_aria2c,
-            force=args.force
+            force=args.force,
+            js_runtime=args.js_runtime,
+            cookies_browser=args.cookies_browser,
         )
+        return success, existed
 
-        if success:
-            if output_path.exists() and "SKIP" not in str(success):
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        for success, existed in ex.map(fetch, videos):
+            if success and existed:
+                skip_count += 1
+            elif success:
                 ok_count += 1
             else:
-                skip_count += 1
-        else:
-            fail_count += 1
-        pbar.update(1)
+                fail_count += 1
+            pbar.update(1)
+            elapsed = time.time() - start_time
+            done = ok_count + skip_count + fail_count
+            print(f"  progress: {done}/{len(videos)} (ok {ok_count}, skip {skip_count}, fail {fail_count}) "
+                  f"after {elapsed / 60:.1f} min", flush=True)
 
     pbar.close()
 
@@ -275,13 +321,13 @@ def main():
     print(f"Time:       {elapsed/60:.1f} min")
 
     # Check actual disk usage
-    total_size = sum(f.stat().st_size for f in VIDEOS_DIR.glob("*.mp4"))
-    print(f"Disk usage: {total_size / (1024**3):.1f} GB in {VIDEOS_DIR}")
+    total_size = sum(f.stat().st_size for f in videos_dir.glob("*.mp4"))
+    print(f"Disk usage: {total_size / (1024**3):.1f} GB in {videos_dir}")
 
     if fail_count > 0:
         print("\nFailed videos (re-run with same command to retry):")
         for v in videos:
-            if not (VIDEOS_DIR / f"{v['id']}.mp4").exists():
+            if not (videos_dir / f"{v['id']}.mp4").exists():
                 print(f"  [{v['id']}] {v['title'][:50]}")
 
     mode = "SANITY" if args.SANITY else ("POC" if args.POC else "FULL")

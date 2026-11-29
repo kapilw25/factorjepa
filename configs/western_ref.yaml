@@ -1,0 +1,61 @@
+# Western reference clip set (src/utils/western_ref.py), owner order Sat Nov 28 2026: Western street video,
+# same capture modes and the same clip pipeline as DENSEWORLD-115k (m01 download at data.download_resolution,
+# m02 PySceneDetect + greedy 4-10 s split + libx264 CRF re-encode), evaluated with the saved 1B 10k models next to the
+# Indian video-disjoint held-out set. Metadata + rebuild only; no video is redistributed.
+search:
+  results_per_query: 30        # yt-dlp "ytsearchN:" depth per (city, mode) query
+  # One query per (city, mode); {city} is the display name below.
+  query_templates:
+    walking: "{city} walking tour 4K"
+    drive: "{city} driving tour 4K"
+    drone: "{city} drone 4K"
+  # A title must contain one of these (lower-case substring) to count as that capture mode.
+  mode_keywords:
+    walking: ["walk"]
+    drive: ["driv", "drive"]
+    drone: ["drone", "aerial", "fpv"]
+  # Titles with any of these are skipped (not street capture, or a different playback speed).
+  exclude_title_words: ["#shorts", "shorts", "live", "24/7", "compilation", "timelapse", "time lapse", "time-lapse",
+                        "hyperlapse", "reaction", "vlog", "music video", "slow motion", "slow-motion"]
+  max_per_channel_per_city: 1  # source diversity: one video per uploader channel per city
+  # Source-video duration range (seconds) per mode; outside it the video is skipped.
+  duration_sec:
+    walking: [900, 18000]
+    drive: [900, 18000]
+    drone: [150, 7200]
+
+cities:                         # key = section name (western/<key>/<mode>), name = query + title match, aliases = title match
+  london: {name: "London", aliases: ["london"]}
+  paris: {name: "Paris", aliases: ["paris"]}
+  berlin: {name: "Berlin", aliases: ["berlin"]}
+  rome: {name: "Rome", aliases: ["rome", "roma"]}
+  amsterdam: {name: "Amsterdam", aliases: ["amsterdam"]}
+  madrid: {name: "Madrid", aliases: ["madrid"]}
+  new_york: {name: "New York City", aliases: ["new york", "nyc", "manhattan"]}
+  chicago: {name: "Chicago", aliases: ["chicago"]}
+  san_francisco: {name: "San Francisco", aliases: ["san francisco"]}
+  toronto: {name: "Toronto", aliases: ["toronto"]}
+
+videos_per_city:                # balanced across cities; walking and drive dominate as in DENSEWORLD, a few aerial
+  walking: 3
+  drive: 2
+  drone: 1
+
+report:                         # display names for src/utils/paired_compare_sets.py (Western vs Indian held-out json)
+  arms:
+    surgical_3stage_DI_diheavy_encoder: "FactorJEPA"
+    surgery_raw_encoder: "RAW"
+    pretrain_encoder: "plain continued pretraining"
+    peft_lora_encoder: "LoRA"
+  metrics:
+    future: "Future-frame L1"
+    forward: "Forward L1"
+    maskratio: "Mask-ratio slope"
+    motion_cos: "Motion cosine"
+
+window:                         # one contiguous window per source video, away from intros and outros
+  start_frac: 0.3               # window starts at this fraction of the video ...
+  min_start_sec: 60             # ... but not before this many seconds
+  tail_sec: 30                  # and ends this many seconds before the video end at the latest
+  length_sec: 240               # window length (about 25 clips of 4-10 s)
+  min_length_sec: 120           # a shorter usable window skips the video

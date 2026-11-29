@@ -2,13 +2,27 @@
 Greedy scene-aware splitting: detect all boundaries once, pick best cut in [4s, 10s]
 window, encode each clip once with libx264 CRF 28. No double encoding, no resplitting.
 
-USAGE:
-    python -u src/m02_scene_detect.py --SANITY 2>&1 | tee logs/m02_scene_detect_sanity.log
-    python -u src/m02_scene_detect.py --POC 2>&1 | tee logs/m02_scene_detect_poc.log
-    caffeinate -s python -u src/m02_scene_detect.py --FULL 2>&1 | tee logs/m02_scene_detect_full.log
-    caffeinate -s python -u src/m02_scene_detect.py --FULL --keyframes 2>&1 | tee logs/m02_scene_detect_full_kf.log
+Each processed video also gets <clips_dir>/<section>/<video_id>.intervals.json: the split plan
+as [start_sec, end_sec] per clip index, in seconds of the downloaded file (used by
+src/utils/western_ref.py to write clip timestamps into the release metadata).
+
+USAGE (paths: the source-video json, the videos m01 wrote, the clip output root):
+    python -u src/m02_scene_detect.py --SANITY --input-json src/data/YT_videos_raw.json \\
+        --videos-dir src/data/videos --clips-dir src/data/clips \\
+        2>&1 | tee logs/m02_scene_detect_sanity_$(date +%Y%m%d_%H%M%S).log
+    caffeinate -s python -u src/m02_scene_detect.py --FULL --input-json src/data/YT_videos_raw.json \\
+        --videos-dir src/data/videos --clips-dir src/data/clips \\
+        2>&1 | tee logs/m02_scene_detect_full_$(date +%Y%m%d_%H%M%S).log
+    caffeinate -s python -u src/m02_scene_detect.py --FULL --keyframes --input-json src/data/YT_videos_raw.json \\
+        --videos-dir src/data/videos --clips-dir src/data/clips \\
+        2>&1 | tee logs/m02_scene_detect_full_kf_$(date +%Y%m%d_%H%M%S).log
+    # Western reference set (videos in RAM, src/utils/western_ref.py):
+    python -u src/m02_scene_detect.py --FULL --input-json data/western_ref/western_sources.json \\
+        --videos-dir /dev/shm/fj_western/videos --clips-dir /dev/shm/fj_western/clips \\
+        2>&1 | tee logs/m02_scene_detect_western_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
+import json
 import subprocess
 import sys
 import time
@@ -17,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from utils.progress import make_pbar
 from utils.config import (
-    VIDEOS_DIR, CLIPS_DIR, CLIP_MIN_DURATION, CLIP_MAX_DURATION, REENCODE_CRF,
+    CLIP_MIN_DURATION, CLIP_MAX_DURATION, REENCODE_CRF,
     get_all_videos, get_video_duration,
     build_video_section_map, get_processed_video_ids, mark_video_processed
 )
@@ -190,6 +204,9 @@ def process_video(video: Path, clips_dir: Path, section_map: dict = None,
     else:
         video_clip_dir = clips_dir / "unsorted"
     video_clip_dir.mkdir(parents=True, exist_ok=True)
+    (video_clip_dir / f"{video_id}.intervals.json").write_text(
+        json.dumps({"video_id": video_id, "video_duration_sec": video_duration,
+                    "intervals": [[round(s, 3), round(e, 3)] for s, e in intervals]}))
 
     # 4. Encode each clip
     encoded_clips = []
@@ -245,6 +262,10 @@ def main():
     parser.add_argument("--POC", action="store_true", help="10K subset")
     parser.add_argument("--FULL", action="store_true", help="Process all videos (auto-polls if m01 still running)")
     parser.add_argument("--keyframes", action="store_true", help="Extract 1 middle-frame JPEG per clip")
+    parser.add_argument("--input-json", type=Path, required=True,
+                        help="source-video json that maps video id to section (m01's --input-json)")
+    parser.add_argument("--videos-dir", type=Path, required=True, help="m01's --videos-dir (<video_id>.mp4)")
+    parser.add_argument("--clips-dir", type=Path, required=True, help="clip output root (<section>/<id>-NNN.mp4)")
     args = parser.parse_args()
 
     if not (args.SANITY or args.POC or args.FULL):
@@ -252,10 +273,11 @@ def main():
         print("\nERROR: Specify --SANITY, --POC, or --FULL")
         sys.exit(1)
 
+    VIDEOS_DIR, CLIPS_DIR = args.videos_dir, args.clips_dir
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
     POLL_INTERVAL = 300  # 5 min between polls
 
-    section_map = build_video_section_map()
+    section_map = build_video_section_map(args.input_json)
     if not section_map:
         # iter13 v13 FIX-16 (2026-05-07): FAIL HARD per CLAUDE.md (no
         # WARN-without-exit). Without a section map, every clip falls into
@@ -271,12 +293,12 @@ def main():
 
     if args.SANITY:
         print("=== SANITY MODE: Process 1 video ===")
-        videos = get_all_videos()
+        videos = get_all_videos(VIDEOS_DIR)
         if not videos:
             print(f"ERROR: No videos found in {VIDEOS_DIR}")
             sys.exit(1)
 
-        processed = get_processed_video_ids()
+        processed = get_processed_video_ids(CLIPS_DIR)
         vid = None
         for v in videos:
             if v.stem not in processed:
@@ -297,7 +319,7 @@ def main():
 
         print(f"  Selected: {vid.stem} (unprocessed)")
         clip_count = process_video(vid, CLIPS_DIR, section_map, keyframes=args.keyframes)
-        mark_video_processed(vid.stem, clip_count)
+        mark_video_processed(CLIPS_DIR, vid.stem, clip_count)
         print("\nSANITY COMPLETE")
 
     elif args.POC or args.FULL:
@@ -312,8 +334,8 @@ def main():
         try:
             while True:
                 cycle += 1
-                all_videos = get_all_videos()
-                processed = get_processed_video_ids()
+                all_videos = get_all_videos(VIDEOS_DIR)
+                processed = get_processed_video_ids(CLIPS_DIR)
 
                 new_videos = []
                 for v in all_videos:
@@ -338,7 +360,7 @@ def main():
                         print(f"\n  [{i}/{len(new_videos)}] {video.name}")
                         clip_count = process_video(video, CLIPS_DIR, section_map, keyframes=args.keyframes)
                         batch_clips += clip_count
-                        mark_video_processed(video.stem, clip_count)
+                        mark_video_processed(CLIPS_DIR, video.stem, clip_count)
                         pbar_scene.update(1)
 
                     pbar_scene.close()
@@ -359,7 +381,7 @@ def main():
                 time.sleep(POLL_INTERVAL)
 
         except KeyboardInterrupt:
-            processed = get_processed_video_ids()
+            processed = get_processed_video_ids(CLIPS_DIR)
             print(f"\n\nStopped early. Processed {len(processed)} videos. Finalizing...")
 
         print(f"\n{mode} COMPLETE")

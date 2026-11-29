@@ -781,12 +781,12 @@ def get_all_clips() -> list:
     return sorted(CLIPS_DIR.rglob("*.mp4"))
 
 
-def get_all_videos() -> list:
+def get_all_videos(videos_dir: Path) -> list:
     """
-    Get all videos from VIDEOS_DIR.
+    Get all videos from videos_dir (m02 --videos-dir).
     Returns list of Path objects.
     """
-    return list(VIDEOS_DIR.glob("*.mp4"))
+    return list(Path(videos_dir).glob("*.mp4"))
 
 
 def get_video_duration(video_path) -> float:
@@ -819,19 +819,28 @@ def sanitize_name(name: str) -> str:
     return name.strip('_')
 
 
-def build_video_section_map() -> dict:
-    """Build video_id → section path mapping from YT_videos_raw.json.
+def build_video_section_map(videos_json: Path) -> dict:
+    """Build video_id → section path mapping from a source-video json (YT_videos_raw.json schema).
 
     Returns dict like: {"qABnYGIilHE": "tier1/bangalore/drive", ...}
+    The optional "western" block ({city: {mode: [videos]}}, src/utils/western_ref.py) maps to
+    "western/<city>/<mode>".
     """
-    if not YT_VIDEOS_JSON.exists():
-        print(f"WARNING: {YT_VIDEOS_JSON} not found, cannot build section map")
+    videos_json = Path(videos_json)
+    if not videos_json.exists():
+        print(f"WARNING: {videos_json} not found, cannot build section map")
         return {}
 
-    with open(YT_VIDEOS_JSON, 'r') as f:
+    with open(videos_json, 'r') as f:
         data = json.load(f)
 
     mapping = {}
+
+    # Western reference set (src/utils/western_ref.py discover)
+    for city, modes in data.get("western", {}).items():
+        for mode, vids in modes.items():
+            for v in vids:
+                mapping[v["id"]] = f"western/{city}/{mode}"
 
     # Drive tours (tier1)
     for city, vids in data.get("drive_tours", {}).items():
@@ -877,34 +886,33 @@ def build_video_section_map() -> dict:
     return mapping
 
 
-# Processed-video tracking (for m02 with clip-count verification)
-PROCESSED_VIDEOS_FILE = CLIPS_DIR / ".processed.json"
-
-
-def get_processed_video_ids() -> dict:
-    """Get dict of {video_id: clip_count} already processed by m02."""
-    if not PROCESSED_VIDEOS_FILE.exists():
+# Processed-video tracking (for m02 with clip-count verification): <clips_dir>/.processed.json
+def get_processed_video_ids(clips_dir: Path) -> dict:
+    """Get dict of {video_id: clip_count} already processed by m02 into clips_dir."""
+    processed_file = Path(clips_dir) / ".processed.json"
+    if not processed_file.exists():
         # Migrate from old .processed.txt if it exists
-        old_file = CLIPS_DIR / ".processed.txt"
+        old_file = Path(clips_dir) / ".processed.txt"
         if old_file.exists():
             ids = set(old_file.read_text().strip().split('\n')) - {''}
             migrated = {vid_id: -1 for vid_id in ids}  # -1 = unknown count
-            with open(PROCESSED_VIDEOS_FILE, 'w') as f:
+            with open(processed_file, 'w') as f:
                 json.dump(migrated, f)
             old_file.unlink()
             print(f"Migrated {len(migrated)} entries from .processed.txt → .processed.json")
             return migrated
         return {}
-    with open(PROCESSED_VIDEOS_FILE) as f:
+    with open(processed_file) as f:
         return json.load(f)
 
 
-def mark_video_processed(video_id: str, clip_count: int):
-    """Record that a video has been processed with its clip count."""
-    PROCESSED_VIDEOS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    processed = get_processed_video_ids()
+def mark_video_processed(clips_dir: Path, video_id: str, clip_count: int):
+    """Record that a video has been processed into clips_dir with its clip count."""
+    processed_file = Path(clips_dir) / ".processed.json"
+    processed_file.parent.mkdir(parents=True, exist_ok=True)
+    processed = get_processed_video_ids(clips_dir)
     processed[video_id] = clip_count
-    with open(PROCESSED_VIDEOS_FILE, 'w') as f:
+    with open(processed_file, 'w') as f:
         json.dump(processed, f)
 
 
