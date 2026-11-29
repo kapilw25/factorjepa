@@ -28,7 +28,7 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🎬 Video held-out test | ✅ | ✅ | ✅ | ✅ | done, in all drafts |
 | 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
 | 📊 Density split | ✅ | ✅ | ✅ | ✅ | done, in v3 §5 |
-| 🌍 Western clips, 4 models | ✅ | ❌ | ✅ | ✅ | lands Sun ~1 AM |
+| 🌍 Western clips, 4 models | ✅ | ❌ | ✅ | ✅ | done, signs all hold |
 | 🌱 FactorJEPA seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | lands Sun ~1 PM |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | lands Sun night, Mon |
 | 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | check they exist |
@@ -44,7 +44,6 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28; jobs run one at a
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
-| 🌍 Western clips, 4 models | 👥 v3, 🔁 v5, 🚗 v1 | ⏰ Sun Nov 29, ~1:30 AM | 🟡 motion labels, 1,662 clips | 🔥 high, cross-cultural check |
 | 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🔥 high, v5 forgetting |
 | 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
 | 🌱 FactorJEPA seeds 2, 3 | 🚗 v1 | ⏰ Sun ~7 AM, ~1 PM | ⏳ queued after Western | 🟢 medium, run variance |
@@ -65,7 +64,7 @@ Writing and CPU work on the Mac; every change is rebuilt with all gates (pages, 
 |---|---|---|---|---|
 | 🫥 Footnote policy, concurrent venues | 👥 v3 | 👤 before Mon 3:59 AM | 🔴 owner decides | 🔥 high, blind-review risk |
 | 🎲 Random-view row, Table 2 | 🔗 all | ⏰ Sun Nov 29 | 🔴 result ready, not drafted | 🔥 high, answers views question |
-| 🌍 Western sentence, v3 §5 | 👥 v3 | ⏰ Sun Nov 29, ~3 AM | ⏳ waits Western eval | 🔥 high, venue fit |
+| 🌍 Western sentence, v3 §5 | 👥 v3 | ⏰ Sun Nov 29 | 🔴 result ready, not drafted | 🔥 high, venue fit |
 | 🔁 Fresh judge round 2 | 👥 v3 | ⏰ Sun Nov 29, ~8 PM | 🔴 open | 🔥 high, last error catch |
 | 📏 115k raw effects, clustered | 🔗 all | ⏰ Sun Nov 29 | 🔴 needs 115k per-clip data | 🔥 high, plain-unit effects |
 | 📝 Tell Continual chairs: preprint | 🔁 v5 | 👤 before Wed Dec 2 | 🔴 owner | 🔥 high, originality rule |
@@ -93,6 +92,7 @@ ELI5: real people watch 100 short street clips and say whether the computer's pa
 
 | 🧩 Task | 📄 Draft | ⏰ Done (PST) | 🚦 Result | 💰 RoI |
 |---|---|---|---|---|
+| 🌍 Western clips, 4 models | 👥 v3, 🔁 v5, 🚗 v1 | ✅ Sun Nov 29, 12:10 AM | ✅ every ladder sign holds | 🔥 high, cross-cultural check |
 | 🎲 Random-view control, 1B·10k | 📦 v4, 🔗 all | ✅ Sat Nov 28, 9:30 PM | ✅ meaningful views needed | 🔥 high, views question |
 | 📊 Density split of margin | 🔗 all | ✅ Sat Nov 28, ~9 PM | ✅ grows with crowd density | 🔥 high, crowding premise |
 | ✍️ Cog2Soc reframing, new title | 👥 v3 | ✅ Sat Nov 28, ~9 PM | ✅ reviewer rewrites, 4 pages | 🔥 high, contribution first |

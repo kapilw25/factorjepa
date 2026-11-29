@@ -84,7 +84,7 @@ FactorJEPA $-$ random-view & $+$0.0003$^{\circ}$ & $+$0.0003$^{\circ}$ & $\mathb
 
 Agent-based and social-force models write interaction rules by hand and fit their parameters to observed trajectories. FactorJEPA turns the structure of those models (environment, individuals, interactions) into a training curriculum for a video world model, and our results support the first step of that use directly: one-step prediction of crowded scenes improves at every scale and data size tested, and the clips that isolate layout, road users, and their interactions make prediction degrade more slowly as more of the scene is masked. The rivals lead on temporal coherence over longer rollouts, the property a simulation needs next; Section~4 shows that the frozen backbone holds most of that lead, so adapting to the corpus at all costs some coherence learned from general video. The model needs only monocular public video, with no maps or sensors, which gives future cross-cultural comparisons one common input; the present experiments cover Indian footage. For behaviour modellers, DENSEWORLD-115k offers a dense, non-Western reference corpus, and the curriculum turns a modelling question into a testable one: if interactions carry the behaviour that sets these streets apart, the interaction clips should help most on the densest clips, which is the next test.
 
-\pend{SKELETON (pending, ETA $\sim$8 to 10~h).} \emph{Cross-cultural check.} On \na{} clips of public street video from \na{} Western cities, the adapted models \na{} (Table~\ref{tab:skeleton_a1}, Table~\ref{tab:skeleton_a2}, Figure~\ref{fig:skeleton_a}).
+\emph{Cross-cultural check (done, Sun Nov 29).} On 1,555 clips of public street video from 60 videos in 10 Western cities (walking, driving, aerial), every ladder difference keeps its sign (Table~\ref{tab:skeleton_a1}, Table~\ref{tab:skeleton_a2}): the staged schedule still drives the predictive gain, and FactorJEPA's flatter Mask-ratio slope over RAW and LoRA carries over, while its lead over LoRA on the two L1 diagnostics narrows (Forward L1 ties).
 
 % ---- SKELETON A: Western vs Indian held-out ----
 \begin{table}[t]
@@ -96,16 +96,16 @@ Agent-based and social-force models write interaction rules by hand and fit thei
 Model & Clips & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
 \hline
 FactorJEPA & Indian & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
- & Western & \na & \na & \na & \na \\
+ & Western & 0.6008 & 0.6136 & 0.0484 & 0.0259 \\
 RAW & Indian & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
- & Western & \na & \na & \na & \na \\
+ & Western & 0.5968 & 0.6095 & 0.0497 & 0.0333 \\
 Plain & Indian & 0.6057 & 0.6271 & 0.0579 & 0.0622 \\
- & Western & \na & \na & \na & \na \\
+ & Western & 0.6152 & 0.6262 & 0.0549 & 0.0287 \\
 LoRA & Indian & 0.5945 & 0.6163 & 0.0534 & 0.0746 \\
- & Western & \na & \na & \na & \na \\
+ & Western & 0.6024 & 0.6136 & 0.0513 & 0.0358 \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON (pending).} Each 1B 10k model on the Indian video-disjoint set (1,702 clips, 136 videos) and on Western street clips. Lower is better except Motion cosine.}
+\caption{Each 1B 10k model on the Indian video-disjoint set (1,702 clips, 136 videos) and on Western street clips (1,555 clips, 60 videos, 10 cities). Lower is better except Motion cosine.}
 \label{tab:skeleton_a1}
 \end{table}
 
@@ -118,20 +118,20 @@ LoRA & Indian & 0.5945 & 0.6163 & 0.0534 & 0.0746 \\
 Paired difference & Clips & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
 \hline
 FactorJEPA $-$ LoRA & Indian & $-$0.0070 & $-$0.0041 & $-$0.0024 & $-$0.0212 \\
- & Western & \na & \na & \na & \na \\
+ & Western & $-$0.0016 & $-$0.0000$^{\circ}$ & $-$0.0029 & $-$0.0099 \\
 Plain $\rightarrow$ RAW & Indian & $-$0.0208 & $-$0.0181 & $-$0.0056 & $+$0.0034 \\
- & Western & \na & \na & \na & \na \\
+ & Western & $-$0.0184 & $-$0.0168 & $-$0.0052 & $+$0.0046 \\
 RAW $\rightarrow$ FactorJEPA & Indian & $+$0.0026 & $+$0.0031 & $-$0.0013 & $-$0.0122 \\
- & Western & \na & \na & \na & \na \\
+ & Western & $+$0.0041 & $+$0.0041 & $-$0.0013 & $-$0.0074 \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON (pending).} Ladder differences (later minus earlier model; every Indian 95\% interval over clips and videos excludes zero) and the same differences on Western clips.}
+\caption{Ladder differences (later minus earlier model) on Indian and Western clips. Every 95\% interval over source videos excludes zero except the one marked $^{\circ}$; every Western difference has the Indian sign.}
 \label{tab:skeleton_a2}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox[c][3.2cm][c]{0.92\columnwidth}{\centering \pend{FIGURE PLACEHOLDER (pending)}\\[4pt] Western minus Indian, per diagnostic and model,\\ bars with 95\% intervals: \na{} (ETA $\sim$8 to 10~h)}}
+\fbox{\parbox[c][3.2cm][c]{0.92\columnwidth}{\centering \pend{FIGURE PLACEHOLDER}\\[4pt] Data ready (common/results/western\_1B10k\_paired.json);\\ figure not drawn yet. The reviewer suggests dropping it\\ in favour of the two tables.}}
 \caption{\pend{SKELETON.} Cross-cultural gap of each model.}
 \label{fig:skeleton_a}
 \end{figure}
