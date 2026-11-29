@@ -1,0 +1,9 @@
+# 2026-11-29 run-variance seed 3 of the RAW control (owner pick Sun Nov 29 ~7:30 AM PST: RAW seeds 2 and 3 before the
+# LoRA seeds, so FactorJEPA's Mask-ratio edge over RAW is judged on 3 runs each). Identical recipe to
+# surgery_raw_encoder (seed 1 = data.seed 42 from base_optimization.yaml); only the training seed differs, matching the
+# FactorJEPA seeds (surgery_3stage_DI_diheavy_seed3_encoder, data.seed 44).
+extends: surgery_raw_encoder.yaml
+data:
+  seed: 44
+  adapted_encoder: vjepa_2_1_surgery_raw_seed3_encoder
+  output_dir: outputs/full/m09c_surgery_raw_seed3_encoder    # auto-overridden by run_train.sh

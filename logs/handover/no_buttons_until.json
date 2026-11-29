@@ -1,8 +1,0 @@
-{
-  "order": "afk, going away from keyboard. Buttons OFF and TEXT based INPUTs only /ask-user-question. But do remind me bring back buttons ON when I came back",
-  "ordered_at_utc": "2026-11-29T05:31:19Z",
-  "ordered_at_pst": "Sat Nov 28 2026 09:31 PM PST",
-  "until": "the owner's next typed message",
-  "while_away": "each decision is a numbered text question, recommended option first, 'No answer in 5 minutes runs option 1.', with a background 300 s timer; spending money, deleting owner data and owner-only actions never auto-run",
-  "on_return": "first reply reminds the owner to turn buttons back on (reply 'buttons on'); delete this file only on the owner's yes"
-}

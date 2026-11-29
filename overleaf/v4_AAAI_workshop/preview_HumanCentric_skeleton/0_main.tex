@@ -1,0 +1,87 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS (anonymous, double-blind)
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add any font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\input{../common/preamble}
+\input{venue}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{2}
+
+% VENUE PARTS ONLY (paper-variants skill): title, abstract, introduction and the venue discussion section live here;
+% the dataset, method, evaluation and scope sections, figures, tables, numbers and bibliography live once in ../common/.
+% AAAI-27 workshop "Human-Centric Agentic Mobility Services" (Montreal, Feb 22 or 23, 2027).
+% Rules (CFP, agentic-mobility-workshop.github.io/cfp.html): research / position / benchmark / dataset / demo papers,
+% at most 4 pages EXCLUDING references, AAAI-27 author kit, double-blind on OpenReview (Human-Centric_AgMS),
+% non-archival, concurrently submitted work allowed, in-person presentation. Due Fri Dec 25 2026 8:59 PM PST
+% (OpenReview); results Sat Jan 2 2027. Kit: appendices count toward the page limit; no supplement.
+% 2026-11-27 (owner picks): moved onto ../common/, so this draft now carries the Cog2Soc v3 fixes: the method is the
+% 3-stage layout, agent, interaction clip curriculum that src/m09c1_surgery_encoder.py trains (the earlier text described
+% a factorized predictor that was never implemented), Table 2 attribution ladder, release paragraph, one-column Figure 2,
+% scope section. Own venue title; anonymous concurrent-submission footnote (common/disclosure.tex).
+
+\title{[PREVIEW with pending results, n/a = running] Can a World Model of Traffic Scenes Predict Crowded South Asian Streets?}  % owner pick Fri Nov 27 2026 ~6:30 AM PST: one title per venue (the arXiv and student-abstract title stays 'FactorJEPA on DENSEWORLD-115k: ...')
+
+\author{Anonymous Submission}
+\affiliations{}
+
+% PREVIEW ONLY, NOT FOR SUBMISSION (owner ask Sun Nov 29 2026 ~7:20 AM PST): this venue's current draft
+% (../v1_Human_Centric/0_main.tex, unchanged) plus the finished extra results and SKELETON tables (n/a = running or pending) from
+% ../TODOs.md "GPU results per submission". Values: 1B 10k models on the video-disjoint set (1,702 clips, 136 videos),
+% per-clip means from outputs/heldout_video; paired differences from ../common/results/*_paired.json and
+% ../common/results/density_split_1B10k_heldout.json. Outside build_all.py (it builds v*_* folders only); may exceed 4 pages.
+\newcommand{\na}{\textit{n/a}}
+\newcommand{\pend}[1]{{\color{red}\textbf{#1}}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A mobility agent that drives, walks, or dispatches in a crowded city has to anticipate what pedestrians, two-wheelers, auto-rickshaws, carts, and animals will do next, often while they are partly hidden. Video world models such as V-JEPA 2.1 forecast the future in embedding space, but world models of traffic scenes are trained and evaluated mostly on lower-density, lane-structured traffic. We build DENSEWORLD-115k, \nClips{} clips (\nHours{} hours) cut from \nVideos{} public YouTube videos of \nCities{} Indian cities, released as reconstructible metadata, and FactorJEPA, a curriculum that adapts V-JEPA 2.1 first on clips of the street layout, then on the road users, then on their interactions. Compared with seven adaptation methods under the same source clips and budgets, with different training views, one fixed FactorJEPA configuration predicts masked and future content better at both 2B and 1B scale, and after full 115k-clip training it separates from the stronger of the two comparators available at that scale on all four diagnostics of predictive structure, by \nSepLo{} to \nSepHi{} widths of the paired 95\% confidence interval. An ablation on raw clips shows that the staged adaptation carries most of this gain, while the layout, agent, and interaction clips make prediction more robust when more of the scene is masked. Competing methods lead on temporal coherence over longer rollouts, the next target for planning. We discuss what such a traffic-scene world model offers mobility agents today.
+\end{abstract}
+
+\input{../common/links}
+
+\section{Introduction}
+
+Agentic mobility services, from driver assistants to delivery robots and fleet dispatchers, act among road users whose next move they must predict. World models of traffic scenes supply that prediction. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn it without labels by predicting masked or future video content as embeddings rather than pixels. A traffic scene has layers that matter differently to such an agent: the road layout, the individual road users, and the interactions between them, and they are hardest to predict where all three are tightly coupled.\footnote{\disclosure}
+
+South Asian streets are such a regime. Road edges are negotiated rather than painted, pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and who goes first is settled by local norms more than by lane rules. Driving benchmarks such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely. We adapt V-JEPA 2.1 to it layer by layer and contribute:
+\begin{itemize}
+    \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
+    \item \textbf{FactorJEPA}, a three-stage curriculum that adapts V-JEPA 2.1 on layout, agent, and interaction clips derived automatically from the video, with no extra inputs at inference.
+    \item A controlled comparison with seven adaptation methods at two model and two data scales on all 13 diagnostics, wins and losses alike, and an ablation that separates the staged adaptation from the curriculum's clips.
+\end{itemize}
+
+\input{../common/fig_teaser}
+
+\input{../common/sec_data}
+
+\input{../common/sec_method}
+
+\input{../common/sec_eval}
+
+\section{What This Offers Mobility Agents}
+
+A vehicle or robot moving among pedestrians and mixed traffic has to anticipate road users it can only partly see. Our results support that use in part. One-step prediction of crowded scenes improves at every scale and data size tested, and the layout, agent, and interaction clips make the model degrade more slowly as more of the scene is masked, a controlled proxy for occluded road users. The rivals lead on temporal coherence over longer rollouts, which planning several seconds ahead needs next; Section~4 shows that the frozen backbone holds most of that lead. At inference the model needs only monocular video, with no detector, HD map, or LiDAR, which matters in the many cities where such maps do not exist and road users rarely follow lanes. DENSEWORLD-115k also gives a benchmark for this regime that is not tied to driving metrics, which we hope the workshop community will extend with interaction-level labels.
+
+\input{preview_tables}  % PREVIEW: finished extra results and skeletons
+
+\input{../common/sec_scope}
+
+\clearpage  % references start on page 5: all four venues exclude them from the 4-page limit (owner TODO, Nov 27)
+{\small
+\bibliography{../common/factorjepa}
+}
+
+\end{document}

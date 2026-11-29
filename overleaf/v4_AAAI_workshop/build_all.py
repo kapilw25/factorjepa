@@ -64,7 +64,9 @@ def venue_info(venue: Path) -> dict:
     switches = [s for s in VENUE_NAMES if f"\\{s}true" in v]
     if len(switches) != 1:
         raise RuntimeError(f"{venue.name}/venue.tex must set exactly one venue switch, found {switches}")
-    return {"pages": int(m.group(1)), "anon": "\\anontrue" in v, "venue": VENUE_NAMES[switches[0]]}
+    # "% disclosure: none" (Cog2Soc, owner pick Sun Nov 29 2026): the draft carries no concurrent-venue footnote
+    return {"pages": int(m.group(1)), "anon": "\\anontrue" in v, "venue": VENUE_NAMES[switches[0]],
+            "disclosure": not re.search(r"^% disclosure: none", v, re.M)}
 
 
 def pdf_text(pdf: Path) -> str:
@@ -115,7 +117,10 @@ def gates(d: Path, info: dict) -> list:
     body = re.split(r"\n\s*References\s*\n", text)[0]  # reference entries say "arXiv preprint"; check the body only
     low = flat(body).lower()
     cue = any(k in low for k in ("preprint", "studentabstract", "nonarchivalversions"))
-    ok = uses == 1 and m is not None and info["venue"] not in named and len(named) == 3 and not cue
+    if info["disclosure"]:
+        ok = uses == 1 and m is not None and info["venue"] not in named and len(named) == 3 and not cue
+    else:  # no footnote by owner pick: none used, no note text in the PDF, still no preprint cue
+        ok = uses == 0 and m is None and not cue
     R.append(("disclosure", ok, f"footnote used {uses}x; names {', '.join(named) or 'nothing'}; "
               f"preprint or other-version mention in PDF: {'yes' if cue else 'no'}"))
     dr = drift(d)
