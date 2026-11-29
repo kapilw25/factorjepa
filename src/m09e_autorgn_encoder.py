@@ -1783,7 +1783,7 @@ def train(cfg: dict, args):
                                          student, teacher, predictor, optimizer, scheduler,
                                          scaler, global_step, best_state["top1"], full=cfg["checkpoint"]["full_resume_anchor"],
                                          uw=uw_module)
-                cleanup_stage_checkpoints(output_dir, CHECKPOINT_PREFIX, keep_n=1, cache_policy=args.cache_policy)
+                cleanup_stage_checkpoints(output_dir, CHECKPOINT_PREFIX, keep_n=1)
                 timed_gate.mark()
                 _run_probe_at_step(stage_idx, stage_name, global_step)
                 break
@@ -1796,7 +1796,7 @@ def train(cfg: dict, args):
             # (cause of the 2026-04-19 disk-full halt on 199 GB /workspace). `keep_n=1`
             # preserves one resume anchor for mid-stage crash recovery. Final cleanup
             # (clear_anchors_on_completion) happens after export_student_for_eval below.
-            cleanup_stage_checkpoints(output_dir, CHECKPOINT_PREFIX, keep_n=1, cache_policy=args.cache_policy)
+            cleanup_stage_checkpoints(output_dir, CHECKPOINT_PREFIX, keep_n=1)
             timed_gate.mark()
             print(f"  Stage {stage_name} complete: {stage_steps} steps, loss={jepa_val:.4f}")
 

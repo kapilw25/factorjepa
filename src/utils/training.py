@@ -1371,9 +1371,15 @@ def cleanup_old_checkpoints(output_dir: Path, prefix: str, keep_n: int,  # iter1
             print(f"  [keep_last_n={keep_n}] rotated out step ckpt: {Path(old_file).name}")
 
 
-def cleanup_stage_checkpoints(output_dir: Path, prefix: str, keep_n: int = 1,
-                               cache_policy: str = "1"):
-    """Delete oldest `{prefix}_stage*.pt` files, keeping only the last `keep_n`.
+def cleanup_stage_checkpoints(output_dir: Path, prefix: str, keep_n: int):
+    """Delete the oldest resume anchors (`{prefix}_stage*.pt` AND the timed `{prefix}_latest.pt`), keeping the
+    newest `keep_n` by mtime.
+
+    Resume anchors are training scratch, like the end-of-run `clear_anchors_on_completion` sweep, so this rotation is
+    NOT gated by --cache-policy (owner, 2026-11-28: "keep uploading to HF and clean up disk as needed"). Under the
+    resume-enabling policy 1 the old gate refused every delete, the anchors piled up (stage0 + stage1 + latest ≈ 30 GB
+    at 1B) and the random-view POC died twice on a full disk. The newest anchor is always kept, so resume still works;
+    finished arms reach HF through run_train.sh's exit upload.
 
     Mirror of `cleanup_old_checkpoints` but for **stage-suffixed** saves
     (m09c surgery writes stage0 / stage1 / stage2 — not step-N). Keeps disk
@@ -1389,16 +1395,14 @@ def cleanup_stage_checkpoints(output_dir: Path, prefix: str, keep_n: int = 1,
     than stage0/1 — we keep the "newest save", not the "highest stage index").
     """
     pattern = str(output_dir / f"{prefix}{artifact('ckpt_stage_glob')}")
-    stage_files = sorted(glob.glob(pattern),
-                         key=lambda f: os.path.getmtime(f))
-    if len(stage_files) > keep_n:
-        target = stage_files[:-keep_n] if keep_n > 0 else stage_files
-        # iter11 META-fix: gate destructive stage-ckpt cleanup through cache_policy.
-        # Default=1/keep is safe; pass cache_policy=args.cache_policy from orchestrator.
+    latest = output_dir / f"{prefix}_latest.pt"
+    anchors = sorted(glob.glob(pattern) + ([str(latest)] if latest.exists() else []),
+                     key=lambda f: os.path.getmtime(f))
+    if len(anchors) > keep_n:
+        target = anchors[:-keep_n] if keep_n > 0 else anchors
         from utils.cache_policy import guarded_delete
         for old_file in target:
-            guarded_delete(old_file, cache_policy,
-                           label="m09c stage checkpoint")
+            guarded_delete(old_file, "2", label="superseded resume anchor (training scratch)")
 
 
 def load_training_checkpoint(path: Path, student, teacher, predictor,
