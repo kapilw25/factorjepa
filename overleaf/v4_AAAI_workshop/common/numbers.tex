@@ -21,3 +21,8 @@
 \newcommand{\nTestVideos}{127}
 \newcommand{\nHeldoutClips}{1,702}  % video-disjoint check, 1B 10k models (common/results/heldout_video_1B10k_paired.json)
 \newcommand{\nHeldoutVideos}{136}   % source videos with no training or validation clip
+% density split of the held-out set (common/results/density_split_1B10k_heldout.json, crowd_density tag, Ours minus RAW
+% Mask-ratio slope as % of RAW: low -1.74, high -4.73; within-video high-minus-low excludes zero on 50 videos)
+\newcommand{\nDensLowPct}{1.7\%}
+\newcommand{\nDensHighPct}{4.7\%}
+\newcommand{\nDensWithinVideos}{50}

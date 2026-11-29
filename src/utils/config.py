@@ -886,10 +886,14 @@ def build_video_section_map(videos_json: Path) -> dict:
     return mapping
 
 
-# Processed-video tracking (for m02 with clip-count verification): <clips_dir>/.processed.json
+# Processed-video tracking (for m02 with clip-count verification): <clips_dir>/.processed.json, plus one
+# .processed_shard<I>.json per m02 --shard I/N process (separate files: no read-modify-write race between shards).
 def get_processed_video_ids(clips_dir: Path) -> dict:
-    """Get dict of {video_id: clip_count} already processed by m02 into clips_dir."""
+    """Get dict of {video_id: clip_count} already processed by m02 into clips_dir (all shards merged)."""
     processed_file = Path(clips_dir) / ".processed.json"
+    merged = {}
+    for shard_file in sorted(Path(clips_dir).glob(".processed_shard*.json")):
+        merged.update(json.loads(shard_file.read_text()))
     if not processed_file.exists():
         # Migrate from old .processed.txt if it exists
         old_file = Path(clips_dir) / ".processed.txt"
@@ -900,20 +904,24 @@ def get_processed_video_ids(clips_dir: Path) -> dict:
                 json.dump(migrated, f)
             old_file.unlink()
             print(f"Migrated {len(migrated)} entries from .processed.txt → .processed.json")
-            return migrated
-        return {}
+            return {**merged, **migrated}
+        return merged
     with open(processed_file) as f:
-        return json.load(f)
+        return {**merged, **json.load(f)}
 
 
-def mark_video_processed(clips_dir: Path, video_id: str, clip_count: int):
-    """Record that a video has been processed into clips_dir with its clip count."""
-    processed_file = Path(clips_dir) / ".processed.json"
+def mark_video_processed(clips_dir: Path, video_id: str, clip_count: int, shard):
+    """Record that a video has been processed into clips_dir with its clip count.
+
+    shard: None for the single-process file .processed.json, else the m02 --shard index (own file)."""
+    name = ".processed.json" if shard is None else f".processed_shard{shard}.json"
+    processed_file = Path(clips_dir) / name
     processed_file.parent.mkdir(parents=True, exist_ok=True)
-    processed = get_processed_video_ids(clips_dir)
+    processed = json.loads(processed_file.read_text()) if processed_file.exists() else {}
     processed[video_id] = clip_count
-    with open(processed_file, 'w') as f:
-        json.dump(processed, f)
+    tmp = processed_file.with_suffix(".tmp")
+    tmp.write_text(json.dumps(processed))
+    os.replace(tmp, processed_file)
 
 
 # iter18 H1: load_embeddings_and_tags DELETED — zero callers (m06-era legacy);

@@ -32,9 +32,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from utils.progress import make_pbar
 from utils.config import (
     CLIP_MIN_DURATION, CLIP_MAX_DURATION, REENCODE_CRF,
-    get_all_videos, get_video_duration,
-    build_video_section_map, get_processed_video_ids, mark_video_processed
+    get_video_duration, build_video_section_map, get_processed_video_ids,
 )
+from utils.config import get_all_videos as _all_videos, mark_video_processed as _mark_processed
 
 try:
     from scenedetect import open_video, SceneManager
@@ -266,6 +266,10 @@ def main():
                         help="source-video json that maps video id to section (m01's --input-json)")
     parser.add_argument("--videos-dir", type=Path, required=True, help="m01's --videos-dir (<video_id>.mp4)")
     parser.add_argument("--clips-dir", type=Path, required=True, help="clip output root (<section>/<id>-NNN.mp4)")
+    parser.add_argument("--poll-sec", type=int, required=True, help="seconds between polls for new downloads")
+    parser.add_argument("--shard", required=True,
+                        help="I/N: process only videos whose sorted position %% N == I (run N processes at once); "
+                             "0/1 = all. Each shard records progress in its own .processed[_shardI].json")
     args = parser.parse_args()
 
     if not (args.SANITY or args.POC or args.FULL):
@@ -275,7 +279,17 @@ def main():
 
     VIDEOS_DIR, CLIPS_DIR = args.videos_dir, args.clips_dir
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
-    POLL_INTERVAL = 300  # 5 min between polls
+    POLL_INTERVAL = args.poll_sec
+    shard_i, n_shards = (int(x) for x in args.shard.split("/"))
+    if not 0 <= shard_i < n_shards:
+        sys.exit(f"FATAL: --shard {args.shard}: need 0 <= I < N")
+
+    def get_all_videos(videos_dir):
+        """This shard's videos (sorted by name, every N-th)."""
+        return [v for j, v in enumerate(sorted(_all_videos(videos_dir), key=lambda p: p.name)) if j % n_shards == shard_i]
+
+    def mark_video_processed(clips_dir, video_id, clip_count):
+        _mark_processed(clips_dir, video_id, clip_count, shard=None if n_shards == 1 else shard_i)
 
     section_map = build_video_section_map(args.input_json)
     if not section_map:
