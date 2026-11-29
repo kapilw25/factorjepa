@@ -1,6 +1,6 @@
 # ✅ FactorJEPA TODOs (v1, v3, v4, v5)
 
-Updated Sun Nov 29 2026, 7:22 AM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
+Updated Sun Nov 29 2026, 1:51 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
 
 Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotation tables hold only open work (running, queued, open, blocked, owner); finished and closed rows live in the Done table. Every table cell has at most five words.
 
@@ -12,7 +12,7 @@ Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotat
 
 | 📄 Draft | ⏰ Due (PST) | 🟢 ChatGPT | 🟠 Claude | 🔵 Gemini | 🟣 Claude fresh |
 |---|---|---|---|---|---|
-| 👥 [v3 Cog2Soc](v3_Cog2Soc_fixes/0_main.pdf) | 🔴 Mon Nov 30, 3:59 AM | 🔹 68, 65% | 🔹 60, 55% | 🔹 71, 62% | 🔹 51, 40% |
+| 👥 [v3 Cog2Soc](v3_Cog2Soc_fixes/0_main.pdf) | ✅ submitted Sun Nov 29 | 🔹 68, 65% | 🔹 60, 55% | 🔹 71, 62% | 🔹 51, 40% |
 | 📦 [v4 Data2AgentEx](v4_Data2AgentEx/0_main.pdf) | 🟡 Tue Dec 1, 9 PM | 🔹 77, 79% | 🔹 61, 70% | 🔹 76, 84% | 🔹 57, 60% |
 | 🔁 [v5 Continual Causality](v5_Continual_Causality/0_main.pdf) | 🟡 Wed Dec 2, 4:59 AM | 🔹 60, 46% | 🔹 51, 35% | 🔹 65, 54% | 🔹 47, 30% |
 | 🚗 [v1 Human-Centric](v1_Human_Centric/0_main.pdf) | 🟢 Fri Dec 25, 8:59 PM | 🔹 75, 77% | 🔹 53, 60% | 🔹 76, 88% | 🔹 54, 50% |
@@ -29,8 +29,8 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
 | 📊 Density split | ✅ | ✅ | ✅ | ✅ | done, in v3 §5 |
 | 🌍 Western clips, 4 models | ✅ | ❌ | ✅ | ✅ | done, signs all hold |
-| 🌱 FactorJEPA seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | seed 3 running |
-| 🌱 RAW seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | queued, owner pick |
+| 🌱 FactorJEPA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, mean 0.0528 |
+| 🌱 RAW seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | seed 2 training |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | after RAW seeds |
 | 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | check they exist |
 | 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | code not started yet |
@@ -47,9 +47,8 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28; jobs run one at a
 |---|---|---|---|---|
 | 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🔥 high, v5 forgetting |
 | 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
-| 🌱 FactorJEPA seeds 2, 3 | 🔗 all | ⏰ seed 3 ~10 AM | 🟡 seed 2 slope worse | 🔥 high, headline claim spread |
-| 🌱 RAW seeds 2, 3 | 🔗 all | ⏰ ~3 PM, ~8 PM | ⏳ queued after seed 3 | 🔥 high, headline claim spread |
-| 🌱 LoRA seeds 2, 3 | 🚗 v1 | ⏰ Mon ~1 AM, ~6 AM | ⏳ after RAW, time unmeasured | 🟢 medium, run variance |
+| 🌱 RAW seeds 2, 3 | 🔗 all | ⏰ Sun ~4 PM, ~9:30 PM | 🟡 seed 2 training | 🔥 high, headline claim spread |
+| 🌱 LoRA seeds 2, 3 | 🚗 v1 | ⏰ Mon ~2 AM, ~7 AM | ⏳ after RAW, time unmeasured | 🟢 medium, run variance |
 | 🔀 Background swap test | 🔁 v5 | ⏰ Mon Nov 30, ~6 PM | 🔴 code not started | 🟢 medium, causal angle |
 | 🧩 Stage checkpoints | 🔁 v5 | ⏰ Mon Nov 30, noon | 🔴 check they exist | 🟢 medium, stream evidence |
 | 🏙️ City held-out retrain | 🚗 v1 | ⏰ Fri Dec 18 | 🔴 open, 35 to 90 h | 🟢 medium, deployment generality |
@@ -94,6 +93,8 @@ ELI5: real people watch 100 short street clips and say whether the computer's pa
 
 | 🧩 Task | 📄 Draft | ⏰ Done (PST) | 🚦 Result | 💰 RoI |
 |---|---|---|---|---|
+| 📤 Cog2Soc submitted | 👥 v3 | ✅ Sun Nov 29 | ✅ owner submitted | 🔥 high, venue fit |
+| 🌱 FactorJEPA seeds 2, 3 | 🔗 all | ✅ Sun Nov 29, 10:20 AM | ⚠️ mask slope 0.0528 vs RAW 0.0523 | 🔥 high, headline claim spread |
 | 🫥 Cog2Soc footnote dropped | 👥 v3 | ✅ Sun Nov 29, 7:20 AM | ✅ owner pick, gate updated | 🔥 high, blind-review risk |
 | 🖼️ Previews, all four drafts | 🔗 all | ✅ Sun Nov 29, 7:15 AM | ✅ results plus skeletons | 🟢 medium, owner review |
 | 🌍 Western clips, 4 models | 👥 v3, 🔁 v5, 🚗 v1 | ✅ Sun Nov 29, 12:10 AM | ✅ every ladder sign holds | 🔥 high, cross-cultural check |
