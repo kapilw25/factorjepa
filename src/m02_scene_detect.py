@@ -8,18 +8,18 @@ src/utils/western_ref.py to write clip timestamps into the release metadata).
 
 USAGE (paths: the source-video json, the videos m01 wrote, the clip output root):
     python -u src/m02_scene_detect.py --SANITY --input-json src/data/YT_videos_raw.json \\
-        --videos-dir src/data/videos --clips-dir src/data/clips \\
+        --videos-dir src/data/videos --clips-dir src/data/clips --poll-sec 300 --shard 0/1 \\
         2>&1 | tee logs/m02_scene_detect_sanity_$(date +%Y%m%d_%H%M%S).log
     caffeinate -s python -u src/m02_scene_detect.py --FULL --input-json src/data/YT_videos_raw.json \\
-        --videos-dir src/data/videos --clips-dir src/data/clips \\
+        --videos-dir src/data/videos --clips-dir src/data/clips --poll-sec 300 --shard 0/1 \\
         2>&1 | tee logs/m02_scene_detect_full_$(date +%Y%m%d_%H%M%S).log
     caffeinate -s python -u src/m02_scene_detect.py --FULL --keyframes --input-json src/data/YT_videos_raw.json \\
-        --videos-dir src/data/videos --clips-dir src/data/clips \\
+        --videos-dir src/data/videos --clips-dir src/data/clips --poll-sec 300 --shard 0/1 \\
         2>&1 | tee logs/m02_scene_detect_full_kf_$(date +%Y%m%d_%H%M%S).log
-    # Western reference set (videos in RAM, src/utils/western_ref.py):
+    # Western reference set (videos in RAM, src/utils/western_ref.py), shard 0 of 4 (run I = 0..3 at once):
     python -u src/m02_scene_detect.py --FULL --input-json data/western_ref/western_sources.json \\
-        --videos-dir /dev/shm/fj_western/videos --clips-dir /dev/shm/fj_western/clips \\
-        2>&1 | tee logs/m02_scene_detect_western_$(date +%Y%m%d_%H%M%S).log
+        --videos-dir /dev/shm/fj_western/videos --clips-dir /dev/shm/fj_western/clips --poll-sec 60 --shard 0/4 \\
+        2>&1 | tee logs/m02_scene_detect_western_s0_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import json
@@ -384,7 +384,8 @@ def main():
                     print(f"[Cycle {cycle}] No new videos. "
                           f"Downloaded: {len(all_videos)}, processed: {len(processed)}")
 
-                    if len(all_videos) > 0 and total_processed > 0:
+                    # cycle > 1: a resumed run (or shard) whose videos were all cut earlier also finishes
+                    if len(all_videos) > 0 and (total_processed > 0 or cycle > 1):
                         print(f"\nAll {len(all_videos)} videos processed. Finalizing...")
                         break
 

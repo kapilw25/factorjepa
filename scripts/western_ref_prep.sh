@@ -33,20 +33,27 @@ if [ ! -f "$SRC" ]; then
     "${RUN[@]}" python -u src/utils/western_ref.py discover --config "$CFG" --js-runtime deno --out "$SRC" || exit 3
 fi
 
-echo "== $(date -u '+%F %T') UTC m01 download ($WORKERS at once, ${TIMEOUT_S} s x $((RETRIES + 1)) attempts) + m02 cut"
-"${RUN[@]}" python -u src/m02_scene_detect.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
-    --clips-dir "$WORK/clips" > "logs/m02_scene_detect_western_${TS}.log" 2>&1 &
-M02=$!
+SHARDS="$(python scripts/lib/yaml_extract.py "$CFG" cut.shards)" || exit 2
+POLL="$(python scripts/lib/yaml_extract.py "$CFG" cut.poll_sec)" || exit 2
+echo "== $(date -u '+%F %T') UTC m01 download ($WORKERS at once, ${TIMEOUT_S} s x $((RETRIES + 1)) attempts) + m02 cut ($SHARDS shards)"
+M02=()
+for ((S = 0; S < SHARDS; S++)); do
+    "${RUN[@]}" python -u src/m02_scene_detect.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
+        --clips-dir "$WORK/clips" --poll-sec "$POLL" --shard "$S/$SHARDS" \
+        > "logs/m02_scene_detect_western_s${S}_${TS}.log" 2>&1 &
+    M02+=($!)
+done
 "${RUN[@]}" python -u src/m01_download.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
     --js-runtime deno --cookies-browser none --workers "$WORKERS" --timeout-s "$TIMEOUT_S" --retries "$RETRIES" \
     --section-ffmpeg-args "$FF_ARGS" "${HLS_FLAG[@]}" 2>&1 | tee "logs/m01_download_western_${TS}.log"
 M01_RC=$?
-wait "$M02"; M02_RC=$?
-echo "== $(date -u '+%F %T') UTC m01 exit $M01_RC, m02 exit $M02_RC; m02 again for downloads that finished after its last poll"
+M02_RC=0
+for P in "${M02[@]}"; do wait "$P" || M02_RC=1; done
+echo "== $(date -u '+%F %T') UTC m01 exit $M01_RC, m02 shards exit $M02_RC; m02 again for downloads after their last poll"
 [ "$M01_RC" -eq 0 ] || exit 4
 [ "$M02_RC" -eq 0 ] || exit 4
 "${RUN[@]}" python -u src/m02_scene_detect.py --FULL --input-json "$SRC" --videos-dir "$WORK/videos" \
-    --clips-dir "$WORK/clips" 2>&1 | tee "logs/m02_scene_detect_western_pass2_${TS}.log" || exit 4
+    --clips-dir "$WORK/clips" --poll-sec "$POLL" --shard 0/1 2>&1 | tee "logs/m02_scene_detect_western_pass2_${TS}.log" || exit 4
 
 echo "== $(date -u '+%F %T') UTC pack"
 "${RUN[@]}" python -u src/utils/western_ref.py pack --sources "$SRC" --clips-dir "$WORK/clips" \

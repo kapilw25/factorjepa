@@ -50,6 +50,10 @@ download:                       # m01_download.py flags, read by scripts/western
   # ffmpeg http input options: a stalled read times out after 15 s and the request resumes at its byte offset
   section_ffmpeg_args: "-reconnect 1 -reconnect_streamed 1 -reconnect_on_network_error 1 -reconnect_delay_max 5 -rw_timeout 15000000"
 
+cut:                            # m02_scene_detect.py flags, read by scripts/western_ref_prep.sh
+  shards: 4                     # m02 processes at once (one m02 was ~75 s per video, single-threaded scene detection)
+  poll_sec: 60
+
 report:                         # display names for src/utils/paired_compare_sets.py (Western vs Indian held-out json)
   arms:
     surgical_3stage_DI_diheavy_encoder: "FactorJEPA"

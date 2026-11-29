@@ -72,11 +72,11 @@ FactorJEPA, seed 2 & \na & \na & \na & \na \\
 FactorJEPA, seed 3 & \na & \na & \na & \na \\
 FactorJEPA, mean $\pm$ SD (3 seeds) & \na & \na & \na & \na \\
 \hline
-Random-view control & \na & \na & \na & \na \\
-FactorJEPA $-$ random-view & \na & \na & \na & \na \\
+Random-view control & 0.5872 & 0.6119 & 0.0537 & 0.0546 \\
+FactorJEPA $-$ random-view & $+$0.0003$^{\circ}$ & $+$0.0003$^{\circ}$ & $\mathbf{-0.0027}$ & $-$0.0012 \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON (pending runs).} Proposed additions to Table~2. Random-view: the FactorJEPA recipe with every clip streaming another clip's masks, so the views keep their mask statistics but lose their meaning (ETA $\sim$1.5 to 2~h). Seeds 2 and 3 change only the data seed (ETA $\sim$15 and $\sim$22~h). Lower is better except Motion cosine.}
+\caption{Proposed additions to Table~2. \textbf{Random-view (done, Sun Nov 29):} the FactorJEPA recipe with every clip streaming another clip's masks, so the views keep their mask statistics but lose their meaning. Differences with $^{\circ}$ have a source-video 95\% interval that includes zero; the Mask-ratio difference excludes zero, and random-view is worse than RAW there ($+$0.0014), so the robustness gain needs meaningful views. \pend{Seeds 2 and 3 pending} (data seed only; ETA after the Western evaluation). Lower is better except Motion cosine.}
 \label{tab:skeleton_bc}
 \end{table}
 
