@@ -22,6 +22,11 @@ MIN_WORDS = 40  # a venue paragraph this long, identical to one in common/, was 
 TYPED = re.compile(r"(?<![\w.\\-])(\d+\.\d+|\d{1,3}(?:,\d{3})+|\d{3,})(?![\w.])")
 TYPED_OK = {"2026", "2027"}
 IDENTIFYING = re.compile(r"kapilw|wanaskar|github\.com/|arxiv\.org/abs|2608\.01049|factorjepa_anon", re.I)
+# labels of the kit's links block (\link{Label}{...}); the PDF-text gate exempts only their "Label <em dash> ..." lines
+LINK_LABELS = re.findall(r"\\link\{([^}]+)\}", "\n".join(re.split(r"(?<!\\)%", ln, maxsplit=1)[0]
+                                                         for ln in (COMMON / "links.tex").read_text().splitlines()))
+if not LINK_LABELS:
+    raise RuntimeError("common/links.tex has no \\link{Label}{...}: the PDF-text gate needs the kit's link labels")
 VENUE_NAMES = {"venueCog": "Cog2Soc", "venueData": "Data2AgentEx", "venueCausal": "Continual Causality",
                "venueAgms": "Human-Centric"}
 
@@ -94,8 +99,11 @@ def gates(d: Path, info: dict) -> list:
     R.append(("pages", ref_page is not None and ref_page <= info["pages"],
               f"main text ends on page {ref_page} of {pages} (limit {info['pages']})"))
     text = pdf_text(pdf)
-    # the AAAI-27 kit's links block prints "Dataset \u2014 <url>" itself; any other em dash is ours and fails
-    prose_em = sum(ln.count("\u2014") for ln in text.splitlines() if not re.match(r"^\w[\w ]* \u2014 https?://", ln))
+    # the AAAI-27 kit's links block prints "Label \u2014 <target>" itself, one line per \link in common/links.tex (the
+    # target is a URL or, since Sun Nov 29 2026, short clickable text); exempt only a line that starts with one of those
+    # labels and carries exactly one em dash; any other em dash is ours and fails
+    kit = re.compile(r"^(?:%s) \u2014 [^\u2014]+$" % "|".join(re.escape(k) for k in LINK_LABELS))
+    prose_em = sum(ln.count("\u2014") for ln in text.splitlines() if not kit.match(ln))
     R.append(("pdf text", "??" not in text and prose_em == 0,
               f"{text.count('??')} '??', {prose_em} em-dash glyphs outside the kit's links block"))
     if info["anon"]:

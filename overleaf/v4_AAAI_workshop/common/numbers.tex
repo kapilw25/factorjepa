@@ -40,3 +40,21 @@
 \newcommand{\nWestCities}{10}
 \newcommand{\nWestMaskVsRawPct}{2.6\%}
 \newcommand{\nWestMaskVsLoraPct}{5.7\%}
+% data-seed rows of Table 2 (1B 10k, video-disjoint set; seed means read on the box with seed_means.py, quoted in the
+% Sun Nov 29 ~9 PM PST brief). FactorJEPA seeds 1-3: mean (SD) Fut 0.5885 (0.0011), Fwd 0.6134 (0.0013),
+% Mask 0.0528 (0.0020), Mot 0.0528 (0.0035); seeds 2 and 3 ran on newer code than seed 1.
+\newcommand{\nOursSeeds}{3}
+% TODO (parent, Sun Nov 29 night): RAW seed 3 is training. Until it lands these are RAW seed 1 alone (Fut 0.5849,
+% Fwd 0.6091, Mask 0.0523, Mot 0.0656). When it lands: set \nRawSeeds to 2, the means to the 2-seed means at the same
+% precision (3, 3, 4, 3 decimals) and each SD macro to its SD at 4 decimals with the leading zero dropped, e.g. {.0011}.
+% Table 2 prints the "RAW, SD" row only when \nRawSeeds is above 1.
+\newcommand{\nRawSeeds}{1}
+\newcommand{\nRawSeedMeanFut}{0.585}
+\newcommand{\nRawSeedMeanFwd}{0.609}
+\newcommand{\nRawSeedMeanMask}{0.0523}
+\newcommand{\nRawSeedMeanMot}{0.066}
+\newcommand{\nRawSeedSDFut}{n/a}   % placeholders, not printed while \nRawSeeds is 1
+\newcommand{\nRawSeedSDFwd}{n/a}
+\newcommand{\nRawSeedSDMask}{n/a}
+\newcommand{\nRawSeedSDMot}{n/a}
+\newcommand{\rawsdrow}{\ifnum\nRawSeeds>1 & RAW, SD & \nRawSeedSDFut & \nRawSeedSDFwd & \nRawSeedSDMask & \nRawSeedSDMot \\\fi}

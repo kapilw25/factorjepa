@@ -1,3 +1,8 @@
+% The kit's links environment prints "\textbf{Label} <em dash> \url{target}". AAAI forbids hyperref, so the short
+% visible text is made clickable with a pdfTeX link annotation: inside the environment \url is swapped for \dslinkurl,
+% which keeps the kit's label and dash and puts the full address only in the link (owner pick Sun Nov 29 ~9 PM PST).
+\newcommand{\dslinkurl}[1]{\pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link/A<</S/URI/URI(https://huggingface.co/datasets/anonymousML123/denseworld-115k)>>}#1\pdfendlink}
 \begin{links}
-    \link{Dataset}{https://huggingface.co/datasets/anonymousML123/denseworld-115k}
+    \let\url\dslinkurl
+    \link{Dataset}{denseworld-115k on Hugging Face}
 \end{links}
