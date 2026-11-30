@@ -21,11 +21,11 @@ far & 16 & 100\% & 31\% [13, 56] \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{denseworld_vs_west_density_bold.pdf}
+\includegraphics[width=\ifvenueCog0.9\fi\columnwidth]{denseworld_vs_west_density_bold.pdf}
 \caption{Mean agents per clip (top) and share of pixels covered by agents (bottom) per scene type, for DENSEWORLD and a Western reference from BDD100K and nuScenes.}
 \label{fig:density}
 \end{figure}
 
 Against a reference set of BDD100K and nuScenes clips grouped by the same scene types, DENSEWORLD has more agents per clip and a larger share of pixels covered by agents on each of the six types compared (Figure~\ref{fig:density}). \ifvenueCog The higher detected road-user counts and occupancy establish a density-related distribution shift relative to the Western reference, providing a setting for evaluating model adaptation.\else A world model calibrated on the Western reference therefore meets a shifted distribution here, the setting in which we evaluate adaptation.\fi
 
-\paragraph{Release and responsible use.} Respecting the creators' copyright, the release ships the source list, the clip manifest with timestamps, and a deterministic script that rebuilds every clip from YouTube, rather than the videos, under a CC BY 4.0 licence for the metadata. The metadata release depends on creator-hosted videos: a video its creator removes can no longer be rebuilt, and rights holders can ask on the dataset page for a source to be removed. The corpus is meant for research on aggregate street behaviour, not on individuals, because the people filmed did not consent individually.
+\paragraph{Release and responsible use.} Respecting the creators' copyright, the release ships the source list, the clip manifest with timestamps, and a deterministic script that rebuilds every clip from YouTube, rather than the videos, under a CC BY 4.0 licence for the metadata. \ifvenueCog The metadata-based release preserves creators' control over source availability: reconstruction requires the creator-hosted video to remain accessible, and rights holders may request source removal through the dataset page. The intended research scope is aggregate street behaviour rather than individual-level analysis, reflecting the absence of individual consent from filmed participants.\else The metadata release depends on creator-hosted videos: a video its creator removes can no longer be rebuilt, and rights holders can ask on the dataset page for a source to be removed. The corpus is meant for research on aggregate street behaviour, not on individuals, because the people filmed did not consent individually.\fi{}
