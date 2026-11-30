@@ -39,9 +39,14 @@ RAW, SD (seeds 1, 3) & 0.0013 & 0.0016 & 0.0037 & 0.0018 \\
 RAW, seed 2 & \na & \na & \na & \na \\
 RAW, mean (3 seeds) & \na & \na & \na & \na \\
 RAW, SD (3 seeds) & \na & \na & \na & \na \\
+\hline
+FJ$-$RAW, seed 1 (June code) & $+$0.0026 & $+$0.0031 & $-$0.0013 & $-$0.0122 \\
+FJ$-$RAW, seed 3 (Nov code) & $+$0.0030 & $+$0.0034 & $-$0.0051 & $-$0.0123 \\
+FJ$-$RAW, seed 2 (Nov code) & \na & \na & \na & \na \\
+FJ$-$RAW, mean of pairs & $+$0.0028 & $+$0.0033 & $-$0.0032 & $-$0.0122 \\
 %LORA%\hline
 \end{tabular}
-\caption{Run variance (data seed only). \pend{Pending:} %RAWCAP%%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it: at 1B the Mask-ratio gap lies within the spread across seeds (the drafts say so). FactorJEPA seeds 2 and 3 and RAW seeds 2 and 3 ran on the same newer code. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). \pend{Pending:} %RAWCAP%%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it. Paired by seed, each pair shares data seed and code (seed 1 on June code, seeds 2 and 3 on November code; every seed trains on the same clip pool), and FactorJEPA's slope is flatter in both pairs so far (2.5\% and 8.9\%), with every diagnostic keeping its sign; two pairs are too few for significance. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 """

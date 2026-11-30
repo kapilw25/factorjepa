@@ -29,6 +29,16 @@
 \newcommand{\nDensLowPct}{1.7\%}
 \newcommand{\nDensHighPct}{4.7\%}
 \newcommand{\nDensWithinVideos}{50}
+% Seed-matched pairs (owner pick Mon Nov 30 ~12:25 AM PST): FactorJEPA minus RAW on the video-disjoint set, each pair
+% sharing data seed and code (seed 1: June code; seeds 2, 3: November code). Per pair: seed 1 Fut +.0026 Fwd +.0031
+% Mask -.0013 (2.5%) Mot -.0122; seed 3 Fut +.0030 Fwd +.0034 Mask -.0051 (8.9%) Mot -.0123. RAW seed 2 lands ~2:45 AM:
+% then add seed 2's pair (FactorJEPA seed 2: 0.5884, 0.6133, 0.0550, 0.0490) and update these means and the list.
+\newcommand{\nPairSeeds}{1 and 3}
+\newcommand{\nPairFut}{$+$.0028}
+\newcommand{\nPairFwd}{$+$.0033}
+\newcommand{\nPairMask}{$-$.0032}
+\newcommand{\nPairMot}{$-$.0122}
+\newcommand{\nPairMaskPcts}{2.5\% and 8.9\%}
 \newcommand{\nDensSceneShare}{60\%}  % scene-type control: per-level step -0.63e-3 vs -1.01e-3 unadjusted (density_scene_1B10k_heldout.json)
 % random-view control on the held-out set (common/results/randview_heldout_1B10k_paired.json, pairs.maskratio):
 % Ours vs random-view, relative_pct of random-view -5.092; random-view vs RAW, relative_pct of RAW +2.717
