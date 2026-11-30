@@ -1,0 +1,1378 @@
+{
+  "run_tag": "vJEPA2.1 (1B), 10k, held-out videos",
+  "root": "/home/fj/factorjepa/outputs/heldout_video",
+  "tags": "/home/fj/factorjepa/data/full_local/tags.json",
+  "taxonomy": "configs/tag_taxonomy.json",
+  "arms": {
+    "pretrain_encoder": "plain",
+    "surgery_raw_encoder": "RAW",
+    "surgical_3stage_DI_diheavy_encoder": "FactorJEPA"
+  },
+  "metric": {
+    "name": "maskratio",
+    "spec": "predictor_temporal/{arm}/per_clip_maskratio.npy:predictor_temporal/{arm}/clip_keys_maskratio.npy:lower",
+    "direction": "lower"
+  },
+  "density_field": "crowd_density",
+  "stratum_field": "scene_type",
+  "n_clips": 1702,
+  "pairs_convention": "pair A:B -> delta = B minus A, per clip, matched by clip key",
+  "eligibility_rule": {
+    "rule": "a stratum is eligible when its lowest and highest density cells each have at least min_clips clips and min_videos source videos; fixed before results",
+    "min_clips": 15,
+    "min_videos": 5
+  },
+  "bootstrap": {
+    "n_resamples": 10000,
+    "ci_level": 0.95,
+    "seed": 42,
+    "method": "percentile, whole source videos resampled jointly over all cells; draws with an empty needed cell replaced and counted (redrawn)",
+    "max_redraw_frac": 0.05,
+    "cluster_id": "utils.action_labels._extract_video_id(clip_key)"
+  },
+  "pooled_estimator": "sum over eligible strata of w_s * (mean_high_s - mean_low_s), w_s proportional to n_low_s + n_high_s from the full sample, held fixed in resamples",
+  "pairs": {
+    "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": {
+      "label": "FactorJEPA minus RAW",
+      "cells": {
+        "market|low": {
+          "n_clips": 7,
+          "n_videos": 5,
+          "passes_rule": false
+        },
+        "market|med": {
+          "n_clips": 66,
+          "n_videos": 33,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.002073,
+            "ci_lo": -0.002571,
+            "ci_hi": -0.001487,
+            "ci_half": 0.000542,
+            "n_videos": 33,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "market|high": {
+          "n_clips": 170,
+          "n_videos": 48,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.003316,
+            "ci_lo": -0.00381,
+            "ci_hi": -0.002718,
+            "ci_half": 0.000546,
+            "n_videos": 48,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "bazaar|med": {
+          "n_clips": 2,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "bazaar|high": {
+          "n_clips": 1,
+          "n_videos": 1,
+          "passes_rule": false
+        },
+        "junction|low": {
+          "n_clips": 25,
+          "n_videos": 20,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001108,
+            "ci_lo": -0.001969,
+            "ci_hi": -0.000233,
+            "ci_half": 0.000868,
+            "n_videos": 20,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "junction|med": {
+          "n_clips": 46,
+          "n_videos": 25,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001814,
+            "ci_lo": -0.00238,
+            "ci_hi": -0.001086,
+            "ci_half": 0.000647,
+            "n_videos": 25,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "junction|high": {
+          "n_clips": 16,
+          "n_videos": 14,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.002482,
+            "ci_lo": -0.003566,
+            "ci_hi": -0.001605,
+            "ci_half": 0.00098,
+            "n_videos": 14,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "residential_lane|low": {
+          "n_clips": 290,
+          "n_videos": 77,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001273,
+            "ci_lo": -0.001609,
+            "ci_hi": -0.000935,
+            "ci_half": 0.000337,
+            "n_videos": 77,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "residential_lane|med": {
+          "n_clips": 19,
+          "n_videos": 15,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.002225,
+            "ci_lo": -0.003013,
+            "ci_hi": -0.001443,
+            "ci_half": 0.000785,
+            "n_videos": 15,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "residential_lane|high": {
+          "n_clips": 3,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "promenade|low": {
+          "n_clips": 137,
+          "n_videos": 44,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000458,
+            "ci_lo": -0.000993,
+            "ci_hi": 2e-06,
+            "ci_half": 0.000497,
+            "n_videos": 44,
+            "redrawn": 0,
+            "excludes_zero": false
+          }
+        },
+        "promenade|med": {
+          "n_clips": 19,
+          "n_videos": 13,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001522,
+            "ci_lo": -0.003389,
+            "ci_hi": -0.00032,
+            "ci_half": 0.001535,
+            "n_videos": 13,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "promenade|high": {
+          "n_clips": 4,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "transit|low": {
+          "n_clips": 110,
+          "n_videos": 56,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000871,
+            "ci_lo": -0.001442,
+            "ci_hi": -0.000327,
+            "ci_half": 0.000558,
+            "n_videos": 56,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "transit|med": {
+          "n_clips": 55,
+          "n_videos": 30,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001584,
+            "ci_lo": -0.002364,
+            "ci_hi": -0.000799,
+            "ci_half": 0.000783,
+            "n_videos": 30,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "transit|high": {
+          "n_clips": 9,
+          "n_videos": 9,
+          "passes_rule": false
+        },
+        "heritage_tourist|low": {
+          "n_clips": 72,
+          "n_videos": 24,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001274,
+            "ci_lo": -0.002112,
+            "ci_hi": -0.0005,
+            "ci_half": 0.000806,
+            "n_videos": 24,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "heritage_tourist|med": {
+          "n_clips": 13,
+          "n_videos": 6,
+          "passes_rule": false
+        },
+        "heritage_tourist|high": {
+          "n_clips": 9,
+          "n_videos": 5,
+          "passes_rule": false
+        },
+        "highway|low": {
+          "n_clips": 162,
+          "n_videos": 44,
+          "passes_rule": true,
+          "delta": {
+            "mean": 9.3e-05,
+            "ci_lo": -0.000518,
+            "ci_hi": 0.000636,
+            "ci_half": 0.000577,
+            "n_videos": 44,
+            "redrawn": 0,
+            "excludes_zero": false
+          }
+        },
+        "highway|med": {
+          "n_clips": 2,
+          "n_videos": 1,
+          "passes_rule": false
+        },
+        "commercial|low": {
+          "n_clips": 86,
+          "n_videos": 46,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001336,
+            "ci_lo": -0.001915,
+            "ci_hi": -0.00081,
+            "ci_half": 0.000552,
+            "n_videos": 46,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "commercial|med": {
+          "n_clips": 101,
+          "n_videos": 43,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001392,
+            "ci_lo": -0.001812,
+            "ci_hi": -0.000943,
+            "ci_half": 0.000434,
+            "n_videos": 43,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "commercial|high": {
+          "n_clips": 19,
+          "n_videos": 10,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.001686,
+            "ci_lo": -0.003918,
+            "ci_hi": -0.000297,
+            "ci_half": 0.001811,
+            "n_videos": 10,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "ghat|low": {
+          "n_clips": 33,
+          "n_videos": 14,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000872,
+            "ci_lo": -0.002081,
+            "ci_hi": 0.000332,
+            "ci_half": 0.001207,
+            "n_videos": 14,
+            "redrawn": 0,
+            "excludes_zero": false
+          }
+        },
+        "ghat|med": {
+          "n_clips": 4,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "ghat|high": {
+          "n_clips": 5,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "flyover_underpass|low": {
+          "n_clips": 44,
+          "n_videos": 22,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000814,
+            "ci_lo": -0.001664,
+            "ci_hi": -5.4e-05,
+            "ci_half": 0.000805,
+            "n_videos": 22,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "flyover_underpass|med": {
+          "n_clips": 36,
+          "n_videos": 15,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000843,
+            "ci_lo": -0.001762,
+            "ci_hi": -4.9e-05,
+            "ci_half": 0.000857,
+            "n_videos": 15,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "flyover_underpass|high": {
+          "n_clips": 5,
+          "n_videos": 3,
+          "passes_rule": false
+        },
+        "beach_coastal|low": {
+          "n_clips": 26,
+          "n_videos": 8,
+          "passes_rule": true,
+          "delta": {
+            "mean": 1.7e-05,
+            "ci_lo": -0.000877,
+            "ci_hi": 0.001189,
+            "ci_half": 0.001033,
+            "n_videos": 8,
+            "redrawn": 0,
+            "excludes_zero": false
+          }
+        },
+        "skyline_aerial|low": {
+          "n_clips": 84,
+          "n_videos": 19,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000925,
+            "ci_lo": -0.001762,
+            "ci_hi": -1.1e-05,
+            "ci_half": 0.000876,
+            "n_videos": 19,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "unsure|low": {
+          "n_clips": 22,
+          "n_videos": 10,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.000914,
+            "ci_lo": -0.001636,
+            "ci_hi": 0.000516,
+            "ci_half": 0.001076,
+            "n_videos": 10,
+            "redrawn": 0,
+            "excludes_zero": false
+          }
+        }
+      },
+      "contrasts": {
+        "low:high": {
+          "contrast": "high minus low",
+          "level_gap": 2,
+          "eligible_strata": [
+            "junction",
+            "commercial"
+          ],
+          "pooled_weights": {
+            "junction": 0.2808,
+            "commercial": 0.7192
+          },
+          "per_stratum_did_high_minus_low": {
+            "junction": {
+              "mean": -0.001374,
+              "ci_lo": -0.002801,
+              "ci_hi": -0.000175,
+              "ci_half": 0.001313,
+              "n_videos": 32,
+              "redrawn": 0,
+              "excludes_zero": true
+            },
+            "commercial": {
+              "mean": -0.000351,
+              "ci_lo": -0.002717,
+              "ci_hi": 0.001126,
+              "ci_half": 0.001922,
+              "n_videos": 54,
+              "redrawn": 0,
+              "excludes_zero": false
+            }
+          },
+          "pooled_scene_adjusted_did": {
+            "mean": -0.000638,
+            "ci_lo": -0.002463,
+            "ci_hi": 0.000551,
+            "ci_half": 0.001507,
+            "n_videos": 136,
+            "redrawn": 1,
+            "excludes_zero": false
+          },
+          "unadjusted_did_eligible_strata": {
+            "mean": -0.000765,
+            "ci_lo": -0.002109,
+            "ci_hi": 0.000339,
+            "ci_half": 0.001224,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "unadjusted_did_all_clips": {
+            "mean": -0.002146,
+            "ci_lo": -0.002715,
+            "ci_hi": -0.001527,
+            "ci_half": 0.000594,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": true
+          },
+          "within_video_within_stratum_did": {
+            "mean": -0.001961,
+            "ci_lo": -0.004876,
+            "ci_hi": 0.000955,
+            "ci_half": 0.002915,
+            "n_videos": 4,
+            "excludes_zero": false,
+            "method": "BCa over videos (utils.bootstrap.paired_bca)"
+          }
+        },
+        "low:med": {
+          "contrast": "med minus low",
+          "level_gap": 1,
+          "eligible_strata": [
+            "junction",
+            "residential_lane",
+            "promenade",
+            "transit",
+            "commercial",
+            "flyover_underpass"
+          ],
+          "pooled_weights": {
+            "junction": 0.0733,
+            "residential_lane": 0.3192,
+            "promenade": 0.1612,
+            "transit": 0.1705,
+            "commercial": 0.1932,
+            "flyover_underpass": 0.0826
+          },
+          "per_stratum_did_high_minus_low": {
+            "junction": {
+              "mean": -0.000706,
+              "ci_lo": -0.001733,
+              "ci_hi": 0.000355,
+              "ci_half": 0.001044,
+              "n_videos": 39,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "residential_lane": {
+              "mean": -0.000952,
+              "ci_lo": -0.00178,
+              "ci_hi": -0.000128,
+              "ci_half": 0.000826,
+              "n_videos": 81,
+              "redrawn": 0,
+              "excludes_zero": true
+            },
+            "promenade": {
+              "mean": -0.001065,
+              "ci_lo": -0.002928,
+              "ci_hi": 0.000184,
+              "ci_half": 0.001556,
+              "n_videos": 49,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "transit": {
+              "mean": -0.000713,
+              "ci_lo": -0.001544,
+              "ci_hi": 0.000157,
+              "ci_half": 0.000851,
+              "n_videos": 68,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "commercial": {
+              "mean": -5.6e-05,
+              "ci_lo": -0.000661,
+              "ci_hi": 0.000653,
+              "ci_half": 0.000657,
+              "n_videos": 72,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "flyover_underpass": {
+              "mean": -2.9e-05,
+              "ci_lo": -0.00112,
+              "ci_hi": 0.001028,
+              "ci_half": 0.001074,
+              "n_videos": 31,
+              "redrawn": 0,
+              "excludes_zero": false
+            }
+          },
+          "pooled_scene_adjusted_did": {
+            "mean": -0.000662,
+            "ci_lo": -0.001197,
+            "ci_hi": -0.000163,
+            "ci_half": 0.000517,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": true
+          },
+          "unadjusted_did_eligible_strata": {
+            "mean": -0.000475,
+            "ci_lo": -0.000896,
+            "ci_hi": -4e-05,
+            "ci_half": 0.000428,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": true
+          },
+          "unadjusted_did_all_clips": {
+            "mean": -0.000774,
+            "ci_lo": -0.001129,
+            "ci_hi": -0.00042,
+            "ci_half": 0.000355,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": true
+          },
+          "within_video_within_stratum_did": {
+            "mean": -0.00044,
+            "ci_lo": -0.000853,
+            "ci_hi": -4.2e-05,
+            "ci_half": 0.000406,
+            "n_videos": 50,
+            "excludes_zero": true,
+            "method": "BCa over videos (utils.bootstrap.paired_bca)"
+          }
+        },
+        "med:high": {
+          "contrast": "high minus med",
+          "level_gap": 1,
+          "eligible_strata": [
+            "market",
+            "junction",
+            "commercial"
+          ],
+          "pooled_weights": {
+            "market": 0.5646,
+            "junction": 0.1483,
+            "commercial": 0.2871
+          },
+          "per_stratum_did_high_minus_low": {
+            "market": {
+              "mean": -0.001243,
+              "ci_lo": -0.002045,
+              "ci_hi": -0.000411,
+              "ci_half": 0.000817,
+              "n_videos": 57,
+              "redrawn": 0,
+              "excludes_zero": true
+            },
+            "junction": {
+              "mean": -0.000668,
+              "ci_lo": -0.002032,
+              "ci_hi": 0.000436,
+              "ci_half": 0.001234,
+              "n_videos": 34,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "commercial": {
+              "mean": -0.000295,
+              "ci_lo": -0.002776,
+              "ci_hi": 0.001114,
+              "ci_half": 0.001945,
+              "n_videos": 46,
+              "redrawn": 0,
+              "excludes_zero": false
+            }
+          },
+          "pooled_scene_adjusted_did": {
+            "mean": -0.000885,
+            "ci_lo": -0.001819,
+            "ci_hi": -0.000148,
+            "ci_half": 0.000835,
+            "n_videos": 136,
+            "redrawn": 1,
+            "excludes_zero": true
+          },
+          "unadjusted_did_eligible_strata": {
+            "mean": -0.001406,
+            "ci_lo": -0.002035,
+            "ci_hi": -0.00072,
+            "ci_half": 0.000658,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": true
+          },
+          "unadjusted_did_all_clips": {
+            "mean": -0.001371,
+            "ci_lo": -0.001908,
+            "ci_hi": -0.000793,
+            "ci_half": 0.000557,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": true
+          },
+          "within_video_within_stratum_did": {
+            "mean": -0.000735,
+            "ci_lo": -0.001539,
+            "ci_hi": 0.000112,
+            "ci_half": 0.000826,
+            "n_videos": 31,
+            "excludes_zero": false,
+            "method": "BCa over videos (utils.bootstrap.paired_bca)"
+          }
+        }
+      },
+      "pooled_scene_adjusted_per_level_step": {
+        "units": [
+          "junction|med minus low",
+          "residential_lane|med minus low",
+          "promenade|med minus low",
+          "transit|med minus low",
+          "commercial|med minus low",
+          "flyover_underpass|med minus low",
+          "market|high minus med",
+          "junction|high minus med",
+          "commercial|high minus med"
+        ],
+        "weights": [
+          0.0512,
+          0.2229,
+          0.1126,
+          0.119,
+          0.1349,
+          0.0577,
+          0.1703,
+          0.0447,
+          0.0866
+        ],
+        "estimate": {
+          "mean": -0.000729,
+          "ci_lo": -0.001221,
+          "ci_hi": -0.000279,
+          "ci_half": 0.000471,
+          "n_videos": 136,
+          "redrawn": 1,
+          "excludes_zero": true
+        }
+      }
+    },
+    "pretrain_encoder:surgery_raw_encoder": {
+      "label": "RAW minus plain",
+      "cells": {
+        "market|low": {
+          "n_clips": 7,
+          "n_videos": 5,
+          "passes_rule": false
+        },
+        "market|med": {
+          "n_clips": 66,
+          "n_videos": 33,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.006513,
+            "ci_lo": -0.007192,
+            "ci_hi": -0.005822,
+            "ci_half": 0.000685,
+            "n_videos": 33,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "market|high": {
+          "n_clips": 170,
+          "n_videos": 48,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005829,
+            "ci_lo": -0.006385,
+            "ci_hi": -0.00519,
+            "ci_half": 0.000598,
+            "n_videos": 48,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "bazaar|med": {
+          "n_clips": 2,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "bazaar|high": {
+          "n_clips": 1,
+          "n_videos": 1,
+          "passes_rule": false
+        },
+        "junction|low": {
+          "n_clips": 25,
+          "n_videos": 20,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005116,
+            "ci_lo": -0.006281,
+            "ci_hi": -0.004146,
+            "ci_half": 0.001067,
+            "n_videos": 20,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "junction|med": {
+          "n_clips": 46,
+          "n_videos": 25,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005532,
+            "ci_lo": -0.006533,
+            "ci_hi": -0.004569,
+            "ci_half": 0.000982,
+            "n_videos": 25,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "junction|high": {
+          "n_clips": 16,
+          "n_videos": 14,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005236,
+            "ci_lo": -0.006049,
+            "ci_hi": -0.004432,
+            "ci_half": 0.000808,
+            "n_videos": 14,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "residential_lane|low": {
+          "n_clips": 290,
+          "n_videos": 77,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005512,
+            "ci_lo": -0.005994,
+            "ci_hi": -0.004997,
+            "ci_half": 0.000499,
+            "n_videos": 77,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "residential_lane|med": {
+          "n_clips": 19,
+          "n_videos": 15,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.004961,
+            "ci_lo": -0.006122,
+            "ci_hi": -0.003942,
+            "ci_half": 0.00109,
+            "n_videos": 15,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "residential_lane|high": {
+          "n_clips": 3,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "promenade|low": {
+          "n_clips": 137,
+          "n_videos": 44,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005664,
+            "ci_lo": -0.006116,
+            "ci_hi": -0.005163,
+            "ci_half": 0.000476,
+            "n_videos": 44,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "promenade|med": {
+          "n_clips": 19,
+          "n_videos": 13,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005406,
+            "ci_lo": -0.00664,
+            "ci_hi": -0.003844,
+            "ci_half": 0.001398,
+            "n_videos": 13,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "promenade|high": {
+          "n_clips": 4,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "transit|low": {
+          "n_clips": 110,
+          "n_videos": 56,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005578,
+            "ci_lo": -0.006077,
+            "ci_hi": -0.005083,
+            "ci_half": 0.000497,
+            "n_videos": 56,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "transit|med": {
+          "n_clips": 55,
+          "n_videos": 30,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005649,
+            "ci_lo": -0.006217,
+            "ci_hi": -0.005051,
+            "ci_half": 0.000583,
+            "n_videos": 30,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "transit|high": {
+          "n_clips": 9,
+          "n_videos": 9,
+          "passes_rule": false
+        },
+        "heritage_tourist|low": {
+          "n_clips": 72,
+          "n_videos": 24,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005038,
+            "ci_lo": -0.005995,
+            "ci_hi": -0.004073,
+            "ci_half": 0.000961,
+            "n_videos": 24,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "heritage_tourist|med": {
+          "n_clips": 13,
+          "n_videos": 6,
+          "passes_rule": false
+        },
+        "heritage_tourist|high": {
+          "n_clips": 9,
+          "n_videos": 5,
+          "passes_rule": false
+        },
+        "highway|low": {
+          "n_clips": 162,
+          "n_videos": 44,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005716,
+            "ci_lo": -0.006267,
+            "ci_hi": -0.005153,
+            "ci_half": 0.000557,
+            "n_videos": 44,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "highway|med": {
+          "n_clips": 2,
+          "n_videos": 1,
+          "passes_rule": false
+        },
+        "commercial|low": {
+          "n_clips": 86,
+          "n_videos": 46,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005238,
+            "ci_lo": -0.005736,
+            "ci_hi": -0.004718,
+            "ci_half": 0.000509,
+            "n_videos": 46,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "commercial|med": {
+          "n_clips": 101,
+          "n_videos": 43,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005552,
+            "ci_lo": -0.006114,
+            "ci_hi": -0.004966,
+            "ci_half": 0.000574,
+            "n_videos": 43,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "commercial|high": {
+          "n_clips": 19,
+          "n_videos": 10,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005482,
+            "ci_lo": -0.006949,
+            "ci_hi": -0.004257,
+            "ci_half": 0.001346,
+            "n_videos": 10,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "ghat|low": {
+          "n_clips": 33,
+          "n_videos": 14,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.004952,
+            "ci_lo": -0.006106,
+            "ci_hi": -0.003677,
+            "ci_half": 0.001214,
+            "n_videos": 14,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "ghat|med": {
+          "n_clips": 4,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "ghat|high": {
+          "n_clips": 5,
+          "n_videos": 2,
+          "passes_rule": false
+        },
+        "flyover_underpass|low": {
+          "n_clips": 44,
+          "n_videos": 22,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005594,
+            "ci_lo": -0.006239,
+            "ci_hi": -0.004781,
+            "ci_half": 0.000729,
+            "n_videos": 22,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "flyover_underpass|med": {
+          "n_clips": 36,
+          "n_videos": 15,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.006619,
+            "ci_lo": -0.007293,
+            "ci_hi": -0.005767,
+            "ci_half": 0.000763,
+            "n_videos": 15,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "flyover_underpass|high": {
+          "n_clips": 5,
+          "n_videos": 3,
+          "passes_rule": false
+        },
+        "beach_coastal|low": {
+          "n_clips": 26,
+          "n_videos": 8,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005331,
+            "ci_lo": -0.006894,
+            "ci_hi": -0.003751,
+            "ci_half": 0.001571,
+            "n_videos": 8,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "skyline_aerial|low": {
+          "n_clips": 84,
+          "n_videos": 19,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005852,
+            "ci_lo": -0.0068,
+            "ci_hi": -0.00499,
+            "ci_half": 0.000905,
+            "n_videos": 19,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        },
+        "unsure|low": {
+          "n_clips": 22,
+          "n_videos": 10,
+          "passes_rule": true,
+          "delta": {
+            "mean": -0.005213,
+            "ci_lo": -0.00703,
+            "ci_hi": -0.004307,
+            "ci_half": 0.001362,
+            "n_videos": 10,
+            "redrawn": 0,
+            "excludes_zero": true
+          }
+        }
+      },
+      "contrasts": {
+        "low:high": {
+          "contrast": "high minus low",
+          "level_gap": 2,
+          "eligible_strata": [
+            "junction",
+            "commercial"
+          ],
+          "pooled_weights": {
+            "junction": 0.2808,
+            "commercial": 0.7192
+          },
+          "per_stratum_did_high_minus_low": {
+            "junction": {
+              "mean": -0.00012,
+              "ci_lo": -0.001474,
+              "ci_hi": 0.001352,
+              "ci_half": 0.001413,
+              "n_videos": 32,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "commercial": {
+              "mean": -0.000244,
+              "ci_lo": -0.001912,
+              "ci_hi": 0.001096,
+              "ci_half": 0.001504,
+              "n_videos": 54,
+              "redrawn": 0,
+              "excludes_zero": false
+            }
+          },
+          "pooled_scene_adjusted_did": {
+            "mean": -0.000209,
+            "ci_lo": -0.00152,
+            "ci_hi": 0.000892,
+            "ci_half": 0.001206,
+            "n_videos": 136,
+            "redrawn": 1,
+            "excludes_zero": false
+          },
+          "unadjusted_did_eligible_strata": {
+            "mean": -0.000159,
+            "ci_lo": -0.001211,
+            "ci_hi": 0.000795,
+            "ci_half": 0.001003,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "unadjusted_did_all_clips": {
+            "mean": -0.000235,
+            "ci_lo": -0.000789,
+            "ci_hi": 0.000353,
+            "ci_half": 0.000571,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "within_video_within_stratum_did": {
+            "mean": -0.000148,
+            "ci_lo": -0.003236,
+            "ci_hi": 0.001766,
+            "ci_half": 0.002501,
+            "n_videos": 4,
+            "excludes_zero": false,
+            "method": "BCa over videos (utils.bootstrap.paired_bca)"
+          }
+        },
+        "low:med": {
+          "contrast": "med minus low",
+          "level_gap": 1,
+          "eligible_strata": [
+            "junction",
+            "residential_lane",
+            "promenade",
+            "transit",
+            "commercial",
+            "flyover_underpass"
+          ],
+          "pooled_weights": {
+            "junction": 0.0733,
+            "residential_lane": 0.3192,
+            "promenade": 0.1612,
+            "transit": 0.1705,
+            "commercial": 0.1932,
+            "flyover_underpass": 0.0826
+          },
+          "per_stratum_did_high_minus_low": {
+            "junction": {
+              "mean": -0.000416,
+              "ci_lo": -0.001783,
+              "ci_hi": 0.001024,
+              "ci_half": 0.001403,
+              "n_videos": 39,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "residential_lane": {
+              "mean": 0.000551,
+              "ci_lo": -0.000768,
+              "ci_hi": 0.001677,
+              "ci_half": 0.001223,
+              "n_videos": 81,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "promenade": {
+              "mean": 0.000258,
+              "ci_lo": -0.001137,
+              "ci_hi": 0.00195,
+              "ci_half": 0.001544,
+              "n_videos": 49,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "transit": {
+              "mean": -7.1e-05,
+              "ci_lo": -0.000794,
+              "ci_hi": 0.000671,
+              "ci_half": 0.000733,
+              "n_videos": 68,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "commercial": {
+              "mean": -0.000314,
+              "ci_lo": -0.001084,
+              "ci_hi": 0.000449,
+              "ci_half": 0.000766,
+              "n_videos": 72,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "flyover_underpass": {
+              "mean": -0.001025,
+              "ci_lo": -0.002159,
+              "ci_hi": 8.7e-05,
+              "ci_half": 0.001123,
+              "n_videos": 31,
+              "redrawn": 0,
+              "excludes_zero": false
+            }
+          },
+          "pooled_scene_adjusted_did": {
+            "mean": 2.9e-05,
+            "ci_lo": -0.000561,
+            "ci_hi": 0.000609,
+            "ci_half": 0.000585,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "unadjusted_did_eligible_strata": {
+            "mean": -0.000147,
+            "ci_lo": -0.000616,
+            "ci_hi": 0.00033,
+            "ci_half": 0.000473,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "unadjusted_did_all_clips": {
+            "mean": -0.000358,
+            "ci_lo": -0.000758,
+            "ci_hi": 4.5e-05,
+            "ci_half": 0.000402,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "within_video_within_stratum_did": {
+            "mean": 0.000396,
+            "ci_lo": -0.000185,
+            "ci_hi": 0.000917,
+            "ci_half": 0.000551,
+            "n_videos": 50,
+            "excludes_zero": false,
+            "method": "BCa over videos (utils.bootstrap.paired_bca)"
+          }
+        },
+        "med:high": {
+          "contrast": "high minus med",
+          "level_gap": 1,
+          "eligible_strata": [
+            "market",
+            "junction",
+            "commercial"
+          ],
+          "pooled_weights": {
+            "market": 0.5646,
+            "junction": 0.1483,
+            "commercial": 0.2871
+          },
+          "per_stratum_did_high_minus_low": {
+            "market": {
+              "mean": 0.000684,
+              "ci_lo": -0.000172,
+              "ci_hi": 0.001623,
+              "ci_half": 0.000897,
+              "n_videos": 57,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "junction": {
+              "mean": 0.000296,
+              "ci_lo": -0.000861,
+              "ci_hi": 0.001575,
+              "ci_half": 0.001218,
+              "n_videos": 34,
+              "redrawn": 0,
+              "excludes_zero": false
+            },
+            "commercial": {
+              "mean": 7e-05,
+              "ci_lo": -0.001687,
+              "ci_hi": 0.001608,
+              "ci_half": 0.001647,
+              "n_videos": 46,
+              "redrawn": 0,
+              "excludes_zero": false
+            }
+          },
+          "pooled_scene_adjusted_did": {
+            "mean": 0.00045,
+            "ci_lo": -0.000334,
+            "ci_hi": 0.001201,
+            "ci_half": 0.000768,
+            "n_videos": 136,
+            "redrawn": 1,
+            "excludes_zero": false
+          },
+          "unadjusted_did_eligible_strata": {
+            "mean": 9.5e-05,
+            "ci_lo": -0.000552,
+            "ci_hi": 0.000758,
+            "ci_half": 0.000655,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "unadjusted_did_all_clips": {
+            "mean": 0.000123,
+            "ci_lo": -0.00045,
+            "ci_hi": 0.000725,
+            "ci_half": 0.000588,
+            "n_videos": 136,
+            "redrawn": 0,
+            "excludes_zero": false
+          },
+          "within_video_within_stratum_did": {
+            "mean": 1.6e-05,
+            "ci_lo": -0.000954,
+            "ci_hi": 0.000981,
+            "ci_half": 0.000967,
+            "n_videos": 31,
+            "excludes_zero": false,
+            "method": "BCa over videos (utils.bootstrap.paired_bca)"
+          }
+        }
+      },
+      "pooled_scene_adjusted_per_level_step": {
+        "units": [
+          "junction|med minus low",
+          "residential_lane|med minus low",
+          "promenade|med minus low",
+          "transit|med minus low",
+          "commercial|med minus low",
+          "flyover_underpass|med minus low",
+          "market|high minus med",
+          "junction|high minus med",
+          "commercial|high minus med"
+        ],
+        "weights": [
+          0.0512,
+          0.2229,
+          0.1126,
+          0.119,
+          0.1349,
+          0.0577,
+          0.1703,
+          0.0447,
+          0.0866
+        ],
+        "estimate": {
+          "mean": 0.000156,
+          "ci_lo": -0.000307,
+          "ci_hi": 0.000602,
+          "ci_half": 0.000455,
+          "n_videos": 136,
+          "redrawn": 1,
+          "excludes_zero": false
+        }
+      }
+    }
+  },
+  "contrasts": [
+    "low:high",
+    "low:med",
+    "med:high"
+  ],
+  "n_clips_extra_stratum": {
+    "unsure": 22
+  }
+}

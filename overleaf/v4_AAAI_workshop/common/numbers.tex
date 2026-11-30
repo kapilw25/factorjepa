@@ -29,6 +29,7 @@
 \newcommand{\nDensLowPct}{1.7\%}
 \newcommand{\nDensHighPct}{4.7\%}
 \newcommand{\nDensWithinVideos}{50}
+\newcommand{\nDensSceneShare}{60\%}  % scene-type control: per-level step -0.63e-3 vs -1.01e-3 unadjusted (density_scene_1B10k_heldout.json)
 % random-view control on the held-out set (common/results/randview_heldout_1B10k_paired.json, pairs.maskratio):
 % Ours vs random-view, relative_pct of random-view -5.092; random-view vs RAW, relative_pct of RAW +2.717
 \newcommand{\nRandMaskVsOursPct}{5.1\%}
@@ -44,17 +45,16 @@
 % Sun Nov 29 ~9 PM PST brief). FactorJEPA seeds 1-3: mean (SD) Fut 0.5885 (0.0011), Fwd 0.6134 (0.0013),
 % Mask 0.0528 (0.0020), Mot 0.0528 (0.0035); seeds 2 and 3 ran on newer code than seed 1.
 \newcommand{\nOursSeeds}{3}
-% TODO (parent, Sun Nov 29 night): RAW seed 3 is training. Until it lands these are RAW seed 1 alone (Fut 0.5849,
-% Fwd 0.6091, Mask 0.0523, Mot 0.0656). When it lands: set \nRawSeeds to 2, the means to the 2-seed means at the same
-% precision (3, 3, 4, 3 decimals) and each SD macro to its SD at 4 decimals with the leading zero dropped, e.g. {.0011}.
-% Table 2 prints the "RAW, SD" row only when \nRawSeeds is above 1.
-\newcommand{\nRawSeeds}{1}
-\newcommand{\nRawSeedMeanFut}{0.585}
-\newcommand{\nRawSeedMeanFwd}{0.609}
-\newcommand{\nRawSeedMeanMask}{0.0523}
-\newcommand{\nRawSeedMeanMot}{0.066}
-\newcommand{\nRawSeedSDFut}{n/a}   % placeholders, not printed while \nRawSeeds is 1
-\newcommand{\nRawSeedSDFwd}{n/a}
-\newcommand{\nRawSeedSDMask}{n/a}
-\newcommand{\nRawSeedSDMot}{n/a}
+% RAW seeds 1 and 3 (seed_means.py on the box, Mon Nov 30 05:55 UTC): seed 1 Fut 0.5849, Fwd 0.6091, Mask 0.0523,
+% Mot 0.0656; seed 3 Fut 0.5867, Fwd 0.6114, Mask 0.0575, Mot 0.0682. Mean of 2, sample SD. RAW seed 2 is training;
+% when it lands: \nRawSeeds 3 and the 3-seed means and SDs. Table 2 prints the "RAW, SD" row only when \nRawSeeds > 1.
+\newcommand{\nRawSeeds}{2}
+\newcommand{\nRawSeedMeanFut}{0.586}
+\newcommand{\nRawSeedMeanFwd}{0.610}
+\newcommand{\nRawSeedMeanMask}{0.0549}
+\newcommand{\nRawSeedMeanMot}{0.067}
+\newcommand{\nRawSeedSDFut}{.0013}   % placeholders, not printed while \nRawSeeds is 1
+\newcommand{\nRawSeedSDFwd}{.0016}
+\newcommand{\nRawSeedSDMask}{.0037}
+\newcommand{\nRawSeedSDMot}{.0018}
 \newcommand{\rawsdrow}{\ifnum\nRawSeeds>1 & RAW, SD & \nRawSeedSDFut & \nRawSeedSDFwd & \nRawSeedSDMask & \nRawSeedSDMot \\\fi}
