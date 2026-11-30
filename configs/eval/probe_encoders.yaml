@@ -304,6 +304,10 @@ encoders:
   vjepa_2_1_vitg_peft_lora_seed3_encoder:   {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-11-28 seed 3
   vjepa_2_1_vitg_surgery_raw_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-11-29 RAW seed 2
   vjepa_2_1_vitg_surgery_raw_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-11-29 RAW seed 3
+  # 2026-11-29 v5 stage table: one run, its after-stage-N eval snapshots evaluated as separate variants
+  vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stages_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
+  vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stage1only_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
+  vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stage2only_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
   vjepa_2_1_vitg_surgical_3stage_DI_intervene_encoder:  {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
   vjepa_2_1_vitg_surgical_intervene_wiseft_f30_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
   vjepa_2_1_vitg_surgical_intervene_wiseft_f50_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}

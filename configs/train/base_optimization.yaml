@@ -351,6 +351,11 @@ checkpoint:
     sanity: false                 # smoke: no resume → ~7 GB student-only stage/latest ckpts
     poc:    true                  # long runs keep full resume anchors
     full:   true
+  # 2026-11-29 (owner pick, v5 Continual Causality stage table): when true, m09c1 also writes an eval-ready
+  # snapshot (student + predictor, same schema as {prefix}_ckpt_best.pt) at the end of every stage as
+  # {prefix}_after_stage{N}_eval.pt. The name is outside the resume-anchor patterns (ckpt_latest / ckpt_stage /
+  # ckpt_step), so stage rotation, clear_anchors_on_completion and the box janitor keep it. ~4.3 GB each on 1B.
+  keep_stage_exports: false
 
 # -- Mixed precision --
 mixed_precision:

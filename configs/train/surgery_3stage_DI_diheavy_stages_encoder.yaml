@@ -1,0 +1,12 @@
+# 2026-11-29 (owner pick Sun Nov 29 ~6:40 PM PST): v5 Continual Causality stage table. The FactorJEPA recipe
+# (surgery_3stage_DI_diheavy_encoder, seed 1 = data.seed 42) rerun with an eval-ready snapshot kept at the end of every
+# stage ({prefix}_after_stage{N}_eval.pt, see checkpoint.keep_stage_exports in base_optimization.yaml), so the held-out
+# diagnostics can be read after stage 1 (layout), stage 2 (agents) and stage 3 (interactions) of ONE run. No earlier
+# run kept its stage snapshots (rotation keeps only the newest resume anchor). Training math identical to seed 1.
+extends: surgery_3stage_DI_diheavy_encoder.yaml
+data:
+  seed: 42
+  adapted_encoder: vjepa_2_1_surgical_3stage_DI_diheavy_stages_encoder
+  output_dir: outputs/full/m09c_surgery_3stage_DI_diheavy_stages_encoder    # auto-overridden by run_train.sh
+checkpoint:
+  keep_stage_exports: true

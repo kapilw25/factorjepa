@@ -1808,6 +1808,14 @@ def train(cfg: dict, args):
                                      student, teacher, predictor, optimizer, scheduler,
                                      scaler, global_step, 0.0, full=cfg["checkpoint"]["full_resume_anchor"],
                                      uw=uw_module)
+            # 2026-11-29: optional per-stage eval snapshot (v5 stage table). Same schema as the final
+            # {prefix}_ckpt_best.pt (student + predictor, no teacher/optimizer); its name is outside the
+            # resume-anchor patterns, so the rotation below and clear_anchors_on_completion keep it.
+            if cfg["checkpoint"]["keep_stage_exports"]:
+                save_training_checkpoint(output_dir / f"{CHECKPOINT_PREFIX}_after_stage{stage_idx}_eval.pt",
+                                         student, teacher, predictor, optimizer, scheduler, scaler,
+                                         global_step, 0.0, full=True, uw=uw_module,
+                                         include_optimizer=False, include_teacher=False)
             # Per-stage rotation: keep only the newest stage checkpoint on disk. Without
             # this, the run accumulates 3 × ~15 GB = ~45 GB of redundant rollback points
             # (cause of the 2026-04-19 disk-full halt on 199 GB /workspace). `keep_n=1`

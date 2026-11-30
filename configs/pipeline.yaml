@@ -911,6 +911,7 @@ arm_train_configs:
   peft_lora_seed3_encoder: "configs/train/peft_lora_seed3_encoder.yaml"   # 2026-11-28 seed 3
   surgery_raw_seed2_encoder: "configs/train/surgery_raw_seed2_encoder.yaml"   # 2026-11-29 RAW seed 2
   surgery_raw_seed3_encoder: "configs/train/surgery_raw_seed3_encoder.yaml"   # 2026-11-29 RAW seed 3
+  surgery_3stage_DI_diheavy_stages_encoder: "configs/train/surgery_3stage_DI_diheavy_stages_encoder.yaml"   # 2026-11-29 per-stage snapshots
   surgery_3stage_DI_tccaux_encoder: "configs/train/surgery_3stage_DI_tccaux_encoder.yaml"       # lever #4 (FAIL-LOUD stub)
   surgery_3stage_DI_intervene_encoder: "configs/train/surgery_3stage_DI_intervene_encoder.yaml" # lever #5 (FAIL-LOUD stub)
 
