@@ -36,17 +36,17 @@ RAW, seed 1 & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
 RAW, seed 3 & 0.5867 & 0.6114 & 0.0575 & 0.0682 \\
 RAW, mean (seeds 1, 3) & 0.5858 & 0.6103 & 0.0549 & 0.0669 \\
 RAW, SD (seeds 1, 3) & 0.0013 & 0.0016 & 0.0037 & 0.0018 \\
-RAW, seed 2 & \na & \na & \na & \na \\
-RAW, mean (3 seeds) & \na & \na & \na & \na \\
-RAW, SD (3 seeds) & \na & \na & \na & \na \\
+RAW, seed 2 & 0.5850 & 0.6089 & 0.0539 & 0.0662 \\
+RAW, mean (3 seeds) & 0.5855 & 0.6098 & 0.0546 & 0.0667 \\
+RAW, SD (3 seeds) & 0.0010 & 0.0014 & 0.0027 & 0.0014 \\
 \hline
 FJ$-$RAW, seed 1 (June code) & $+$0.0026 & $+$0.0031 & $-$0.0013 & $-$0.0122 \\
 FJ$-$RAW, seed 3 (Nov code) & $+$0.0030 & $+$0.0034 & $-$0.0051 & $-$0.0123 \\
-FJ$-$RAW, seed 2 (Nov code) & \na & \na & \na & \na \\
-FJ$-$RAW, mean of pairs & $+$0.0028 & $+$0.0033 & $-$0.0032 & $-$0.0122 \\
+FJ$-$RAW, seed 2 (Nov code) & $+$0.0034 & $+$0.0044 & $+$0.0011 & $-$0.0172 \\
+FJ$-$RAW, mean of 3 pairs & $+$0.0030 & $+$0.0036 & $-$0.0018 & $-$0.0139 \\
 %LORA%\hline
 \end{tabular}
-\caption{Run variance (data seed only). \pend{Pending:} %RAWCAP%%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it. Paired by seed, each pair shares data seed and code (seed 1 on June code, seeds 2 and 3 on November code; every seed trains on the same clip pool), and FactorJEPA's slope is flatter in both pairs so far (2.5\% and 8.9\%), with every diagnostic keeping its sign; two pairs are too few for significance. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). %LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it. Paired by seed, each pair shares data seed and code (seed 1 on June code, seeds 2 and 3 on November code; every seed trains on the same clip pool), and FactorJEPA's slope is flatter in two of three pairs (2.5\% and 8.9\%) and 2.0\% steeper in seed 2, while the other three diagnostics keep their sign in every pair: the 1B Mask-ratio gain is not established across seeds. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 """
@@ -57,7 +57,7 @@ LoRA, seed 3 & \na & \na & \na & \na \\
 LoRA, mean (3 seeds) & \na & \na & \na & \na \\
 LoRA, SD & \na & \na & \na & \na \\
 """
-LORA_CAP = "; LoRA seeds 2 and 3 follow RAW seed 2 in the queue (about Mon 8 AM and Mon 1 PM PST with evaluation)"
+LORA_CAP = "\\pend{Pending:} LoRA seeds 2 and 3 follow RAW seed 2 in the queue (about Mon 8 AM and Mon 1 PM PST with evaluation)"
 
 DENSITY_SCENE = r"""
 % ---- Density within scene type (done Sun Nov 29 night) ----
@@ -292,7 +292,7 @@ def seeds(lora):
     # try, training since 05:53 UTC, ~4:15 h like RAW seed 3, plus a ~37 min evaluation) lands about 2:45 AM PST Mon,
     # before Cog2Soc's 3:59 AM deadline, so every venue gets its row; LoRA seeds only where the draft has LoRA rows.
     s = SEEDS.replace("%LORA%", LORA_ROWS if lora else "")
-    s = s.replace("%RAWCAP%", "RAW seed 2 (third try) is training, lands about 2:45 AM PST Mon with its evaluation")
+    
     return s.replace("%LORACAP%", LORA_CAP if lora else "")
 
 

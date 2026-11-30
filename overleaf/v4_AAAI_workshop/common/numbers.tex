@@ -29,23 +29,24 @@
 \newcommand{\nDensLowPct}{1.7\%}
 \newcommand{\nDensHighPct}{4.7\%}
 \newcommand{\nDensWithinVideos}{50}
-% Seed-matched pairs (owner pick Mon Nov 30 ~12:25 AM PST): FactorJEPA minus RAW on the video-disjoint set, each pair
+% Seed-matched pairs, all three since RAW seed 2 landed (eval_raw23e EXIT 0, 10:44 UTC Mon Nov 30): seed 2 pair Fut +.0034 Fwd +.0044
+% Mask +.0011 (FactorJEPA 2.0% steeper) Mot -.0172; RAW seed 2 0.5850 0.6089 0.0539 0.0662. Earlier note (owner pick Mon Nov 30 ~12:25 AM PST): FactorJEPA minus RAW on the video-disjoint set, each pair
 % sharing data seed and code (seed 1: June code; seeds 2, 3: November code). Per pair: seed 1 Fut +.0026 Fwd +.0031
 % Mask -.0013 (2.5%) Mot -.0122; seed 3 Fut +.0030 Fwd +.0034 Mask -.0051 (8.9%) Mot -.0123. RAW seed 2 lands ~2:45 AM:
 % then add seed 2's pair (FactorJEPA seed 2: 0.5884, 0.6133, 0.0550, 0.0490) and update these means and the list.
-\newcommand{\nPairSeeds}{1 and 3}
-\newcommand{\nPairBoth}{both}      % 'all three' once RAW seed 2's pair is added
-\newcommand{\nPairCountWord}{two}
+\newcommand{\nPairSeeds}{1, 2 and 3}
+\newcommand{\nPairBoth}{two of three}      % 'all three' once RAW seed 2's pair is added
+\newcommand{\nPairCountWord}{three}
 % human check, common/results/human_label_check_yesno.json (precision.plain, agreement.interact.fleiss_kappa)
 \newcommand{\nHumanPairs}{100}
 \newcommand{\nHumanPrec}{70\%}
 \newcommand{\nHumanPrecCI}{[58, 80]}
 \newcommand{\nHumanKappa}{0.79}
-\newcommand{\nPairFut}{$+$.0028}
-\newcommand{\nPairFwd}{$+$.0033}
-\newcommand{\nPairMask}{$-$.0032}
-\newcommand{\nPairMot}{$-$.0122}
-\newcommand{\nPairMaskPcts}{2.5\% and 8.9\%}
+\newcommand{\nPairFut}{$+$.0030}
+\newcommand{\nPairFwd}{$+$.0036}
+\newcommand{\nPairMask}{$-$.0018}
+\newcommand{\nPairMot}{$-$.0139}
+\newcommand{\nPairMaskPcts}{2.5 and 8.9\%; 2.0\% steeper in the third}
 \newcommand{\nDensDiffPP}{3.0}  % high minus low gain, percentage points of RAW (density_split json: -2.99 [-3.75, -2.25])
 \newcommand{\nDensDiffCI}{2.2 to 3.8}
 \newcommand{\nDensSceneShare}{60\%}  % scene-type control: per-level step -0.63e-3 vs -1.01e-3 unadjusted (density_scene_1B10k_heldout.json)
@@ -67,13 +68,13 @@
 % RAW seeds 1 and 3 (seed_means.py on the box, Mon Nov 30 05:55 UTC): seed 1 Fut 0.5849, Fwd 0.6091, Mask 0.0523,
 % Mot 0.0656; seed 3 Fut 0.5867, Fwd 0.6114, Mask 0.0575, Mot 0.0682. Mean of 2, sample SD. RAW seed 2 is training;
 % when it lands: \nRawSeeds 3 and the 3-seed means and SDs. Table 2 prints the "RAW, SD" row only when \nRawSeeds > 1.
-\newcommand{\nRawSeeds}{2}
+\newcommand{\nRawSeeds}{3}
 \newcommand{\nRawSeedMeanFut}{0.586}
 \newcommand{\nRawSeedMeanFwd}{0.610}
-\newcommand{\nRawSeedMeanMask}{0.0549}
+\newcommand{\nRawSeedMeanMask}{0.0546}
 \newcommand{\nRawSeedMeanMot}{0.067}
-\newcommand{\nRawSeedSDFut}{.0013}   % placeholders, not printed while \nRawSeeds is 1
-\newcommand{\nRawSeedSDFwd}{.0016}
-\newcommand{\nRawSeedSDMask}{.0037}
-\newcommand{\nRawSeedSDMot}{.0018}
+\newcommand{\nRawSeedSDFut}{.0010}   % placeholders, not printed while \nRawSeeds is 1
+\newcommand{\nRawSeedSDFwd}{.0014}
+\newcommand{\nRawSeedSDMask}{.0027}
+\newcommand{\nRawSeedSDMot}{.0014}
 \newcommand{\rawsdrow}{\ifnum\nRawSeeds>1 & RAW, SD & \nRawSeedSDFut & \nRawSeedSDFwd & \nRawSeedSDMask & \nRawSeedSDMot \\\fi}
