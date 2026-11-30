@@ -1,0 +1,144 @@
+{
+ "raters": [
+  "rater1",
+  "rater2",
+  "rater3"
+ ],
+ "n_items": 100,
+ "n_boot": 10000,
+ "n_by_stratum": {
+  "candidate": 60,
+  "near_negative": 24,
+  "far_negative": 16
+ },
+ "agreement": {
+  "real": {
+   "fleiss_kappa": 0.651,
+   "all_agree": 0.92
+  },
+  "interact": {
+   "fleiss_kappa": 0.792,
+   "all_agree": 0.85
+  }
+ },
+ "real_by_stratum": {
+  "candidate": {
+   "value": 0.8833,
+   "ci95": [
+    0.7833,
+    0.95
+   ],
+   "n": 60
+  },
+  "near_negative": {
+   "value": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 24
+  },
+  "far_negative": {
+   "value": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 16
+  }
+ },
+ "interact_by_stratum": {
+  "candidate": {
+   "value": 0.7,
+   "ci95": [
+    0.5833,
+    0.8
+   ],
+   "n": 60
+  },
+  "near_negative": {
+   "value": 0.4583,
+   "ci95": [
+    0.2917,
+    0.625
+   ],
+   "n": 24
+  },
+  "far_negative": {
+   "value": 0.3125,
+   "ci95": [
+    0.125,
+    0.5625
+   ],
+   "n": 16
+  }
+ },
+ "precision": {
+  "plain": {
+   "value": 0.7,
+   "ci95": [
+    0.5833,
+    0.8
+   ],
+   "n": 60
+  },
+  "design_weighted": {
+   "value": 0.6449,
+   "ci95": [
+    0.3857,
+    0.849
+   ],
+   "n": 60
+  },
+  "strict_real_and_interact": {
+   "value": 0.6,
+   "ci95": [
+    0.4833,
+    0.7167
+   ],
+   "n": 60
+  },
+  "by_density": {
+   "low": {
+    "value": 0.7,
+    "ci95": [
+     0.45,
+     0.85
+    ],
+    "n": 20
+   },
+   "med": {
+    "value": 0.5,
+    "ci95": [
+     0.3,
+     0.7
+    ],
+    "n": 20
+   },
+   "high": {
+    "value": 0.9,
+    "ci95": [
+     0.7,
+     1.0
+    ],
+    "n": 20
+   }
+  }
+ },
+ "candidate_minus_near": {
+  "value": 0.2417,
+  "ci95": [
+   0.0333,
+   0.4417
+  ],
+  "n": 84
+ },
+ "recall_detection_conditional": {
+  "value": 0.527,
+  "ci95": [
+   0.2683,
+   0.7714
+  ],
+  "n": 100
+ }
+}

@@ -1,6 +1,23 @@
 \section{DENSEWORLD-115k}
 
-DENSEWORLD-115k records everyday street behaviour in 22 Tier-1 and Tier-2 Indian cities: 115,687 clips of 4 to 14 seconds (276 hours\ifvenueCog,\else;\fi{} Figure~\ref{fig:teaser}, top), cut with scene and shot-boundary detection from 714 public long-form YouTube videos (480p). It covers drive-through, walk-through, and aerial viewpoints across markets, residential lanes, transit corridors, junctions, flyovers, heritage sites, and beaches, at different times of day and in different weather. For 86,831 clips an automatic pipeline finds the road users: Grounding DINO \cite{liu2024groundingdino} detects them on anchor frames, SAM~3 \cite{carion2025sam3} tracks their masks through the clip, and pairs of road users that are close and move relative to each other are marked as candidate interactions.
+DENSEWORLD-115k records everyday street behaviour in 22 Tier-1 and Tier-2 Indian cities: 115,687 clips of 4 to 14 seconds (276 hours\ifvenueCog,\else;\fi{} Figure~\ref{fig:teaser}, top), cut with scene and shot-boundary detection from 714 public long-form YouTube videos (480p). It covers drive-through, walk-through, and aerial viewpoints across markets, residential lanes, transit corridors, junctions, flyovers, heritage sites, and beaches, at different times of day and in different weather. For 86,831 clips an automatic pipeline finds the road users: Grounding DINO \cite{liu2024groundingdino} detects them on anchor frames, SAM~3 \cite{carion2025sam3} tracks their masks through the clip, and pairs of road users that are close and move relative to each other are marked as candidate interactions. Three raters outside the project judged 100 sampled pairs (Table~\ref{tab:human}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pair type & Clips & Two road users & Interact (95\% CI) \\
+\midrule
+candidate & 60 & 88\% & 70\% [58, 80] \\
+near miss & 24 & 100\% & 46\% [29, 63] \\
+far & 16 & 100\% & 31\% [13, 56] \\
+\bottomrule
+\end{tabular}
+\caption{Human check of automatic pairs, majority of 3 raters, BCa intervals. Near miss: never met the candidate rule but came within twice its distance. Fleiss $\kappa$ 0.79 (interact), 0.65 (two road users). Candidates by crowd density: 70, 50, 90\% (low, medium, high).}
+\label{tab:human}
+\end{table}
 
 \begin{figure}[t]
 \centering
