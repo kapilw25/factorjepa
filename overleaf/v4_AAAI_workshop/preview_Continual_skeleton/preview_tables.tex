@@ -29,7 +29,7 @@ LoRA, mean (3 seeds) & \na & \na & \na & \na \\
 LoRA, SD & \na & \na & \na & \na \\
 \hline
 \end{tabular}}
-\caption{Run variance (data seed only). \pend{Pending:} RAW seed 2 is training and seed 3 follows (about 5 h each with evaluation, owner pick); LoRA seeds 2 and 3 follow in the queue, time per run not yet measured. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). \pend{Pending:} RAW seed 3 is training (lands Sun about 10 PM PST with its evaluation); RAW seed 2 follows (about 3:50 AM PST Mon); LoRA seeds 2 and 3 follow in the queue, time per run not yet measured. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 
@@ -119,7 +119,7 @@ After stage 2 (agents) & \na & \na & \na & \na \\
 After stage 3 (interactions) & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
 \hline
 \end{tabular}}
-\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: the trainer keeps only its newest resume checkpoint, so the stage 1 and stage 2 snapshots must first be found on HF or re-saved by a rerun (about 4.5 h). Lower is better except Motion cosine.}
+\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: no earlier run kept its stage snapshots, so one FactorJEPA rerun that keeps every stage is queued after the LoRA seeds (owner pick Sun Nov 29), about 5 h of training plus three evaluations; lands Mon about 10 PM PST. Lower is better except Motion cosine.}
 \label{tab:prev_stages}
 \end{table}
 
@@ -138,6 +138,6 @@ RAW & \na & \na & \na \\
 LoRA & \na & \na & \na \\
 \hline
 \end{tabular}}
-\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code not started; one evaluation pass per model once written.}
+\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code being written now (owner pick Sun Nov 29); one evaluation pass per model, run after the stage rerun, Tue morning PST.}
 \label{tab:prev_swap}
 \end{table}

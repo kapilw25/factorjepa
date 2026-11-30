@@ -17,13 +17,12 @@ FactorJEPA, mean (3 seeds) & 0.5885 & 0.6134 & 0.0528 & 0.0528 \\
 FactorJEPA, SD & 0.0011 & 0.0013 & 0.0020 & 0.0035 \\
 \hline
 RAW, seed 1 & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
-RAW, seed 2 & \na & \na & \na & \na \\
 RAW, seed 3 & \na & \na & \na & \na \\
-RAW, mean (3 seeds) & \na & \na & \na & \na \\
+RAW, mean (2 seeds) & \na & \na & \na & \na \\
 RAW, SD & \na & \na & \na & \na \\
 \hline
 \end{tabular}}
-\caption{Run variance (data seed only). \pend{Pending:} RAW seed 2 is training and seed 3 follows (about 5 h each with evaluation, owner pick). FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). \pend{Pending:} RAW seed 3 is training (lands Sun about 10 PM PST with its evaluation); this venue gets RAW seeds 1 and 3. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 

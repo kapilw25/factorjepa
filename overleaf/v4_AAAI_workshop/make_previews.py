@@ -33,13 +33,12 @@ FactorJEPA, mean (3 seeds) & 0.5885 & 0.6134 & 0.0528 & 0.0528 \\
 FactorJEPA, SD & 0.0011 & 0.0013 & 0.0020 & 0.0035 \\
 \hline
 RAW, seed 1 & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
-RAW, seed 2 & \na & \na & \na & \na \\
-RAW, seed 3 & \na & \na & \na & \na \\
-RAW, mean (3 seeds) & \na & \na & \na & \na \\
+%RAW2%RAW, seed 3 & \na & \na & \na & \na \\
+RAW, mean (%NRAW% seeds) & \na & \na & \na & \na \\
 RAW, SD & \na & \na & \na & \na \\
 %LORA%\hline
 \end{tabular}
-\caption{Run variance (data seed only). \pend{Pending:} RAW seed 2 is training and seed 3 follows (about 5 h each with evaluation, owner pick)%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). \pend{Pending:} %RAWCAP%%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 """
@@ -158,7 +157,7 @@ After stage 2 (agents) & \na & \na & \na & \na \\
 After stage 3 (interactions) & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: the trainer keeps only its newest resume checkpoint, so the stage 1 and stage 2 snapshots must first be found on HF or re-saved by a rerun (about 4.5 h). Lower is better except Motion cosine.}
+\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: no earlier run kept its stage snapshots, so one FactorJEPA rerun that keeps every stage is queued after the LoRA seeds (owner pick Sun Nov 29), about 5 h of training plus three evaluations; lands Mon about 10 PM PST. Lower is better except Motion cosine.}
 \label{tab:prev_stages}
 \end{table}
 """
@@ -178,7 +177,7 @@ RAW & \na & \na & \na \\
 LoRA & \na & \na & \na \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code not started; one evaluation pass per model once written.}
+\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code being written now (owner pick Sun Nov 29); one evaluation pass per model, run after the stage rerun, Tue morning PST.}
 \label{tab:prev_swap}
 \end{table}
 """
@@ -236,14 +235,22 @@ FIG = r"""
 """
 
 
-def seeds(lora):
+def seeds(lora, raw2=True):
+    # Only rows that can land before the venue's deadline (owner pick Sun Nov 29 ~6:40 PM PST): Cog2Soc (Mon 3:59 AM
+    # PST) gets RAW seeds 1 and 3 only; RAW seed 2 (third attempt) lands about 3:50 AM, after its revision window.
     s = SEEDS.replace("%LORA%", LORA_ROWS if lora else "")
+    s = s.replace("%RAW2%", "RAW, seed 2 & \\na & \\na & \\na & \\na \\\\\n" if raw2 else "")
+    s = s.replace("%NRAW%", "3" if raw2 else "2")
+    cap = ("RAW seed 3 is training (lands Sun about 10 PM PST with its evaluation); RAW seed 2 follows "
+           "(about 3:50 AM PST Mon)") if raw2 else ("RAW seed 3 is training (lands Sun about 10 PM PST with its "
+                                                    "evaluation); this venue gets RAW seeds 1 and 3")
+    s = s.replace("%RAWCAP%", cap)
     return s.replace("%LORACAP%", LORA_CAP if lora else "")
 
 
 PREVIEWS = {
     # folder: (source draft, blocks)
-    "preview_Cog2Soc_skeleton": ("v3_Cog2Soc_fixes", [seeds(False), DENSITY, WESTERN, FIG]),
+    "preview_Cog2Soc_skeleton": ("v3_Cog2Soc_fixes", [seeds(False, raw2=False), DENSITY, WESTERN, FIG]),
     "preview_Data2AgentEx_skeleton": ("v4_Data2AgentEx", [seeds(True), DENSITY]),
     "preview_Continual_skeleton": ("v5_Continual_Causality", [seeds(True), DENSITY, WESTERN, STAGES, SWAP]),
     "preview_HumanCentric_skeleton": ("v1_Human_Centric", [seeds(True), DENSITY, WESTERN, FORECAST, CITY]),
