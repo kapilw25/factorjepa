@@ -17,10 +17,12 @@ FactorJEPA, mean (3 seeds) & 0.5885 & 0.6134 & 0.0528 & 0.0528 \\
 FactorJEPA, SD & 0.0011 & 0.0013 & 0.0020 & 0.0035 \\
 \hline
 RAW, seed 1 & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
+RAW, seed 3 & 0.5867 & 0.6114 & 0.0575 & 0.0682 \\
+RAW, mean (seeds 1, 3) & 0.5858 & 0.6103 & 0.0549 & 0.0669 \\
+RAW, SD (seeds 1, 3) & 0.0013 & 0.0016 & 0.0037 & 0.0018 \\
 RAW, seed 2 & \na & \na & \na & \na \\
-RAW, seed 3 & \na & \na & \na & \na \\
 RAW, mean (3 seeds) & \na & \na & \na & \na \\
-RAW, SD & \na & \na & \na & \na \\
+RAW, SD (3 seeds) & \na & \na & \na & \na \\
 \hline
 LoRA, seed 1 & 0.5945 & 0.6163 & 0.0534 & 0.0746 \\
 LoRA, seed 2 & \na & \na & \na & \na \\
@@ -29,7 +31,7 @@ LoRA, mean (3 seeds) & \na & \na & \na & \na \\
 LoRA, SD & \na & \na & \na & \na \\
 \hline
 \end{tabular}}
-\caption{Run variance (data seed only). \pend{Pending:} RAW seed 3 is training (lands Sun about 10 PM PST with its evaluation); RAW seed 2 follows (about 3:50 AM PST Mon); LoRA seeds 2 and 3 follow in the queue, time per run not yet measured. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). \pend{Pending:} RAW seed 2 (third try) is training, lands about 2:45 AM PST Mon with its evaluation; LoRA seeds 2 and 3 follow RAW seed 2 in the queue (about Mon 8 AM and Mon 1 PM PST with evaluation). FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it: at 1B the Mask-ratio gap lies within the spread across seeds (the drafts say so). FactorJEPA seeds 2 and 3 and RAW seeds 2 and 3 ran on the same newer code. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 
@@ -56,4 +58,23 @@ Plain $\rightarrow$ RAW & low & $-$0.0224 & $-$0.0192 & $-$0.0055 & $+$0.0033 \\
 \end{tabular}}
 \caption{Density split (done): paired differences (later minus earlier model) by tagged crowd density on the video-disjoint set (low 1,098 clips from 124 videos, medium 363 from 89, high 241 from 61). Only the Mask-ratio gain of FactorJEPA over RAW grows with density (\nDensLowPct{} to \nDensHighPct{} of RAW), also within the \nDensWithinVideos{} videos with both low and high clips ($-$0.0007); staged training shows no such trend. Dense clips are mostly markets (70.5\% of high). Intervals resample whole source videos; $^{\circ}$: the 95\% interval includes zero.}
 \label{tab:prev_density}
+\end{table}
+
+% == Density within scene type (done Sun Nov 29 night) ==
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\hline
+Mask sl./level & Ours$-$RAW & RAW$-$plain \\
+\hline
+no control & $-$1.01 [$-$1.31, $-$0.75] & \\
+in scene & $-$0.63 [$-$1.08, $-$0.15] & $+$0.01$^{\circ}$ \\
+markets h$-$m & $-$1.24 [$-$2.04, $-$0.41] & $+$0.68$^{\circ}$ \\
+\hline
+\end{tabular}}
+\caption{Density effect with scene type held fixed: change of the Mask-ratio slope gap per crowd-density level, $\times 10^{-3}$ (cells of at least 30 clips from 5 videos; 95\% intervals resample whole videos; markets h$-$m: high minus medium density within markets). About 60\% of the trend survives, mostly from markets; staged training alone shows no density trend. Low versus high inside one scene type cannot be tested: markets have only 7 low-density clips. $^{\circ}$: interval includes zero.}
+\label{tab:prev_density_scene}
 \end{table}

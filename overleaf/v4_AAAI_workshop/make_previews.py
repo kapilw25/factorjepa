@@ -33,12 +33,15 @@ FactorJEPA, mean (3 seeds) & 0.5885 & 0.6134 & 0.0528 & 0.0528 \\
 FactorJEPA, SD & 0.0011 & 0.0013 & 0.0020 & 0.0035 \\
 \hline
 RAW, seed 1 & 0.5849 & 0.6091 & 0.0523 & 0.0656 \\
-%RAW2%RAW, seed 3 & \na & \na & \na & \na \\
-RAW, mean (%NRAW% seeds) & \na & \na & \na & \na \\
-RAW, SD & \na & \na & \na & \na \\
+RAW, seed 3 & 0.5867 & 0.6114 & 0.0575 & 0.0682 \\
+RAW, mean (seeds 1, 3) & 0.5858 & 0.6103 & 0.0549 & 0.0669 \\
+RAW, SD (seeds 1, 3) & 0.0013 & 0.0016 & 0.0037 & 0.0018 \\
+RAW, seed 2 & \na & \na & \na & \na \\
+RAW, mean (3 seeds) & \na & \na & \na & \na \\
+RAW, SD (3 seeds) & \na & \na & \na & \na \\
 %LORA%\hline
 \end{tabular}
-\caption{Run variance (data seed only). \pend{Pending:} %RAWCAP%%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is above RAW seed 1 (0.0523): on 1B 10k the Mask-ratio edge over RAW does not hold across seeds unless RAW's own spread moves it; seeds 2 and 3 also ran on newer code than seed 1. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). \pend{Pending:} %RAWCAP%%LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it: at 1B the Mask-ratio gap lies within the spread across seeds (the drafts say so). FactorJEPA seeds 2 and 3 and RAW seeds 2 and 3 ran on the same newer code. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 """
@@ -49,7 +52,27 @@ LoRA, seed 3 & \na & \na & \na & \na \\
 LoRA, mean (3 seeds) & \na & \na & \na & \na \\
 LoRA, SD & \na & \na & \na & \na \\
 """
-LORA_CAP = "; LoRA seeds 2 and 3 follow in the queue, time per run not yet measured"
+LORA_CAP = "; LoRA seeds 2 and 3 follow RAW seed 2 in the queue (about Mon 8 AM and Mon 1 PM PST with evaluation)"
+
+DENSITY_SCENE = r"""
+% ---- Density within scene type (done Sun Nov 29 night) ----
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\hline
+Mask sl./level & Ours$-$RAW & RAW$-$plain \\
+\hline
+no control & $-$1.01 [$-$1.31, $-$0.75] & \\
+in scene & $-$0.63 [$-$1.08, $-$0.15] & $+$0.01$^{\circ}$ \\
+markets h$-$m & $-$1.24 [$-$2.04, $-$0.41] & $+$0.68$^{\circ}$ \\
+\hline
+\end{tabular}
+\caption{Density effect with scene type held fixed: change of the Mask-ratio slope gap per crowd-density level, $\times 10^{-3}$ (cells of at least 30 clips from 5 videos; 95\% intervals resample whole videos; markets h$-$m: high minus medium density within markets). About 60\% of the trend survives, mostly from markets; staged training alone shows no density trend. Low versus high inside one scene type cannot be tested: markets have only 7 low-density clips. $^{\circ}$: interval includes zero.}
+\label{tab:prev_density_scene}
+\end{table}
+"""
 
 RANDVIEW = r"""
 % ---- Random-view control (done) ----
@@ -157,7 +180,7 @@ After stage 2 (agents) & \na & \na & \na & \na \\
 After stage 3 (interactions) & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: no earlier run kept its stage snapshots, so one FactorJEPA rerun that keeps every stage is queued after the LoRA seeds (owner pick Sun Nov 29), about 5 h of training plus three evaluations; lands Mon about 10 PM PST. Lower is better except Motion cosine.}
+\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: no earlier run kept its stage snapshots, so one FactorJEPA rerun that keeps every stage is queued after the LoRA seeds (owner pick Sun Nov 29), about 4.5 h of training plus three evaluations; lands Mon about 8 PM PST. Lower is better except Motion cosine.}
 \label{tab:prev_stages}
 \end{table}
 """
@@ -177,7 +200,7 @@ RAW & \na & \na & \na \\
 LoRA & \na & \na & \na \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code being written now (owner pick Sun Nov 29); one evaluation pass per model, run after the stage rerun, Tue morning PST.}
+\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code done and queued after the stage rerun (owner pick Sun Nov 29); one evaluation pass per model, lands Mon about 11 PM PST.}
 \label{tab:prev_swap}
 \end{table}
 """
@@ -235,25 +258,21 @@ FIG = r"""
 """
 
 
-def seeds(lora, raw2=True):
-    # Only rows that can land before the venue's deadline (owner pick Sun Nov 29 ~6:40 PM PST): Cog2Soc (Mon 3:59 AM
-    # PST) gets RAW seeds 1 and 3 only; RAW seed 2 (third attempt) lands about 3:50 AM, after its revision window.
+def seeds(lora):
+    # Only rows that can land before the venue's deadline (owner rule Sun Nov 29 ~11:25 PM PST). RAW seed 2 (third
+    # try, training since 05:53 UTC, ~4:15 h like RAW seed 3, plus a ~37 min evaluation) lands about 2:45 AM PST Mon,
+    # before Cog2Soc's 3:59 AM deadline, so every venue gets its row; LoRA seeds only where the draft has LoRA rows.
     s = SEEDS.replace("%LORA%", LORA_ROWS if lora else "")
-    s = s.replace("%RAW2%", "RAW, seed 2 & \\na & \\na & \\na & \\na \\\\\n" if raw2 else "")
-    s = s.replace("%NRAW%", "3" if raw2 else "2")
-    cap = ("RAW seed 3 is training (lands Sun about 10 PM PST with its evaluation); RAW seed 2 follows "
-           "(about 3:50 AM PST Mon)") if raw2 else ("RAW seed 3 is training (lands Sun about 10 PM PST with its "
-                                                    "evaluation); this venue gets RAW seeds 1 and 3")
-    s = s.replace("%RAWCAP%", cap)
+    s = s.replace("%RAWCAP%", "RAW seed 2 (third try) is training, lands about 2:45 AM PST Mon with its evaluation")
     return s.replace("%LORACAP%", LORA_CAP if lora else "")
 
 
 PREVIEWS = {
     # folder: (source draft, blocks)
-    "preview_Cog2Soc_skeleton": ("v3_Cog2Soc_fixes", [seeds(False, raw2=False), DENSITY, WESTERN, FIG]),
-    "preview_Data2AgentEx_skeleton": ("v4_Data2AgentEx", [seeds(True), DENSITY]),
-    "preview_Continual_skeleton": ("v5_Continual_Causality", [seeds(True), DENSITY, WESTERN, STAGES, SWAP]),
-    "preview_HumanCentric_skeleton": ("v1_Human_Centric", [seeds(True), DENSITY, WESTERN, FORECAST, CITY]),
+    "preview_Cog2Soc_skeleton": ("v3_Cog2Soc_fixes", [seeds(False), DENSITY, DENSITY_SCENE]),
+    "preview_Data2AgentEx_skeleton": ("v4_Data2AgentEx", [seeds(True), DENSITY, DENSITY_SCENE]),
+    "preview_Continual_skeleton": ("v5_Continual_Causality", [seeds(True), DENSITY, DENSITY_SCENE, STAGES, SWAP]),
+    "preview_HumanCentric_skeleton": ("v1_Human_Centric", [seeds(True), DENSITY, DENSITY_SCENE, FORECAST, CITY]),
 }
 
 for folder, (src, blocks) in PREVIEWS.items():
