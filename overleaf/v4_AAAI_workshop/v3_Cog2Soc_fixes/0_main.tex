@@ -54,7 +54,7 @@
 \maketitle
 
 \begin{abstract}
-Does organizing visual experience around environments, individuals and interactions make a video world model more robust in dense, mixed streets, where road users negotiate space and keep hiding one another? We release DENSEWORLD-115k, \nClips{} street clips from Indian cities, and adapt the V-JEPA 2.1 world model with FactorJEPA, a curriculum that trains on layouts, then road users, then interactions, as agent-based models are built. We find that the staged training drives the prediction gains over seven adaptation methods, while the layout, agent, and interaction clips make prediction degrade more slowly as more of the scene is hidden. For the larger model, those clips give a \nLadderMaskTwoB{} flatter Mask-ratio slope than the same staged training on raw clips. Robustness to missing evidence and coherence over time are separate capacities: the rivals keep an edge on temporal coherence, and a model of collective street behaviour has to learn both. Since the model needs only monocular public video, the next step is testing whether its predictions recover who yields to whom in other cultures.
+Does organizing visual experience around environments, individuals and interactions make a video world model more robust in dense, mixed streets, where road users negotiate space and keep hiding one another? We release DENSEWORLD-115k, \nClips{} street clips from Indian cities, and adapt the V-JEPA 2.1 world model with FactorJEPA, a curriculum that trains on layouts, then road users, then interactions, as agent-based models are built. Comparisons with seven baseline configurations and the RAW ablation distinguish predictive gains associated with staged adaptation from the masking robustness associated with behaviour-structured views. For the larger model, those views give a \nLadderMaskTwoB{} flatter Mask-ratio slope than the same staged training on raw clips. The complementary strength of competing methods on temporal coherence distinguishes robustness to incomplete observations from temporal consistency as separate modelling objectives. Using monocular public video provides a common observational modality for future tests of whether learned representations recover yielding behaviour across cultures.
 \end{abstract}
 
 \input{../common/links}
@@ -67,7 +67,7 @@ Does organizing visual experience around environments, individuals and interacti
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
     \item \textbf{FactorJEPA}, a three-stage curriculum that adapts V-JEPA 2.1 on layout, agent, and interaction clips derived automatically from the video, with no extra inputs at inference.
-    \item A comparison with seven adaptation methods at two model and data scales on all 13 diagnostics, wins and losses alike, plus an ablation separating staged training from the curriculum's clips and a human check of the automatic pairs.
+    \item A comparison with seven baseline configurations at 10k clips and two at 115k clips, across two model sizes and 13 diagnostics, complemented by an ablation separating staged adaptation from behaviour-structured training views and a human check of the automatic pairs.
 \end{itemize}
 
 \input{../common/fig_teaser}
