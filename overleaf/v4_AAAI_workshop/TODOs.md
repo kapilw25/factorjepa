@@ -33,7 +33,7 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🌱 RAW seeds 2, 3 | ✅ seed 3 only | ✅ | ✅ | ✅ | seed 3 training |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | after RAW seeds |
 | 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | rerun queued |
-| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | code being written |
+| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | queued after stages |
 | 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
 | 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | planned Dec 14 |
 | 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 |
@@ -51,7 +51,7 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28 (FactorJEPA-only s
 | 🌱 RAW seed 3 | 🔗 all | ⏰ Sun ~10 PM | 🟡 training, stage 1 | 🔥 high, headline claim spread |
 | 🌱 RAW seed 2 | 🔗 all | ⏰ Mon ~3:50 AM | ⏳ third try, after seed 3 | 🔥 high, headline claim spread |
 | 🌱 LoRA seeds 2, 3 | 🚗 v1 | ⏰ Mon ~9 AM, ~2 PM | ⏳ after RAW, time unmeasured | 🟢 medium, run variance |
-| 🔀 Background swap test | 🔁 v5 | ⏰ Tue Dec 1, morning | 🟡 code being written | 🟢 medium, causal angle |
+| 🔀 Background swap test | 🔁 v5 | ⏰ Tue Dec 1, ~1 AM | ⏳ code done, queued last | 🟢 medium, causal angle |
 | 🧩 Stage checkpoints | 🔁 v5 | ⏰ Mon Nov 30, ~10 PM | ⏳ rerun queued after LoRA | 🟢 medium, stream evidence |
 | 🏙️ City held-out retrain | 🚗 v1 | ⏰ Fri Dec 18 | 🔴 open, 35 to 90 h | 🟢 medium, deployment generality |
 | 📧 Watchdog e-mail password | 🔗 ops | 👤 owner | 🔴 old password rejected | 🔸 low, alerts by e-mail |
