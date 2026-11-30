@@ -1,6 +1,6 @@
 # ✅ FactorJEPA TODOs (v1, v3, v4, v5)
 
-Updated Sun Nov 29 2026, 6:10 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
+Updated Sun Nov 29 2026, 9:35 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
 
 Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotation tables hold only open work (running, queued, open, blocked, owner); finished and closed rows live in the Done table. Every table cell has at most five words.
 
@@ -45,15 +45,17 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28 (FactorJEPA-only s
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
-| 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🔥 high, v5 forgetting |
-| 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
-| 🌱 FactorJEPA seeds 1, 2, 3 | 🔗 all | ✅ done Sun 10:20 AM | ✅ mask slope 0.0528 | 🔥 high, headline claim spread |
-| 🌱 RAW seed 3 | 🔗 all | ⏰ Sun ~10 PM | 🟡 training, stage 1 | 🔥 high, headline claim spread |
-| 🌱 RAW seed 2 | 🔗 all | ⏰ Mon ~3:50 AM | ⏳ third try, after seed 3 | 🔥 high, headline claim spread |
-| 🌱 LoRA seeds 2, 3 | 🚗 v1 | ⏰ Mon ~9 AM, ~2 PM | ⏳ after RAW, time unmeasured | 🟢 medium, run variance |
-| 🔀 Background swap test | 🔁 v5 | ⏰ Tue Dec 1, ~1 AM | ⏳ code done, queued last | 🟢 medium, causal angle |
+| 🌱 RAW seed 3 | 🔗 all | ⏰ Sun ~10:30 PM | 🟡 trained, eval running | 🔥 high, seed-level claim |
+| ⚖️ Matched-code seeds, FJ vs RAW | 🔗 all | ⏰ with RAW seeds | ⏳ seeds 2-3 same code | 🔥 high, reviewer seed concern |
+| 🌱 RAW seed 2 | 🔗 all | ⏰ Mon ~4:30 AM | ⏳ third try, next | 🔥 high, seed-level claim |
+| 🌱 FactorJEPA seeds 1, 2, 3 | 🔗 all | ✅ done Sun 10:20 AM | ✅ mask slope 0.0528 | 🔥 high, seed-level claim |
+| 🧯 CaSSLe or EWC rival, 1B | 🔁 v5 | ⏰ not queued | 🔴 owner call, ~5 h | 🟢 medium, continual rivals |
+| 🌱 LoRA seeds 2, 3 | 📦 v4, 🔁 v5, 🚗 v1 | ⏰ Mon ~10 AM, ~3 PM | ⏳ after RAW seed 2 | 🟢 medium, run variance |
 | 🧩 Stage checkpoints | 🔁 v5 | ⏰ Mon Nov 30, ~10 PM | ⏳ rerun queued after LoRA | 🟢 medium, stream evidence |
+| 🔀 Background swap test | 🔁 v5 | ⏰ Tue Dec 1, ~1 AM | ⏳ code done, queued last | 🟢 medium, causal angle |
+| 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
 | 🏙️ City held-out retrain | 🚗 v1 | ⏰ Fri Dec 18 | 🔴 open, 35 to 90 h | 🟢 medium, deployment generality |
+| 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🟢 medium, v5 forgetting |
 | 📧 Watchdog e-mail password | 🔗 ops | 👤 owner | 🔴 old password rejected | 🔸 low, alerts by e-mail |
 | 🛑 Stop box, rotate token | 🔗 all | 👤 after Dec 25 | 🔴 owner | 🔸 low, spend, secret |
 
@@ -65,11 +67,16 @@ Writing and CPU work on the Mac; every change is rebuilt with all gates (pages, 
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
+| 🌱 Seed pass, §6 seed line | 👥 v3 | ⏰ Sun ~11 PM | ⏳ waits for RAW seed 3 | 🔥 high, reviewer A.4 |
+| 📊 Density, scene-controlled | 🔗 all | ⏰ Sun ~11 PM | 🟡 analysis running | 🔥 high, Cog2Soc finding |
+| ✍️ Reviewer wording fixes, E.2 | 👥 v3, 🔗 all | ⏰ Sun ~11:30 PM | ⏳ after seed pass | 🟢 medium, claim precision |
+| 📏 Effect sizes, not widths | 🔗 all | ⏰ Sun ~11:30 PM | ⏳ after seed pass | 🟢 medium, statistical clarity |
+| 🖼️ Real frames, Figure 1 | 🔗 all | ⏰ Sun ~11 PM | 🟡 candidate being built | 🟢 medium, dataset evidence |
+| 🔎 HF dataset anonymity check | 🔗 all | ⏰ Sun ~10 PM | 🟡 audit running | 🔸 low, blind review |
+| 🔁 Seed fixes in v4, v5, v1 | 📦 v4, 🔁 v5, 🚗 v1 | ⏰ Mon after RAW seeds | ⏳ checklist row C01 | 🔥 high, claim matches evidence |
+| 🖥️ Compute line (GPU, hours) | 🔗 all | ⏰ Sun ~11 PM | 🟡 1B measured, 2B unknown | 🔸 low, checklist C15 |
 | 📧 E-mail Cog2Soc chairs: other venues | 👥 v3 | 👤 before Mon 3:59 AM | 🔴 draft ready, owner sends | 🔥 high, disclosure without footnote |
-| 🎲 Random-view row, Table 2 | 🔗 all | ⏰ Sun Nov 29 | 🔴 result ready, not drafted | 🔥 high, answers views question |
-| 🌍 Western sentence, v3 §5 | 👥 v3 | ⏰ Sun Nov 29 | 🔴 result ready, not drafted | 🔥 high, venue fit |
-| 🔁 Fresh judge round 2 | 👥 v3 | ⏰ Sun Nov 29, ~8 PM | 🔴 open | 🔥 high, last error catch |
-| 📏 115k raw effects, clustered | 🔗 all | ⏰ Sun Nov 29 | 🔴 needs 115k per-clip data | 🔥 high, plain-unit effects |
+| 📏 115k raw effects, clustered | 🔗 all | ⏰ Mon | 🔴 needs 115k per-clip data | 🟢 medium, plain-unit effects |
 | 📝 Tell Continual chairs: preprint | 🔁 v5 | 👤 before Wed Dec 2 | 🔴 owner | 🔥 high, originality rule |
 | ✍️ v1 rewrites, abstract | 🚗 v1 | ⏰ Fri Dec 18 | 🟡 rest after probe | 🔥 high, first thing read |
 | 🧾 Norm layers in method | 🔗 all | 👤 owner call | 🔴 asked, one clause | 🔸 low, method completeness |
@@ -86,8 +93,8 @@ Anything that cannot finish without a human rater lives here. Kit: [Label check 
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
-| ✍️ Rate 100 clips, 3 raters | 🔗 all | 👤 Sun Nov 29, evening | 🔴 owner recruits raters | 🔥 high, top judge fix |
-| 📊 Agreement, precision, recall | 🔗 all | ⏰ after the ratings | ⏳ script ready, no answers | 🔥 high, label validity |
+| ✍️ Rate 100 clips, 3 raters | 🔗 all | 👤 Sun night, by ~2:30 AM | 🟡 owner recruiting now | 🔥 high, reviewer's top fix |
+| 📊 Agreement, precision, recall | 🔗 all | ⏰ right after ratings | ⏳ script ready | 🔥 high, label validity |
 
 ELI5: real people watch 100 short street clips and say whether the computer's pairs really interact.
 
