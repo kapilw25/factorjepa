@@ -39,15 +39,26 @@ Rival superscript: L LoRA, D DoRA, F full fine-tuning, C continual self-supervis
 \label{tab:headline}
 \end{table}
 
+\ifvenueCog
+% Cog2Soc only (owner picks Mon Nov 30 2026 ~12:40 and ~1:15 AM PST, review Improvement 3): the density figure
+% replaces the 115k chart, whose numbers stay in Table 2 and the Findings text. Script: figs/edits/density_effects_fig.py.
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\columnwidth]{density_effects.pdf}
+\caption{How FactorJEPA's Mask-ratio gain over RAW changes with tagged crowd density (1B$^{\ast}$, 10k, unseen videos; the gap at each level is in Table~\ref{tab:ladder}): over all clips, within scene types (cells of at least 30 clips from 5 videos), within markets (medium to high) and within videos (low to high), next to the same contrast for RAW minus plain continued pretraining (grey). 95\% intervals over source videos.}
+\label{fig:density_effects}
+\end{figure}
+\else
 \begin{figure}[!tb]
 \centering
 \includegraphics[width=0.97\columnwidth]{forest_115k_col.png}
 \caption{Separation of the fixed FactorJEPA model from the strongest rival at 1B on the full corpus, in widths of the paired 95\% BCa interval (bar labels; symmetric-log axis; dashed: one width). Green: FactorJEPA ahead by at least one width; orange: ahead within the interval; red: rival ahead.}
 \label{fig:forest}
 \end{figure}
+\fi
 
 \paragraph{Findings.}
-With limited data (Table~\ref{tab:headline}), FactorJEPA separates from the best rival on Future-frame L1 and Forward L1 at both scales and on Mask-ratio slope at 1B, while Motion cosine favors full fine-tuning. After full 115k-clip training, against the two comparators available at that scale (LoRA and the frozen backbone), FactorJEPA separates on all four diagnostics, Motion cosine included (Figure~\ref{fig:forest}), by 13.9 (Forward L1) to 43.3 (Mask-ratio slope) interval widths, a 2.7\% lower Future-frame L1 and a 19\% flatter Mask-ratio slope than LoRA. Full fine-tuning, which leads on Motion cosine at 10k, was not trained at 115k. Method rankings on the four diagnostics replicate from 2B to 1B (Spearman $\rho \geq 0.895$). The full-data evaluation also shows a coherence trade-off: below the rule, the best rival leads at 115k on six diagnostics by 8.3 to 146.5 interval widths.\ifvenueCog\else{} FactorJEPA's strength is one-step prediction of crowded scenes, while the rivals keep the edge on coherence of long predicted futures.\fi
+With limited data (Table~\ref{tab:headline}), FactorJEPA separates from the best rival on Future-frame L1 and Forward L1 at both scales and on Mask-ratio slope at 1B, while Motion cosine favors full fine-tuning. After full 115k-clip training, against the two comparators available at that scale (LoRA and the frozen backbone), FactorJEPA separates on all four diagnostics, Motion cosine included\ifvenueCog\else{} (Figure~\ref{fig:forest})\fi, by 13.9 (Forward L1) to 43.3 (Mask-ratio slope) interval widths, a 2.7\% lower Future-frame L1 and a 19\% flatter Mask-ratio slope than LoRA. Full fine-tuning, which leads on Motion cosine at 10k, was not trained at 115k. Method rankings on the four diagnostics replicate from 2B to 1B (Spearman $\rho \geq 0.895$). The full-data evaluation also shows a coherence trade-off: below the rule, the best rival leads at 115k on six diagnostics by 8.3 to 146.5 interval widths.\ifvenueCog\else{} FactorJEPA's strength is one-step prediction of crowded scenes, while the rivals keep the edge on coherence of long predicted futures.\fi
 
 \paragraph{Why the rivals lead on coherence.} The coherence diagnostics reward temporal cues learned from general video: of the 23 lower-row cells of Table~\ref{tab:headline} that a rival wins, 13 go to the frozen backbone and 5 to plain continued pretraining. Adapting costs some of these cues (2B, 10k: arrow-of-time 0.965 frozen, 0.952 plain, 0.935 RAW, exposure bias 0.038 plain, 0.045 RAW, 0.048 Ours), while the curriculum's clips recover part of the TCC loss (Kendall $\tau$ 0.252 to 0.274), each step with non-overlapping 95\% intervals. At 1B the staged schedule shows no such cost.
 

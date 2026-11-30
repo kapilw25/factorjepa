@@ -1,6 +1,6 @@
 # ✅ FactorJEPA TODOs (v1, v3, v4, v5)
 
-Updated Mon Nov 30 2026, 12:49 AM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
+Updated Mon Nov 30 2026, 1:23 AM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
 
 Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotation tables hold only open work (running, queued, open, blocked, owner); finished and closed rows live in the Done table. Every table cell has at most five words.
 
@@ -71,7 +71,7 @@ Writing and CPU work on the Mac; every change is rebuilt with all gates (pages, 
 | 📊 Density, scene-controlled | 🔗 all | ✅ done Mon 12:49 AM | ✅ rows in Table 3; grows with pixel share, not raw count | 🔥 high, Cog2Soc finding |
 | ✍️ Reviewer wording fixes, E.2 | 👥 v3, 🔗 all | ⏰ Sun ~11:30 PM | ⏳ after seed pass | 🟢 medium, claim precision |
 | 📏 Effect sizes, not widths | 🔗 all | ⏰ Sun ~11:30 PM | ⏳ after seed pass | 🟢 medium, statistical clarity |
-| 🖼️ Real frames, Figure 1 | 🔗 all | ✅ done Sun 11:31 PM | ✅ real bottom row in all drafts | 🟢 medium, dataset evidence |
+| 🖼️ Real frames, Figure 1 | 🔗 all | ✅ done Mon 1:23 AM | ✅ both rows real, faces and plates blurred | 🟢 medium, dataset evidence |
 | 🔎 HF dataset anonymity check | 🔗 all | ✅ done Sun 9:56 PM | ✅ cards anonymized, restore Dec 26 | 🔸 low, blind review |
 | 🔁 Seed fixes in v4, v5, v1 | 📦 v4, 🔁 v5, 🚗 v1 | ⏰ Mon after RAW seeds | ⏳ checklist row C01 | 🔥 high, claim matches evidence |
 | 🖥️ Compute line (GPU, hours) | 🔗 all | ⏰ Sun ~11 PM | 🟡 1B measured, 2B unknown | 🔸 low, checklist C15 |
