@@ -1,0 +1,31 @@
+# Background swap test (Continual Causality draft, judge item C2), Sun Nov 29 2026.
+# Consumed by src/utils/background_swap.py (pairs / grid / summary) and src/m12g_background_swap.py (forward).
+# The swapped clip = A's road users (m10 agent mask, feathered) over B's layout view (B's own road users blurred
+# by the curriculum's D_L recipe; method/blur/feather are read from the --train-config, not copied here).
+
+num_frames: 16                 # same as the held-out eval (scripts/heldout_video_eval.sh passes --num-frames 16)
+
+mask_subset:                   # m10 (DINO + SAM 3) is ~25 s/clip beside a 1B training, so it runs on a subset
+  seed: 42
+  clips_per_video: 4           # up to 4 clips of each of the 136 held-out source videos (video-stratified)
+  n_shards: 2                  # parallel m10 workers (~9 GB GPU each), merged by src/utils/m10_merge.py
+
+selection:
+  seed: 42
+  a_min_agents: 1              # A must show at least one tracked road user
+  a_agent_ratio_min: 0.02      # ... covering 2% to 50% of the pixels (10k m10 stats: median 0.055, p90 0.24)
+  a_agent_ratio_max: 0.50
+  b_agent_ratio_max: 0.05      # B nearly empty of road users, so little of its background is blurred
+  match_scene_level: 3         # key.split("/")[-3]: drive / walking / drone ... (B has A's scene type)
+  max_pairs: null              # null = every eligible A gets one pair
+
+forward:
+  mask_seed: 1234              # per-pair masks: torch seed = mask_seed + pair index, identical for every arm
+  decode_workers: 8            # CPU threads building (original, swapped) pairs ahead of the GPU
+  ready_depth: 16              # pairs held ready in RAM
+  checkpoint_every: 100        # pairs between resume checkpoints
+  min_agent_token_weight: 1.0  # road-user L1 needs >= 1 token's worth of road-user pixels among predicted tokens
+
+grid:
+  frames_shown: [0, 5, 10, 15]
+  dpi: 120

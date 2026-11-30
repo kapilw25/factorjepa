@@ -18,6 +18,9 @@
 \newcommand{\nRawFutOneB}{0.020}
 \newcommand{\nLadderMaskTwoB}{6.0\%}  % Ours vs RAW Mask-ratio slope, exact 5.97% (common/results, means.maskratio)
 \newcommand{\nLadderMaskOneB}{2.4\%}  % exact 2.41%; was rounded to 2% before the Nov 27 judges' round
+% Table 2 (common/sec_eval.tex) prints the Mask-ratio slope with 5 decimals (owner pick Sun Nov 29 ~7:50 PM PST) so the
+% percentages above recompute from the printed cells: 0.05646 -> 0.05309 = 6.0%, 0.05279 -> 0.05152 = 2.4%,
+% random views 0.05373 vs Ours 0.05099 = 5.1%, random views vs RAW 0.05231 = 2.7%
 \newcommand{\nTestVideos}{127}
 \newcommand{\nHeldoutClips}{1,702}  % video-disjoint check, 1B 10k models (common/results/heldout_video_1B10k_paired.json)
 \newcommand{\nHeldoutVideos}{136}   % source videos with no training or validation clip
