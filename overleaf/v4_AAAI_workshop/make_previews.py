@@ -46,18 +46,18 @@ FJ$-$RAW, seed 2 (Nov code) & $+$0.0034 & $+$0.0044 & $+$0.0011 & $-$0.0172 \\
 FJ$-$RAW, mean of 3 pairs & $+$0.0030 & $+$0.0036 & $-$0.0018 & $-$0.0139 \\
 %LORA%\hline
 \end{tabular}
-\caption{Run variance (data seed only). %LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.8\% below RAW's 2-seed mean (0.0549), but RAW seed 1 alone (0.0523) is below it. Paired by seed, each pair shares data seed and code (seed 1 on June code, seeds 2 and 3 on November code; every seed trains on the same clip pool), and FactorJEPA's slope is flatter in two of three pairs (2.5\% and 8.9\%) and 2.0\% steeper in seed 2, while the other three diagnostics keep their sign in every pair: the 1B Mask-ratio gain is not established across seeds. Lower is better except Motion cosine.}
+\caption{Run variance (data seed only). %LORACAP%. FactorJEPA's 3-seed mean Mask-ratio slope (0.0528) is 3.3\% below RAW's 3-seed mean (0.0546) and 1.2\% below LoRA's (0.0534), but RAW seed 1 (0.0523) and LoRA seed 3 (0.0529) are at or below it. Paired by seed, each pair shares data seed and code (seed 1 on June code, seeds 2 and 3 on November code; every seed trains on the same clip pool), and FactorJEPA's slope is flatter in two of three pairs (2.5\% and 8.9\%) and 2.0\% steeper in seed 2, while the other three diagnostics keep their sign in every pair: the 1B Mask-ratio gain is not established across seeds. Lower is better except Motion cosine.}
 \label{tab:prev_seeds}
 \end{table}
 """
 LORA_ROWS = r"""\hline
 LoRA, seed 1 & 0.5945 & 0.6163 & 0.0534 & 0.0746 \\
 LoRA, seed 2 & 0.5962 & 0.6176 & 0.0540 & 0.0709 \\
-LoRA, seed 3 & \na & \na & \na & \na \\
-LoRA, mean (3 seeds) & \na & \na & \na & \na \\
-LoRA, SD & \na & \na & \na & \na \\
+LoRA, seed 3 & 0.5928 & 0.6157 & 0.0529 & 0.0719 \\
+LoRA, mean (3 seeds) & 0.5945 & 0.6165 & 0.0534 & 0.0725 \\
+LoRA, SD (3 seeds) & 0.0017 & 0.0010 & 0.0006 & 0.0019 \\
 """
-LORA_CAP = "\\pend{Pending:} LoRA seed 3 is training (lands about Mon 11:45 AM PST with evaluation), then the LoRA mean and SD"
+LORA_CAP = "LoRA seeds 1 to 3 complete"
 
 DENSITY_SCENE = r"""
 % ---- Density within scene type (done Sun Nov 29 night) ----
