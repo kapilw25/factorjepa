@@ -1,0 +1,75 @@
+{
+ "paper": "FactorJEPA",
+ "venue": "ACL 2027 (main conference, via ARR)",
+ "reviewer_area": "multimodality and language grounding to vision",
+ "out_dir": "v5_ACL_2027",
+ "draft_pdf": "v5_ACL_2027/0_main.pdf",
+ "checked": "Mon Nov 30 2026",
+ "built_note": "Built Mon Nov 30 2026 with /research-skills:venue-judge-kit (owner: main-conference targets after the AAAI-27 workshops).",
+ "scope_warning": "Scope warning: FactorJEPA is a video-only model with no language component. ACL's closest area is \"Multimodality and\nLanguage Grounding to Vision, Robotics and Beyond\"; no ACL paper on self-supervised video world models was found, so the\ncalibration set mixes video-language, social-behaviour and cultural-shift papers. Step 2 asks the judges to rule on scope first.",
+ "step2_question": "Also say whether a video-only self-supervised world model with no language component is in scope for ACL, and what minimal language grounding would make it so.",
+ "deadline": "ARR submission Mon Jan 4, 2027, 11:59 PM UTC-12 (2027.aclweb.org)",
+ "page_limit": "long paper, 8 pages of main text (one extra page for the final version); references, Limitations and appendices do not count",
+ "venue_context": "ACL 2027 reviews through ACL Rolling Review (ARR): double-blind, with a mandatory Limitations section and the\nresponsible NLP research checklist; dual submissions are not allowed. The closest area is \"Multimodality and Language\nGrounding to Vision, Robotics and Beyond\".\nThe study has earlier non-archival versions submitted to four AAAI-27 workshops and an arXiv preprint\n(arXiv:2608.01049). The preprint describes factorized layout-agent-interaction channels; the method that was trained\nand evaluated is a three-stage clip curriculum with one predictor, and the new draft describes only that. Earlier\nversions were rejected at the AAAI-27 main track (Phase 1) and the AAAI-27 student abstract program.",
+ "compute": "A GPU is available (one 96 GB RTX PRO 6000): evaluation runs on existing checkpoints (about 40 minutes per model on\nthe 1,702-clip video-disjoint set) and new V-JEPA 2.1 1B training runs on 10k clips (about 4 GPU-hours each) are\nallowed; full 115k-clip runs take about 30 GPU-hours or more, and 2B runs were not timed.",
+ "part_a_extra": "including the risk of an out-of-scope verdict",
+ "papers": [
+  {
+   "title": "MMToM-QA: Multimodal Theory of Mind Question Answering",
+   "label": "ACL 2024",
+   "page_url": "https://aclanthology.org/2024.acl-long.851/",
+   "pdf_url": "https://aclanthology.org/2024.acl-long.851.pdf",
+   "stem": "acl24_01_mmtom_qa",
+   "why": "video plus social reasoning about people"
+  },
+  {
+   "title": "Video-ChatGPT: Towards Detailed Video Understanding via Large Vision and Language Models",
+   "label": "ACL 2024",
+   "page_url": "https://aclanthology.org/2024.acl-long.679/",
+   "pdf_url": "https://aclanthology.org/2024.acl-long.679.pdf",
+   "stem": "acl24_02_video_chatgpt",
+   "why": "video model, new video dataset, ACL-style evaluation"
+  },
+  {
+   "title": "OSCBench: Benchmarking Object State Change in Text-to-Video Generation",
+   "label": "ACL 2026",
+   "page_url": "https://aclanthology.org/2026.acl-long.1425/",
+   "pdf_url": "https://aclanthology.org/2026.acl-long.1425.pdf",
+   "stem": "acl26_03_oscbench",
+   "why": "how video models handle state change over time"
+  },
+  {
+   "title": "Exploring Collaboration Mechanisms for LLM Agents: A Social Psychology View",
+   "label": "ACL 2024",
+   "page_url": "https://aclanthology.org/2024.acl-long.782/",
+   "pdf_url": "https://aclanthology.org/2024.acl-long.782.pdf",
+   "stem": "acl24_04_llm_agent_collaboration",
+   "why": "collective behaviour, social-science framing"
+  },
+  {
+   "title": "Having Beer after Prayer? Measuring Cultural Bias in Large Language Models",
+   "label": "ACL 2024",
+   "page_url": "https://aclanthology.org/2024.acl-long.862/",
+   "pdf_url": "https://aclanthology.org/2024.acl-long.862.pdf",
+   "stem": "acl24_05_cultural_bias_camel",
+   "why": "Western-default models meeting a non-Western culture"
+  }
+ ],
+ "prior_reviews": [
+  {
+   "label": "AAAI-27 main track, Phase 1 reject",
+   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v1_AAAI27_main.md"
+  },
+  {
+   "label": "AAAI-27 student abstract, rejected (weak accept and borderline)",
+   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v3_AAAI27_student_abstract.md"
+  }
+ ],
+ "sources": [
+  {
+   "what": "ACL 2027 deadline, 8 pages, ARR, dual-submission rule, areas",
+   "url": "https://2027.aclweb.org/calls/main/"
+  }
+ ],
+ "not_used": "Our searches found no self-supervised video world-model or traffic-video long paper at the ACL 2024 to 2026 main conference."
+}

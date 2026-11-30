@@ -1,0 +1,73 @@
+{
+ "paper": "FactorJEPA",
+ "venue": "ICML 2027 (main conference)",
+ "reviewer_area": "self-supervised video representation learning and world models",
+ "out_dir": "v6_ICML_2027",
+ "draft_pdf": "v6_ICML_2027/0_main.pdf",
+ "checked": "Mon Nov 30 2026",
+ "built_note": "Built Mon Nov 30 2026 with /research-skills:venue-judge-kit (owner: main-conference targets after the AAAI-27 workshops).",
+ "deadline": "abstract Thu Jan 14, 2027; full paper Fri Jan 22, 2027, both 11:59 PM AoE (OpenReview)",
+ "page_limit": "8 pages for the main paper; references, the impact statement and appendices are unlimited, in one file",
+ "venue_context": "ICML 2027 is double-blind and reviews in two stages: the area chair first decides whether a paper goes to full review,\nand papers that would clearly not be accepted receive a first-stage rejection (confirmed by a senior area chair).\nReviewers look for original and rigorous research of significant interest to the machine learning community, with every\nclaim supported. For self-supervised video and world-model papers this means a clear technical contribution, comparison\nwith strong adaptation and representation baselines, more than one model scale, repeated runs, controlled ablations, and\nclaims scoped to the evidence.\nThe study has earlier non-archival versions submitted to four AAAI-27 workshops (allowed: ICML's dual-submission policy excludes workshops\nwithout published proceedings) and an arXiv preprint\n(arXiv:2608.01049). The preprint describes factorized layout-agent-interaction channels; the method that was trained\nand evaluated is a three-stage clip curriculum with one predictor, and the new draft describes only that. Earlier\nversions were rejected at the AAAI-27 main track (Phase 1) and the AAAI-27 student abstract program.",
+ "compute": "A GPU is available (one 96 GB RTX PRO 6000): evaluation runs on existing checkpoints (about 40 minutes per model on\nthe 1,702-clip video-disjoint set) and new V-JEPA 2.1 1B training runs on 10k clips (about 4 GPU-hours each) are\nallowed; full 115k-clip runs take about 30 GPU-hours or more, and 2B runs were not timed.",
+ "part_a_extra": "the probability of a first-stage rejection",
+ "papers": [
+  {
+   "title": "Genie: Generative Interactive Environments",
+   "label": "ICML 2024",
+   "page_url": "https://proceedings.mlr.press/v235/bruce24a.html",
+   "pdf_url": "https://proceedings.mlr.press/v235/bruce24a.html",
+   "stem": "icml24_01_genie",
+   "why": "world model learned from unlabeled video, new large video corpus"
+  },
+  {
+   "title": "DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning",
+   "label": "ICML 2025",
+   "page_url": "https://proceedings.mlr.press/v267/zhou25t.html",
+   "pdf_url": "https://proceedings.mlr.press/v267/zhou25t.html",
+   "stem": "icml25_02_dino_wm",
+   "why": "prediction in a frozen pretrained feature space, not pixels"
+  },
+  {
+   "title": "VideoJAM: Joint Appearance-Motion Representations for Enhanced Motion Generation in Video Models",
+   "label": "ICML 2025",
+   "page_url": "https://proceedings.mlr.press/v267/chefer25a.html",
+   "pdf_url": "https://proceedings.mlr.press/v267/chefer25a.html",
+   "stem": "icml25_03_videojam",
+   "why": "training objective change for motion, same data and scale"
+  },
+  {
+   "title": "MS-TIP: Imputation Aware Pedestrian Trajectory Prediction",
+   "label": "ICML 2024",
+   "page_url": "https://proceedings.mlr.press/v235/chib24a.html",
+   "pdf_url": "https://proceedings.mlr.press/v235/chib24a.html",
+   "stem": "icml24_04_ms_tip",
+   "why": "pedestrians under incomplete observations"
+  },
+  {
+   "title": "VJEPA: Variational Joint Embedding Predictive Architectures as Probabilistic World Models",
+   "label": "ICML 2026",
+   "page_url": "https://icml.cc/virtual/2026/poster/61579",
+   "pdf_url": "https://arxiv.org/pdf/2601.14354",
+   "stem": "icml26_05_vjepa",
+   "why": "JEPA as a world model, robustness claims"
+  }
+ ],
+ "prior_reviews": [
+  {
+   "label": "AAAI-27 main track, Phase 1 reject",
+   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v1_AAAI27_main.md"
+  },
+  {
+   "label": "AAAI-27 student abstract, rejected (weak accept and borderline)",
+   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v3_AAAI27_student_abstract.md"
+  }
+ ],
+ "sources": [
+  {
+   "what": "ICML 2027 dates, 8 pages, two-stage review, workshop rule",
+   "url": "https://icml.cc/Conferences/2027/CallForPapers"
+  }
+ ],
+ "not_used": "Not used: V-JEPA 2 and the V-JEPA intuitive-physics paper (our searches found no ICML acceptance); UniJEPA (ICML 2026 only per its arXiv comment, no official page found). VJEPA's ICML 2026 proceedings PDF was not found, so the arXiv version is attached."
+}
