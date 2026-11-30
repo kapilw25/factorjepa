@@ -1,0 +1,84 @@
+# FactorJEPA profile for /audit-ablation-coverage
+
+Copy to `factorjepa/.claude/skill-profiles/audit-ablation-coverage.md`. Read by `check_coverage.py` (the ```json block); all
+paths are relative to the repo root (the folder that holds `.claude/`). Every FactorJEPA fact lives here, none in the skill.
+
+| Key | FactorJEPA value |
+|---|---|
+| Inventory: status | `overleaf/v4_AAAI_workshop/TODOs.md`, tables "GPU tasks" (status column) and "Done and closed" (done and result columns) |
+| Inventory: per-draft plan | the same file, table "GPU results per submission" (✅ in the draft, ❌ left out; the Note column is the reason) |
+| Inventory: results | `overleaf/v4_AAAI_workshop/common/results/*.json` (a file present = finished) |
+| Inventory: registry | `configs/arm_registry.yaml`, block `arms:` (every trained or merged arm) |
+| Drafts | v1_Human_Centric, v3_Cog2Soc_fixes, v4_Data2AgentEx, v5_Continual_Causality (`0_main.pdf` each) |
+| Keywords | read from the built PDFs (pdftotext): `1B∗` marks the video held-out rows, `1B†` the Western rows, `·` joins scale and data (`2B·10k`) |
+| Not decided here | the CaSSLe/EWC arms and the iter18 development arms carry no status in the TODOs: they print as UNVERIFIED until the owner says |
+
+```json
+{
+  "drafts": [
+    {"name": "v1_Human_Centric",       "pdf": "overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf"},
+    {"name": "v3_Cog2Soc_fixes",       "pdf": "overleaf/v4_AAAI_workshop/v3_Cog2Soc_fixes/0_main.pdf"},
+    {"name": "v4_Data2AgentEx",        "pdf": "overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf"},
+    {"name": "v5_Continual_Causality", "pdf": "overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf"}
+  ],
+  "inventory": {
+    "todo_tables": [
+      {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "GPU tasks", "name_col": 0, "status_cols": [3],
+       "check_unmapped": true, "ignore": ["Watchdog", "Stop box"]},
+      {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "Done and closed", "name_col": 0, "status_cols": [2, 3],
+       "check_unmapped": false}
+    ],
+    "plan_table": {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "GPU results per submission", "note_col": 5,
+                   "columns": {"v3_Cog2Soc_fixes": "Cog2Soc", "v4_Data2AgentEx": "Data2AgentEx",
+                               "v5_Continual_Causality": "Continual", "v1_Human_Centric": "Human-Centric"}},
+    "results_globs": ["overleaf/v4_AAAI_workshop/common/results/*.json"],
+    "registries": [{"file": "configs/arm_registry.yaml", "block": "arms", "key_regex": "^\\s{2}([A-Za-z0-9_]+):\\s*\\{"}],
+    "queue_files": []
+  },
+  "experiments": [
+    {"id": "main_ladder", "name": "Main comparison, 13 diagnostics", "results": ["vjepa_2_1_vit[gG]_", "coherence_ladder"],
+     "arms": ["pretrain_encoder", "full_ft_encoder", "lpft_encoder", "peft_lora_encoder", "peft_dora_encoder",
+              "surgical_autorgn_encoder", "surgery_3stage_DI_diheavy_encoder"],
+     "keywords": ["strongest rival", "2B\\s*·\\s*10k", "1B\\s*·\\s*115k"]},
+    {"id": "attribution", "name": "Attribution ladder (RAW)", "todo": "Attribution ladder", "arms": ["surgery_raw_encoder"],
+     "keywords": ["Where the gain comes from", "\\bRAW\\b"]},
+    {"id": "video_heldout", "name": "Video held-out test (1B*)", "todo": "Video held-out", "plan": "Video held-out",
+     "results": ["heldout_video_"], "keywords": ["1B\\s*[∗*]", "unseen videos", "unused in training", "video-disjoint"]},
+    {"id": "random_view", "name": "Random-view control", "todo": "Random-view control", "plan": "Random-view",
+     "results": ["randview_"], "arms": ["surgery_3stage_DI_randview_encoder"], "keywords": ["random views?"]},
+    {"id": "density", "name": "Density split", "todo": "Density split", "plan": "Density split", "results": ["density_split_"],
+     "keywords": ["crowd density", "density split"]},
+    {"id": "western", "name": "Western clips, 4 models", "todo": "Western clips", "plan": "Western clips",
+     "results": ["western_"], "keywords": ["1B\\s*†", "Western clips", "Western test set", "Western cities"]},
+    {"id": "fj_seeds", "name": "FactorJEPA seeds 2, 3", "todo": "FactorJEPA seeds", "plan": "FactorJEPA seeds",
+     "arms": ["surgery_3stage_DI_diheavy_seed2_encoder", "surgery_3stage_DI_diheavy_seed3_encoder"],
+     "keywords": ["Ours,? (mean|SD)", "Ours 3 seeds", "means and SDs", "seeds 2 and 3"]},
+    {"id": "raw_seeds", "name": "RAW seeds 2, 3", "todo": "RAW seeds?", "plan": "RAW seeds",
+     "arms": ["surgery_raw_seed2_encoder", "surgery_raw_seed3_encoder"], "keywords": ["RAW,? mean", "RAW seeds?", "RAW \\d seeds"]},
+    {"id": "lora_seeds", "name": "LoRA seeds 2, 3", "todo": "LoRA seeds", "plan": "LoRA seeds",
+     "arms": ["peft_lora_seed2_encoder", "peft_lora_seed3_encoder"], "keywords": ["LoRA,? (mean|SD)", "LoRA seeds?"]},
+    {"id": "stage_ckpts", "name": "Stage checkpoints", "todo": "Stage checkpoints", "plan": "Stage checkpoints",
+     "arms": ["surgery_3stage_DI_diheavy_stages_encoder"], "keywords": ["after stage \\d", "per-stage", "stage-wise", "after-stage"]},
+    {"id": "bg_swap", "name": "Background swap test", "todo": "Background swap", "plan": "Background swap",
+     "keywords": ["background swap", "swap test", "swapped background", "pasted on"]},
+    {"id": "retention", "name": "General video retention", "todo": "General video retention", "plan": "General video retention",
+     "keywords": ["retention on (the )?(original|general)", "general[- ]video retention"]},
+    {"id": "forecast_probe", "name": "Road-user forecasting probe", "todo": "Road-user forecasting", "plan": "Road-user forecasting",
+     "keywords": ["forecasting probe", "trajectory forecasting", "road-user forecasting"]},
+    {"id": "city_heldout", "name": "City held-out retrain", "todo": "City held-out", "plan": "City held-out",
+     "keywords": ["no city is held out", "city[- ]held[- ]out", "held-out cit(y|ies)", "city-level splits"]},
+    {"id": "full_ft_115k", "name": "Full fine-tuning, 115k", "todo": "Full fine-tuning", "plan": "Full fine-tuning",
+     "reason": "owner choice, ~31 h", "keywords": ["115k the only comparators", "full fine-tuning at 115k"]},
+    {"id": "cassle_ewc", "name": "CaSSLe and EWC baselines", "todo": "CaSSLe, EWC rivals",
+     "arms": ["cassle_encoder", "ewc_encoder"],
+     "keywords": ["CaSSLe", "\\bEWC\\b", "elastic weight"]},
+    {"id": "dev_sweep", "name": "iter18 development arms", "todo": "iter18 dev arms", "table_fit": false,
+     "arms": ["pretrain_2X_encoder", "pretrain_head", "surgery_3stage_DI_encoder", "surgery_noDI_encoder", "surgery_3stage_DI_head",
+              "surgery_noDI_head", "surgery_3stage_DI_replay25_encoder", "surgery_3stage_DI_tccaux_encoder",
+              "surgery_3stage_DI_intervene_encoder", "surgical_3stage_DI_wiseft_encoder", "surgical_intervene_wiseft_f30_encoder",
+              "surgical_intervene_wiseft_f50_encoder", "surgical_intervene_wiseft_f70_encoder",
+              "surgical_diheavy_wiseft_f50_encoder", "surgical_diheavy_wiseft_f70_encoder"],
+     "keywords": ["WiSE-FT", "\\breplay\\b", "noDI"]}
+  ]
+}
+```

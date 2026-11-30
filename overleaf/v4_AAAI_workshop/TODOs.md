@@ -136,6 +136,8 @@ ELI5: real people watch 100 short street clips and say whether the computer's pa
 | 🔗 Cross-channel leakage number | 🔗 all | ⚪ closed | ⚪ no factorized predictor | 🟢 medium, main-track R1 |
 | 🎞️ RGB decoding results | 🔗 all | ⚪ not planned | ⚪ no room, 4 pages | 🔸 low, student-abstract W4 |
 | 🏋️ Full fine-tuning, 1B·115k | 🚗 v1 | ⚪ not planned | ⚪ owner choice, ~31 h | 🟢 medium, third rival |
+| 🧯 CaSSLe, EWC rivals | 🔗 all | ⚪ parked, iter18 | ⚪ never finished, never evaluated | 🔸 low, continual rivals |
+| 🧪 iter18 dev arms | 🔗 all | ⚪ closed, iter18 | ⚪ variants, FactorJEPA chosen | 🔸 low, internal sweep |
 
 ## 🔎 Where each row comes from
 

@@ -89,5 +89,16 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "research-skills": {
+      "source": {
+        "source": "github",
+        "repo": "kapilw25/research-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "research-skills@research-skills": true
   }
 }
