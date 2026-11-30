@@ -1,6 +1,6 @@
 # ✅ FactorJEPA TODOs (v1, v3, v4, v5)
 
-Updated Sun Nov 29 2026, 1:51 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
+Updated Sun Nov 29 2026, 6:10 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
 
 Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotation tables hold only open work (running, queued, open, blocked, owner); finished and closed rows live in the Done table. Every table cell has at most five words.
 
@@ -29,8 +29,8 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
 | 📊 Density split | ✅ | ✅ | ✅ | ✅ | done, in v3 §5 |
 | 🌍 Western clips, 4 models | ✅ | ❌ | ✅ | ✅ | done, signs all hold |
-| 🌱 FactorJEPA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, mean 0.0528 |
-| 🌱 RAW seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | seed 2 training |
+| 🌱 FactorJEPA seeds 2, 3 | ✅ revision | ✅ | ✅ | ✅ | done, mean 0.0528 |
+| 🌱 RAW seeds 2, 3 | ✅ seed 3 only | ✅ | ✅ | ✅ | seed 3 training |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | after RAW seeds |
 | 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | check they exist |
 | 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | code not started yet |
@@ -41,14 +41,16 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 
 ## 🖥️ GPU tasks
 
-One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28; jobs run one at a time through the queue (`src/utils/gpu_queue.py`), each arm uploaded to HF on exit.
+One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28 (FactorJEPA-only since Sun Nov 29 6:05 PM PST, 144 GB disk free); jobs run one at a time through the queue (`src/utils/gpu_queue.py`), each arm uploaded to HF on exit.
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
 | 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🔥 high, v5 forgetting |
 | 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
-| 🌱 RAW seeds 2, 3 | 🔗 all | ⏰ Sun ~4 PM, ~9:30 PM | 🟡 seed 2 training | 🔥 high, headline claim spread |
-| 🌱 LoRA seeds 2, 3 | 🚗 v1 | ⏰ Mon ~2 AM, ~7 AM | ⏳ after RAW, time unmeasured | 🟢 medium, run variance |
+| 🌱 FactorJEPA seeds 1, 2, 3 | 🔗 all | ✅ done Sun 10:20 AM | ✅ mask slope 0.0528 | 🔥 high, headline claim spread |
+| 🌱 RAW seed 3 | 🔗 all | ⏰ Sun ~10 PM | 🟡 training, stage 1 | 🔥 high, headline claim spread |
+| 🌱 RAW seed 2 | 🔗 all | ⏰ Mon ~3:50 AM | ⏳ third try, after seed 3 | 🔥 high, headline claim spread |
+| 🌱 LoRA seeds 2, 3 | 🚗 v1 | ⏰ Mon ~9 AM, ~2 PM | ⏳ after RAW, time unmeasured | 🟢 medium, run variance |
 | 🔀 Background swap test | 🔁 v5 | ⏰ Mon Nov 30, ~6 PM | 🔴 code not started | 🟢 medium, causal angle |
 | 🧩 Stage checkpoints | 🔁 v5 | ⏰ Mon Nov 30, noon | 🔴 check they exist | 🟢 medium, stream evidence |
 | 🏙️ City held-out retrain | 🚗 v1 | ⏰ Fri Dec 18 | 🔴 open, 35 to 90 h | 🟢 medium, deployment generality |
