@@ -52,12 +52,12 @@ FJ$-$RAW, mean of 3 pairs & $+$0.0030 & $+$0.0036 & $-$0.0018 & $-$0.0139 \\
 """
 LORA_ROWS = r"""\hline
 LoRA, seed 1 & 0.5945 & 0.6163 & 0.0534 & 0.0746 \\
-LoRA, seed 2 & \na & \na & \na & \na \\
+LoRA, seed 2 & 0.5962 & 0.6176 & 0.0540 & 0.0709 \\
 LoRA, seed 3 & \na & \na & \na & \na \\
 LoRA, mean (3 seeds) & \na & \na & \na & \na \\
 LoRA, SD & \na & \na & \na & \na \\
 """
-LORA_CAP = "\\pend{Pending:} LoRA seeds 2 and 3 follow RAW seed 2 in the queue (about Mon 8 AM and Mon 1 PM PST with evaluation)"
+LORA_CAP = "\\pend{Pending:} LoRA seed 3 is training (lands about Mon 11:45 AM PST with evaluation), then the LoRA mean and SD"
 
 DENSITY_SCENE = r"""
 % ---- Density within scene type (done Sun Nov 29 night) ----
