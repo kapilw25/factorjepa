@@ -75,7 +75,7 @@ When the world a model has learned changes, the usual fix is continued pretraini
 
 \section{Lessons for Continual World Models}
 
-Two results bear on keeping a world model accurate as its partly observed world changes. First, the schedule matters: on the same raw clips, staging alone lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Second, partial observability: the structured clips flatten the Mask-ratio slope, and random views do not. The stability-plasticity cost: Motion cosine and long-horizon coherence drop, where the frozen backbone and plain continued pretraining lead. We measure retention on the original distribution next.
+Two results bear on keeping a world model accurate as its world changes. First, the schedule matters: on the same raw clips, staging alone lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Second, partial observability: the structured clips flatten the Mask-ratio slope, and random views do not. The stability-plasticity cost: Motion cosine and long-horizon coherence drop (Table~\ref{tab:headline}). Retention on the original distribution is next.
 
 \input{preview_tables}  % PREVIEW: finished extra results and skeletons
 

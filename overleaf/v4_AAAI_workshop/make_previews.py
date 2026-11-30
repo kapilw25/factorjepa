@@ -124,6 +124,30 @@ Plain $\rightarrow$ RAW & low & $-$0.0224 & $-$0.0192 & $-$0.0055 & $+$0.0033 \\
 \end{table}
 """
 
+DENSITY_COUNT = r"""
+% ---- Density by road-user count and pixel occupancy (done Mon Nov 30 ~12:50 AM PST) ----
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\hline
+Ours $-$ RAW, Mask sl. ($\times 10^{-3}$) & road-user count & pixel occupancy \\
+\hline
+bottom tertile & $-$1.01 [$-$1.34, $-$0.67] & $-$0.85 [$-$1.16, $-$0.51] \\
+middle tertile & $-$1.12 [$-$1.48, $-$0.76] & $-$1.14 [$-$1.50, $-$0.81] \\
+top tertile & $-$1.81 [$-$2.26, $-$1.43] & $-$1.96 [$-$2.38, $-$1.53] \\
+top $-$ bottom & $-$0.80 [$-$1.36, $-$0.31] & $-$1.11 [$-$1.64, $-$0.61] \\
+within videos & $-$0.37 [$-$0.94, $+$0.11]$^{\circ}$ & $-$0.60 [$-$1.02, $-$0.20] \\
+within scene, per step & $-$0.16 [$-$0.49, $+$0.17]$^{\circ}$ & $-$0.53 [$-$0.82, $-$0.24] \\
+RAW$-$plain, within scene & $-$1.11 [$-$1.81, $-$0.39] & $+$0.05 [$-$0.27, $+$0.34]$^{\circ}$ \\
+\hline
+\end{tabular}
+\caption{Density measured from the masks instead of the crowd tag (src/utils/density\_count\_split.py, common/results/density\_count\_1B10k\_heldout.json; tertile edges 7 and 34 detections, 1.7\% and 10.2\% of pixels; video-clustered 95\% intervals). The gain grows with road users' pixel share, also within videos and scene types, and the staging control shows no such trend; by raw road-user count it does not survive the scene control, and the control itself trends. Spearman with the crowd tag: count 0.58, occupancy 0.48. $^{\circ}$: interval includes zero.}
+\label{tab:prev_density_count}
+\end{table}
+"""
+
 WESTERN = r"""
 
 % ---- Western vs Indian held-out (done) ----
@@ -274,10 +298,10 @@ def seeds(lora):
 
 PREVIEWS = {
     # folder: (source draft, blocks)
-    "preview_Cog2Soc_skeleton": ("v3_Cog2Soc_fixes", [seeds(False), DENSITY, DENSITY_SCENE]),
-    "preview_Data2AgentEx_skeleton": ("v4_Data2AgentEx", [seeds(True), DENSITY, DENSITY_SCENE]),
-    "preview_Continual_skeleton": ("v5_Continual_Causality", [seeds(True), DENSITY, DENSITY_SCENE, STAGES, SWAP]),
-    "preview_HumanCentric_skeleton": ("v1_Human_Centric", [seeds(True), DENSITY, DENSITY_SCENE, FORECAST, CITY]),
+    "preview_Cog2Soc_skeleton": ("v3_Cog2Soc_fixes", [seeds(False), DENSITY, DENSITY_SCENE, DENSITY_COUNT]),
+    "preview_Data2AgentEx_skeleton": ("v4_Data2AgentEx", [seeds(True), DENSITY, DENSITY_SCENE, DENSITY_COUNT]),
+    "preview_Continual_skeleton": ("v5_Continual_Causality", [seeds(True), DENSITY, DENSITY_SCENE, DENSITY_COUNT, STAGES, SWAP]),
+    "preview_HumanCentric_skeleton": ("v1_Human_Centric", [seeds(True), DENSITY, DENSITY_SCENE, DENSITY_COUNT, FORECAST, CITY]),
 }
 
 for folder, (src, blocks) in PREVIEWS.items():
