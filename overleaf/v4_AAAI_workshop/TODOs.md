@@ -45,9 +45,9 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28 (FactorJEPA-only s
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
-| 📚 Retention on Western reference clips (rest of 1B) | 🔁 v5 | ⏰ GPU stopping (owner, Mon Nov 30 ~10:45 PM) | ⚪ not queued, ~3 GPU-h | 🔥 high, Continual +4 pp (ChatGPT judge) |
-| 🏙️ City held-out retrain | 🚗 v1 | ⏰ GPU stopping | 🔴 open, 35 to 90 h | 🟢 medium, Human-Centric +3 pp (ChatGPT judge) |
-| 🧯 CaSSLe or EWC rival, 1B | 🔁 v5 | ⏰ GPU stopping | 🔴 code never run to the end, ~6 h | 🟢 medium, Continual +1 to +2 pp (estimate) |
+| 📚 Retention on Western reference clips (rest of 1B) | 🔁 v5 | ⏰ not queued (owner keeps the box idle, Mon Nov 30 ~10:50 PM) | ⚪ not queued, ~3 GPU-h | 🔥 high, Continual +4 pp (ChatGPT judge) |
+| 🏙️ City held-out retrain | 🚗 v1 | ⏰ not queued | 🔴 open, 35 to 90 h | 🟢 medium, Human-Centric +3 pp (ChatGPT judge) |
+| 🧯 CaSSLe or EWC rival, 1B | 🔁 v5 | ⏰ not queued | 🔴 code never run to the end, ~6 h | 🟢 medium, Continual +1 to +2 pp (estimate) |
 | 📧 Watchdog e-mail password | 🔗 ops | 👤 owner | 🔴 old password rejected | 🔸 low, alerts by e-mail |
 | 🛑 Stop box, rotate token | 🔗 all | 👤 after Dec 25 | 🔴 owner | 🔸 low, spend, secret |
 
