@@ -35,7 +35,7 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | done, mask falls each stage |
 | 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | done, no model moves |
 | 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
-| 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | planned Dec 14 |
+| 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | done, in v1 preview |
 | 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 |
 | 🏋️ Full fine-tuning, 115k | ❌ | ❌ | ❌ | ❌ | not planned |
 
@@ -45,10 +45,9 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28 (FactorJEPA-only s
 
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
-| 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
-| 🏙️ City held-out retrain | 🚗 v1 | ⏰ Fri Dec 18 | 🔴 open, 35 to 90 h | 🟢 medium, deployment generality |
-| 🧯 CaSSLe or EWC rival, 1B | 🔁 v5 | ⏰ not queued | 🔴 owner call, ~5 h | 🟢 medium, continual rivals |
-| 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🟢 medium, v5 forgetting |
+| 📚 Retention on Western reference clips (rest of 1B) | 🔁 v5 | ⏰ GPU stopping (owner, Mon Nov 30 ~10:45 PM) | ⚪ not queued, ~3 GPU-h | 🔥 high, Continual +4 pp (ChatGPT judge) |
+| 🏙️ City held-out retrain | 🚗 v1 | ⏰ GPU stopping | 🔴 open, 35 to 90 h | 🟢 medium, Human-Centric +3 pp (ChatGPT judge) |
+| 🧯 CaSSLe or EWC rival, 1B | 🔁 v5 | ⏰ GPU stopping | 🔴 code never run to the end, ~6 h | 🟢 medium, Continual +1 to +2 pp (estimate) |
 | 📧 Watchdog e-mail password | 🔗 ops | 👤 owner | 🔴 old password rejected | 🔸 low, alerts by e-mail |
 | 🛑 Stop box, rotate token | 🔗 all | 👤 after Dec 25 | 🔴 owner | 🔸 low, spend, secret |
 
@@ -85,6 +84,7 @@ ELI5: real people watch 100 short street clips and say whether the computer's pa
 
 | 🧩 Task | 📄 Draft | ⏰ Done (PST) | 🚦 Result | 💰 RoI |
 |---|---|---|---|---|
+| 🚗 Road-user forecasting probe | 🚗 v1 | ✅ Mon Nov 30, 10:07 PM | ⚪ entry AUROC ~0.81 all models (label-only 0.66); grid not above persistence | 🔥 high, v1 top fix |
 | 🧩 Stage checkpoints | 🔁 v5 | ✅ Mon Nov 30, 7:43 PM | ✅ mask 0.0579→0.0511 | 🟢 medium, stream evidence |
 | 🔀 Background swap test | 🔁 v5 | ✅ Mon Nov 30, 5:50 PM | ⚪ all changes include zero | 🟢 medium, causal angle |
 | 🌱 LoRA seeds 2, 3 | 📦 v4, 🔁 v5, 🚗 v1 | ✅ Mon Nov 30, 12:33 PM | ✅ mean 0.0534, FJ 0.0528 | 🟢 medium, run variance |

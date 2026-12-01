@@ -10,7 +10,8 @@ and folds. Every tunable lives in configs/eval/road_user_forecast.yaml.
 
 Targets per clip (16 uniform frames, frames 0..7 observed, 8..15 future), all on the encoder's centre crop:
   occ_future   (rows*cols,)  mean road-user fraction of each grid cell over the future frames (probe target)
-  occ_last     (rows*cols,)  the same grid at the last observed frame (persistence reference, never a model input)
+  occ_last     (rows*cols,)  the same grid at the last observed frame (persistence reference; the residual probe adds
+                             its prediction to this grid, and the label-only reference probe uses it as its input)
   path_occ     (T,)          road-user fraction of the path region (central lower region) per frame
   entry[h]     0/1, or NaN   1 when the path is clear (< occupied_frac) at the last observed frame and occupied at
                              any future frame within horizon h seconds; NaN (not eligible) when the path is already
@@ -30,7 +31,7 @@ USAGE:
       --model-config configs/model/vjepa2_1_vitg.yaml --action-labels outputs/heldout_video/probe_action/action_labels.json \\
       --masks-dir data/heldout_video_local/m10_sam_segment/masks --local-data data/heldout_video_local \\
       --out outputs/heldout_video/road_user_forecast/labels.npz
-  python -u src/utils/road_user_forecast.py summary \\
+  python -u src/utils/road_user_forecast.py summary --config configs/eval/road_user_forecast.yaml \\
       --labels outputs/heldout_video/road_user_forecast/labels.npz --root outputs/heldout_video/road_user_forecast \\
       --arms vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder vjepa_2_1_vitg_surgery_raw_encoder ... \\
       --pairs-of-arms vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder:vjepa_2_1_vitg_surgery_raw_encoder ... \\
@@ -39,6 +40,7 @@ USAGE:
 """
 import argparse
 import json
+import os
 import sys
 import tarfile
 import warnings
@@ -49,18 +51,20 @@ import yaml
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
+from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from utils.action_labels import _extract_video_id  # noqa: E402
 from utils.background_swap import mask_path, token_agent_weight  # noqa: E402  (m10 mask naming + crop geometry)
 from utils.bootstrap import paired_bca, N_BOOTSTRAP, CI_LEVEL, _DEFAULT_SEED  # noqa: E402
+from utils.cgroup_monitor import read_cgroup_cpu_limit  # noqa: E402
 from utils.config import get_model_config  # noqa: E402
 from utils.data_download import _get_clip_key  # noqa: E402
 from utils.data_paths import find_video_shards  # noqa: E402
 from utils.paired_ladder import video_clustered_ci  # noqa: E402
 
 # per-arm arrays written by m12h --stage probe; the summary reads exactly these
-PER_ARM_ARRAYS = ("occ_pred", "occ_l1", "entry_prob", "entry_brier")
+PER_ARM_ARRAYS = ("occ_pred", "occ_l1", "occ_res_pred", "occ_res_l1", "entry_prob", "entry_brier")
 # config blocks that define the targets and folds; m12h refuses a labels file built with other values for these
 LABEL_KEYS = ("num_frames", "obs_frames", "geometry", "entry", "folds")
 
@@ -231,6 +235,19 @@ def fit_fold(feats: np.ndarray, lab: dict, k: int, pcfg: dict) -> dict:
     ia = int(np.argmin(err))
     occ_pred = np.clip(ridge_predict(z_tr, y[tr], z_te, [alphas[ia]])[0], 0.0, 1.0)
 
+    # residual probe: the features predict only the change from the last observed grid (persistence offset), so its
+    # L1 against persistence measures what the features add; as alpha grows it falls back to persistence + the
+    # training rows' mean change (owner pick, Mon Nov 30 2026 ~10:20 PM PST: absolute probes all lost to persistence)
+    last = lab["occ_last"]
+    res = y - last
+    err_r = np.zeros(len(alphas))
+    for j in range(n_inner):
+        a, b = inner != j, inner == j
+        pred = np.clip(last[tr][b][None] + ridge_predict(z_tr[a], res[tr][a], z_tr[b], alphas), 0.0, 1.0)
+        err_r += np.abs(pred - y[tr][b][None]).sum(axis=(1, 2))
+    ir = int(np.argmin(err_r))
+    occ_res_pred = np.clip(last[te] + ridge_predict(z_tr, res[tr], z_te, [alphas[ir]])[0], 0.0, 1.0)
+
     entry = lab["entry"]                               # (N, n_horizons), NaN = not eligible
     probs = np.full((len(te), entry.shape[1]), np.nan)
     chosen_c, c_edge = [], []
@@ -252,8 +269,9 @@ def fit_fold(feats: np.ndarray, lab: dict, k: int, pcfg: dict) -> dict:
         if ok_te.any():
             za, zb = row_space(z_tr[ok_tr], z_te[ok_te])
             probs[ok_te, h] = logistic_predict(za, e_tr[ok_tr], zb, cs[ic], pcfg)
-    return {"te": te, "occ_pred": occ_pred, "entry_prob": probs, "alpha": alphas[ia],
-            "alpha_at_edge": ia in (0, len(alphas) - 1), "C": chosen_c, "C_at_edge": c_edge}
+    return {"te": te, "occ_pred": occ_pred, "occ_res_pred": occ_res_pred, "entry_prob": probs, "alpha": alphas[ia],
+            "alpha_at_edge": ia in (0, len(alphas) - 1), "alpha_res": alphas[ir],
+            "alpha_res_at_edge": ir in (0, len(alphas) - 1), "C": chosen_c, "C_at_edge": c_edge}
 
 
 # ── AUROC with cluster bootstrap ───────────────────────────────────────────────────────────────────────────────
@@ -375,15 +393,34 @@ def cmd_labels(a):
     print(f"labels: {json.dumps(stats)}\nwrote {a.out}")
 
 
-def _reference_rows(lab: dict) -> dict:
+def label_probe(lab: dict, pcfg: dict) -> dict:
+    """The same cross-fitted probes (same folds, same alpha / C grids) on label-only inputs: the last observed
+    occupancy grid plus the path occupancy at the last observed frame. What an encoder adds is measured against this."""
+    obs = lab["meta"]["config"]["obs_frames"]
+    x = np.concatenate([lab["occ_last"], lab["path_occ"][:, obs - 1:obs]], axis=1)
+    occ = np.full(lab["occ_future"].shape, np.nan)
+    occ_res = np.full(lab["occ_future"].shape, np.nan)
+    ent = np.full(lab["entry"].shape, np.nan)
+    for k in range(int(lab["outer_fold"].max()) + 1):
+        r = fit_fold(x, lab, k, pcfg)
+        occ[r["te"]], occ_res[r["te"]], ent[r["te"]] = r["occ_pred"], r["occ_res_pred"], r["entry_prob"]
+    if np.isnan(occ).any() or np.isnan(occ_res).any():
+        raise RuntimeError("label-only probe: some clips got no out-of-fold occupancy prediction")
+    return {"occ_l1": np.abs(occ - lab["occ_future"]).mean(axis=1),
+            "occ_res_l1": np.abs(occ_res - lab["occ_future"]).mean(axis=1), "entry_prob": ent}
+
+
+def _reference_rows(lab: dict, lbl: dict) -> dict:
     """Label-only references (no encoder): persistence and training-fold mean for the grid, training-fold base rate
-    for the entry Brier score, and the last observed path occupancy as an entry score."""
+    for the entry Brier score, the last observed path occupancy as an entry score, and the label-only probes."""
     keys, y, outer = lab["clip_keys"], lab["occ_future"], lab["outer_fold"]
     train_mean = np.zeros_like(y)
     for f in np.unique(outer):
         train_mean[outer == f] = y[outer != f].mean(axis=0)
     out = {"persistence_occ_l1": interval(np.abs(lab["occ_last"] - y).mean(axis=1), keys),
-           "train_mean_occ_l1": interval(np.abs(train_mean - y).mean(axis=1), keys), "entry": []}
+           "train_mean_occ_l1": interval(np.abs(train_mean - y).mean(axis=1), keys),
+           "label_probe_occ_l1": interval(lbl["occ_l1"], keys),
+           "label_probe_occ_res_l1": interval(lbl["occ_res_l1"], keys), "entry": []}
     obs = lab["meta"]["config"]["obs_frames"]
     for h in range(lab["entry"].shape[1]):
         e = lab["entry"][:, h]
@@ -394,7 +431,8 @@ def _reference_rows(lab: dict) -> dict:
         out["entry"].append({
             "horizon_s": float(lab["horizons_s"][h]),
             "base_rate_brier": interval((base - e) ** 2, keys),
-            "last_path_occ_auroc": auc_interval(e[ok], [lab["path_occ"][ok, obs - 1]], lab["video_ids"][ok])})
+            "last_path_occ_auroc": auc_interval(e[ok], [lab["path_occ"][ok, obs - 1]], lab["video_ids"][ok]),
+            "label_probe_auroc": auc_interval(e[ok], [lbl["entry_prob"][ok, h]], lab["video_ids"][ok])})
     return out
 
 
@@ -407,34 +445,48 @@ def _load_arm(root: Path, arm: str, keys: np.ndarray) -> dict:
 
 
 def cmd_summary(a):
+    cfg = load_config(a.config)
     lab = load_labels(a.labels)
     keys, vids = lab["clip_keys"], lab["video_ids"]
     data = {arm: _load_arm(a.root, arm, keys) for arm in a.arms}
+    # BLAS threads = the container's CPU quota (runtime discovery), as in m12h --stage probe
+    with threadpool_limits(limits=read_cgroup_cpu_limit() or len(os.sched_getaffinity(0))):
+        lbl = label_probe(lab, cfg["probe"])
+    persist = np.abs(lab["occ_last"] - lab["occ_future"]).mean(axis=1)
     out = {"labels": str(a.labels), "stats": lab["meta"]["stats"], "n_resamples": N_BOOTSTRAP, "ci_level": CI_LEVEL,
-           "reference": _reference_rows(lab), "arms": {}, "between": {}}
+           "reference": _reference_rows(lab, lbl), "arms": {}, "between": {}}
     r = out["reference"]
     print(f"{'reference':52s} occupancy L1: persistence={r['persistence_occ_l1']['mean']:.5f} "
-          f"train-mean={r['train_mean_occ_l1']['mean']:.5f}")
+          f"train-mean={r['train_mean_occ_l1']['mean']:.5f} label-probe={r['label_probe_occ_l1']['mean']:.5f} "
+          f"label-probe residual={r['label_probe_occ_res_l1']['mean']:.5f}  entry AUROC label-probe "
+          + " ".join(f"{e['horizon_s']:.0f}s={e['label_probe_auroc']['value']:.3f}" for e in r["entry"]))
     n_h = lab["entry"].shape[1]
     for arm, d in data.items():
-        row = {"occ_l1": interval(d["occ_l1"], keys), "entry": []}
+        row = {"occ_l1": interval(d["occ_l1"], keys), "occ_res_l1": interval(d["occ_res_l1"], keys),
+               "occ_res_minus_persistence": interval(d["occ_res_l1"] - persist, keys),
+               "occ_res_minus_label_probe_res": interval(d["occ_res_l1"] - lbl["occ_res_l1"], keys), "entry": []}
         for h in range(n_h):
             ok = np.isfinite(lab["entry"][:, h])
             y, p = lab["entry"][ok, h], d["entry_prob"][h][ok]
             row["entry"].append({"horizon_s": float(lab["horizons_s"][h]),
                                  "brier": interval(d["entry_brier"][h], keys),
                                  "auroc_video": auc_interval(y, [p], vids[ok]),
-                                 "auroc_clip": auc_interval(y, [p], keys[ok])})
+                                 "auroc_clip": auc_interval(y, [p], keys[ok]),
+                                 "auroc_minus_label_probe": auc_interval(y, [lbl["entry_prob"][ok, h], p], vids[ok])})
         out["arms"][arm] = row
         ent = "  ".join(f"{e['horizon_s']:.0f}s AUROC={e['auroc_video']['value']:.3f}"
                         f"[{e['auroc_video']['ci_lo']:.3f},{e['auroc_video']['ci_hi']:.3f}] "
+                        f"vs label-probe {e['auroc_minus_label_probe']['value']:+.3f}"
+                        f"[{e['auroc_minus_label_probe']['ci_lo']:+.3f},{e['auroc_minus_label_probe']['ci_hi']:+.3f}] "
                         f"Brier={e['brier']['mean']:.4f}" for e in row["entry"])
-        o = row["occ_l1"]
+        o, q, m = row["occ_l1"], row["occ_res_l1"], row["occ_res_minus_persistence"]
         print(f"{arm:52s} occupancy L1={o['mean']:.5f} video[{o['video_clustered']['ci_lo']:.5f},"
-              f"{o['video_clustered']['ci_hi']:.5f}]  {ent}")
+              f"{o['video_clustered']['ci_hi']:.5f}]  residual L1={q['mean']:.5f} minus persistence="
+              f"{m['mean']:+.5f} video[{m['video_clustered']['ci_lo']:+.5f},{m['video_clustered']['ci_hi']:+.5f}]  {ent}")
     for pair in a.pairs_of_arms:
         x, z = pair.split(":")
-        res = {"occ_l1": interval(data[z]["occ_l1"] - data[x]["occ_l1"], keys), "entry": []}
+        res = {"occ_l1": interval(data[z]["occ_l1"] - data[x]["occ_l1"], keys),
+               "occ_res_l1": interval(data[z]["occ_res_l1"] - data[x]["occ_res_l1"], keys), "entry": []}
         for h in range(n_h):
             ok = np.isfinite(lab["entry"][:, h])
             y = lab["entry"][ok, h]
@@ -444,11 +496,12 @@ def cmd_summary(a):
                 "auroc_video": auc_interval(y, [data[x]["entry_prob"][h][ok], data[z]["entry_prob"][h][ok]], vids[ok]),
                 "auroc_clip": auc_interval(y, [data[x]["entry_prob"][h][ok], data[z]["entry_prob"][h][ok]], keys[ok])})
         out["between"][pair] = res
-        o = res["occ_l1"]
+        o, q = res["occ_l1"], res["occ_res_l1"]
         ent = "  ".join(f"{e['horizon_s']:.0f}s dAUROC={e['auroc_video']['value']:+.3f}"
                         f"[{e['auroc_video']['ci_lo']:+.3f},{e['auroc_video']['ci_hi']:+.3f}]" for e in res["entry"])
         print(f"  {pair}: B-A occupancy L1={o['mean']:+.5f} video[{o['video_clustered']['ci_lo']:+.5f},"
-              f"{o['video_clustered']['ci_hi']:+.5f}]  {ent}")
+              f"{o['video_clustered']['ci_hi']:+.5f}]  residual L1={q['mean']:+.5f} video["
+              f"{q['video_clustered']['ci_lo']:+.5f},{q['video_clustered']['ci_hi']:+.5f}]  {ent}")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=2))
     print(f"wrote {a.out}")
@@ -472,6 +525,7 @@ def main():
     lb.add_argument("--out", type=Path, required=True)
     lb.add_argument("--sanity", action="store_true", help="config sanity.n_clips masked clips, round-robin by video")
     s = sub.add_parser("summary")
+    s.add_argument("--config", type=Path, required=True, help="probe grids for the label-only reference probes")
     s.add_argument("--labels", type=Path, required=True)
     s.add_argument("--root", type=Path, required=True)
     s.add_argument("--arms", nargs="+", required=True)

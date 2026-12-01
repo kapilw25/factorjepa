@@ -202,6 +202,7 @@ def run_probe(args, wb, cfg: dict, lab: dict) -> None:
     feats = feats.reshape(feats.shape[0], -1)
     n, n_h = len(fk), lab["entry"].shape[1]
     occ_pred = np.full(lab["occ_future"].shape, np.nan)
+    occ_res_pred = np.full(lab["occ_future"].shape, np.nan)
     entry_prob = np.full((n, n_h), np.nan)
     folds = []
     n_outer = int(lab["outer_fold"].max()) + 1
@@ -214,14 +215,17 @@ def run_probe(args, wb, cfg: dict, lab: dict) -> None:
         for k in range(n_outer):
             r = fit_fold(feats, lab, k, cfg["probe"])
             occ_pred[r["te"]] = r["occ_pred"]
+            occ_res_pred[r["te"]] = r["occ_res_pred"]
             entry_prob[r["te"]] = r["entry_prob"]
             folds.append({"fold": k, "n_test": int(len(r["te"])), "alpha": r["alpha"],
-                          "alpha_at_edge": r["alpha_at_edge"], "C": r["C"], "C_at_edge": r["C_at_edge"]})
+                          "alpha_at_edge": r["alpha_at_edge"], "alpha_res": r["alpha_res"],
+                          "alpha_res_at_edge": r["alpha_res_at_edge"], "C": r["C"], "C_at_edge": r["C_at_edge"]})
             pbar.update(1)
     pbar.close()
-    if np.isnan(occ_pred).any():
+    if np.isnan(occ_pred).any() or np.isnan(occ_res_pred).any():
         sys.exit("FATAL: some clips got no out-of-fold occupancy prediction")
     occ_l1 = np.abs(occ_pred - lab["occ_future"]).mean(axis=1)
+    occ_res_l1 = np.abs(occ_res_pred - lab["occ_future"]).mean(axis=1)
     entry = lab["entry"]
     brier = (entry_prob - entry) ** 2                    # NaN where not eligible
     for j in range(n_h):
@@ -229,6 +233,8 @@ def run_probe(args, wb, cfg: dict, lab: dict) -> None:
             sys.exit(f"FATAL: horizon {j}: predictions and eligible clips do not line up")
     np.save(out_dir / "occ_pred.npy", occ_pred)
     np.save(out_dir / "occ_l1.npy", occ_l1)
+    np.save(out_dir / "occ_res_pred.npy", occ_res_pred)
+    np.save(out_dir / "occ_res_l1.npy", occ_res_l1)
     np.save(out_dir / "entry_prob.npy", entry_prob.T)    # (n_horizons, N)
     np.save(out_dir / "entry_brier.npy", brier.T)
     np.save(out_dir / "clip_keys.npy", fk)
@@ -239,19 +245,23 @@ def run_probe(args, wb, cfg: dict, lab: dict) -> None:
     agg = {"variant": args.variant, "n_clips": int(n), "feature_shape": list(np.load(out_dir / "features.npy",
                                                                                       mmap_mode="r").shape),
            "occ_l1_mean": round(float(occ_l1.mean()), 6),
+           "occ_res_l1_mean": round(float(occ_res_l1.mean()), 6),
            "entry": [{"horizon_s": float(lab["horizons_s"][j]), "n_eligible": int(np.isfinite(entry[:, j]).sum()),
                       "n_positive": int(np.nansum(entry[:, j])), "auroc": aucs[j],
                       "brier_mean": round(float(np.nanmean(brier[:, j])), 6)} for j in range(n_h)],
            "folds": folds, "probe_seconds": round(time.time() - t0, 1)}
-    n_edge = sum(f["alpha_at_edge"] for f in folds) + sum(sum(f["C_at_edge"]) for f in folds)
+    n_edge = (sum(f["alpha_at_edge"] for f in folds) + sum(f["alpha_res_at_edge"] for f in folds)
+              + sum(sum(f["C_at_edge"]) for f in folds))
     if n_edge:
         print(f"  NOTE: {n_edge} fold choices sit at the edge of the config grid (aggregate.json folds); "
               f"widen probe.ridge_alphas / probe.logistic_Cs if this persists")
     save_json_checkpoint(agg, out_dir / "aggregate.json")
     ent = "  ".join(f"{e['horizon_s']:.0f}s AUROC={e['auroc']:.3f} Brier={e['brier_mean']:.4f} "
                     f"(n={e['n_eligible']}, pos={e['n_positive']})" for e in agg["entry"])
-    print(f"  {args.variant}: occupancy L1={agg['occ_l1_mean']:.5f}  {ent}  ({agg['probe_seconds']}s)")
-    log_metrics(wb, {"occ_l1": agg["occ_l1_mean"], **{f"auroc_{j}": aucs[j] for j in range(n_h)}})
+    print(f"  {args.variant}: occupancy L1={agg['occ_l1_mean']:.5f} residual L1={agg['occ_res_l1_mean']:.5f}  {ent}  "
+          f"({agg['probe_seconds']}s)")
+    log_metrics(wb, {"occ_l1": agg["occ_l1_mean"], "occ_res_l1": agg["occ_res_l1_mean"],
+                     **{f"auroc_{j}": aucs[j] for j in range(n_h)}})
 
 
 def main() -> None:

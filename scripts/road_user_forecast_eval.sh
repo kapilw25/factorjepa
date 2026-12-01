@@ -92,6 +92,6 @@ done
 BETWEEN=()
 for V in "${ARMS[@]:1}"; do BETWEEN+=("${ARMS[0]}:$V"); done
 echo "== $(date '+%F %T') step 4: summary"
-python -u src/utils/road_user_forecast.py summary --labels "$OUT/labels.npz" --root "$OUT" --arms "${ARMS[@]}" \
+python -u src/utils/road_user_forecast.py summary --config "$FCFG" --labels "$OUT/labels.npz" --root "$OUT" --arms "${ARMS[@]}" \
     --pairs-of-arms "${BETWEEN[@]}" --out "$OUT/summary.json" 2>&1 | tee "logs/road_user_forecast_summary_${TS}.log" || exit 4
 echo "== $(date '+%F %T') all arms done"

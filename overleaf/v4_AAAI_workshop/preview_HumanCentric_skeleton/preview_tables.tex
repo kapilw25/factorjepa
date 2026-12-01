@@ -107,27 +107,29 @@ RAW$-$plain, within scene & $-$1.11 [$-$1.81, $-$0.39] & $+$0.05 [$-$0.27, $+$0.
 \label{tab:prev_density_count}
 \end{table}
 
-% == v1: road-user forecasting probe (eval_forecast EXIT 0, Tue Dec 1 06:07 UTC; common/results/road_user_forecast_1B10k_heldout.json) ==
+% == v1: road-user forecasting probe (eval_forecast EXIT 0, Tue Dec 1 06:07 UTC; residual re-fit and label-only
+% probes Tue Dec 1 ~06:30 UTC on the saved features; common/results/road_user_forecast_1B10k_heldout.json) ==
 \begin{table}[t]
 \centering
 \small
 \setlength{\tabcolsep}{2pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \hline
-1B, 10k, probe on & Occupancy L1$\downarrow$ & Entry AUROC, 1 s & Entry AUROC, 2 s \\
+1B, 10k, probe on & Occ.\ L1$\downarrow$ & Resid.\ L1$\downarrow$ & AUROC 1 s & AUROC 2 s \\
 \hline
-V-JEPA 2.1 (frozen) & 0.0946 [0.084, 0.106] & 0.834 [0.796, 0.867] & 0.811 [0.770, 0.848] \\
-Plain & 0.0958 [0.085, 0.107] & 0.820 [0.778, 0.858] & 0.810 [0.767, 0.848] \\
-RAW & 0.0948 [0.084, 0.106] & 0.815 [0.775, 0.850] & 0.808 [0.766, 0.845] \\
-LoRA & 0.0952 [0.085, 0.106] & 0.814 [0.773, 0.849] & 0.796 [0.753, 0.833] \\
-FactorJEPA & 0.0949 [0.084, 0.106] & 0.813 [0.772, 0.849] & 0.806 [0.763, 0.844] \\
+V-JEPA 2.1 (frozen) & 0.0946 & 0.0772 & 0.834 & 0.811 \\
+Plain & 0.0958 & 0.0772 & 0.820 & 0.810 \\
+RAW & 0.0948 & 0.0772 & 0.815 & 0.808 \\
+LoRA & 0.0952 & 0.0772 & 0.814 & 0.796 \\
+FactorJEPA & 0.0949 & 0.0772 & 0.813 & 0.806 \\
 \hline
-Persistence (last frame) & 0.0747 [0.064, 0.087] & & \\
-Training mean & 0.1331 [0.122, 0.146] & & \\
+Label-only probe (last grid) & 0.0848 & 0.0776 & 0.656 & 0.657 \\
+Persistence (last frame) & 0.0747 & & & \\
+Training mean & 0.1331 & & & \\
 \hline
 \end{tabular}}
-\caption{Road-user forecasting probe on unseen videos (1,702 clips, 136 videos; 5-fold cross-fitting grouped by video). From frames 0 to 7, a ridge probe on pooled features predicts the road-user share of each cell of a 4x4 grid over frames 8 to 15 (Occupancy L1, video-clustered intervals), and a logistic probe predicts whether road users enter the central path within 1 or 2 s (1,015 clips with a clear path at frame 7; 168 and 221 entries). Every probe beats the training mean but not persistence. Path-entry AUROC is about 0.81 for every model: paired against FactorJEPA, the frozen backbone is higher at 1 s ($+$0.021, CI $+$0.005 to $+$0.039), LoRA lower at 2 s ($-$0.010, CI $-$0.020 to $-$0.002), every other gap includes zero, and no occupancy gap excludes zero. Labels are m10 road-user masks (no persistent identities); sampled frames are about 0.65 s apart.}
+\caption{Road-user forecasting probe on unseen videos (1,702 clips, 136 videos; 5-fold cross-fitting grouped by video). From frames 0 to 7, a ridge probe on pooled features predicts the road-user share of each cell of a 4x4 grid over frames 8 to 15 (Occ.\ L1), or only its change from the last observed grid (Resid.\ L1); a logistic probe predicts whether road users enter the central path within 1 or 2 s (1,015 clips with a clear path at frame 7; 168 and 221 entries). The label-only probe gets the last observed grid and path occupancy instead of features. Path entry is where the encoders help: AUROC about 0.81 against 0.66 for the label-only probe (FactorJEPA $+$0.157, 95\% CI $+$0.095 to $+$0.218, video clusters). For the grid, the residual probes sit 0.0004 below the label-only residual probe (FactorJEPA CI $-$0.0007 to $-$0.0002) and 0.0025 above persistence. Between encoders: the frozen backbone is higher at 1 s ($+$0.021 over FactorJEPA, CI $+$0.005 to $+$0.039) and LoRA lower at 2 s ($-$0.010, CI $-$0.020 to $-$0.002); every other gap includes zero. Labels are m10 road-user masks (no persistent identities); sampled frames are about 0.65 s apart.}
 \label{tab:prev_forecast}
 \end{table}
 
