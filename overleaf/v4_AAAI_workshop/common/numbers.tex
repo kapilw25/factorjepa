@@ -78,3 +78,14 @@
 \newcommand{\nRawSeedSDMask}{.0027}
 \newcommand{\nRawSeedSDMot}{.0014}
 \newcommand{\rawsdrow}{\ifnum\nRawSeeds>1 & RAW, SD & \nRawSeedSDFut & \nRawSeedSDFwd & \nRawSeedSDMask & \nRawSeedSDMot \\\fi}
+
+% stage checkpoints of one FactorJEPA run (train_stages + eval_stages2 EXIT 0, Tue Dec 1 2026 03:43 UTC; seed_means.py on the
+% box, video-disjoint 1,702 clips): Mask-ratio slope at the start (plain continued pretraining) and after each stage.
+\newcommand{\nStageMaskStart}{0.0579}
+\newcommand{\nStageMaskLayout}{0.0568}
+\newcommand{\nStageMaskAgent}{0.0555}
+\newcommand{\nStageMaskInter}{0.0511}
+% background swap test (eval_swap EXIT 0, Dec 1 01:50 UTC; common/results/background_swap_1B10k_heldout.json): largest
+% Future-frame L1 change over FactorJEPA, RAW, LoRA and plain continued pretraining; every interval includes zero.
+\newcommand{\nSwapMaxChange}{0.0013}
+\newcommand{\nSwapPairs}{327}

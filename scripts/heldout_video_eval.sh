@@ -9,8 +9,11 @@
 # torch.cuda.set_per_process_memory_fraction in the main process only.
 # USAGE (on the box, in tmux):
 #   bash scripts/heldout_video_eval.sh <gpu_cap_gb> <hf_repo> <hf_train_root> <local_data> <probe_root> <out_root> \
-#       <lease_dir> <model_cfg> "<variant>|<hf_arm_dir>|<ckpt_best_name>" [...] \
+#       <lease_dir> <model_cfg> "<variant>|<hf_arm_dir>|<ckpt_best_name>[|<motion_ckpt_name>]" [...] \
 #       2>&1 | tee logs/heldout_video_eval_$(date +%Y%m%d_%H%M%S).log
+# <motion_ckpt_name> (optional, default student_encoder.pt) is the file Motion cosine (m12b) loads. Stage snapshots of
+# one run share <hf_arm_dir>, so their spec must name the snapshot here too; without it every snapshot was scored
+# with the run's final student_encoder.pt (eval_stages2, Dec 1 2026: Motion 0.0488 for all three snapshots).
 set -o pipefail
 if [ $# -lt 9 ]; then
     echo "FATAL: usage: $0 <gpu_cap_gb> <hf_repo> <hf_train_root> <local_data> <probe_root> <out_root> <lease_dir> <model_cfg> <arm spec>..."
@@ -37,8 +40,9 @@ esac
 TS=$(date +%Y%m%d_%H%M%S)
 mkdir -p logs "$OUT"
 for SPEC in "$@"; do
-    IFS='|' read -r V DIR CKPT <<< "$SPEC"
-    echo "== $(date '+%F %T') arm $V ($DIR/$CKPT)"
+    IFS='|' read -r V DIR CKPT MCKPT <<< "$SPEC"
+    MCKPT="${MCKPT:-student_encoder.pt}"
+    echo "== $(date '+%F %T') arm $V ($DIR/$CKPT, motion: $MCKPT)"
     for F in "$CKPT" motion_aux_head.pt; do
         python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$F" --dest-dir "$LEASE" || exit 3
     done
@@ -54,15 +58,15 @@ for SPEC in "$@"; do
             --cache-policy 1 --no-wandb 2>&1 | tee "logs/heldout_m12e_${M}_${V}_${TS}.log" || exit 4
     done
     python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$CKPT" --cache-policy 2 || exit 5
-    python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/student_encoder.pt" --dest-dir "$LEASE" || exit 3
+    python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --dest-dir "$LEASE" || exit 3
     FJ_GPU_MEM_GB=$CAP python -u src/m12b_motion_cos.py --POC --stage features --encoder "$V" \
-        --encoder-ckpt "$LEASE/$TRAIN_ROOT/$DIR/student_encoder.pt" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" \
+        --encoder-ckpt "$LEASE/$TRAIN_ROOT/$DIR/$MCKPT" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" \
         --local-data "$LOCAL" --output-root "$OUT/probe_motion_cos" --num-frames 16 --no-share-features \
         --cache-policy 1 --no-wandb 2>&1 | tee "logs/heldout_m12b_features_${V}_${TS}.log" || exit 4
     python -u src/m12b_motion_cos.py --POC --stage cosine --encoder "$V" --action-probe-root "$PROBE" \
         --output-root "$OUT/probe_motion_cos" --cache-policy 1 --no-wandb \
         2>&1 | tee "logs/heldout_m12b_cosine_${V}_${TS}.log" || exit 4
-    python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/student_encoder.pt" --cache-policy 2 || exit 5
+    python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --cache-policy 2 || exit 5
     echo "== $(date '+%F %T') arm $V done"
 done
 echo "== $(date '+%F %T') all arms done"

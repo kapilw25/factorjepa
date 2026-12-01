@@ -46,7 +46,7 @@ When the world a model has learned changes, the usual fix is continued pretraini
 
 \section{Introduction}
 
-\paragraph{The shift.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model pretrained on general video, or built on sparse, lane-structured driving datasets such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes}, meets a different world on South Asian streets: pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and who goes first is settled by local norms more than by lane rules. Adapting to it is continual learning under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
+\paragraph{The shift.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, keep hiding one another, and yield by local norm more than by lane rule. Adapting to it is continual learning under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
 
 \paragraph{Our approach.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future video content as embeddings rather than pixels. FactorJEPA adapts it in stages (layout, road users, interactions), each built automatically from the video. We contribute:
 \begin{itemize}
@@ -55,7 +55,7 @@ When the world a model has learned changes, the usual fix is continued pretraini
     \item A controlled comparison with seven adaptation methods at two model and two data scales on all 13 diagnostics, wins and losses alike, and an ablation that separates the staged schedule from the structured clips.
 \end{itemize}
 
-\paragraph{Related work.} Updating a pretrained model on a new distribution risks catastrophic forgetting \cite{kirkpatrick2017overcoming}. Continued pretraining on in-domain data is the standard update in language models \cite{gururangan2020dont} and our common starting point; continual self-supervised learners add distillation from the previous model \cite{fini2022self}. FactorJEPA changes what the update sees and which blocks it touches: progressive unfreezing as in surgical fine-tuning \cite{lee2023surgical}, on data that separate the layout, the road users, and their interactions. That separation bears on shortcut learning \cite{geirhos2020shortcut}: a model that predicts road users from background alone fails on a new background. Causal representation learning seeks representations of independent mechanisms \cite{scholkopf2021toward}; our curriculum separates scene factors in the training data only, and we test prediction, not identification.
+\paragraph{Related work.} Updating a pretrained model on a new distribution risks catastrophic forgetting \cite{kirkpatrick2017overcoming}. Continued pretraining on in-domain data is the standard update in language models \cite{gururangan2020dont} and our common starting point; continual self-supervised learners add distillation from the previous model \cite{fini2022self}. FactorJEPA changes what the update sees and which blocks it touches: progressive unfreezing as in surgical fine-tuning \cite{lee2023surgical}, on data that separate the layout, the road users, and their interactions. That separation bears on shortcut learning \cite{geirhos2020shortcut}. Causal representation learning seeks representations of independent mechanisms \cite{scholkopf2021toward}; our curriculum separates scene factors in the training data only, and we test prediction, not identification.
 
 \input{../common/fig_teaser}
 
@@ -67,7 +67,9 @@ When the world a model has learned changes, the usual fix is continued pretraini
 
 \section{Lessons for Continual World Models}
 
-Two results bear on keeping a world model accurate as its world changes. First, the schedule matters: on the same raw clips, staging alone lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Second, partial observability: the structured clips flatten the Mask-ratio slope, and random views do not. The stability-plasticity cost: Motion cosine and long-horizon coherence drop (Table~\ref{tab:headline}). Retention on the original distribution is next.
+\input{../common/tab_stages}
+
+Three results bear on keeping a world model accurate as its world changes. First, the schedule matters: on the same raw clips, staging alone lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Second, partial observability: the structured clips flatten the Mask-ratio slope, and random views do not. Third, the stream builds up: within one run the Mask-ratio slope falls at every stage (\nStageMaskStart{}, \nStageMaskLayout{}, \nStageMaskAgent{}, \nStageMaskInter{}; Table~\ref{tab:stages}), though Future-frame L1 rises after the agent stage before recovering. Swapping backgrounds changes no model's Future-frame L1 beyond its interval (\nSwapPairs{} pairs), so no model leans on the background. The stability-plasticity cost: Motion cosine and long-horizon coherence drop (Table~\ref{tab:headline}). Retention on the original distribution is next.
 
 \input{../common/sec_scope}
 
