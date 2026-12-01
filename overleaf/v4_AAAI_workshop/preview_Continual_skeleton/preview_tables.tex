@@ -118,12 +118,12 @@ RAW$-$plain, within scene & $-$1.11 [$-$1.81, $-$0.39] & $+$0.05 [$-$0.27, $+$0.
 FactorJEPA, 1B 10k & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
 \hline
 Start (plain cont. pretraining) & 0.6056 & 0.6271 & 0.0579 & 0.0622 \\
-After stage 1 (layout) & 0.5859 & 0.6096 & 0.0568 & 0.0488$^{?}$ \\
-After stage 2 (agents) & 0.5938 & 0.6169 & 0.0555 & 0.0488$^{?}$ \\
-After stage 3 (interactions) & 0.5852 & 0.6101 & 0.0511 & 0.0488$^{?}$ \\
+After stage 1 (layout) & 0.5859 & 0.6096 & 0.0568 & 0.0488 \\
+After stage 2 (agents) & 0.5938 & 0.6169 & 0.0555 & 0.0488 \\
+After stage 3 (interactions) & 0.5852 & 0.6101 & 0.0511 & 0.0488 \\
 \hline
 \end{tabular}}
-\caption{The same diagnostics after each stage of one FactorJEPA run, on the 1,702 video-disjoint clips. The Mask-ratio slope falls at every stage (0.0579, 0.0568, 0.0555, 0.0511), while Future-frame and Forward L1 dip after the layout stage, rise after the agent stage and recover after the interaction stage. $^{?}$Motion cosine is identical in all three snapshots, which suggests the motion test read one shared head; under check, not for the paper yet. Lower is better except Motion cosine.}
+\caption{The same diagnostics after each stage of one FactorJEPA run, on the 1,702 video-disjoint clips. The Mask-ratio slope falls at every stage (0.0579, 0.0568, 0.0555, 0.0511), while Future-frame and Forward L1 dip after the layout stage, rise after the agent stage and recover after the interaction stage. Motion cosine is the same in all three snapshots, also on the encoder dimensions alone (0.0312), re-checked with each snapshot's own encoder (eval\_motionfix): the encoder blocks stay within about 0.3\% of their start under selective projection decay, so most of the stage-to-stage change is in the predictor. Lower is better except Motion cosine.}
 \label{tab:prev_stages}
 \end{table}
 

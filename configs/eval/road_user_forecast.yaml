@@ -1,0 +1,50 @@
+# Road-user forecasting probe (Human-Centric AgMS draft, judge item "Road-user forecasting probe"), Mon Nov 30 2026.
+# Consumed by src/utils/road_user_forecast.py (m10-todo / labels / summary) and src/m12h_road_user_forecast.py
+# (features on GPU, probe on CPU); runner scripts/road_user_forecast_eval.sh.
+# A clip = the num_frames uniform frames m10 segmented (decode_video_bytes linspace over the whole clip). Frames
+# 0..obs_frames-1 are the observed first half (the only frames the encoder sees); the rest are the future.
+# Every target lives on the encoder's view (shorter side -> crop, centre crop), crop and patch from --model-config.
+
+num_frames: 16                 # m10 masks and the held-out evals both use 16 frames per clip
+obs_frames: 8                  # first half: frames 0..7 -> encoder; frames 8..15 -> targets
+
+geometry:
+  grid_rows: 4                 # second-half occupancy grid: 4 x 4 cells over the crop (each cell 6 x 6 patches)
+  grid_cols: 4
+  path_region:                 # the camera's path: central third, lower half of the crop (fractions of the crop)
+    x_min: 0.3333333
+    x_max: 0.6666667
+    y_min: 0.5
+    y_max: 1.0
+
+entry:
+  horizons_s: [1.0, 2.0]       # "enters the path within 1 s" and "within 2 s" of the last observed frame
+  occupied_frac: 0.05          # path counted occupied when >= 5% of its pixels are road-user mask; a clip is eligible
+                               # only when the path is below this at the last observed frame (so "enters" is defined)
+
+m10:
+  n_shards: 2                  # parallel m10 workers (~9 GB GPU each), merged by src/utils/m10_merge.py
+
+folds:                         # cross-fitting on the video-disjoint test set, grouped by source video
+  seed: 42
+  n_outer: 5                   # every clip is predicted once by a probe that never saw its source video
+  n_inner: 4                   # inner folds (inside each outer training fold) choose the regularisation
+
+features:
+  pool_t: 2                    # encoder tokens (4 tubelets x 24 x 24 for 8 frames at 384) -> 2 x 4 x 4 cells
+  pool_h: 4
+  pool_w: 4
+  decode_workers: 8            # CPU threads decoding clips ahead of the GPU
+  ready_depth: 32              # decoded clips held ready in RAM
+  queue_timeout_s: 600         # clip-queue wait before a decode worker drains out
+  checkpoint_every: 200        # clips between resume checkpoints
+
+probe:
+  ridge_alphas: [1.0e-3, 1.0e-2, 1.0e-1, 1.0, 1.0e+1, 1.0e+2, 1.0e+3, 1.0e+4]   # occupancy grid (rows scaled to unit mean norm)
+  logistic_Cs: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 1.0e+1]                  # path entry, L2 logistic
+  logistic_solver: newton-cholesky
+  logistic_max_iter: 1000
+
+sanity:                        # smoke only: clips that already have masks, round-robin over source videos
+  n_clips: 60
+  n_m10_clips: 2               # unmasked clips sent through m10 by a SANITY runner pass
