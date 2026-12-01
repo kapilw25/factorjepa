@@ -28,7 +28,7 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🎬 Video held-out test | ✅ | ✅ | ✅ | ✅ | done, in all drafts |
 | 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
 | 📊 Density split | ✅ | ✅ | ✅ | ✅ | done, in v3 §5 |
-| 🌍 Western clips, 4 models | ✅ | ❌ | ✅ | ✅ | done, signs all hold |
+| 🌍 Western clips, 4 models | ✅ | ✅ appendix | ✅ + retention row | ✅ | done, signs all hold |
 | 🌱 FactorJEPA seeds 2, 3 | ✅ revision | ✅ | ✅ | ✅ | done, mean 0.0528 |
 | 🌱 RAW seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | done, FJ flatter 2 of 3 |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, LoRA mean 0.0534 |

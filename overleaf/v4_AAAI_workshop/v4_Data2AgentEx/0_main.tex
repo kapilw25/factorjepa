@@ -46,7 +46,7 @@ Public street video is the most plentiful data for agents that move among people
 
 \paragraph{The data problem.} Agents that move among people, from delivery robots to driver assistants, need world models of crowded scenes, and the most plentiful domain data for those scenes is public street video. Such video does not mark the road layout, the road users, or who interacts with whom, so a model trained on raw clips meets all of it at once. Dense South Asian streets make this hardest. Pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and large driving datasets such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely.\footnote{\disclosure}
 
-\paragraph{Our approach.} We ask whether splitting each clip into its layout, road users, and candidate interactions makes street video more useful to a learner. Automatic masks of the road users and of candidate interacting pairs cut each clip into layout, agent, and interaction views, with no human labels. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future video content as embeddings rather than pixels; FactorJEPA trains one on the curated views in stages. We contribute:
+\paragraph{Our approach.} We ask whether splitting each clip into layout, road users and candidate interactions makes street video more useful to a learner. Automatic road-user masks make the views, with no human labels. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future video content as embeddings rather than pixels; FactorJEPA trains one on the curated views in stages. We contribute:
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities as reconstructible metadata, with automatic road-user masks and interaction pairs for \nAnnotated{} clips.
     \item \textbf{A curation pipeline and curriculum}: each clip becomes layout, agent, and interaction views, and FactorJEPA adapts V-JEPA 2.1 on them in three stages, with no extra inputs at inference.
@@ -65,7 +65,7 @@ Public street video is the most plentiful data for agents that move among people
 
 \section{What This Offers Agent Learning from Domain Data}
 
-We answer four questions the bridge asks of agentic data. \emph{Which experience helps the learner}: the ladder (Table~\ref{tab:ladder}) credits the schedule with most of the predictive gain and the curated views with a Mask-ratio slope flatter by \nLadderMaskTwoB{} at 2B and \nLadderMaskOneB{} at 1B, in exchange for a lower Motion cosine, and random views with the same mask statistics lose it. \emph{Whether the automatic labels are valid}: raters call 70\% of the candidate pairs interactions (Table~\ref{tab:human}), and most of the gain holds on raw clips without them. \emph{Training-test overlap}: at 1B the ladder holds on \nHeldoutVideos{} unseen videos (Table~\ref{tab:ladder}). \emph{Conditions for reuse}: the release (Table~\ref{tab:composition}) ships metadata and a rebuild script, not video; only the detector's prompt is traffic-specific.
+We answer four questions the bridge asks. \emph{Which experience helps the learner}: the ladder (Table~\ref{tab:ladder}) credits the schedule with most of the predictive gain and the curated views with the flatter Mask-ratio slope, which random views lose. \emph{Whether the automatic labels are valid}: raters call 70\% of the candidate pairs interactions (Table~\ref{tab:human}), and most of the gain holds on raw clips without them. \emph{Training-test overlap}: at 1B the ladder's signs hold on \nHeldoutVideos{} unseen videos for seed 1, and the Mask-ratio gain in \nPairBoth{} seed pairs (Table~\ref{tab:ladder}). \emph{Conditions for reuse}: the release (Table~\ref{tab:composition}) ships metadata and a rebuild script, not video; only the detector's prompt is traffic-specific, though no other domain is tested here.
 
 \input{../common/sec_scope}
 
@@ -73,5 +73,30 @@ We answer four questions the bridge asks of agentic data. \emph{Which experience
 {\small
 \bibliography{../common/factorjepa}
 }
+
+% Data card appendix (owner pick Mon Nov 30 2026 ~11:05 PM PST; judges: Claude fresh +4): after the references, outside
+% the 4-page limit (venue: references and appendices not counted). Table from common/figs/edits/city_table.py.
+\clearpage
+\appendix
+\section{Data Card}
+\input{../common/tab_cities}
+\newpage  % in two-column mode: start the next column, so the Western heading sits with its table
+
+\section{Western Clips}
+% rows from \westrows (common/sec_eval.tex), the same source as the other drafts' Table 4 Western block
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\toprule
+ & Adaptation & Fut.\ L1$\downarrow$ & Fwd.\ L1$\downarrow$ & Mask$\downarrow$ & Motion$\uparrow$ \\
+\midrule
+\westrows
+\bottomrule
+\end{tabular}
+\caption{Western clips (1B$^{\dagger}$): \nWestClips{} clips from \nWestVideos{} videos in \nWestCities{} cities, scored as in Table~\ref{tab:ladder}. Last rows: paired differences on the Indian unseen-video clips ($^{\ast}$) and the Western clips ($^{\dagger}$); $^{\circ}$: interval includes zero.}
+\label{tab:west}
+\end{table}
 
 \end{document}

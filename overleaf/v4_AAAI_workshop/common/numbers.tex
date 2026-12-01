@@ -79,6 +79,17 @@
 \newcommand{\nLoraSeedMeanFwd}{0.617}
 \newcommand{\nLoraSeedMeanMask}{0.0534}
 \newcommand{\nLoraSeedMeanMot}{0.072}
+% Background swap, road-user region (common/results/background_swap_1B10k_heldout.json arms.*.agent_change.mean:
+% plain 0.0216, FactorJEPA 0.0239, LoRA 0.0240, RAW 0.0241; every interval excludes zero)
+\newcommand{\nSwapAgentRise}{0.022 to 0.024}
+% Western clips, FactorJEPA minus plain continued pretraining (common/results/western_1B10k_paired.json
+% comparison.*.pretrain_encoder:surgical_3stage_DI_diheavy_encoder.western; video intervals all exclude zero)
+\newcommand{\nWestOursPlainFutPct}{2.3\%}
+\newcommand{\nWestOursPlainMaskPct}{11.9\%}
+\newcommand{\nWestOursPlainMotPct}{9.6\%}
+% Data card (src/hf_denseworld_115k/clips.csv; 115k training log clip_splits line: 115687 - val 909 - test 27947)
+\newcommand{\nValClips}{909}
+\newcommand{\nTestClips}{27,947}
 \newcommand{\nRawSeedSDFut}{.0010}   % placeholders, not printed while \nRawSeeds is 1
 \newcommand{\nRawSeedSDFwd}{.0014}
 \newcommand{\nRawSeedSDMask}{.0027}
