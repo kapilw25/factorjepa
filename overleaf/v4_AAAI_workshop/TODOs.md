@@ -14,7 +14,7 @@ Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotat
 |---|---|---|---|---|---|
 | 👥 [v3 Cog2Soc](v3_Cog2Soc_fixes/0_main.pdf) | ✅ submitted Mon 3:46 AM, #14 | 🔹 68, 65% | 🔹 60, 55% | 🔹 71, 62% | 🔹 51, 40% |
 | 📦 [v4 Data2AgentEx](v4_Data2AgentEx/0_main.pdf) | 🟡 Tue Dec 1, 9 PM | 🔹 77, 79% | 🔹 61, 70% | 🔹 76, 84% | 🔹 57, 60% |
-| 🔁 [v5 Continual Causality](v5_Continual_Causality/0_main.pdf) | 🟡 Wed Dec 2, 4:59 AM | 🔹 60, 46% | 🔹 51, 35% | 🔹 65, 54% | 🔹 47, 30% |
+| 🔁 [v5 Continual Causality](v5_Continual_Causality/0_main.pdf) | 🟡 Tue Dec 8, 3:59 AM (Dec 7 AoE, extended) | 🔹 60, 46% | 🔹 51, 35% | 🔹 65, 54% | 🔹 47, 30% |
 | 🚗 [v1 Human-Centric](v1_Human_Centric/0_main.pdf) | 🟢 Fri Dec 25, 8:59 PM | 🔹 75, 77% | 🔹 53, 60% | 🔹 76, 88% | 🔹 54, 50% |
 
 Scores are out of 100, then the judge's acceptance probability, scored at commit 52c2809c. A later Cog2Soc reviewer (Sat Nov 28) gave 69/100 and 63% for a clean four-page version. Previews with pending results (not for submission): [Cog2Soc](preview_Cog2Soc_skeleton/0_main.pdf), [Data2AgentEx](preview_Data2AgentEx_skeleton/0_main.pdf), [Continual](preview_Continual_skeleton/0_main.pdf), [Human-Centric](preview_HumanCentric_skeleton/0_main.pdf).
@@ -23,7 +23,7 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 
 ✅ = in the draft or planned to land in time for it; ❌ = not included (too late, or off the venue's topic). Results go into a draft only after the owner's review.
 
-| 🧩 GPU task | 👥 Cog2Soc, Nov 30 | 📦 Data2AgentEx, Dec 1 | 🔁 Continual, Dec 2 | 🚗 Human-Centric, Dec 25 | 📝 Note |
+| 🧩 GPU task | 👥 Cog2Soc, Nov 30 | 📦 Data2AgentEx, Dec 1 | 🔁 Continual, Dec 7 AoE | 🚗 Human-Centric, Dec 25 | 📝 Note |
 |---|---|---|---|---|---|
 | 🎬 Video held-out test | ✅ | ✅ | ✅ | ✅ | done, in all drafts |
 | 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
@@ -63,7 +63,7 @@ Writing and CPU work on the Mac; every change is rebuilt with all gates (pages, 
 | 📏 Effect sizes, not widths | 📦 v4, 🔁 v5, 🚗 v1 | ⏰ Tue Dec 1, before 9 PM | 🔴 v3 done, others open | 🟢 medium, statistical clarity |
 | 🖥️ Compute line (GPU, hours) | 🔗 all | ⏰ Tue Dec 1, before 9 PM | 🟡 1B measured, 2B unknown | 🔸 low, checklist C15 |
 | 📏 115k raw effects, clustered | 🔗 all | ⏰ Tue Dec 1 | 🔴 needs 115k per-clip data | 🟢 medium, plain-unit effects |
-| 📝 Tell Continual chairs: preprint | 🔁 v5 | 👤 before Wed Dec 2 | 🔴 owner | 🔥 high, originality rule |
+| 📝 Tell Continual chairs: preprint | 🔁 v5 | 👤 before Dec 7 AoE | 🔴 owner | 🔥 high, originality rule |
 | ✍️ v1 rewrites, abstract | 🚗 v1 | ⏰ Fri Dec 18 | 🟡 rest after probe | 🔥 high, first thing read |
 | 🧾 Norm layers in method | 🔗 all | 👤 owner call | 🔴 asked, one clause | 🔸 low, method completeness |
 | 📈 Horizon curve, per-Δt errors | 🚗 v1 | ⏰ Mon Dec 7 | ⏳ only slopes saved | 🟢 medium, planning horizon |

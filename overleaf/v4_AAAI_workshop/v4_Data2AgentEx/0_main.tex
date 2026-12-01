@@ -37,20 +37,20 @@
 \maketitle
 
 \begin{abstract}
-Public street video is the most plentiful data for agents that move among people, but it comes unlabelled, so a learner meets the road layout, the road users, and their interactions all at once. We release DENSEWORLD-115k, \nClips{} street clips from Indian cities, cut automatically into layout, road-user, and interaction views with no human labels, and FactorJEPA trains the V-JEPA 2.1 world model on them in three stages. We find that the staged schedule carries most of the gain over seven adaptation methods in predicting masked and future content. The curated views add what the stages alone do not: prediction degrades more slowly as more of the scene is hidden, by \nLadderMaskTwoB{} for the larger model against the same stages on raw clips. The rivals keep an edge on temporal coherence, so how a clip is cut decides which skill a world model draws from the same footage. The next step is a view that targets coherence over time.
+We turn unlabelled public street video into structured training experience for a video world model. We release DENSEWORLD-115k, \nClips{} street clips from Indian cities cut automatically into layout, road-user, and interaction views with no manual training labels, and FactorJEPA, which adapts V-JEPA 2.1 on these views in three stages. Comparisons with seven adaptation methods give staging and data curation distinct roles: the staged schedule carries most of the gain in predicting masked and future content, while the curated views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same schedule on raw clips. Competing methods keep an advantage in temporal coherence. Different views of the same domain footage thus teach complementary predictive skills, which motivates curricula that target partial observability and temporal coherence together.
 \end{abstract}
 
 \input{../common/links}
 
 \section{Introduction}
 
-\paragraph{The data problem.} Agents that move among people, from delivery robots to driver assistants, need world models of crowded scenes, and the most plentiful domain data for those scenes is public street video. Such video does not mark the road layout, the road users, or who interacts with whom, so a model trained on raw clips meets all of it at once. Dense South Asian streets make this hardest. Pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and large driving datasets such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely.\footnote{\disclosure}
+\paragraph{The data problem.} Agents that move among people, from delivery robots to driver assistants, need world models of crowded scenes, and the most plentiful domain data for those scenes is public street video. Such video does not mark the road layout, the road users, or who interacts with whom, so a model trained on raw clips meets all of it at once. Dense South Asian streets are a demanding case. Pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and large driving datasets such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely.\footnote{\disclosure}
 
-\paragraph{Our approach.} We ask whether splitting each clip into layout, road users and candidate interactions makes street video more useful to a learner. Automatic road-user masks make the views, with no human labels. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future video content as embeddings rather than pixels; FactorJEPA trains one on the curated views in stages. We contribute:
+\paragraph{Our approach.} We ask whether splitting each clip into layout, road users and candidate interactions makes street video more useful to a learner. Automatic road-user masks make the views, with no manual labels for training. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future video content as embeddings rather than pixels; FactorJEPA trains one on the curated views in stages. We contribute:
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities as reconstructible metadata, with automatic road-user masks and interaction pairs for \nAnnotated{} clips.
     \item \textbf{A curation pipeline and curriculum}: each clip becomes layout, agent, and interaction views, and FactorJEPA adapts V-JEPA 2.1 on them in three stages, with no extra inputs at inference.
-    \item \textbf{A controlled measure of learning utility}: seven adaptation methods at two model and two data scales on 13 diagnostics, wins and losses alike, and an ablation that runs the same stages on raw clips to isolate what the curated views add.
+    \item \textbf{A controlled measure of learning utility}: seven adaptation methods at two model and two data scales on 13 diagnostics of predictive and temporal skill, and an ablation that runs the same stages on raw clips to isolate what the curated views add.
 \end{itemize}
 
 \input{../common/fig_teaser}
@@ -63,9 +63,9 @@ Public street video is the most plentiful data for agents that move among people
 
 \input{../common/sec_eval}
 
-\section{What This Offers Agent Learning from Domain Data}
+\section{Lessons for Agent Learning}
 
-We answer four questions the bridge asks. \emph{Which experience helps the learner}: the ladder (Table~\ref{tab:ladder}) credits the schedule with most of the predictive gain and the curated views with the flatter Mask-ratio slope, which random views lose. \emph{Whether the automatic labels are valid}: raters call 70\% of the candidate pairs interactions (Table~\ref{tab:human}), and most of the gain holds on raw clips without them. \emph{Training-test overlap}: at 1B the ladder's signs hold on \nHeldoutVideos{} unseen videos for seed 1, and the Mask-ratio gain in \nPairBoth{} seed pairs (Table~\ref{tab:ladder}). \emph{Conditions for reuse}: the release (Table~\ref{tab:composition}) ships metadata and a rebuild script, not video; only the detector's prompt is traffic-specific, though no other domain is tested here.
+The same footage, cut differently, teaches different skills; four considerations follow for turning domain data into learning experience. \emph{Which experience helps the learner}: the ladder (Table~\ref{tab:ladder}) credits the schedule with most of the predictive gain and the curated views with the flatter Mask-ratio slope, which random views lose. \emph{Whether the automatic labels are valid}: raters call 70\% of the candidate pairs interactions (Table~\ref{tab:human}), and most of the gain holds on raw clips without them. \emph{Training-test overlap}: at 1B the ladder's signs hold on \nHeldoutVideos{} unseen videos for seed 1, and the Mask-ratio gain in \nPairBoth{} seed pairs (Table~\ref{tab:ladder}). \emph{Conditions for reuse}: metadata and a rebuild script (Table~\ref{tab:composition}) allow reuse while creators keep control; the detector prompt is the only traffic-specific part, and transfer to another domain is untested.
 
 \input{../common/sec_scope}
 
@@ -80,6 +80,11 @@ We answer four questions the bridge asks. \emph{Which experience helps the learn
 \appendix
 \section{Data Card}
 \input{../common/tab_cities}
+% interaction rule and rater sampling (owner order Tue Dec 1 2026 ~12:35 AM PST, ChatGPT judge: report the pair
+% thresholds and the sampling): src/m10_sam_segment.py mine_interactions with configs/train/surgery_base.yaml
+% interaction_mining (max_distance_frame_fraction 0.20, min_overlap_frames 4; cue_types is not read by any code),
+% 16 frames per clip (decode num_frames=16, uniform); sampling from src/utils/human_label_kit.py build.
+\paragraph{Candidate pairs.} Grounding DINO detects road users on anchor frames and SAM~3 tracks their masks over 16 evenly spaced frames per clip. Two road users form a candidate interaction when their mask centres stay within a fifth of the frame width for at least 4 consecutive frames; distance is the only criterion. The \nHumanPairs{} rated pairs were drawn per pair type and crowd density, at most one per source video and round-robin over scene types. Each rater saw a 3 to 5\,s clip at half speed with the pair boxed in red and blue, and answered whether the boxes are two different road users and whether they interact.
 \newpage  % in two-column mode: start the next column, so the Western heading sits with its table
 
 \section{Western Clips}

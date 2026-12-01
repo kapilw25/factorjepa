@@ -39,23 +39,23 @@
 \maketitle
 
 \begin{abstract}
-When the world a model has learned changes, the usual fix is continued pretraining, and a new traffic culture is a sharp change: denser scenes, unfamiliar road users, many of them only partly visible. We adapt the V-JEPA 2.1 world model to DENSEWORLD-115k, \nClips{} street clips from Indian cities, with FactorJEPA, an anchored update that trains on the street layout, then the road users, then their interactions. We find that this staged schedule drives the prediction gains over seven adaptation methods, plain continued pretraining among them. The structured clips make prediction degrade more slowly as more of the scene is hidden, by \nLadderMaskTwoB{} for the larger model against the same stages on raw clips. The frozen backbone and plain continued pretraining keep the lead on temporal coherence, so the update trades coherence for robustness to partial observation, a stability-plasticity trade-off inside one shift. Retention on the original distribution is the next thing to measure.
+We study structured continual adaptation of a video world model under a traffic-domain shift with dense scenes, unfamiliar road users and partial visibility. FactorJEPA adapts V-JEPA 2.1 to DENSEWORLD-115k, \nClips{} street clips from Indian cities, with an anchored update that trains on the street layout, then the road users, then their interactions. Comparisons with seven adaptation methods, plain continued pretraining among them, give the staged schedule and the structured views complementary roles: staging carries most of the predictive gain, while the structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips. The frozen backbone and plain continued pretraining keep an advantage in temporal coherence, a trade-off between predictive robustness and temporal skill within one shift. These findings motivate structured continual adaptation and a direct measure of retention on the original pretraining distribution.
 \end{abstract}
 
 \input{../common/links}
 
 \section{Introduction}
 
-\paragraph{The shift.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. Adapting to it is continual learning under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
+\paragraph{Shift and partial observability.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. This shift is a setting for structured continual adaptation under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
 
 \paragraph{Our approach.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. FactorJEPA adapts it in stages (layout, road users, interactions), each built automatically. We contribute:
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
     \item \textbf{FactorJEPA}, a staged, anchored adaptation on layout, agent, and interaction clips, with no extra inference inputs.
-    \item A controlled comparison with seven adaptation methods at two model and two data scales on all 13 diagnostics, wins and losses alike, and an ablation that separates the staged schedule from the structured clips.
+    \item A controlled comparison with seven adaptation methods at two model and two data scales on 13 diagnostics of predictive and temporal skill, and an ablation that separates the staged schedule from the structured clips.
 \end{itemize}
 
-\paragraph{Related work.} Updating a pretrained model on a new distribution risks catastrophic forgetting \cite{kirkpatrick2017overcoming} and features that hold only within one stage \cite{lesort2023spurious}. Continued pretraining on in-domain data is the standard update in language models \cite{gururangan2020dont} and our common starting point; continual self-supervised learners add distillation from the previous model \cite{fini2022self}. FactorJEPA changes what the update sees and which blocks it touches (progressive unfreezing as in surgical fine-tuning \cite{lee2023surgical}); separating layout, road users and interactions bears on shortcut learning \cite{geirhos2020shortcut}. Causal representation learning seeks representations of independent mechanisms \cite{scholkopf2021toward}, an assumption proposed for continual learning \cite{ostapenko2023iid}; our curriculum separates scene factors in the training data only, and we test prediction, not identification.
+\paragraph{Related work.} Updating a pretrained model on a new distribution risks catastrophic forgetting \cite{kirkpatrick2017overcoming} and features that hold only within one stage \cite{lesort2023spurious}. Continued pretraining on in-domain data is the standard update in language models \cite{gururangan2020dont} and our common starting point; continual self-supervised learners add distillation from the previous model \cite{fini2022self}. FactorJEPA changes what the update sees and which blocks it touches (progressive unfreezing as in surgical fine-tuning \cite{lee2023surgical}); separating layout, road users and interactions bears on shortcut learning \cite{geirhos2020shortcut}. Causal representation learning seeks representations of independent mechanisms \cite{scholkopf2021toward}, an assumption proposed for continual learning \cite{ostapenko2023iid}; our curriculum structures the training data by scene factor, and we measure its effect on prediction rather than identify mechanisms.
 
 \input{../common/fig_teaser}
 
@@ -69,7 +69,7 @@ When the world a model has learned changes, the usual fix is continued pretraini
 
 \input{../common/tab_stages}
 
-First, the schedule matters: on the same raw clips, staging alone lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Second, partial observability: the structured clips flatten the Mask-ratio slope, and random views do not. Third, the stream builds up: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), though Future-frame L1 rises after the agent stage before recovering. Swapping backgrounds (\nSwapPairs{} pairs) leaves every model's Future-frame L1 within its interval, while error on the road users rises by \nSwapAgentRise{} for every model: all four use the background as context. The stability-plasticity cost: Motion cosine and long-horizon coherence drop (Table~\ref{tab:headline}). On Western clips, a stand-in for retention, FactorJEPA beats plain continued pretraining by \nWestOursPlainFutPct{} on Future-frame L1 and \nWestOursPlainMaskPct{} on Mask-ratio slope, at a \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}).
+Staged adaptation contributes on its own: on raw clips, staging lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). The structured views flatten the Mask-ratio slope beyond RAW's; random views with the same mask statistics do not. Skills arrive at different times: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), while Future-frame L1 rises after the agent stage and then recovers. A background swap (\nSwapPairs{} pairs) tests the use of scene context: whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each (Table~\ref{tab:swap}). FactorJEPA's rise matches RAW's (difference \nSwapOursRaw{}, interval includes zero) and exceeds plain continued pretraining's by \nSwapOursPlain{} (\nSwapOursPlainCI{}): the views leave it unchanged. Predictive gains come with lower Motion cosine and long-horizon coherence (Table~\ref{tab:headline}). On the external Western set, FactorJEPA has \nWestOursPlainFutPct{} lower Future-frame L1 and an \nWestOursPlainMaskPct{} flatter Mask-ratio slope than plain continued pretraining, at a \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}): transfer to a source-like domain, not retention on the pretraining data.
 
 \input{../common/sec_scope}
 
@@ -77,5 +77,12 @@ First, the schedule matters: on the same raw clips, staging alone lowers Future-
 {\small
 \bibliography{../common/factorjepa}
 }
+
+% Background swap per model (owner order Tue Dec 1 2026 ~12:35 AM PST, ChatGPT judge C.4): after the references,
+% outside the 4-page limit (call: "excluding references and optional appendices"). Table from figs/edits/swap_table.py.
+\clearpage
+\appendix
+\section{Background Swap}
+\input{../common/tab_swap}
 
 \end{document}
