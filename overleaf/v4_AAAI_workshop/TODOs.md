@@ -1,6 +1,6 @@
 # ✅ FactorJEPA TODOs (v1, v3, v4, v5)
 
-Updated Mon Nov 30 2026, 12:55 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
+Updated Mon Nov 30 2026, 7:58 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../feedback_official/v1_AAAI27_main.md), reject; [student abstract](../feedback_official/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
 
 Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotation tables hold only open work (running, queued, open, blocked, owner); finished and closed rows live in the Done table. Every table cell has at most five words.
 
@@ -32,8 +32,8 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🌱 FactorJEPA seeds 2, 3 | ✅ revision | ✅ | ✅ | ✅ | done, mean 0.0528 |
 | 🌱 RAW seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | done, FJ flatter 2 of 3 |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, LoRA mean 0.0534 |
-| 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | rerun queued |
-| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | queued after stages |
+| 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | done, mask falls each stage |
+| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | done, no model moves |
 | 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
 | 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | planned Dec 14 |
 | 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 |
@@ -46,8 +46,6 @@ One RTX PRO 6000 (96 GB), user fj, whole box since Sat Nov 28 (FactorJEPA-only s
 | 🧩 Task | 📄 Draft | ⏰ ETA (PST) | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|
 | 🚗 Road-user forecasting probe | 🚗 v1 | ⏰ Mon Dec 14 | 🔴 code not started | 🔥 high, v1 top fix |
-| 🧩 Stage checkpoints | 🔁 v5 | ⏰ Mon Nov 30, ~10 PM | ⏳ rerun queued after LoRA | 🟢 medium, stream evidence |
-| 🔀 Background swap test | 🔁 v5 | ⏰ Tue Dec 1, ~1 AM | ⏳ code done, queued last | 🟢 medium, causal angle |
 | 🏙️ City held-out retrain | 🚗 v1 | ⏰ Fri Dec 18 | 🔴 open, 35 to 90 h | 🟢 medium, deployment generality |
 | 🧯 CaSSLe or EWC rival, 1B | 🔁 v5 | ⏰ not queued | 🔴 owner call, ~5 h | 🟢 medium, continual rivals |
 | 📚 General video retention | 🔁 v5 | ⏰ no ETA | 🔴 needs general clips | 🟢 medium, v5 forgetting |
@@ -87,6 +85,8 @@ ELI5: real people watch 100 short street clips and say whether the computer's pa
 
 | 🧩 Task | 📄 Draft | ⏰ Done (PST) | 🚦 Result | 💰 RoI |
 |---|---|---|---|---|
+| 🧩 Stage checkpoints | 🔁 v5 | ✅ Mon Nov 30, 7:43 PM | ✅ mask 0.0579→0.0511 | 🟢 medium, stream evidence |
+| 🔀 Background swap test | 🔁 v5 | ✅ Mon Nov 30, 5:50 PM | ⚪ all changes include zero | 🟢 medium, causal angle |
 | 🌱 LoRA seeds 2, 3 | 📦 v4, 🔁 v5, 🚗 v1 | ✅ Mon Nov 30, 12:33 PM | ✅ mean 0.0534, FJ 0.0528 | 🟢 medium, run variance |
 | 📤 Cog2Soc final re-upload | 👥 v3 | ✅ Mon Nov 30, 3:46 AM | ✅ 82805c96, new title | 🔥 high, venue fit |
 | ✍️ Cog2Soc review rewrites | 👥 v3, 🔗 all | ✅ Mon Nov 30, 3:39 AM | ✅ Part E, E.2, E.3 | 🟢 medium, claim precision |

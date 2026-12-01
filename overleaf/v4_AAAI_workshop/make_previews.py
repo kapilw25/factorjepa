@@ -195,7 +195,7 @@ RAW $\rightarrow$ FactorJEPA & Indian & $+$0.0026 & $+$0.0031 & $-$0.0013 & $-$0
 """
 
 STAGES = r"""
-% ---- v5 skeleton: stage checkpoints ----
+% ---- v5: stage checkpoints (train_stages + eval_stages2 EXIT 0, Tue Dec 1 03:43 UTC; seed_means.py on the box) ----
 \begin{table}[t]
 \centering
 \small
@@ -204,12 +204,13 @@ STAGES = r"""
 \hline
 FactorJEPA, 1B 10k & Fut. L1 & Fwd. L1 & Mask sl. & Mot. cos \\
 \hline
-After stage 1 (layout) & \na & \na & \na & \na \\
-After stage 2 (agents) & \na & \na & \na & \na \\
-After stage 3 (interactions) & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
+Start (plain cont. pretraining) & 0.6056 & 0.6271 & 0.0579 & 0.0622 \\
+After stage 1 (layout) & 0.5859 & 0.6096 & 0.0568 & 0.0488$^{?}$ \\
+After stage 2 (agents) & 0.5938 & 0.6169 & 0.0555 & 0.0488$^{?}$ \\
+After stage 3 (interactions) & 0.5852 & 0.6101 & 0.0511 & 0.0488$^{?}$ \\
 \hline
 \end{tabular}
-\caption{\pend{SKELETON.} The same diagnostics after each stage of one run, to show the stream adapting without losing earlier gains. Pending: no earlier run kept its stage snapshots, so one FactorJEPA rerun that keeps every stage is queued after the LoRA seeds (owner pick Sun Nov 29), about 4.5 h of training plus three evaluations; lands Mon about 8 PM PST. Lower is better except Motion cosine.}
+\caption{The same diagnostics after each stage of one FactorJEPA run, on the 1,702 video-disjoint clips. The Mask-ratio slope falls at every stage (0.0579, 0.0568, 0.0555, 0.0511), while Future-frame and Forward L1 dip after the layout stage, rise after the agent stage and recover after the interaction stage. $^{?}$Motion cosine is identical in all three snapshots, which suggests the motion test read one shared head; under check, not for the paper yet. Lower is better except Motion cosine.}
 \label{tab:prev_stages}
 \end{table}
 """
@@ -227,10 +228,10 @@ SWAP = r"""
 FactorJEPA & 0.5808 & 0.5816 & $+$0.0008 [$-$0.0033, $+$0.0049] & $+$0.0239 \\
 RAW & 0.5782 & 0.5791 & $+$0.0010 [$-$0.0032, $+$0.0050] & $+$0.0241 \\
 LoRA & 0.5880 & 0.5894 & $+$0.0013 [$-$0.0025, $+$0.0050] & $+$0.0240 \\
-Frozen & 0.5983 & 0.5994 & $+$0.0012 [$-$0.0026, $+$0.0048] & $+$0.0216 \\
+Plain & 0.5983 & 0.5994 & $+$0.0012 [$-$0.0026, $+$0.0048] & $+$0.0216 \\
 \hline
 \end{tabular}
-\caption{Background swap test on unseen videos: the same road users over another clip's background (327 pairs, 108 videos; video-clustered intervals). For every model the change in overall Future-frame L1 has an interval that includes zero; FactorJEPA changes least, but its gap to LoRA (0.0005, 95\% CI -0.0010 to 0.0020) and to RAW and the frozen backbone stays within the intervals. Error on the road-user region rises by about 0.024 for every model alike.}
+\caption{Background swap test on unseen videos: the same road users over another clip's background (327 pairs, 108 videos; video-clustered intervals). For every model the change in overall Future-frame L1 has an interval that includes zero; FactorJEPA changes least, but its gap to LoRA (0.0005, 95\% CI -0.0010 to 0.0020) and to RAW and plain continued pretraining stays within the intervals. Error on the road-user region rises by about 0.024 for every model alike.}
 \label{tab:prev_swap}
 \end{table}
 """
