@@ -176,10 +176,11 @@ def standardize(x_tr: np.ndarray, x_te: np.ndarray) -> tuple:
 
 
 def row_space(x_tr: np.ndarray, x_te: np.ndarray) -> tuple:
-    """Coordinates in the training rows' span. An L2-penalised linear model's weights lie in that span, so fitting
-    on these n_train-dim coordinates is exactly the fit on the raw features (same predictions, same penalty)."""
-    u, s, vt = np.linalg.svd(x_tr.astype(np.float32), full_matrices=False)
-    return (u * s).astype(np.float64), (x_te.astype(np.float32) @ vt.T).astype(np.float64)
+    """Coordinates in the training rows' span (SVD in the input dtype). An L2-penalised linear model with an
+    unpenalised intercept has its weights in that span, so fitting on these <= n_train-dim coordinates is exactly the
+    fit on the raw features (same predictions, same penalty) and much cheaper when features outnumber rows."""
+    u, s, vt = np.linalg.svd(x_tr, full_matrices=False)
+    return (u * s).astype(np.float64), (x_te @ vt.T).astype(np.float64)
 
 
 def ridge_predict(z_tr: np.ndarray, y_tr: np.ndarray, z_te: np.ndarray, alphas: list) -> np.ndarray:
@@ -209,7 +210,7 @@ def fit_fold(feats: np.ndarray, lab: dict, k: int, pcfg: dict) -> dict:
     outer = lab["outer_fold"]
     tr, te = np.flatnonzero(outer != k), np.flatnonzero(outer == k)
     x_tr, x_te = standardize(feats[tr].astype(np.float64), feats[te].astype(np.float64))
-    z_tr, z_te = row_space(x_tr, x_te)
+    z_tr, z_te = row_space(x_tr.astype(np.float32), x_te.astype(np.float32))   # float32 SVD of the wide matrix
     inner = lab["inner_fold"][k][tr]
     if (inner < 0).any():
         raise RuntimeError(f"outer fold {k}: a training clip has no inner fold")
@@ -236,14 +237,16 @@ def fit_fold(feats: np.ndarray, lab: dict, k: int, pcfg: dict) -> dict:
             a, b = ok_tr & (inner != j), ok_tr & (inner == j)
             if not b.any():
                 continue
+            za, zb = row_space(z_tr[a], z_tr[b])          # exact reduction to the fit rows' span, shared by every C
             for ic, c in enumerate(cs):
-                p = logistic_predict(z_tr[a], e_tr[a], z_tr[b], c, pcfg)
+                p = logistic_predict(za, e_tr[a], zb, c, pcfg)
                 loss[ic] += log_loss(e_tr[b], p, labels=[0, 1]) * b.sum()
         ic = int(np.argmin(loss))
         chosen_c.append(cs[ic])
         c_edge.append(ic in (0, len(cs) - 1))
         if ok_te.any():
-            probs[ok_te, h] = logistic_predict(z_tr[ok_tr], e_tr[ok_tr], z_te[ok_te], cs[ic], pcfg)
+            za, zb = row_space(z_tr[ok_tr], z_te[ok_te])
+            probs[ok_te, h] = logistic_predict(za, e_tr[ok_tr], zb, cs[ic], pcfg)
     return {"te": te, "occ_pred": occ_pred, "entry_prob": probs, "alpha": alphas[ia],
             "alpha_at_edge": ia in (0, len(alphas) - 1), "C": chosen_c, "C_at_edge": c_edge}
 

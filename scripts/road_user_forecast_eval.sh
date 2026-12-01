@@ -13,13 +13,16 @@
 # Arm spec: "<variant>|<hf_arm_dir>|<ckpt_name>" leases <hf_train_root>/<hf_arm_dir>/<ckpt_name> from <hf_repo>;
 #           "<variant>||<local_ckpt_path>" (empty dir) uses a checkpoint already on disk (the frozen V-JEPA 2.1).
 # <mode> SANITY = smoke (labels --sanity: config sanity.n_clips masked clips; m10 on sanity.n_m10_clips clips);
-#        POC    = every test clip of <probe_root>/action_labels.json.
+#        POC    = every test clip of <probe_root>/action_labels.json;
+#        MASKS  = step 1 only for every test clip (the m10 prerequisite as its own job; no arm specs).
 # USAGE (on the box, in tmux or the GPU queue):
 #   bash scripts/road_user_forecast_eval.sh <mode> <gpu_cap_gb> <m10_cap_gb_per_shard> <hf_repo> <hf_train_root> \
 #       <local_data> <probe_root> <out_root> <lease_dir> <model_cfg> <train_cfg> <forecast_cfg> <hf_tags_path> \
 #       "<variant>|<hf_arm_dir>|<ckpt_name>" [...] 2>&1 | tee logs/road_user_forecast_eval_$(date +%Y%m%d_%H%M%S).log
 set -o pipefail
-if [ $# -lt 14 ]; then
+NEED=14
+if [ "$1" = "MASKS" ]; then NEED=13; fi
+if [ $# -lt $NEED ]; then
     echo "FATAL: usage: $0 <mode> <gpu_cap_gb> <m10_cap_gb_per_shard> <hf_repo> <hf_train_root> <local_data> <probe_root> <out_root> <lease_dir> <model_cfg> <train_cfg> <forecast_cfg> <hf_tags_path> <arm spec>..."
     exit 2
 fi
@@ -27,9 +30,9 @@ MODE=$1; CAP=$2; M10CAP=$3; REPO=$4; TRAIN_ROOT=$5; LOCAL=$6; PROBE=$7; OUT=$8; 
 FCFG=${12}; TAGS=${13}
 shift 13
 case "$MODE" in
-    SANITY) SFLAG=(--sanity); MFLAG=--SANITY ;;
-    POC)    SFLAG=();         MFLAG=--POC ;;
-    *)      echo "FATAL: mode must be SANITY or POC, got $MODE"; exit 2 ;;
+    SANITY)    SFLAG=(--sanity); MFLAG=--SANITY ;;
+    POC|MASKS) SFLAG=();         MFLAG=--POC ;;
+    *)         echo "FATAL: mode must be SANITY, POC or MASKS, got $MODE"; exit 2 ;;
 esac
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 TS=$(date +%Y%m%d_%H%M%S)
@@ -58,6 +61,7 @@ if [ ${#SHARDS[@]} -gt 0 ]; then
 else
     echo "  every test clip already has a mask in $SEG/masks"
 fi
+if [ "$MODE" = "MASKS" ]; then echo "== $(date '+%F %T') masks done (MASKS mode stops here)"; exit 0; fi
 echo "== $(date '+%F %T') step 2: labels (targets + video-grouped folds)"
 python -u src/utils/road_user_forecast.py labels --config "$FCFG" --model-config "$MCFG" \
     --action-labels "$PROBE/action_labels.json" --masks-dir "$SEG/masks" --local-data "$LOCAL" \
