@@ -126,21 +126,22 @@ After stage 3 (interactions) & 0.5875 & 0.6122 & 0.0510 & 0.0534 \\
 \label{tab:prev_stages}
 \end{table}
 
-% == v5 skeleton: background swap test ==
+% == v5: background swap test (eval_swap EXIT 0, Tue Dec 1 01:50 UTC; common/results/background_swap_1B10k_heldout.json) ==
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \hline
-1B, 10k & Fut. L1, original & Fut. L1, swapped & Change \\
+1B, 10k & Fut. L1, orig. & Fut. L1, swapped & Change [95\% CI] & Road users \\
 \hline
-FactorJEPA & \na & \na & \na \\
-RAW & \na & \na & \na \\
-LoRA & \na & \na & \na \\
+FactorJEPA & 0.5808 & 0.5816 & $+$0.0008 [$-$0.0033, $+$0.0049] & $+$0.0239 \\
+RAW & 0.5782 & 0.5791 & $+$0.0010 [$-$0.0032, $+$0.0050] & $+$0.0241 \\
+LoRA & 0.5880 & 0.5894 & $+$0.0013 [$-$0.0025, $+$0.0050] & $+$0.0240 \\
+Frozen & 0.5983 & 0.5994 & $+$0.0012 [$-$0.0026, $+$0.0048] & $+$0.0216 \\
 \hline
 \end{tabular}}
-\caption{\pend{SKELETON.} Background swap test: the same road users over another clip's background. A model that relies on the scene shortcut degrades more. Pending: code done and queued after the stage rerun (owner pick Sun Nov 29); one evaluation pass per model, lands Mon about 11 PM PST.}
+\caption{Background swap test on unseen videos: the same road users over another clip's background (327 pairs, 108 videos; video-clustered intervals). For every model the change in overall Future-frame L1 has an interval that includes zero; FactorJEPA changes least, but its gap to LoRA (0.0005, 95\% CI -0.0010 to 0.0020) and to RAW and the frozen backbone stays within the intervals. Error on the road-user region rises by about 0.024 for every model alike.}
 \label{tab:prev_swap}
 \end{table}
