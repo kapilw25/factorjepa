@@ -1,11 +1,11 @@
 # Judge prompt: FactorJEPA 4-page drafts for the 3 open AAAI-27 venues
 
-Updated Mon Nov 30 2026, 8:35 PM PST: Cog2Soc is submitted (Mon Nov 30, 3:46 AM PST) and dropped from Steps 2 and 3; the 4-venue round of Nov 27 is in git history.
+Updated Mon Nov 30 2026, 8:35 PM PST: Cog2Soc is submitted (Mon Nov 30, 3:46 AM PST) and dropped from all three steps (Step 1 now reads only Groups B to D); the 4-venue round of Nov 27 is in git history.
 
 Use a FRESH chat in each of ChatGPT, Claude and Gemini. Send STEP 1, wait for the answer, then STEP 2, wait, then STEP 3.
 Attach the files with the chat's paperclip button. Every file is on the **Downloads** tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page (open it while logged in to claude.ai):
 
-- STEP 1 attachment: `aaai_ws_00_combined_10papers_4page.pdf` (10 accepted short papers, 55 pages, 1.8 MB): the **Save PDF** button on the Downloads tab. It is kept out of git because the papers are by other authors and the PMLR ones state no licence; this Mac keeps a copy at `prev_acceptances/pdf/` (gitignored).
+- STEP 1 attachment: `aaai_ws_00_combined_10papers_4page.pdf` (10 accepted short papers, 55 pages, 1.8 MB; the judge reads only pages 12 to 55, Groups B to D, because pages 1 to 11 calibrated the submitted Cog2Soc draft): the **Save PDF** button on the Downloads tab. It is kept out of git because the papers are by other authors and the PMLR ones state no licence; this Mac keeps a copy at `prev_acceptances/pdf/` (gitignored).
 - STEP 2 attachment: none (venue context only)
 - STEP 3 attachments, one PDF per open venue (each is the draft for that venue, built from one shared source, all gates pass; the links follow main, so they always give the newest build):
   1. Data2AgentEx: [v4_Data2AgentEx/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf) ([download](https://raw.githubusercontent.com/kapilw25/factorjepa/main/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf))
@@ -16,15 +16,15 @@ Save each model's final review split by draft, one file per draft: `overleaf/v4_
 
 The earlier one-venue prompts are in git history (Human-Centric) and in [prompt_v2_Cog2Soc.md](prompt_v2_Cog2Soc.md) (the fresh Claude judge loop on Cog2Soc).
 
-## 📚 Calibration set (10 accepted short papers, grouped by the venue they calibrate)
+## 📚 Calibration set (8 of the 10 accepted short papers in the combined PDF are used, grouped by the venue they calibrate)
 
 Owner pick Fri Nov 27 2026 ~6:05 AM PST: venue-matched papers, each with at most 4 pages of main text, so the comparison is like for like (the earlier 7-paper AAAI-26 set had 4 papers of 7 to 8 pages and is retired; round 1 of the Cog2Soc judge used it). Every acceptance was checked on an official page; "main text" is measured to the References heading.
 
 <!-- joined-words: off --> <!-- why: paper titles, venue names and licence names are quoted verbatim -->
 | # | Pages in combined PDF | Paper | Accepted at | Main text | Source | Licence |
 |---|---|---|---|---|---|---|
-| 👥 1 | 1-5 | How Well Can Vision-Language Models Understand Humans' Intention? An Open-ended Theory of Mind Question Evaluation Benchmark | ToM4AI workshop, AAAI-25, poster ([list](https://sites.google.com/view/theory-of-mind-aaai-2025/poster-sessions)) | 3.8 p | [arXiv](https://arxiv.org/abs/2503.22093) | CC BY-SA 4.0 |
-| 👥 2 | 6-11 | From Biased Chatbots to Biased Agents: Examining Role Assignment Effects on LLM Agent Robustness | TrustAgent workshop, AAAI-26, poster ([OpenReview](https://openreview.net/forum?id=WavZ34iiGB)) | 4.0 p | [arXiv](https://arxiv.org/abs/2602.12285) | CC BY 4.0 |
+| 👥 1 (not used) | 1-5 | How Well Can Vision-Language Models Understand Humans' Intention? An Open-ended Theory of Mind Question Evaluation Benchmark | ToM4AI workshop, AAAI-25, poster ([list](https://sites.google.com/view/theory-of-mind-aaai-2025/poster-sessions)) | 3.8 p | [arXiv](https://arxiv.org/abs/2503.22093) | CC BY-SA 4.0 |
+| 👥 2 (not used) | 6-11 | From Biased Chatbots to Biased Agents: Examining Role Assignment Effects on LLM Agent Robustness | TrustAgent workshop, AAAI-26, poster ([OpenReview](https://openreview.net/forum?id=WavZ34iiGB)) | 4.0 p | [arXiv](https://arxiv.org/abs/2602.12285) | CC BY 4.0 |
 | 🧪 3 | 12-22 | How Does the Spatial Distribution of Pre-training Data Affect Geospatial Foundation Models? | Good-Data workshop, AAAI-25 ([OpenReview](https://openreview.net/forum?id=P4xkFMRyQJ)) | 4.0 p | [arXiv](https://arxiv.org/abs/2501.12535) | CC BY-SA 4.0 |
 | 🧪 4 | 23-27 | "Are We Done Yet?": A Vision-Based Judge for Autonomous Task Completion of Computer Use Agents | TrustAgent workshop, AAAI-26, poster ([OpenReview](https://openreview.net/forum?id=cYKcJGsgnA)) | 3.9 p | [arXiv](https://arxiv.org/abs/2511.20067) | CC BY 4.0 |
 | 🧪 5 | 28-33 | Towards Adaptive Environment Generation for Training Embodied Agents | Bridge "Making Embodied AI Reliable with Testing and Formal Verification", AAAI-26 ([program](https://www.tacps.org/program/)) | 4.1 p | [arXiv](https://arxiv.org/abs/2602.06366) | CC BY 4.0 |
@@ -34,24 +34,22 @@ Owner pick Fri Nov 27 2026 ~6:05 AM PST: venue-matched papers, each with at most
 | 🚗 9 | 47-50 | Formal Safety Guarantees for Autonomous Vehicles using Barrier Certificates | Bridge "Making Embodied AI Reliable with Testing and Formal Verification", AAAI-26 ([program](https://www.tacps.org/program/)) | 2.9 p | [arXiv](https://arxiv.org/abs/2601.09740) | CC BY-NC-ND 4.0 |
 | 🚗 10 | 51-55 | Fine-tuning LLMs for Tourist Trajectory Prediction using Field Experiment Data | AI for Urban Planning workshop, AAAI-26 ([list](https://ai-for-urban-planning.github.io/AAAI26-workshop/papers.html)) | 3.6 p | [arXiv](https://arxiv.org/abs/2608.20830) | CC BY 4.0 |
 
-Legend: 👥 Cog2Soc · 🧪 Data2AgentEx · 🔁 Continual Causality · 🚗 Human-Centric AgMS.
+Legend: 👥 Cog2Soc (submitted, not used) · 🧪 Data2AgentEx · 🔁 Continual Causality · 🚗 Human-Centric AgMS.
 
 Limits of the set, said plainly:
-- Cog2Soc and Data2AgentEx are new bridges with no earlier edition, so their groups come from the nearest AAAI-25 and AAAI-26 workshops. No accepted short paper on collective behaviour or agent-based models could be downloaded, so the Cog2Soc group is theory of mind and agent behaviour.
+- Data2AgentEx is a new bridge with no earlier edition, so its group comes from the nearest AAAI-25 and AAAI-26 workshops.
 - The Continual Causality group is that bridge's own first edition, but in PMLR's one-column layout: about 3.4 one-column pages is roughly 2 AAAI pages, less text than our drafts.
 - Human-Centric has 2 papers. Every AAAI-25 autonomous-driving workshop paper found ran 6 to 7 pages of main text.
 - arXiv copies were measured where the workshop version sits only on OpenReview, so a camera-ready may differ slightly.
 - Dropped: a 2-page extended abstract (Rank-O-ToM, ToM4AI AAAI-25), by the 4-page rule.
 
-## STEP 1 (attach the combined PDF of 10 accepted papers)
+## STEP 1 (attach the combined PDF; the judge reads Groups B to D)
 
 ```text
 You are a senior program-committee member for AAAI workshops and bridges on human behaviour modelling, agent data,
-continual learning and mobility. The attached 55-page PDF joins 10 short papers ACCEPTED at AAAI workshops and bridges,
-each with at most 4 pages of main text, grouped by the venue type they calibrate (page ranges are pages of the combined PDF):
-Group A, behaviour of humans and agents (for a bridge on modelling human behaviour, cognition to society):
-(1) How Well Can Vision-Language Models Understand Humans' Intention?, pp. 1-5 (ToM4AI, AAAI-25)
-(2) From Biased Chatbots to Biased Agents, pp. 6-11 (TrustAgent, AAAI-26)
+continual learning and mobility. The attached 55-page PDF joins short papers ACCEPTED at AAAI workshops and bridges,
+each with at most 4 pages of main text, grouped by the venue type they calibrate (page ranges are pages of the combined PDF).
+Use only Groups B to D below (pp. 12-55) and skip pp. 1-11, which calibrate a venue I no longer target:
 Group B, data for agent learning (for a bridge on turning domain data into agent experience):
 (3) How Does the Spatial Distribution of Pre-training Data Affect Geospatial Foundation Models?, pp. 12-22 (Good-Data, AAAI-25)
 (4) "Are We Done Yet?": A Vision-Based Judge for Computer Use Agents, pp. 23-27 (TrustAgent, AAAI-26)
@@ -64,7 +62,7 @@ Group D, mobility and traffic agents:
 (9) Formal Safety Guarantees for Autonomous Vehicles using Barrier Certificates, pp. 47-50 (Embodied AI reliability bridge, AAAI-26)
 (10) Fine-tuning LLMs for Tourist Trajectory Prediction using Field Experiment Data, pp. 51-55 (AI for Urban Planning, AAAI-26)
 
-Read all 10. Then write a calibration sheet I will use to judge a new paper:
+Read these 8. Then write a calibration sheet I will use to judge a new paper:
 
 1. For each paper, 3 lines: core claim, the main evidence (tables/figures), and what most
    likely got it accepted.
@@ -76,7 +74,7 @@ Read all 10. Then write a calibration sheet I will use to judge a new paper:
 5. How they write about their own limitations and negative results (tone, placement, length).
 6. How each paper handles evaluation evidence: repeated runs, variance or intervals, ablations,
    failure analyses, and whether it reports what did not work.
-7. For each group A to D: what that community's reviewers reward most, and how its bar differs
+7. For each group B to D: what that community's reviewers reward most, and how its bar differs
    from the other groups (for example, Group C papers are vision and position papers; Group B
    papers lead with data or evaluation resources).
 

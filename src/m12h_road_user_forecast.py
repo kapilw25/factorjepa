@@ -39,11 +39,12 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
+from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).parent))
 from utils.background_swap import frames_uint8
 from utils.cache_policy import add_cache_policy_arg, guarded_delete, resolve_cache_policy_interactive
-from utils.cgroup_monitor import print_cgroup_header, start_oom_watchdog
+from utils.cgroup_monitor import print_cgroup_header, read_cgroup_cpu_limit, start_oom_watchdog
 from utils.checkpoint import save_json_checkpoint
 from utils.config import add_local_data_arg, check_gpu, get_pipeline_config
 from utils.data_download import ensure_local_data, iter_clips_parallel
@@ -204,15 +205,19 @@ def run_probe(args, wb, cfg: dict, lab: dict) -> None:
     entry_prob = np.full((n, n_h), np.nan)
     folds = []
     n_outer = int(lab["outer_fold"].max()) + 1
+    # BLAS threads = the container's CPU quota (runtime discovery), not the host core count it would default to
+    n_threads = read_cgroup_cpu_limit() or len(os.sched_getaffinity(0))
+    print(f"  probe: {n} clips, {feats.shape[1]} features, {n_outer} outer folds, BLAS threads {n_threads}")
     t0 = time.time()
     pbar = make_pbar(total=n_outer, desc="m12h_probe", unit="fold")
-    for k in range(n_outer):
-        r = fit_fold(feats, lab, k, cfg["probe"])
-        occ_pred[r["te"]] = r["occ_pred"]
-        entry_prob[r["te"]] = r["entry_prob"]
-        folds.append({"fold": k, "n_test": int(len(r["te"])), "alpha": r["alpha"], "alpha_at_edge": r["alpha_at_edge"],
-                      "C": r["C"], "C_at_edge": r["C_at_edge"]})
-        pbar.update(1)
+    with threadpool_limits(limits=n_threads):
+        for k in range(n_outer):
+            r = fit_fold(feats, lab, k, cfg["probe"])
+            occ_pred[r["te"]] = r["occ_pred"]
+            entry_prob[r["te"]] = r["entry_prob"]
+            folds.append({"fold": k, "n_test": int(len(r["te"])), "alpha": r["alpha"],
+                          "alpha_at_edge": r["alpha_at_edge"], "C": r["C"], "C_at_edge": r["C_at_edge"]})
+            pbar.update(1)
     pbar.close()
     if np.isnan(occ_pred).any():
         sys.exit("FATAL: some clips got no out-of-fold occupancy prediction")

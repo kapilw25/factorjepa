@@ -176,11 +176,16 @@ def standardize(x_tr: np.ndarray, x_te: np.ndarray) -> tuple:
 
 
 def row_space(x_tr: np.ndarray, x_te: np.ndarray) -> tuple:
-    """Coordinates in the training rows' span (SVD in the input dtype). An L2-penalised linear model with an
-    unpenalised intercept has its weights in that span, so fitting on these <= n_train-dim coordinates is exactly the
-    fit on the raw features (same predictions, same penalty) and much cheaper when features outnumber rows."""
-    u, s, vt = np.linalg.svd(x_tr, full_matrices=False)
-    return (u * s).astype(np.float64), (x_te @ vt.T).astype(np.float64)
+    """Coordinates in the training rows' span. An L2-penalised linear model with an unpenalised intercept has its
+    weights in that span, so fitting on these <= n_train-dim coordinates is exactly the fit on the raw features (same
+    predictions, same penalty) and much cheaper when features outnumber rows. Computed from the Gram matrix
+    (x_tr = U S V^T: Z_tr = U S, Z_te = x_te x_tr^T U / S) in float64; directions below numpy's rank tolerance
+    (largest eigenvalue * n * eps) carry no training variance and are dropped."""
+    a, b = x_tr.astype(np.float64), x_te.astype(np.float64)
+    lam, u = np.linalg.eigh(a @ a.T)
+    keep = lam > lam.max() * len(lam) * np.finfo(np.float64).eps
+    s, u = np.sqrt(lam[keep]), u[:, keep]
+    return u * s, (b @ a.T) @ (u / s)
 
 
 def ridge_predict(z_tr: np.ndarray, y_tr: np.ndarray, z_te: np.ndarray, alphas: list) -> np.ndarray:
@@ -209,8 +214,8 @@ def fit_fold(feats: np.ndarray, lab: dict, k: int, pcfg: dict) -> dict:
     the outer test rows. feats (N, F) in labels order. Returns test indices, predictions and the chosen values."""
     outer = lab["outer_fold"]
     tr, te = np.flatnonzero(outer != k), np.flatnonzero(outer == k)
-    x_tr, x_te = standardize(feats[tr].astype(np.float64), feats[te].astype(np.float64))
-    z_tr, z_te = row_space(x_tr.astype(np.float32), x_te.astype(np.float32))   # float32 SVD of the wide matrix
+    x_tr, x_te = standardize(feats[tr], feats[te])     # float32 (features are fp16 on disk)
+    z_tr, z_te = row_space(x_tr, x_te)
     inner = lab["inner_fold"][k][tr]
     if (inner < 0).any():
         raise RuntimeError(f"outer fold {k}: a training clip has no inner fold")

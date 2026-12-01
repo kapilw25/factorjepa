@@ -49,6 +49,9 @@ _V2_MEM_MAX    = "/sys/fs/cgroup/memory.max"
 _V2_MEM_CUR    = "/sys/fs/cgroup/memory.current"
 _V2_PIDS_MAX   = "/sys/fs/cgroup/pids.max"
 _V2_PIDS_CUR   = "/sys/fs/cgroup/pids.current"
+_V2_CPU_MAX    = "/sys/fs/cgroup/cpu.max"                    # "<quota> <period>" or "max <period>"
+_V1_CPU_QUOTA  = "/sys/fs/cgroup/cpu/cpu.cfs_quota_us"       # -1 = unlimited
+_V1_CPU_PERIOD = "/sys/fs/cgroup/cpu/cpu.cfs_period_us"
 
 # memory.stat exposes the reclaimable/unreclaimable split. 'anon' (v2) / 'total_rss' (v1) is the
 # UNRECLAIMABLE portion the kernel OOM-killer enforces against; 'file' is reclaimable page cache
@@ -142,6 +145,22 @@ def read_cgroup_pids_current():
     if v1 is not None:
         return v1
     return _read_int(_V2_PIDS_CUR)
+
+
+def read_cgroup_cpu_limit():
+    """Return the cgroup CPU quota in whole CPUs (quota / period, at least 1), or None if unlimited / no cgroup.
+
+    os.cpu_count() and sched_getaffinity report the host's cores (64 on the vast.ai box) while the container is
+    capped at quota/period (15.36 CPUs there); BLAS pools sized to the host oversubscribe the quota and LAPACK
+    calls slow down by 10-50x (eigh 6.8 s, SVD 36 s for 1360-square matrices, measured Dec 1 2026)."""
+    p = Path(_V2_CPU_MAX)
+    if p.exists():
+        quota, period = p.read_text().split()
+        return None if quota == "max" else max(1, int(quota) // int(period))
+    q, per = _read_int(_V1_CPU_QUOTA), _read_int(_V1_CPU_PERIOD)
+    if q is None or per is None or q < 0:
+        return None
+    return max(1, q // per)
 
 
 def _fmt_gb(nbytes):
