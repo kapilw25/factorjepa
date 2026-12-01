@@ -73,6 +73,12 @@
 \newcommand{\nRawSeedMeanFwd}{0.610}
 \newcommand{\nRawSeedMeanMask}{0.0546}
 \newcommand{\nRawSeedMeanMot}{0.067}
+% LoRA 3-seed means on the 1,702 unseen-video clips (peft_lora_encoder, _seed2, _seed3; outputs/heldout_video per-clip
+% .npy means, box Mon Nov 30 2026 ~8:55 PM PST): 0.594503 0.616527 0.053438 0.072468, SD .0017 .0010 .0006 .0019
+\newcommand{\nLoraSeedMeanFut}{0.595}
+\newcommand{\nLoraSeedMeanFwd}{0.617}
+\newcommand{\nLoraSeedMeanMask}{0.0534}
+\newcommand{\nLoraSeedMeanMot}{0.072}
 \newcommand{\nRawSeedSDFut}{.0010}   % placeholders, not printed while \nRawSeeds is 1
 \newcommand{\nRawSeedSDFwd}{.0014}
 \newcommand{\nRawSeedSDMask}{.0027}

@@ -174,7 +174,7 @@ def run_features(args, wb, cfg: dict, lab: dict) -> None:
             tar_stop.set()
         _save_ckpt(ckpt_file, feats_acc, keys_acc)
         dt = time.time() - t0
-        print(f"  encoded {len(todo)} clips in {dt:.0f}s ({len(todo) / max(dt, 1e-9):.2f} clips/s)")
+        print(f"  encoded {len(todo)} clips in {dt:.0f}s ({len(todo) / dt:.2f} clips/s)")
 
     lost = set(keys) - set(keys_acc)
     if lost:

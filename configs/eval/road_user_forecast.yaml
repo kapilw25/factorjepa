@@ -41,7 +41,7 @@ features:
 
 probe:
   ridge_alphas: [1.0e-3, 1.0e-2, 1.0e-1, 1.0, 1.0e+1, 1.0e+2, 1.0e+3, 1.0e+4]   # occupancy grid (rows scaled to unit mean norm)
-  logistic_Cs: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 1.0e+1]                  # path entry, L2 logistic
+  logistic_Cs: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 1.0e+1, 1.0e+2, 1.0e+3]  # path entry, L2 logistic
   logistic_solver: newton-cholesky
   logistic_max_iter: 1000
 

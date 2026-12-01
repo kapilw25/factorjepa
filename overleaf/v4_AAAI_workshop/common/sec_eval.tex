@@ -80,6 +80,8 @@ Rival superscript: L LoRA, D DoRA, F full fine-tuning, C continual self-supervis
  & Ours$-$LoRA$^{\dagger}$ & $-$.0016 & $-$.0000$^{\circ}$ & $-$.0029 & $-$.0099 \\
  & RAW$-$plain$^{\ast}$ & $-$.0208 & $-$.0181 & $-$.0056 & +.0034 \\
  & RAW$-$plain$^{\dagger}$ & $-$.0184 & $-$.0168 & $-$.0052 & +.0046 \\}\fi
+% LoRA 3-seed mean row (owner pick Mon Nov 30 ~8:50 PM PST, coverage audit gap), open drafts only; Cog2Soc is submitted
+\ifvenueCog\newcommand{\ladderlora}{}\else\newcommand{\ladderlora}{ & LoRA, mean & \nLoraSeedMeanFut & \nLoraSeedMeanFwd & \nLoraSeedMeanMask & \nLoraSeedMeanMot \\}\fi
 \begin{tabular}{llrrrr}
 \toprule
  & Adaptation & Fut.\ L1$\downarrow$ & Fwd.\ L1$\downarrow$ & Mask$\downarrow$ & Motion$\uparrow$ \\
@@ -98,6 +100,7 @@ Rival superscript: L LoRA, D DoRA, F full fine-tuning, C continual self-supervis
 \cmidrule(l){2-6}
  & RAW, mean & \nRawSeedMeanFut & \nRawSeedMeanFwd & \nRawSeedMeanMask & \nRawSeedMeanMot \\
  & Ours, mean & 0.589 & 0.613 & 0.0528 & 0.053 \\
+\ladderlora
  & Ours$-$RAW$^{\ddagger}$ & \nPairFut & \nPairFwd & \nPairMask & \nPairMot \\
 % density rows (owner pick Mon Nov 30 ~12:55 AM PST, reviewer Improvement 3): Ours minus RAW by tagged crowd density,
 % from density_split_1B10k_heldout.json per_bin cluster_bca / did_high_minus_low, ° = video interval includes zero
