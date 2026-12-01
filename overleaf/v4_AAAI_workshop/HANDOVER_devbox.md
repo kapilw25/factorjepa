@@ -37,6 +37,23 @@ Owner order (~12 PM PST): this chat moves from the MacBook to the CPU devbox `ro
   `free_old_anchors_arm.py <arm dir>` (frees superseded resume anchors, keeps newest), `seed_means.py <arms...>`
   (held-out means), `queue_raw_seeds.py`, `requeue_raw2.py`, `requeue_raw_9w.py`, `shm_relief.sh`.
 
+### 🚗 Road-user forecasting probe (Human-Centric, owner pick C; queued Mon Nov 30 2026 ~8:50 PM PST, lines 139-141)
+
+```bash
+# GPU box shell, in /home/fj/factorjepa. The three lines below were appended to logs/gpu_queue_jobs.txt;
+# fj_queue runs them in order and each job's own logs land in logs/road_user_forecast_*.log.
+# 1) m10 masks for the 1,171 held-out test clips that still lack one (2 shards x 11 GB, about 1.15 h)
+# forecast_masks|EVAL_FRAME_CACHE_DIR=/dev/shm/fj_frame_cache_heldout bash scripts/road_user_forecast_eval.sh MASKS 22 11 anonymousML123/factorjepa-outputs outputs/poc/vjepa_2_1_vitg_1B/train data/heldout_video_local outputs/heldout_video/probe_action outputs/heldout_video/road_user_forecast ckpt_lease_forecast configs/model/vjepa2_1_vitg.yaml configs/train/surgery_3stage_DI_diheavy_encoder.yaml configs/eval/road_user_forecast.yaml data/full_local/tags.json
+# 2) wait until step 1 has an EXIT line
+# wait_forecast_masks|until grep -qE "^EXIT [0-9]+ forecast_masks " logs/gpu_queue_done.txt; do sleep 60; done
+# 3) features + 5-fold probes for 5 arms, then summary.json (22 GB cap, about 0.75-1.1 h); repairs missing masks itself
+# eval_forecast|EVAL_FRAME_CACHE_DIR=/dev/shm/fj_frame_cache_heldout bash scripts/road_user_forecast_eval.sh POC 22 11 ... "vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder|m09c_surgery_3stage_DI_diheavy_encoder|student_encoder.pt" "vjepa_2_1_vitg_surgery_raw_encoder|m09c_surgery_raw_encoder|student_encoder.pt" "vjepa_2_1_vitg_peft_lora_encoder|m09b_peft_lora_encoder|student_encoder.pt" "vjepa_2_1_vitg_pretrain_encoder|m09a_pretrain_encoder|student_encoder.pt" "vjepa_2_1_vitg_frozen||checkpoints/vjepa2_1_vitg_384.pt"
+# (same 13 positional args as step 1 before the arm specs)
+# watch progress live:
+set -o pipefail; tail -f logs/road_user_forecast_m10_forecast_w0_*.log 2>&1 | tee logs/watch_forecast_$(date +%Y%m%d_%H%M%S).log
+# result: outputs/heldout_video/road_user_forecast/summary.json, copy to overleaf/v4_AAAI_workshop/common/results/
+```
+
 ## 📊 Results so far (1B, video-disjoint set, 1,702 clips)
 
 | Run | Fut. L1 | Fwd. L1 | Mask sl. | Mot. cos |
