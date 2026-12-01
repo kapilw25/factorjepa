@@ -8,15 +8,17 @@
 #                prebuilt flash-attention wheel), then source venv_walkindia/bin/activate
 #   3 disk       free disk vs the profile's download + working space; FATAL when short
 #   4 download   whole HF subtrees via src/utils/hf_outputs.py download-data (never --ext / --exclude)
-#   5 heldout    eval-heldout only: cut the labelled held-out clips from the HF corpus shards
+#   5 heldout    eval-heldout and all: cut the labelled held-out clips from the HF corpus shards
 #   6 verify     outputs trees: hf_outputs.py verify; data trees: required files on disk; base checkpoint
 #   7 summary    one table + the next command to run
 #
-# Profiles (sizes measured from the HF tree listing of anonymousML123/factorjepa-outputs, 2026-11-28):
-#   eval-heldout  ~3 GB    video held-out test, 4 saved 1B 10k models (checkpoints leased at run time)
-#   train-10k  ~21 GB   train 1B arms on eval_10k (run_train.sh / ngpu_run.py --mode POC)
-#   eval-10k      ~244 GB  eval_10k data + every saved 1B 10k arm and eval (run_eval.sh --POC)
-#   full          ~319 GB  115k corpus + the 1B FULL outputs (ngpu_run.py --mode FULL, iter19)
+# Profiles (sizes measured from the HF tree listing of anonymousML123/factorjepa-outputs, 2026-11-30):
+#   eval-heldout  ~4 GB     video held-out test of the saved 1B 10k models (checkpoints leased at run time)
+#   train-10k     ~21 GB    train 1B arms on eval_10k (run_train.sh / ngpu_run.py --mode POC)
+#   eval-10k      ~351 GB   eval_10k data + every saved 1B 10k arm and eval (run_eval.sh --POC)
+#   full          ~319 GB   115k corpus + the 1B FULL outputs (ngpu_run.py --mode FULL, iter19)
+#   all           ~1,150 GB everything on HF: both corpora (eval_10k_local, full_local), the whole outputs/
+#                           tree (1B and 2B 10k arms, 1B FULL, held-out and Western results, demos), held-out clips
 #
 # USAGE (repo root, inside tmux):
 #   bash scripts/setup_new_box.sh --profile eval-heldout --dry-run
@@ -34,7 +36,7 @@ cd "$(dirname "$0")/.."
 mkdir -p logs
 
 usage() {
-    echo "USAGE: bash scripts/setup_new_box.sh --profile {eval-heldout|train-10k|eval-10k|full} [--dry-run] [--skip-env]"
+    echo "USAGE: bash scripts/setup_new_box.sh --profile {eval-heldout|train-10k|eval-10k|full|all} [--dry-run] [--skip-env]"
     echo "  --dry-run   print every step and command, run none (safe on a laptop)"
     echo "  --skip-env  do not run setup_env_uv.sh (venv_walkindia must already exist)"
 }
@@ -64,9 +66,10 @@ NEED_DATA_DIR=""
 NEED_MANIFEST=""
 case "$PROFILE" in
     eval-heldout)
-        # outputs/heldout_video 0.04 GB + full_local.json 0.01 GB + ~1,702 cut clips (~1.13 MB each).
+        # outputs/heldout_video 1.2 GB (Nov 30: every arm, seed, stage snapshot and the swap test) + full_local.json
+        # 0.01 GB + ~1,702 cut clips (~1.13 MB each).
         # WORK: frame cache 1,702 clips x ~19.7 MB = ~34 GB, 4 parallel checkpoint leases x 8.3 GB = ~33 GB.
-        DL_GB=3;   WORK_GB=75
+        DL_GB=4;   WORK_GB=75
         WHAT="video held-out test (heldout_video_eval.sh / heldout_video_parallel.sh), 4 saved 1B 10k models" ;;
     train-10k)
         # data/eval_10k_local 20.9 GB. WORK: ngpu_run.py's own POC gate for --cache 2 (250 GB).
@@ -74,9 +77,9 @@ case "$PROFILE" in
         NEED_DATA_DIR="data/eval_10k_local"; NEED_MANIFEST="eval_10k.json"
         WHAT="train 1B arms on eval_10k (run_train.sh --POC, ngpu_run.py --mode POC)" ;;
     eval-10k)
-        # data/eval_10k_local 20.9 GB + outputs/poc/vjepa_2_1_vitg_1B 222.8 GB (train 122.5 + eval 100.3).
+        # data/eval_10k_local 20.9 GB + outputs/poc/vjepa_2_1_vitg_1B 329.9 GB (Nov 30, with the seed runs).
         # WORK: frame cache of the ~2k eval_10k test clips (~39 GB) + new eval outputs + margin.
-        DL_GB=244; WORK_GB=100
+        DL_GB=351; WORK_GB=100
         NEED_DATA_DIR="data/eval_10k_local"; NEED_MANIFEST="eval_10k.json"
         WHAT="evaluate the saved 1B 10k arms on eval_10k (run_eval.sh --POC); training also possible" ;;
     full)
@@ -85,6 +88,13 @@ case "$PROFILE" in
         DL_GB=319; WORK_GB=""
         NEED_DATA_DIR="data/full_local"; NEED_MANIFEST="full_local.json"
         WHAT="FULL 115k run, 1B (ngpu_run.py --mode FULL, run_eval.sh --FULL), iter19" ;;
+    all)
+        # data/eval_10k_local 20.9 + data/full_local 213.7 + the whole outputs/ tree ~916 GB (Nov 30: 1B 10k 329.9,
+        # 2B 10k 468.4, 1B FULL 104.6, demos 6.3, held-out and Western results 1.5) + held-out clips ~2 GB.
+        # WORK: set after the venv is up, as for full. No pipeline.yaml check: both corpora land, so the
+        # summary prints the flip command for each.
+        DL_GB=1150; WORK_GB=""
+        WHAT="everything on HF: both corpora, every saved arm and result (1B, 2B, FULL), held-out clips" ;;
     *) echo "FATAL: unknown profile '$PROFILE'" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -229,7 +239,7 @@ else
     fail_or_note "venv_walkindia/bin/activate missing (run without --skip-env)"
     echo "  [dry-run] yaml values below are shown as <pipeline.yaml:key>"
 fi
-if [ "$PROFILE" = "eval-heldout" ]; then
+if [ "$PROFILE" = "eval-heldout" ] || [ "$PROFILE" = "all" ]; then
     command -v jq > /dev/null 2>&1 || fail_or_note "jq not found (setup_env_uv.sh installs it with apt)"
     # heldout_video_parallel.sh needs the CUDA MPS daemon; heldout_video_eval.sh (one arm at a time) does not.
     if command -v nvidia-cuda-mps-control > /dev/null 2>&1; then
@@ -282,6 +292,9 @@ case "$PROFILE" in
     eval-10k)     DATA_TREES=("data/eval_10k_local:eval_10k.json"); OUT_TREES=("$POC_BB_ROOT") ;;
     full)         DATA_TREES=("${CORPUS_DIR}:full_local.json"); OUT_TREES=("$FULL_ROOT")
                   if [ "$HAVE_VENV" = 1 ]; then WORK_GB=$((CACHE_CAP_GB + 40)); else WORK_GB=640; fi ;;
+    all)          DATA_TREES=("data/eval_10k_local:eval_10k.json" "${CORPUS_DIR}:full_local.json")
+                  OUT_TREES=(outputs)   # the whole outputs tree: output_roots.poc, .full and the result trees beside them
+                  if [ "$HAVE_VENV" = 1 ]; then WORK_GB=$((CACHE_CAP_GB + 40)); else WORK_GB=640; fi ;;
 esac
 
 # ── 3 disk ────────────────────────────────────────────────────────────────────────────────
@@ -315,8 +328,8 @@ for TREE in ${OUT_TREES[@]+"${OUT_TREES[@]}"}; do
     add_row "download $TREE" "$([ "$DRY_RUN" = 1 ] && echo DRY-RUN || echo DONE)" "hf_outputs.py download-data"
 done
 
-# ── 5 heldout clips (eval-heldout only) ───────────────────────────────────────────────────
-if [ "$PROFILE" = "eval-heldout" ]; then
+# ── 5 heldout clips (eval-heldout and all) ────────────────────────────────────────────────
+if [ "$PROFILE" = "eval-heldout" ] || [ "$PROFILE" = "all" ]; then
     step 5 "held-out clips (labelled clips only, streamed from the corpus shards)"
     # The shards hold the whole 115k corpus (130 GB). hf_shard_subset.py streams only the shards that
     # hold wanted clips and keeps those clips, so this needs the corpus manifest (one named file), not
@@ -372,7 +385,7 @@ for TREE in ${OUT_TREES[@]+"${OUT_TREES[@]}"}; do
     run "verify_$(echo "$TREE" | tr '/' '_')" python -u src/utils/hf_outputs.py verify "$TREE"
     add_row "verify $TREE" "$([ "$DRY_RUN" = 1 ] && echo DRY-RUN || echo PASS)" "hf_outputs.py verify (disk vs HF)"
 done
-if [ "$PROFILE" = "eval-heldout" ]; then
+if [ "$PROFILE" = "eval-heldout" ] || [ "$PROFILE" = "all" ]; then
     need_file "$HELDOUT_LABELS" "held-out action labels"
     need_file "${HELDOUT_LOCAL}/manifest.json" "held-out clip manifest"
     need_glob "${HELDOUT_LOCAL}/${SHARD_SUBDIR}" "$SHARD_GLOB" "held-out clip shards"
@@ -416,6 +429,12 @@ case "$PROFILE" in
     full)
         echo "  export ITER18_BACKBONE=$BACKBONE EVAL_CORPUS=full EMIT_PERFRAME=1"
         echo "  python -u scripts/ngpu_run.py --mode FULL --gpus <N> --cache 1 2>&1 | tee logs/ngpu_full_\$(date +%Y%m%d_%H%M%S).log" ;;
+    all)
+        echo "  # Both corpora are on disk. Point configs/pipeline.yaml at the one a run uses, then follow"
+        echo "  # the next command of that profile (README.md, Setup, step 3):"
+        echo "  #   10k runs:  sed -i -e 's|local_data_dir:.*|local_data_dir: \"data/eval_10k_local\"|' -e 's|master_manifest_name:.*|master_manifest_name: \"eval_10k.json\"|' configs/pipeline.yaml"
+        echo "  #   115k runs: sed -i -e 's|local_data_dir:.*|local_data_dir: \"data/full_local\"|' -e 's|master_manifest_name:.*|master_manifest_name: \"full_local.json\"|' configs/pipeline.yaml"
+        echo "  # 2B arms also need the 2B base checkpoint (configs/pipeline.yaml backbone_checkpoints.vjepa_2_1_vitG)." ;;
 esac
 if [ "$DRY_RUN" = 1 ]; then
     echo ""

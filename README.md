@@ -41,7 +41,7 @@ All data and saved models come from the gated HF dataset [anonymousML123/factorj
 
 ### 2. Run the setup script
 
-Pick a profile, look at the plan with `--dry-run`, then run it inside `tmux`:
+Pick a profile, look at the plan with `--dry-run`, then run it inside `tmux`. To set up everything and download everything on HF in one command, use `--profile all` (about 1,150 GB; the disk check asks for about 1.8 TB free):
 
 ```bash
 set -o pipefail; mkdir -p logs
@@ -51,12 +51,13 @@ bash scripts/setup_new_box.sh --profile eval-heldout 2>&1 | tee logs/setup_new_b
 
 | Profile | Downloads | Download size | Free disk needed | Enables |
 |---|---|---|---|---|
-| `eval-heldout` | `outputs/heldout_video`, the corpus manifest `full_local.json`, and the ~1,700 held-out clips cut from the HF shards | ~3 GB | ~78 GB | the video held-out test of the 4 saved 1B 10k models |
+| `eval-heldout` | `outputs/heldout_video` (every arm, seed, stage snapshot and the background swap test), the corpus manifest `full_local.json`, and the ~1,700 held-out clips cut from the HF shards | ~4 GB | ~79 GB | the video held-out test of the saved 1B 10k models |
 | `train-10k` | `data/eval_10k_local` (clips, SAM masks, factor sets, tags, motion features) | ~21 GB | ~271 GB | training 1B arms on the 10k corpus |
-| `eval-10k` | `data/eval_10k_local` and `outputs/poc/vjepa_2_1_vitg_1B` (every saved 1B 10k arm and its eval) | ~244 GB | ~344 GB | evaluating, and training, 1B arms on the 10k corpus |
+| `eval-10k` | `data/eval_10k_local` and `outputs/poc/vjepa_2_1_vitg_1B` (every saved 1B 10k arm and seed, and its eval) | ~351 GB | ~451 GB | evaluating, and training, 1B arms on the 10k corpus |
 | `full` | `data/full_local` (115k clips) and `outputs/full` | ~319 GB | ~959 GB | the FULL 115k run at 1B |
+| `all` | both corpora, the whole `outputs/` tree (1B and 2B 10k arms, 1B FULL, held-out and Western results, demos) and the held-out clips | ~1,150 GB | ~1,790 GB | everything above; the 2B arms also need the 2B base checkpoint |
 
-Sizes come from the HF file listing (Nov 28 2026). "Free disk needed" is the download plus working space: frame caches, leased checkpoints and new results. For `full` the working space is the frame cache cap in `configs/pipeline.yaml` plus 40 GB, the same rule `scripts/ngpu_run.py` checks. The environment itself adds about 50 GB on top (venv, the 16.9 GB 1B base checkpoint, SAM 3 and Grounding DINO).
+Sizes come from the HF file listing (Nov 30 2026). "Free disk needed" is the download plus working space: frame caches, leased checkpoints and new results. For `full` the working space is the frame cache cap in `configs/pipeline.yaml` plus 40 GB, the same rule `scripts/ngpu_run.py` checks. The environment itself adds about 50 GB on top (venv, the 16.9 GB 1B base checkpoint, SAM 3 and Grounding DINO).
 
 What the script does, in order:
 
@@ -66,13 +67,13 @@ What the script does, in order:
 | 2. Environment | Runs `./setup_env_uv.sh --gpu`. On compute capability 12.x it adds `--from-wheels` to use the prebuilt sm_120 flash-attention wheel. Then it activates `venv_walkindia` |
 | 3. Disk | Compares free disk with the profile table and stops if it is short |
 | 4. Download | Fetches whole HF subtrees with `src/utils/hf_outputs.py download-data`, never a filtered part of a tree |
-| 5. Held-out clips | `eval-heldout` only: streams the labelled held-out clips out of the corpus shards with `src/utils/hf_shard_subset.py` |
+| 5. Held-out clips | `eval-heldout` and `all`: streams the labelled held-out clips out of the corpus shards with `src/utils/hf_shard_subset.py` |
 | 6. Verify | `hf_outputs.py verify` for each outputs tree, and a file check for each data tree and the base checkpoint |
 | 7. Summary | One table, then the next command to run |
 
 | Flag | Meaning |
 |---|---|
-| `--profile <name>` | Required. One of the four profiles above |
+| `--profile <name>` | Required. One of the five profiles above |
 | `--dry-run` | Prints every step and command and runs nothing. Safe on a laptop |
 | `--skip-env` | Skips `setup_env_uv.sh` and reuses the existing `venv_walkindia`, for a re-run after a fix |
 

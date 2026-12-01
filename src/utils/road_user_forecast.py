@@ -61,6 +61,8 @@ from utils.paired_ladder import video_clustered_ci  # noqa: E402
 
 # per-arm arrays written by m12h --stage probe; the summary reads exactly these
 PER_ARM_ARRAYS = ("occ_pred", "occ_l1", "entry_prob", "entry_brier")
+# config blocks that define the targets and folds; m12h refuses a labels file built with other values for these
+LABEL_KEYS = ("num_frames", "obs_frames", "geometry", "entry", "folds")
 
 
 def load_config(path: Path) -> dict:
