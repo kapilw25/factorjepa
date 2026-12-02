@@ -136,6 +136,7 @@ venues, and each has its own title.
 ## STEP 3 (attach the 3 PDFs and the 2 official review files)
 
 ```text
+[use colorful emojies (though not official) for easier eyeballing]
 Now judge the 3 attached PDFs: the Data2AgentEx draft, the Continual Causality draft and the Human-Centric draft of
 FactorJEPA, one per venue from Step 2. Also attached: the official reviews of earlier versions of this work (an AAAI-27
 main-track reject and an AAAI-27 student-abstract reject). Use your Step 1 calibration sheet only in Part 4.
