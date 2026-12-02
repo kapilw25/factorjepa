@@ -150,6 +150,16 @@ the deadline (give rough GPU hours), as are re-analysis of saved results, new ta
 check of the automatic interaction pairs (100 pairs, 3 raters) is done and reported in the drafts; seed repeats exist for
 the 1B FactorJEPA, RAW and LoRA runs. Always name a draft by its venue, never by a folder code.
 
+EMOJIS (not part of the official format; for easier eyeballing only): on top of the official layout, use colorful
+emojis. Keep every official heading's words exactly as written; the emoji goes in front of them. Start the answer with
+this one-line legend and use the same codes everywhere:
+  headings: 📝 Summary · 💪 Strengths · ⚠️ Weaknesses · 💬 Comments · ⚖️ Rating or Overall · 🎯 Confidence ·
+            🧑‍⚖️ Area chair · 🏁 Decision
+  severity: 🛑 FATAL · 🔶 MAJOR · 🔹 MINOR
+  official-review concerns: ✅ fully resolved · 🟡 partially resolved · ❌ unresolved · ⬜ no longer central
+  head-to-head cells: 🟢 Draft wins · ⚪ Tie · 🔴 Paper wins
+  recommendation: 🟩 accept · 🟨 borderline · 🟥 reject
+
 PART 1. Reviewer simulation (do this first; nothing later may soften it)
 Act as 3 independent reviewers for each draft at its own venue. Each reviewer judges a draft only against what that
 draft itself claims: extract each draft's central claim separately, and do not import claims of earlier versions that
