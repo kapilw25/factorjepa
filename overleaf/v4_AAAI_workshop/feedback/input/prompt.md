@@ -2,15 +2,17 @@
 
 Updated Mon Nov 30 2026, 8:35 PM PST: Cog2Soc is submitted (Mon Nov 30, 3:46 AM PST) and dropped from all three steps (Step 1 now reads only Groups B to D); the 4-venue round of Nov 27 is in git history.
 
+Updated Tue Dec 1 2026, ~7:00 PM PST (owner: follow BOTH official reviews in feedback_official/): Step 3 now judges each draft as 3 reviewers and an area chair in the official review layout, checks every concern of the two official reviews, and keeps the accepted papers only as a head-to-head calibration (no scores); drafts are named by venue.
+
 Use a FRESH chat in each of ChatGPT, Claude and Gemini. Send STEP 1, wait for the answer, then STEP 2, wait, then STEP 3.
 Attach the files with the chat's paperclip button. Every file is on the **Downloads** tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page (open it while logged in to claude.ai):
 
 - STEP 1 attachment: `aaai_ws_00_combined_10papers_4page.pdf` (10 accepted short papers, 55 pages, 1.8 MB; the judge reads only pages 12 to 55, Groups B to D, because pages 1 to 11 calibrated the submitted Cog2Soc draft): the **Save PDF** button on the Downloads tab. It is kept out of git because the papers are by other authors and the PMLR ones state no licence; this Mac keeps a copy at `prev_acceptances/pdf/` (gitignored).
 - STEP 2 attachment: none (venue context only)
-- STEP 3 attachments, one PDF per open venue (each is the draft for that venue, built from one shared source, all gates pass; the links follow main, so they always give the newest build):
-  1. Data2AgentEx: [v4_Data2AgentEx/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf) ([download](https://raw.githubusercontent.com/kapilw25/factorjepa/main/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf))
-  2. Continual Causality: [v5_Continual_Causality/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) ([download](https://raw.githubusercontent.com/kapilw25/factorjepa/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf))
-  3. Human-Centric: [v1_Human_Centric/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) ([download](https://raw.githubusercontent.com/kapilw25/factorjepa/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf))
+- STEP 3 attachments: the 2 official review files in the Official reviews table below, and one PDF per open venue (each is the draft for that venue, built from one shared source, all gates pass; the links follow main, so they always give the newest build):
+  1. Data2AgentEx: [v4_Data2AgentEx/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf)
+  2. Continual Causality: [v5_Continual_Causality/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf)
+  3. Human-Centric: [v1_Human_Centric/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf)
 
 Save each model's final review split by draft, one file per draft: `overleaf/v4_AAAI_workshop/feedback/output/<draft>/by_<model>.md` (`<draft>` = v1_Human_Centric, v4_Data2AgentEx, v5_Continual_Causality; `<model>` = chatgpt, claude, gemini). Each file keeps the shared parts and that draft's section.
 
@@ -103,7 +105,7 @@ Venue 1. From Domain Data to Agentic Experience: Bridging Data-Centric AI and Ag
 
 Venue 2. Continual Causality Bridge, 4th edition, novel-work track (AAAI-27 Bridge)
 - URL: https://www.continualcausality.com/cfp/ (OpenReview AAAI.org/2027/Bridge/Continual_Causality_Novel)
-- Deadline: Dec 1 2026, AoE (Wed Dec 2, 4:59 AM PST). Notification Dec 11. Bridge Feb 17 2027, Montreal.
+- Deadline: extended to Dec 7 2026, AoE (Tue Dec 8, 3:59 AM PST). Bridge Feb 17 2027, Montreal.
 - About: "how learning systems can continually build and maintain accurate causal world models when the world is
   non-stationary and only partially observed." Suggested topics include continual learning in non-stationary
   environments; causal structure for continual and non-stationary RL and world models; agents in dynamic, confounded and
@@ -131,52 +133,121 @@ version was an AAAI-27 student abstract (not accepted). Each draft carries an an
 venues, and each has its own title.
 ```
 
-## STEP 3 (attach the 3 PDFs)
+## STEP 3 (attach the 3 PDFs and the 2 official review files)
 
 ```text
-Now judge the 3 attached PDFs. Each is the draft for one venue from Step 2: v4 = Data2AgentEx,
-v5 = Continual Causality, v1 = Human-Centric. Use your Step 1 calibration sheet as the bar, adjusted for each venue
-(start from the accepted papers that match that venue). Do PARTS A to E once per PDF, then finish with a ranking of the 3
-by acceptance probability and the single most valuable change for each before its deadline.
+Now judge the 3 attached PDFs: the Data2AgentEx draft, the Continual Causality draft and the Human-Centric draft of
+FactorJEPA, one per venue from Step 2. Also attached: the official reviews of earlier versions of this work (an AAAI-27
+main-track reject and an AAAI-27 student-abstract reject). Use your Step 1 calibration sheet only in Part 4.
 
-Rules: be specific and honest. Cite page, section, table, figure or quoted sentence for every point. Do not invent
-results the paper does not contain. Hard constraint for any suggestion: it must be doable before THAT VENUE's deadline
-(Data2AgentEx: about 1 day; Continual Causality: about 1.3 days; Human-Centric: about 3.5 weeks), and the
-paper must stay within 4 pages of main text (say what to cut for anything you add). Shared sections change all 3 drafts
-at once, so say whether each change is for one venue or for all. One rented GPU box (1x RTX PRO 6000, 96 GB) is
-available, so new training runs, inference and evaluation are allowed if they finish before the deadline (give rough GPU
-hours), as are re-analysis of saved results (for example a split by scene type, by number of road users, or by source
-video), new tables or figures, and rewriting. A human check of the automatic interaction pairs (100 pairs, 3 raters) is done and reported in the drafts; seed
-repeats exist for the 1B FactorJEPA, RAW and LoRA runs.
+Rules for every part: be specific and honest. Cite page, section, table, figure or quoted sentence for every point. Do not
+invent results the paper does not contain. Hard constraint for any suggestion: it must be doable before THAT VENUE's
+deadline (Data2AgentEx: Tue Dec 1, 9:00 PM PST, about 2 hours; Continual Causality: Tue Dec 8, 3:59 AM PST; Human-Centric:
+Fri Dec 25, 8:59 PM PST), and the paper must stay within 4 pages of main text (say what to cut for anything you add).
+Shared sections change all 3 drafts at once, so say whether each change is for one venue or for all. One rented GPU box
+(1x RTX PRO 6000, 96 GB) is available, so new training runs, inference and evaluation are allowed if they finish before
+the deadline (give rough GPU hours), as are re-analysis of saved results, new tables or figures, and rewriting. A human
+check of the automatic interaction pairs (100 pairs, 3 raters) is done and reported in the drafts; seed repeats exist for
+the 1B FactorJEPA, RAW and LoRA runs. Always name a draft by its venue, never by a folder code.
 
-PART A. Acceptance probability
-- One number (0 to 100%) for acceptance at this venue, with a one-paragraph reason, and the same number for a typical
-  AAAI-27 computer-vision or embodied-AI workshop.
-- The 3 things most likely to make a reviewer reject, and the 3 strongest points.
+PART 1. Reviewer simulation (do this first; nothing later may soften it)
+Act as 3 independent reviewers for each draft at its own venue. Each reviewer judges a draft only against what that
+draft itself claims: extract each draft's central claim separately, and do not import claims of earlier versions that
+this draft does not make. Do not compare with the accepted papers here, and do not read the official reviews or the other
+drafts until Part 2.
+Write each review exactly in the layout of the attached official reviews: the same headings, in the same order, and
+nothing outside them:
+  Official Review by Reviewer <1, 2 or 3>, <venue> draft
+  Summary: <the central claim in one sentence, then what the draft does and finds>
+  Strengths: <one numbered paragraph per strength>
+  Weaknesses: <one numbered paragraph per weakness, each starting with [FATAL], [MAJOR] or [MINOR]>
+  Justification of Recommendation: <one paragraph>
+  Rating: <value>: <label>   (the venue's scale; if the venue publishes none: -1: Reject, 0: Borderline, +1: Accept)
+  Confidence: <1 to 5>: <label>   (for example "3: The reviewer is fairly confident that the evaluation is correct")
+Items 1 to 8 go inside those headings (item 1 in Summary, items 2 to 7 in Weaknesses, item 8 in Rating and Confidence).
+Each reviewer must:
+1. State the central claim in one sentence, list every result that tests it, and say whether the claim is established,
+   partly established or not established.
+2. Give the strongest alternative explanation of the main result and say whether any experiment rules it out.
+3. Audit the metrics: one definition per metric across abstract, tables and appendix, whether results are measured only
+   in the model's own latent space, and whether they hold under other reasonable choices.
+4. Treat every limitation, change or admission the draft makes as a possible reject reason: was anything chosen or
+   changed after seeing test results?
+5. Check fairness (do baselines get the same data, tuning and compute?) and what the model can actually see at inference.
+6. Name the 3 closest prior works and state what is new beyond "a new dataset" or "a new domain".
+7. List the experiments you would require, whether or not they fit the deadline.
+8. Give the Rating and the Confidence.
+Scientific validity is a non-compensatory veto: novelty, thematic relevance, dataset size, statistical sophistication and
+writing quality cannot compensate for an unsupported central claim. If the central claim is established, say so plainly;
+a FATAL label needs a cited result that contradicts the claim or a missing control the claim depends on. Classify every
+major weakness as FATAL (independently sufficient grounds for rejection), MAJOR (materially weakens the contribution) or
+MINOR (does not materially affect acceptance). Distinguish experiments that are missing from existing results that
+actively weaken the claim. Audit statistical validity: denominators, confidence intervals, confounders, floor effects,
+multiple comparisons, and readings of non-significant results.
 
-PART B. Ten rubrics
-Choose the 10 rubrics that you, as a reviewer for this venue, judge most important for this paper (do not use a generic
-list; justify each choice in one line). Score each out of 10, as a table with columns:
-rubric | why it matters here | score | evidence from the paper (page/section) | the one change that adds the most points
-Then the total out of 100 and how it compares to the accepted papers from Step 1 that match this venue.
+PART 2. Area chair
+The area chair writes one meta-review per draft exactly in this layout:
+  Meta Review by Area Chair, <venue> draft
+  Metareview: <one paragraph: what the draft does and finds>
+  Pros: <one line each>
+  Cons: <one line each, naming the experiment or clarification that would fix it>
+  <a closing paragraph that weighs the pros against the cons and ends "Overall, I recommend <decision>.">
+  Recommendation: <decision>
+  Paper Decision
+  Decision: <decision>
+Default to reject if the central claim is not established, however rigorous the rest is. Only now:
+- Read BOTH attached official reviews (every reviewer of each, including the AI reviewer). Make one table per draft:
+  concern (quoted, with reviewer) | fully resolved / partially resolved / unresolved / no longer central to this
+  draft's claim | evidence in the draft (page/section). Ignore the authors' own notes in those files (the fact-check
+  section and the submission facts); only the reviewers' text counts.
+- Compare the 3 drafts on the same absolute scientific standard; assess venue fit separately. Do not use relative
+  rankings as proxies for acceptance.
+- Mark which experiments required in Part 1 can and cannot be done before each venue's deadline. Do not assume a
+  proposed experiment or re-analysis will come out favourably: say how a positive, a negative and an inconclusive
+  outcome would each change the recommendation.
+- Rank proposed improvements by their ability to remove FATAL or MAJOR grounds for rejection.
 
-PART C. Improvements before the deadline (any resource: GPU training or inference, evaluation, analysis, writing)
-List up to 5 improvements, ranked by expected score gain. For each: what it shows, what it needs (new run with model,
-data and rough GPU hours, or saved results), where it goes (replace which element, so the paper stays within 4 pages),
-which rubric it raises and by how much. Also list anything that should be CUT to make room.
+PART 3. Finish, per draft, in this order:
+- Current acceptance recommendation.
+- Decisive rejection grounds.
+- Minimum evidence required to change the verdict.
+- Feasible improvements before the deadline.
+- Fundamental weaknesses that cannot be resolved before submission.
 
-PART D. Double-blind check
-List anything in the PDF (links, dataset names, self-citations, acknowledgements, metadata wording) that could reveal the
-authors, and the anonymous replacement for each.
+PART 4. Calibration against the 8 accepted papers of Step 1 (never used for the decision in Parts 1 to 3)
+RANKING RULE for this part: give no scores and no percentages. Every judgment is a head-to-head comparison of each
+draft with each of the 8 accepted papers read in Step 1 (numbered 3 to 10 as there), each accepted paper judged as if it
+were submitted to that draft's venue today. Each cell says "Draft wins", "Tie" or "Paper wins". Each row ends with
+"Draft wins W of 8 (ties T, loses L)": a bigger W is better, 8 of 8 is the best.
+4A. Acceptance: one table, accepted paper | Data2AgentEx draft ahead of it? | Continual Causality draft ahead of it? |
+Human-Centric draft ahead of it? (each cell Draft wins / Tie / Paper wins) | one-line why; then, for each draft,
+"Draft wins W of 8 (ties T, loses L)" and one paragraph on why.
+4B. Ten rubrics: choose the 10 rubrics reviewers for these venues weigh most for this paper (justify each in one line).
+Head-to-head table: three rows per rubric (one per draft), one column per accepted paper, each cell Draft wins / Tie /
+Paper wins, and a last column "Draft wins W of 8" for that row.
+4C. Which of the Part 2 improvements would also turn cells into "Draft wins", per draft, ranked by how many; plus what
+to CUT to make room.
 
-PART E. Tone audit
+PART 5. Double-blind check
+List anything in each PDF (links, dataset names, self-citations, acknowledgements, metadata wording) that could reveal
+the authors, and the anonymous replacement for each.
+
+PART 6. Tone audit, once per draft (name each draft by its venue; tone only)
 Find every line or paragraph that reads as NEGATIVE and self-critical, or as an ENGINEERING/operations report, instead of
 a RESEARCH paper that leads with its contribution and novelty. Output a table:
 # | page/section | quoted original (exact) | problem (negative / criticism / engineering-only) | rewrite
 The rewrite must be positive, constructive and centred on the contribution, BUT it must keep every fact and every number
 true: never remove an interval, never turn a non-significant difference into a win or a tie, never hide a negative
-result, never add a claim the paper does not test. No em dashes. 
-Finish with: 
-E.2) the 3 rewrites that matter most, and 
-E.3) a rewritten abstract (same facts, at most the current length) that opens with the contribution.
+result, never add a claim the paper does not test. Rewrites change tone only: never soften or hide a genuine scientific
+limitation that Parts 1 to 3 found. No em dashes. Finish with the 3 rewrites that matter most, and a rewritten abstract
+(same facts, at most the current length) that opens with the contribution.
 ```
+
+## Official reviews of earlier versions (attach every file listed here in Step 3)
+
+| Venue | Decision | File |
+|---|---|---|
+| AAAI-27 main track, submission 43837 | Reject (Phase 1), Sep 24 2026 | [v1_AAAI27_main.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v1_AAAI27_main.md) |
+| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [v3_AAAI27_student_abstract.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v3_AAAI27_student_abstract.md) |
+
+Add a row here when another venue's official reviews arrive; Step 3 reads every file in this table.
