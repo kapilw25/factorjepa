@@ -1,6 +1,6 @@
 # Judge prompt: FactorJEPA Continual Causality draft (official reviews first)
 
-Updated Tue Dec 1 2026, 9:04 PM PST (owner: Continual Causality ONLY; focus on the official REVIEWS, least weight on the accepted papers): Data2AgentEx is submitted (OpenReview #11) and Human-Centric is due later, so both are dropped. Step 1 now turns both official reviews into a concern checklist before the judge sees the draft; the accepted papers are reduced to the 3 earlier Continual Causality papers, read last and only for a short calibration table that never changes the verdict. The 3-venue prompt of Dec 1 is in git history.
+Updated Tue Dec 1 2026, 9:04 PM PST (owner: Continual Causality ONLY; focus on the official REVIEWS, least weight on the accepted papers): Data2AgentEx is submitted (OpenReview #11) and Human-Centric is due later, so both are dropped. Step 1 now turns both official reviews into a concern checklist before the judge sees the draft; the 10 accepted papers are read last, in an optional Step 4, only for a short calibration table that never changes the verdict (owner ~9:10 PM PST: keep all 10). The 3-venue prompt of Dec 1 is in git history.
 
 Use a FRESH chat in each of ChatGPT, Claude and Gemini. Send STEP 1, wait for the answer, then STEP 2, then STEP 3, then (optional) STEP 4.
 Attach the files with the chat's paperclip button:
@@ -8,20 +8,31 @@ Attach the files with the chat's paperclip button:
 - STEP 1 attachments: the 2 official review files in the Official reviews table at the end.
 - STEP 2 attachment: none (venue context only).
 - STEP 3 attachment: the Continual Causality draft, [v5_Continual_Causality/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/7caffd5f/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) (commit 7caffd5f; all build gates pass).
-- STEP 4 attachment (optional, lowest priority): `aaai_ws_00_combined_10papers_4page.pdf`, the **Save PDF** button on the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. The judge reads only pages 34 to 46. It is kept out of git because the papers are by other authors and the PMLR ones state no licence.
+- STEP 4 attachment (optional, lowest priority): `aaai_ws_00_combined_10papers_4page.pdf`, the **Save PDF** button on the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page (10 accepted short papers, 55 pages, 1.8 MB; the judge reads all 10). It is kept out of git because the papers are by other authors and the PMLR ones state no licence.
 
 Save each model's final answer as `overleaf/v4_AAAI_workshop/feedback/output/v5_Continual_Causality/by_<model>.md` (`<model>` = chatgpt, claude, gemini).
 
-## 📚 Calibration set (Step 4 only; 3 papers from the earlier edition of the same bridge)
+## 📚 Calibration set (Step 4 only; all 10 accepted short papers in the combined PDF)
 
-<!-- joined-words: off --> <!-- why: paper titles and venue names are quoted verbatim -->
-| # | Pages in combined PDF | Paper | Accepted at | Main text | Source |
-|---|---|---|---|---|---|
-| 🔁 6 | 34-38 | From IID to the Independent Mechanisms assumption in continual learning | Continual Causality bridge, AAAI-23, oral ([list](https://www.continualcausality.com/23/papers)) | 3.4 p, one column | [PMLR 208](https://proceedings.mlr.press/v208/ostapenko23a/ostapenko23a.pdf) |
-| 🔁 7 | 39-42 | Spurious Features in Continual Learning | Continual Causality bridge, AAAI-23, poster (same list) | 3.4 p, one column | [PMLR 208](https://proceedings.mlr.press/v208/lesort23a/lesort23a.pdf) |
-| 🔁 8 | 43-46 | Never Ending Reasoning and Learning: Opportunities and Challenges | Continual Causality bridge, AAAI-23, oral (same list) | 3.1 p, one column | [PMLR 208](https://proceedings.mlr.press/v208/natarajan23a/natarajan23a.pdf) |
+Owner pick Tue Dec 1 2026 ~9:10 PM PST: keep all 10 papers in the optional Step 4 (the 3-venue round used 8 of them). Each has at most 4 pages of main text; every acceptance was checked on an official page.
 
-The other 7 papers of the combined PDF calibrated the other venues (list in git history). About 3.4 one-column PMLR pages is roughly 2 AAAI pages, less text than our draft.
+<!-- joined-words: off --> <!-- why: paper titles, venue names and licence names are quoted verbatim -->
+| # | Pages in combined PDF | Paper | Accepted at | Main text | Source | Licence |
+|---|---|---|---|---|---|---|
+| 👥 1 | 1-5 | How Well Can Vision-Language Models Understand Humans' Intention? An Open-ended Theory of Mind Question Evaluation Benchmark | ToM4AI workshop, AAAI-25, poster ([list](https://sites.google.com/view/theory-of-mind-aaai-2025/poster-sessions)) | 3.8 p | [arXiv](https://arxiv.org/abs/2503.22093) | CC BY-SA 4.0 |
+| 👥 2 | 6-11 | From Biased Chatbots to Biased Agents: Examining Role Assignment Effects on LLM Agent Robustness | TrustAgent workshop, AAAI-26, poster ([OpenReview](https://openreview.net/forum?id=WavZ34iiGB)) | 4.0 p | [arXiv](https://arxiv.org/abs/2602.12285) | CC BY 4.0 |
+| 🧪 3 | 12-22 | How Does the Spatial Distribution of Pre-training Data Affect Geospatial Foundation Models? | Good-Data workshop, AAAI-25 ([OpenReview](https://openreview.net/forum?id=P4xkFMRyQJ)) | 4.0 p | [arXiv](https://arxiv.org/abs/2501.12535) | CC BY-SA 4.0 |
+| 🧪 4 | 23-27 | "Are We Done Yet?": A Vision-Based Judge for Autonomous Task Completion of Computer Use Agents | TrustAgent workshop, AAAI-26, poster ([OpenReview](https://openreview.net/forum?id=cYKcJGsgnA)) | 3.9 p | [arXiv](https://arxiv.org/abs/2511.20067) | CC BY 4.0 |
+| 🧪 5 | 28-33 | Towards Adaptive Environment Generation for Training Embodied Agents | Bridge "Making Embodied AI Reliable with Testing and Formal Verification", AAAI-26 ([program](https://www.tacps.org/program/)) | 4.1 p | [arXiv](https://arxiv.org/abs/2602.06366) | CC BY 4.0 |
+| 🔁 6 | 34-38 | From IID to the Independent Mechanisms assumption in continual learning | Continual Causality bridge, AAAI-23, oral ([list](https://www.continualcausality.com/23/papers)) | 3.4 p, one column | [PMLR 208](https://proceedings.mlr.press/v208/ostapenko23a/ostapenko23a.pdf) | not stated |
+| 🔁 7 | 39-42 | Spurious Features in Continual Learning | Continual Causality bridge, AAAI-23, poster (same list) | 3.4 p, one column | [PMLR 208](https://proceedings.mlr.press/v208/lesort23a/lesort23a.pdf) | not stated |
+| 🔁 8 | 43-46 | Never Ending Reasoning and Learning: Opportunities and Challenges | Continual Causality bridge, AAAI-23, oral (same list) | 3.1 p, one column | [PMLR 208](https://proceedings.mlr.press/v208/natarajan23a/natarajan23a.pdf) | not stated |
+| 🚗 9 | 47-50 | Formal Safety Guarantees for Autonomous Vehicles using Barrier Certificates | Bridge "Making Embodied AI Reliable with Testing and Formal Verification", AAAI-26 ([program](https://www.tacps.org/program/)) | 2.9 p | [arXiv](https://arxiv.org/abs/2601.09740) | CC BY-NC-ND 4.0 |
+| 🚗 10 | 51-55 | Fine-tuning LLMs for Tourist Trajectory Prediction using Field Experiment Data | AI for Urban Planning workshop, AAAI-26 ([list](https://ai-for-urban-planning.github.io/AAAI26-workshop/papers.html)) | 3.6 p | [arXiv](https://arxiv.org/abs/2608.20830) | CC BY 4.0 |
+
+Legend: 👥 human behaviour · 🧪 data for agent learning · 🔁 Continual Causality (earlier edition of the same bridge) · 🚗 mobility and traffic agents.
+
+Limits of the set: only papers 6 to 8 come from this bridge, in PMLR's one-column layout (about 3.4 one-column pages is roughly 2 AAAI pages, less text than our draft); the other 7 come from neighbouring AAAI-25 and AAAI-26 workshops and bridges; arXiv copies were measured where the workshop version sits only on OpenReview.
 
 ## STEP 1 (attach the 2 official review files)
 
@@ -175,15 +186,24 @@ limitation that Parts 1 to 4 found. No em dashes. Finish with the 3 rewrites tha
 ## STEP 4 (optional, lowest priority: attach the combined PDF)
 
 ```text
-Last and least important: a short calibration against the earlier edition of this bridge. It must not change anything
-you concluded in Steps 1 to 3. Read only pages 34 to 46 of the attached PDF, 3 papers accepted at the AAAI-23 Continual
-Causality bridge (PMLR one-column layout, so about 2 AAAI pages each):
-(6) From IID to the Independent Mechanisms assumption in continual learning, pp. 34-38 (oral)
-(7) Spurious Features in Continual Learning, pp. 39-42 (poster)
-(8) Never Ending Reasoning and Learning: Opportunities and Challenges, pp. 43-46 (oral)
+Last and least important: a short calibration against accepted papers. It must not change anything you concluded in
+Steps 1 to 3. The attached 55-page PDF joins 10 short papers ACCEPTED at AAAI workshops and bridges, each with at most
+4 pages of main text (page ranges are pages of the combined PDF):
+(1) How Well Can Vision-Language Models Understand Humans' Intention?, pp. 1-5 (ToM4AI, AAAI-25)
+(2) From Biased Chatbots to Biased Agents, pp. 6-11 (TrustAgent, AAAI-26)
+(3) How Does the Spatial Distribution of Pre-training Data Affect Geospatial Foundation Models?, pp. 12-22 (Good-Data, AAAI-25)
+(4) "Are We Done Yet?": A Vision-Based Judge for Computer Use Agents, pp. 23-27 (TrustAgent, AAAI-26)
+(5) Towards Adaptive Environment Generation for Training Embodied Agents, pp. 28-33 (Embodied AI reliability bridge, AAAI-26)
+(6) From IID to the Independent Mechanisms assumption in continual learning, pp. 34-38 (Continual Causality, AAAI-23, oral)
+(7) Spurious Features in Continual Learning, pp. 39-42 (Continual Causality, AAAI-23, poster)
+(8) Never Ending Reasoning and Learning: Opportunities and Challenges, pp. 43-46 (Continual Causality, AAAI-23, oral)
+(9) Formal Safety Guarantees for Autonomous Vehicles using Barrier Certificates, pp. 47-50 (Embodied AI reliability bridge, AAAI-26)
+(10) Fine-tuning LLMs for Tourist Trajectory Prediction using Field Experiment Data, pp. 51-55 (AI for Urban Planning, AAAI-26)
+Papers 6 to 8 come from the earlier edition of this same bridge (PMLR one-column layout, about 2 AAAI pages each); weigh
+them most. Judge each paper as if it were submitted to the Continual Causality bridge today.
 Give no scores and no percentages. One table: accepted paper | Continual Causality draft ahead of it? (🟢 Draft wins /
-⚪ Tie / 🔴 Paper wins) | one-line why. Then "Draft wins W of 3 (ties T, loses L)" and at most 5 lines on what this
-bridge rewarded in those papers that the draft could borrow (framing or positioning only).
+⚪ Tie / 🔴 Paper wins) | one-line why. Then "Draft wins W of 10 (ties T, loses L)", the same count for papers 6 to 8
+alone ("W of 3"), and at most 5 lines on what these papers did that the draft could borrow (framing or positioning only).
 ```
 
 ## Official reviews of earlier versions (attach every file listed here in Step 1)
