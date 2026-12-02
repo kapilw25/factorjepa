@@ -5,7 +5,7 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
 
 | Key | FactorJEPA value |
 |---|---|
-| Inventory: status | `overleaf/v4_AAAI_workshop/TODOs.md`, tables "GPU tasks" (status column) and "Done and closed" (done and result columns) |
+| Inventory: status | `overleaf/TODOs.md`, tables "GPU tasks" (status column) and "Done and closed" (done and result columns) |
 | Inventory: per-draft plan | the same file, table "GPU results per submission" (✅ in the draft, ❌ left out; the Note column is the reason) |
 | Inventory: results | `overleaf/v4_AAAI_workshop/common/results/*.json` (a file present = finished) |
 | Inventory: registry | `configs/arm_registry.yaml`, block `arms:` (every trained or merged arm) |
@@ -23,12 +23,12 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
   ],
   "inventory": {
     "todo_tables": [
-      {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "GPU tasks", "name_col": 0, "status_cols": [3],
+      {"file": "overleaf/TODOs.md", "heading": "GPU tasks", "name_col": 0, "status_cols": [3],
        "check_unmapped": true, "ignore": ["Watchdog", "Stop box"]},
-      {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "Done and closed", "name_col": 0, "status_cols": [2, 3],
+      {"file": "overleaf/TODOs.md", "heading": "Done and closed", "name_col": 0, "status_cols": [2, 3],
        "check_unmapped": false}
     ],
-    "plan_table": {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "GPU results per submission", "note_col": 5,
+    "plan_table": {"file": "overleaf/TODOs.md", "heading": "GPU results per submission", "note_col": 5,
                    "columns": {"v3_Cog2Soc_fixes": "Cog2Soc", "v4_Data2AgentEx": "Data2AgentEx",
                                "v5_Continual_Causality": "Continual", "v1_Human_Centric": "Human-Centric"}},
     "results_globs": ["overleaf/v4_AAAI_workshop/common/results/*.json"],

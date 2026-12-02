@@ -1,4 +1,4 @@
-> Archived Fri Nov 27 2026 ~7:15 PM PST (owner pick): replaced by the one plan for all 4 drafts, [TODOs.md](../../TODOs.md). Kept as it was, links updated for the new folder.
+> Archived Fri Nov 27 2026 ~7:15 PM PST (owner pick): replaced by the one plan for all 4 drafts, [TODOs.md](../../../TODOs.md). Kept as it was, links updated for the new folder.
 
 # ✅ TODOs: Cog2Soc from 51 to 80/100
 

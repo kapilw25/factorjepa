@@ -29,7 +29,7 @@
 % distribution is not measured; "Forward L1" (code key causal, src/utils/pt_causal.py; renamed from "Causal L1" by owner
 % pick Fri Nov 27 2026 ~7:00 PM PST, Figure 3 label too) is a metric name (2nd half predicted from 1st), not a causal claim.
 
-\title{Structured Continual Adaptation of Video World Models under Distribution Shift and Partial Observability}  % owner pick Fri Nov 27 2026 ~7:15 PM PST: ChatGPT judge's title; was 'Staged Adaptation of a Pretrained Video World Model to Dense South Asian Streets: What It Gains and What It Costs' (one title per venue since ~6:30 AM PST)
+\title{Diagnosing Continual Adaptation of Video World Models under Distribution Shift and Partial Observability}  % proposed Wed Dec 2 2026 ~4:45 AM PST for the diagnostic reframe (owner pick: staged switch), title itself awaits the owner; was 'Structured Continual Adaptation of Video World Models under Distribution Shift and Partial Observability' (owner pick Fri Nov 27 2026 ~7:15 PM PST)
 
 \author{Anonymous Submission}
 \affiliations{}
@@ -39,7 +39,7 @@
 \maketitle
 
 \begin{abstract}
-We study structured continual adaptation of a video world model under a traffic-domain shift with dense scenes, unfamiliar road users and partial visibility. FactorJEPA adapts V-JEPA 2.1 to DENSEWORLD-115k, \nClips{} street clips from Indian cities, with an anchored update that trains on the street layout, then the road users, then their interactions. Comparisons with seven adaptation methods, plain continued pretraining among them, give the staged schedule and the structured views complementary roles: staging carries most of the predictive gain, while the structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips. The frozen backbone and plain continued pretraining keep an advantage in temporal coherence, a trade-off between predictive robustness and temporal skill within one shift. These findings motivate structured continual adaptation and a direct measure of retention on the original pretraining distribution.
+Continued pretraining keeps video world models current, yet what an update gains and what it costs are rarely measured apart. We diagnose continual adaptation of V-JEPA 2.1 to DENSEWORLD-115k, \nClips{} street clips from Indian cities with dense scenes, unfamiliar road users and partial visibility. Seven adaptation methods, plain continued pretraining among them, are scored on 13 diagnostics of prediction and temporal coherence, and one staged update (layout, road users, interactions) is varied under control: its views, stages, seeds, background and test domain. Staging carries most of the predictive gain. Scene-structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips; on unseen videos the smaller model shows this in \nPairBoth{} seed pairs. Predictive gains cost temporal coherence, where the frozen backbone and plain continued pretraining keep the lead. Retention on the pretraining distribution remains unmeasured.
 \end{abstract}
 
 \input{../common/links}
@@ -48,11 +48,11 @@ We study structured continual adaptation of a video world model under a traffic-
 
 \paragraph{Shift and partial observability.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. This shift is a setting for structured continual adaptation under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
 
-\paragraph{Our approach.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. FactorJEPA adapts it in stages (layout, road users, interactions), each built automatically. We contribute:
+\paragraph{Our diagnosis.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. We ask which skills of such a model a continual update improves and which it costs. We contribute:
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
-    \item \textbf{FactorJEPA}, a staged, anchored adaptation on layout, agent, and interaction clips, with no extra inference inputs.
-    \item A controlled comparison with seven adaptation methods at two model and two data scales on 13 diagnostics of predictive and temporal skill, and an ablation that separates the staged schedule from the structured clips.
+    \item \textbf{A diagnostic comparison}: seven adaptation methods at two model and two data scales on 13 diagnostics of predictive and temporal skill.
+    \item \textbf{Controlled interventions} on one staged, anchored update (FactorJEPA, no extra inference inputs) that separate the schedule, the training views, the stage, the seed and the scene background.
 \end{itemize}
 
 \paragraph{Related work.} Updating a pretrained model on a new distribution risks catastrophic forgetting \cite{kirkpatrick2017overcoming} and features that hold only within one stage \cite{lesort2023spurious}. Continued pretraining on in-domain data is the standard update in language models \cite{gururangan2020dont} and our common starting point; continual self-supervised learners add distillation from the previous model \cite{fini2022self}. FactorJEPA changes what the update sees and which blocks it touches (progressive unfreezing as in surgical fine-tuning \cite{lee2023surgical}); separating layout, road users and interactions bears on shortcut learning \cite{geirhos2020shortcut}. Causal representation learning seeks representations of independent mechanisms \cite{scholkopf2021toward}, an assumption proposed for continual learning \cite{ostapenko2023iid}; our curriculum structures the training data by scene factor, and we measure its effect on prediction rather than identify mechanisms.

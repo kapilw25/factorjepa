@@ -1,6 +1,6 @@
-# ✅ FactorJEPA TODOs (v1, v3, v4, v5)
+# ✅ FactorJEPA TODOs (workshops and ICML 2027)
 
-Updated Mon Nov 30 2026, 7:58 PM PST. One TODO file for all four FactorJEPA workshop drafts (owner order Fri Nov 27 ~7:00 PM PST), next to [venues.md](venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](../official_review/v1_AAAI27_main.md), reject; [student abstract](../official_review/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches all four drafts in one [build](build_all.py).
+Updated Wed Dec 2 2026, 4:31 AM PST. One TODO file for the four FactorJEPA workshop drafts and ICML 2027 (owner order Fri Nov 27 ~7:00 PM PST), with [venues.md](v4_AAAI_workshop/venues.md). It replaces `v2_Cog2Soc/TODOs.md`, archived at [legacy/v2_Cog2Soc/TODOs.md](v4_AAAI_workshop/legacy/v2_Cog2Soc/TODOs.md). Submissions are tracked on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, not here. Sources: the official AAAI-27 reviews ([main track](official_review/v1_AAAI27_main.md), reject; [student abstract](official_review/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](v4_AAAI_workshop/common/), so a shared fix reaches all four drafts in one [build](v4_AAAI_workshop/build_all.py).
 
 Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotation tables hold only open work (running, queued, open, blocked, owner); finished and closed rows live in the Done table. Every table cell has at most five words.
 
@@ -12,12 +12,39 @@ Layout (owner order Sat Nov 28, 9:55 PM PST): the GPU, non-GPU and human-annotat
 
 | 📄 Draft | ⏰ Due (PST) | 🟢 ChatGPT | 🟠 Claude | 🔵 Gemini | 🟣 Claude fresh |
 |---|---|---|---|---|---|
-| 👥 [v3 Cog2Soc](v3_Cog2Soc_fixes/0_main.pdf) | ✅ submitted Mon 3:46 AM, #14 | 🔹 68, 65% | 🔹 60, 55% | 🔹 71, 62% | 🔹 51, 40% |
-| 📦 [v4 Data2AgentEx](v4_Data2AgentEx/0_main.pdf) | 🟡 Tue Dec 1, 9 PM | 🔹 77, 79% | 🔹 61, 70% | 🔹 76, 84% | 🔹 57, 60% |
-| 🔁 [v5 Continual Causality](v5_Continual_Causality/0_main.pdf) | 🟡 Tue Dec 8, 3:59 AM (Dec 7 AoE, extended) | 🔹 60, 46% | 🔹 51, 35% | 🔹 65, 54% | 🔹 47, 30% |
-| 🚗 [v1 Human-Centric](v1_Human_Centric/0_main.pdf) | 🟢 Fri Dec 25, 8:59 PM | 🔹 75, 77% | 🔹 53, 60% | 🔹 76, 88% | 🔹 54, 50% |
+| 👥 [v3 Cog2Soc](v4_AAAI_workshop/v3_Cog2Soc_fixes/0_main.pdf) | ✅ submitted Mon 3:46 AM, #14 | 🔹 68, 65% | 🔹 60, 55% | 🔹 71, 62% | 🔹 51, 40% |
+| 📦 [v4 Data2AgentEx](v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf) | 🟡 Tue Dec 1, 9 PM | 🔹 77, 79% | 🔹 61, 70% | 🔹 76, 84% | 🔹 57, 60% |
+| 🔁 [v5 Continual Causality](v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) | 🟡 Tue Dec 8, 3:59 AM (Dec 7 AoE, extended) | 🔹 60, 46% | 🔹 51, 35% | 🔹 65, 54% | 🔹 47, 30% |
+| 🚗 [v1 Human-Centric](v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) | 🟢 Fri Dec 25, 8:59 PM | 🔹 75, 77% | 🔹 53, 60% | 🔹 76, 88% | 🔹 54, 50% |
 
-Scores are out of 100, then the judge's acceptance probability, scored at commit 52c2809c. A later Cog2Soc reviewer (Sat Nov 28) gave 69/100 and 63% for a clean four-page version. Previews with pending results (not for submission): [Cog2Soc](preview_Cog2Soc_skeleton/0_main.pdf), [Data2AgentEx](preview_Data2AgentEx_skeleton/0_main.pdf), [Continual](preview_Continual_skeleton/0_main.pdf), [Human-Centric](preview_HumanCentric_skeleton/0_main.pdf).
+Scores are out of 100, then the judge's acceptance probability, scored at commit 52c2809c. A later Cog2Soc reviewer (Sat Nov 28) gave 69/100 and 63% for a clean four-page version. Previews with pending results (not for submission): [Cog2Soc](v4_AAAI_workshop/preview_Cog2Soc_skeleton/0_main.pdf), [Data2AgentEx](v4_AAAI_workshop/preview_Data2AgentEx_skeleton/0_main.pdf), [Continual](v4_AAAI_workshop/preview_Continual_skeleton/0_main.pdf), [Human-Centric](v4_AAAI_workshop/preview_HumanCentric_skeleton/0_main.pdf).
+
+## 🧭 New direction: diagnose, math, benchmark, interventions
+
+Owner pick Wed Dec 2 2026, ~4:30 AM PST: staged switch from a method paper. Continual gets the reframe only (numbers unchanged); Human-Centric adds the scene-type breakdown, human check v1 and the city retrain; ICML gets all four stages.
+
+### 📋 Plan, highest return first (🖥️ rows need the owner's go; the box stays idle until then)
+
+| # | Task | Type | 🔁 Dec 8 | 🚗 Dec 25 | 🏛️ ICML | Cost | Concern | Start by | ROI |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Reframe Continual as a diagnosis: abstract, intro, discussion; owner picks the title | ✍️ | ✅ core | ✅ reuse | ✅ reuse | ~1 day | 1, 2, 6 | Dec 3 | 🔥 |
+| 2 | M1 variance split | 📊 CPU | 🟡 one sentence | ✅ | ✅ math | ~4 h | 1, 7 | Dec 3 | 🔥 |
+| 3 | Retention on the remaining Western reference clips (1B) | 🖥️ | ✅ | ✅ | ✅ | ~3 GPU-h | Continual judges | Dec 3 | 🔥 |
+| 4 | Breakdown by scene type: occlusion, road-user type, city, density | 📊 CPU | 🟡 if room | ✅ core | ✅ | ~1 day | 3, 4 | Dec 4 | 🔥 |
+| 5 | Positioning against video world-model suites | ✍️ | 🟡 one sentence | ✅ | ✅ | ~1 day | 9 | Dec 5 | 🟢 |
+| 6 | Human check v1: 300 clips, 3 raters, on the existing rating page | 👥 | ⬜ | ✅ | ✅ seed | 3× the Nov 29 round | 7 | Dec 6 | 🔥 |
+| 7 | M2 shrinkage test | 📊 CPU | ⬜ | 🟡 | ✅ math | ~1 day | 5, 6 | Dec 8 | 🟢 |
+| 8 | Seeds 4 and 5 for FactorJEPA, RAW and LoRA (M1 decides how many) | 🖥️ | ⬜ | 🟡 | ✅ | from M1 | 1 | Dec 10 | 🟢 |
+| 9 | Full fine-tuning, 1B·115k | 🖥️ | ⬜ | 🟡 | ✅ | ~31 GPU-h | 5 | Dec 12 | 🟢 |
+| 10 | City held-out retrain | 🖥️ | ⬜ | ✅ | ✅ | 35 to 90 GPU-h | 7 | Dec 18 | 🟢 |
+| 11 | Human labels to ~1,000, datasheet, release as video IDs and timestamps | 👥 ✍️ | ⬜ | ⬜ | ✅ gate | several days | 7 | Dec 14 | 🟢 |
+| 12 | CaSSLe or EWC rival (code never run end to end) | 🖥️ | ⬜ | ⬜ | 🟡 | ~6 GPU-h | Continual | Dec 15 | 🟡 |
+
+**Concern** (from the [main track](official_review/v1_AAAI27_main.md) and [student abstract](official_review/v3_AAAI27_student_abstract.md) reviews): 1 RAW does about as well · 2 evidence only in the latent space · 3 density on 2 of 5 axes · 4 no failure analysis by scene type · 5 no full fine-tuning at 115k · 6 rivals win the temporal rows · 7 audit set and clip-level split · 9 positioning against evaluation suites.
+
+🚦 **Gate for saying "validated benchmark" at ICML:** at least 1,000 human labels with agreement reported, a video- or city-disjoint test split, all 5 density axes measured against BDD100K and nuScenes, a stated difference from existing suites, and release terms. If any of these is missing, write "an evaluation set we release".
+
+🧮 **Math gate, Sun Dec 20:** M1 (variance split by seed, source video and clip) and M2 (L1 median shrinkage behind the prediction and motion trade-off) go in only if they hold on the data.
 
 ## 🗓️ GPU results per submission
 
