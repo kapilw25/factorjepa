@@ -1,27 +1,24 @@
 # Judge prompt: FactorJEPA Continual Causality draft (official reviews first)
 
-## Official reviews of earlier versions (attach every file listed here in Step 1)
+## Official reviews of earlier versions (attach in Step 1)
 
 | Venue | Decision | File |
 |---|---|---|
 | AAAI-27 main track, submission 43837 | Reject (Phase 1), Sep 24 2026 | [v1_AAAI27_main.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md) |
 | AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [v3_AAAI27_student_abstract.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md) |
 
-Add a row here when another venue's official reviews arrive; Step 1 reads every file in this table.
+## How to run
 
-Updated Tue Dec 1 2026, 9:04 PM PST (owner: Continual Causality ONLY; focus on the official REVIEWS, least weight on the accepted papers): Data2AgentEx is submitted (OpenReview #11) and Human-Centric is due later, so both are dropped. Step 1 now turns both official reviews into a concern checklist before the judge sees the draft; the 10 accepted papers are read last, in an optional Step 4, only for a short calibration table that never changes the verdict (owner ~9:10 PM PST: keep all 10). The 3-venue prompt of Dec 1 is in git history.
+Use a fresh chat in each of ChatGPT, Claude and Gemini. Send the steps in order and wait for each answer.
 
-Updated Tue Dec 1 2026, ~10:50 PM PST (owner: one layout for all 4 judge prompts): Step 4 attaches 2 calibration PDFs of 5 papers each; Part 4 ends with 4C, a YES or NO on new GPU runs; Sources table at the end.
+| Step | Attach |
+|---|---|
+| 1 | the 2 official review files above |
+| 2 | nothing |
+| 3 | the Continual Causality draft: [v5_Continual_Causality/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/7caffd5f/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
+| 4 (optional, lowest priority) | `aaai_ws_00_combined_5papers_4page_1.pdf` and `_2.pdf`: Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, FactorJEPA card |
 
-Use a FRESH chat in each of ChatGPT, Claude and Gemini. Send STEP 1, wait for the answer, then STEP 2, then STEP 3, then (optional) STEP 4.
-Attach the files with the chat's paperclip button:
-
-- STEP 1 attachments: the 2 official review files in the Official reviews table above.
-- STEP 2 attachment: none (venue context only).
-- STEP 3 attachment: the Continual Causality draft, [v5_Continual_Causality/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/7caffd5f/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) (commit 7caffd5f; all build gates pass).
-- STEP 4 attachments (optional, lowest priority): `aaai_ws_00_combined_5papers_4page_1.pdf` (papers 1 to 5, 33 pages) and `aaai_ws_00_combined_5papers_4page_2.pdf` (papers 6 to 10, 22 pages), the **Save PDF** buttons on the FactorJEPA card of the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. They are kept out of git because the papers are by other authors and the PMLR ones state no licence (list in Sources).
-
-Save each model's final answer as `overleaf/v4_AAAI_workshop/feedback/output/v5_Continual_Causality/by_<model>.md` (`<model>` = chatgpt, claude, gemini).
+Save each answer as `overleaf/v4_AAAI_workshop/feedback/output/v5_Continual_Causality/by_<model>.md` (`<model>` = chatgpt, claude, gemini).
 
 ## STEP 1 (attach the 2 official review files)
 
@@ -220,7 +217,7 @@ alone ("W of 3"), and at most 5 lines on what these papers did that the draft co
 
 ## Sources (checked Tue Dec 1, 2026)
 
-Calibration papers of Step 4. Every acceptance was checked on an official page; "main text" is measured to the References heading.
+Calibration papers of Step 4; main text is measured to the References heading.
 
 <!-- joined-words: off --> <!-- why: paper titles, venue names and licence names are quoted verbatim -->
 | # | PDF, pages | Paper | Accepted at | Main text | Source | Licence |
@@ -236,4 +233,4 @@ Calibration papers of Step 4. Every acceptance was checked on an official page; 
 | 🚗 9 | 2, pp. 14-17 | Formal Safety Guarantees for Autonomous Vehicles using Barrier Certificates | Bridge "Making Embodied AI Reliable with Testing and Formal Verification", AAAI-26 ([program](https://www.tacps.org/program/)) | 2.9 p | [arXiv](https://arxiv.org/abs/2601.09740) | CC BY-NC-ND 4.0 |
 | 🚗 10 | 2, pp. 18-22 | Fine-tuning LLMs for Tourist Trajectory Prediction using Field Experiment Data | AI for Urban Planning workshop, AAAI-26 ([list](https://ai-for-urban-planning.github.io/AAAI26-workshop/papers.html)) | 3.6 p | [arXiv](https://arxiv.org/abs/2608.20830) | CC BY 4.0 |
 
-Legend: 👥 human behaviour · 🧪 data for agent learning · 🔁 Continual Causality (earlier edition of the same bridge) · 🚗 mobility and traffic agents. About 3.4 one-column PMLR pages is roughly 2 AAAI pages.
+Legend: 👥 human behaviour · 🧪 data for agent learning · 🔁 Continual Causality (earlier edition of the same bridge) · 🚗 mobility and traffic agents.
