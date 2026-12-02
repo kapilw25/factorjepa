@@ -86,8 +86,8 @@ PART E. Prior reviews: for each concern in the official reviews below, say wheth
 ```
 
 Prior official reviews:
-- AAAI-27 main track, Phase 1 reject: https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v1_AAAI27_main.md
-- AAAI-27 student abstract, rejected (weak accept and borderline): https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v3_AAAI27_student_abstract.md
+- AAAI-27 main track, Phase 1 reject: https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md
+- AAAI-27 student abstract, rejected (weak accept and borderline): https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md
 
 ## Sources (checked Mon Nov 30 2026)
 

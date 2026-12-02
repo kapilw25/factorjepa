@@ -4,8 +4,8 @@
 
 | Venue | Decision | File |
 |---|---|---|
-| AAAI-27 main track, submission 43837 | Reject (Phase 1), Sep 24 2026 | [v1_AAAI27_main.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v1_AAAI27_main.md) |
-| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [v3_AAAI27_student_abstract.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v3_AAAI27_student_abstract.md) |
+| AAAI-27 main track, submission 43837 | Reject (Phase 1), Sep 24 2026 | [v1_AAAI27_main.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md) |
+| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [v3_AAAI27_student_abstract.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md) |
 
 Add a row here when another venue's official reviews arrive; Step 1 reads every file in this table.
 
@@ -24,6 +24,7 @@ Save each model's final answer as `overleaf/v4_AAAI_workshop/feedback/output/v5_
 ## STEP 1 (attach the 2 official review files)
 
 ```text
+[explain answers with colorful emojis (though not official)]
 You are a senior program-committee member for the AAAI-27 Continual Causality Bridge. Attached are the OFFICIAL reviews
 of two earlier versions of one paper (FactorJEPA): an AAAI-27 main-track reject (several reviewers plus an AI reviewer)
 and an AAAI-27 student-abstract reject. These reviews are the main standard for everything that follows.
@@ -44,6 +45,7 @@ Keep the numbering; I will refer to these rows later.
 ## STEP 2 (no attachment: the venue)
 
 ```text
+[explain answers with colorful emojis (though not official)]
 Next I will send a version of the same paper tailored to the venue below. Read it and keep it in mind; do not judge
 anything yet. Reply with one short paragraph on what this venue's reviewers will look for first, and which rows of your
 Step 1 checklist matter most here.
@@ -68,7 +70,7 @@ footnote naming the other venues, and it has its own title.
 ## STEP 3 (attach the Continual Causality PDF)
 
 ```text
-[use colorful emojies (though not official) for easier eyeballing]
+[explain answers with colorful emojis (though not official)]
 Now judge the attached PDF: the Continual Causality draft of FactorJEPA. The official reviews (your Step 1 checklist) are
 the main standard. Do not use any accepted paper in this step.
 
@@ -189,6 +191,7 @@ what to cut | what the draft says if the result is negative.
 ## STEP 4 (optional, lowest priority: attach the combined PDF)
 
 ```text
+[explain answers with colorful emojis (though not official)]
 Last and least important: a short calibration against accepted papers. It must not change anything you concluded in
 Steps 1 to 3. The attached 55-page PDF joins 10 short papers ACCEPTED at AAAI workshops and bridges, each with at most
 4 pages of main text (page ranges are pages of the combined PDF):

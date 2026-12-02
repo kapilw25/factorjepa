@@ -56,11 +56,11 @@
  "prior_reviews": [
   {
    "label": "AAAI-27 main track, Phase 1 reject",
-   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v1_AAAI27_main.md"
+   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md"
   },
   {
    "label": "AAAI-27 student abstract, rejected (weak accept and borderline)",
-   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/feedback_official/v3_AAAI27_student_abstract.md"
+   "url": "https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md"
   }
  ],
  "sources": [

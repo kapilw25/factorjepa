@@ -7,7 +7,7 @@ conferences and their workshops were checked (owner pick 2026-11-26). Deadlines 
 OpenReview API on 2026-11-26; several were extended past the Nov 20 date on the AAAI program page. "Results out" comes
 from each call and may slip.
 
-Already submitted: 🟡 AAAI-27 Student Abstract (EasyChair, non-archival; reviews in [../feedback_official/v3_AAAI27_student_abstract.md](../feedback_official/v3_AAAI27_student_abstract.md)). ❌ AAAI-27 main track (Submission 43837), rejected in Phase 1 on 2026-09-24 ([reviews](../feedback_official/v1_AAAI27_main.md)).
+Already submitted: 🟡 AAAI-27 Student Abstract (EasyChair, non-archival; reviews in [../official_review/v3_AAAI27_student_abstract.md](../official_review/v3_AAAI27_student_abstract.md)). ❌ AAAI-27 main track (Submission 43837), rejected in Phase 1 on 2026-09-24 ([reviews](../official_review/v1_AAAI27_main.md)).
 
 ## 📋 Summary (most urgent first)
 
