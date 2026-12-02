@@ -73,8 +73,8 @@ Now judge the attached PDF: the Continual Causality draft of FactorJEPA. The off
 the main standard. Do not use any accepted paper in this step.
 
 Rules for every part: be specific and honest. Cite page, section, table, figure or quoted sentence for every point. Do not
-invent results the paper does not contain. Hard constraint for any suggestion: it must be doable before the deadline
-(Tue Dec 8, 3:59 AM PST, about 6 days), and the paper must stay within 4 pages of main text (say what to cut for anything
+invent results the paper does not contain. Hard constraint for any suggestion (except the conference plan in Part 7B):
+it must be doable before the deadline (Tue Dec 8, 3:59 AM PST, about 6 days), and the paper must stay within 4 pages of main text (say what to cut for anything
 you add; appendices after the references are not counted). A rented GPU box (1x RTX PRO 6000, 96 GB) can be restarted,
 so new training runs, inference and evaluation are allowed if they finish before the deadline (give rough GPU hours), as
 are re-analysis of saved results, new tables or figures, and rewriting. Already done and reported: a human check of the
@@ -168,6 +168,22 @@ true: never remove an interval, never turn a non-significant difference into a w
 result, never add a claim the paper does not test. Rewrites change tone only: never soften or hide a genuine scientific
 limitation that Parts 1 to 4 found. No em dashes. Finish with the 3 rewrites that matter most, and a rewritten abstract
 (same facts, at most the current length) that opens with the contribution.
+
+PART 7. Plan: short-term changes for the workshops, long-term GPU tasks for the conference
+7A. Short term (workshops). One table of changes for the Continual Causality draft before Tue Dec 8, 3:59 AM PST (the
+same shared text also reaches the Human-Centric AgMS draft, due Fri Dec 25, 8:59 PM PST), ranked by how many FATAL or
+MAJOR grounds each removes:
+  # | change | kind (writing / re-analysis of saved results / GPU run with rough hours) | Part 1 row or reviewer
+  weakness it closes | what to cut to stay within 4 pages | this venue only or shared
+7B. Long term (conference). The target is ICML 2027 main (abstract Thu Jan 14, full paper Fri Jan 22, 2027, both AoE;
+8 pages, appendices unlimited). One table of GPU tasks, sorted by highest ROI first (acceptance gain per GPU hour on one
+RTX PRO 6000, 96 GB):
+  # | experiment (model scale, data, seeds) | what it tests and which official-review concern or reviewer weakness it
+  answers | rough GPU hours | ROI (high / medium / low, with one line why) | how a positive, a negative and an
+  inconclusive outcome would change the conference paper | latest start date to finish before Jan 14
+7C. Spill-over into the workshops. Which 7B tasks could finish early enough to add results to a workshop draft
+(Continual Causality by Dec 8, Human-Centric by Dec 25): task | draft | section, table or appendix where the result goes |
+what to cut | what the draft says if the result is negative.
 ```
 
 ## STEP 4 (optional, lowest priority: attach the combined PDF)
