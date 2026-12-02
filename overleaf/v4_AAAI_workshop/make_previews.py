@@ -9,7 +9,7 @@ from pathlib import Path
 W = Path(".")
 HDR = r"""% PREVIEW ONLY, NOT FOR SUBMISSION (owner ask Sun Nov 29 2026 ~7:20 AM PST): this venue's current draft
 % (../{src}/0_main.tex, unchanged) plus the finished extra results and SKELETON tables (n/a = running or pending) from
-% ../../TODOs.md "GPU results per submission". Values: 1B 10k models on the video-disjoint set (1,702 clips, 136 videos),
+% ../TODOs.md "GPU results per submission". Values: 1B 10k models on the video-disjoint set (1,702 clips, 136 videos),
 % per-clip means from outputs/heldout_video; paired differences from ../common/results/*_paired.json and
 % ../common/results/density_split_1B10k_heldout.json. Outside build_all.py (it builds v*_* folders only); may exceed 4 pages.
 \newcommand{\na}{\textcolor{red}{\textit{n/a}}}

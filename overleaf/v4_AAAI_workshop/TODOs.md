@@ -1,0 +1,148 @@
+# ✅ FactorJEPA workshop TODOs (v1, v3, v4, v5)
+
+Updated Wed Dec 2 2026, 6:11 AM PST. Log of the four AAAI-27 workshop drafts: judge scores, which GPU results each draft carries, and every finished or closed task. Open work for the remaining submissions (Continual Causality, Human-Centric AgMS, ICML 2027) lives in [overleaf/TODOs.md](../TODOs.md), the new-direction plan (owner pick Wed Dec 2 2026). Venues in [venues.md](venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. Sources: the official AAAI-27 reviews ([main track](../official_review/v1_AAAI27_main.md), reject; [student abstract](../official_review/v3_AAAI27_student_abstract.md), weak accept and borderline) and, per draft, the judges in `feedback/output/<draft>/`. The shared sections live once in [common](common/), so a shared fix reaches every unfrozen draft in one [build](build_all.py).
+
+**Legend:** 🔴 open · ⏳ queued · 🟡 running · ✅ done · 👤 a person does it · ⚪ closed · ⛔ blocked · 🟢 ChatGPT · 🟠 Claude (claude.ai) · 🔵 Gemini · 🟣 Claude fresh · 📜 official review
+
+**💰 RoI** (acceptance gain per hour): 🔥 high · 🟢 medium · 🔸 low.
+
+## 🎯 Where each draft stands
+
+| 📄 Draft | ⏰ Due (PST) | 🟢 ChatGPT | 🟠 Claude | 🔵 Gemini | 🟣 Claude fresh |
+|---|---|---|---|---|---|
+| 👥 [v3 Cog2Soc](v3_Cog2Soc_fixes/0_main.pdf) | ✅ submitted Mon 3:46 AM, #14 | 🔹 68, 65% | 🔹 60, 55% | 🔹 71, 62% | 🔹 51, 40% |
+| 📦 [v4 Data2AgentEx](v4_Data2AgentEx/0_main.pdf) | ✅ submitted Tue Dec 1, #11 | 🔹 77, 79% | 🔹 61, 70% | 🔹 76, 84% | 🔹 57, 60% |
+| 🔁 [v5 Continual Causality](v5_Continual_Causality/0_main.pdf) | 🟡 Tue Dec 8, 3:59 AM (Dec 7 AoE), reframed Wed Dec 2 | 🔹 60, 46% | 🔹 51, 35% | 🔹 65, 54% | 🔹 47, 30% |
+| 🚗 [v1 Human-Centric](v1_Human_Centric/0_main.pdf) | 🟢 Fri Dec 25, 8:59 PM | 🔹 75, 77% | 🔹 53, 60% | 🔹 76, 88% | 🔹 54, 50% |
+
+Scores are out of 100, then the judge's acceptance probability, scored at commit 52c2809c, before the Continual draft was reframed as a diagnosis. A later Cog2Soc reviewer (Sat Nov 28) gave 69/100 and 63% for a clean four-page version. Previews with pending results (not for submission): [Cog2Soc](preview_Cog2Soc_skeleton/0_main.pdf), [Data2AgentEx](preview_Data2AgentEx_skeleton/0_main.pdf), [Continual](preview_Continual_skeleton/0_main.pdf), [Human-Centric](preview_HumanCentric_skeleton/0_main.pdf).
+
+## 🗓️ GPU results per submission
+
+✅ = in the draft or planned to land in time for it; ❌ = not included (too late, or off the venue's topic). Results go into a draft only after the owner's review.
+
+| 🧩 GPU task | 👥 Cog2Soc, Nov 30 | 📦 Data2AgentEx, Dec 1 | 🔁 Continual, Dec 7 AoE | 🚗 Human-Centric, Dec 25 | 📝 Note |
+|---|---|---|---|---|---|
+| 🎬 Video held-out test | ✅ | ✅ | ✅ | ✅ | done, in all drafts |
+| 🎲 Random-view control | ✅ | ✅ | ✅ | ✅ | done, Table 2 row |
+| 📊 Density split | ✅ | ✅ | ✅ | ✅ | done, in v3 §5 |
+| 🌍 Western clips, 4 models | ✅ | ✅ appendix | ✅ + retention row | ✅ | done, signs all hold |
+| 🌱 FactorJEPA seeds 2, 3 | ✅ revision | ✅ | ✅ | ✅ | done, mean 0.0528 |
+| 🌱 RAW seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | done, FJ flatter 2 of 3 |
+| 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, LoRA mean 0.0534 |
+| 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | done, mask falls each stage |
+| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | done, no model moves |
+| 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
+| 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | done, in v1 preview |
+| 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 (G4) |
+| 🏋️ Full fine-tuning, 115k | ❌ | ❌ | ❌ | ❌ | not for workshops (ICML G3) |
+
+## ✅ Done and closed
+
+| 🧩 Task | 📄 Draft | ⏰ Done (PST) | 🚦 Result | 💰 RoI |
+|---|---|---|---|---|
+| 🚗 Road-user forecasting probe | 🚗 v1 | ✅ Mon Nov 30, 10:07 PM | ⚪ entry AUROC ~0.81 all models (label-only 0.66); grid not above persistence | 🔥 high, v1 top fix |
+| 🧩 Stage checkpoints | 🔁 v5 | ✅ Mon Nov 30, 7:43 PM | ✅ mask 0.0579→0.0511 | 🟢 medium, stream evidence |
+| 🔀 Background swap test | 🔁 v5 | ✅ Mon Nov 30, 5:50 PM | ⚪ all changes include zero | 🟢 medium, causal angle |
+| 🌱 LoRA seeds 2, 3 | 📦 v4, 🔁 v5, 🚗 v1 | ✅ Mon Nov 30, 12:33 PM | ✅ mean 0.0534, FJ 0.0528 | 🟢 medium, run variance |
+| 📤 Cog2Soc final re-upload | 👥 v3 | ✅ Mon Nov 30, 3:46 AM | ✅ 82805c96, new title | 🔥 high, venue fit |
+| ✍️ Cog2Soc review rewrites | 👥 v3, 🔗 all | ✅ Mon Nov 30, 3:39 AM | ✅ Part E, E.2, E.3 | 🟢 medium, claim precision |
+| 🪝 Page-1 hook figure | 👥 v3, 🚗 v1 | ✅ Mon Nov 30, 1:23 AM | ✅ Figure 1 all real | 🟢 medium, page-1 clarity |
+| 🖼️ Real frames, Figure 1 | 🔗 all | ✅ Mon Nov 30, 1:23 AM | ✅ faces, plates blurred | 🟢 medium, dataset evidence |
+| 🔁 Seed fixes in v4, v5, v1 | 📦 v4, 🔁 v5, 🚗 v1 | ✅ Mon Nov 30, ~2:55 AM | ✅ shared §4, Table 3 | 🔥 high, claim matches evidence |
+| ⚖️ Matched-code seeds, FJ vs RAW | 🔗 all | ✅ Mon Nov 30, 2:44 AM | ⚠️ FJ flatter 2 of 3 | 🔥 high, reviewer seed concern |
+| 🌱 RAW seed 2 | 🔗 all | ✅ Mon Nov 30, 2:44 AM | ⚠️ mask 0.0539, pair reversed | 🔥 high, seed-level claim |
+| 📊 Density, scene-controlled | 🔗 all | ✅ Mon Nov 30, 12:49 AM | ✅ grows with pixel share | 🔥 high, Cog2Soc finding |
+| 📊 Agreement, precision, recall | 🔗 all | ✅ Sun Nov 29, 11:31 PM | ✅ 70% [58, 80], κ 0.79 | 🔥 high, label validity |
+| ✍️ Rate 100 clips, 3 raters | 🔗 all | ✅ Sun Nov 29, 11:12 PM | ✅ 300 yes/no answers | 🔥 high, reviewer's top fix |
+| 🌱 Seed pass, §6 seed line | 👥 v3 | ✅ Sun Nov 29, 9:56 PM | ✅ seed spread stated | 🔥 high, reviewer A.4 |
+| 🔎 HF dataset anonymity check | 🔗 all | ✅ Sun Nov 29, 9:56 PM | ✅ restore cards Dec 26 | 🔸 low, blind review |
+| 🌱 RAW seed 3 | 🔗 all | ✅ Sun Nov 29, 9:53 PM | ✅ mask 0.0575 | 🔥 high, seed-level claim |
+| 📤 Cog2Soc first submission | 👥 v3 | ✅ Sun Nov 29 | ✅ owner submitted | 🔥 high, venue fit |
+| 🌱 FactorJEPA seeds 2, 3 | 🔗 all | ✅ Sun Nov 29, 10:20 AM | ⚠️ mask slope 0.0528 vs RAW 0.0523 | 🔥 high, headline claim spread |
+| 🫥 Cog2Soc footnote dropped | 👥 v3 | ✅ Sun Nov 29, 7:20 AM | ✅ owner pick, gate updated | 🔥 high, blind-review risk |
+| 🖼️ Previews, all four drafts | 🔗 all | ✅ Sun Nov 29, 7:15 AM | ✅ results plus skeletons | 🟢 medium, owner review |
+| 🌍 Western clips, 4 models | 👥 v3, 🔁 v5, 🚗 v1 | ✅ Sun Nov 29, 12:10 AM | ✅ every ladder sign holds | 🔥 high, cross-cultural check |
+| 🎲 Random-view control, 1B·10k | 📦 v4, 🔗 all | ✅ Sat Nov 28, 9:30 PM | ✅ meaningful views needed | 🔥 high, views question |
+| 📊 Density split of margin | 🔗 all | ✅ Sat Nov 28, ~9 PM | ✅ grows with crowd density | 🔥 high, crowding premise |
+| ✍️ Cog2Soc reframing, new title | 👥 v3 | ✅ Sat Nov 28, ~9 PM | ✅ reviewer rewrites, 4 pages | 🔥 high, contribution first |
+| 🧮 Factual fixes, all drafts | 🔗 all | ✅ Sat Nov 28, ~9 PM | ✅ comparators, blocks, Figure 3 | 🔥 high, removes reviewer errors |
+| 🎬 Video held-out test | 🔗 all | ✅ Sat Nov 28, 2:48 AM | ✅ 1B ladder keeps signs | 🔥 high, overlap critique |
+| 🖼️ Label check kit, 100 clips | 🔗 all | ✅ Sat Nov 28, ~9:45 PM | ✅ live, video clips | 🔥 high, enables the labels |
+| 🖥️ Whole box, queue, watchdog | 🔗 all | ✅ Sat Nov 28 | ✅ queue, 15-min reports | 🔥 high, GPU kept busy |
+| 🧰 Box setup, held-out clips | 🔗 all | ✅ Fri Nov 27, 11:43 PM | ✅ 1,724 clips cut | 🔥 high, unblocked GPU rows |
+| ✍️ v4, v5 rewrites, abstracts | 📦 v4, 🔁 v5 | ✅ Fri Nov 27, 9:32 PM | ✅ judges' rows applied | 🔥 high, first thing read |
+| 📚 Continual, causal positioning | 🔁 v5 | ✅ Fri Nov 27, 9:32 PM | ✅ related work, 5 references | 🔥 high, v5 venue fit |
+| 🏷️ Rival C named plainly | 🔗 all | ✅ Fri Nov 27, 9:32 PM | ✅ plain continued pretraining | 🔥 high, honest rival list |
+| ✍️ v3 rewrites, abstract | 👥 v3 | ✅ Fri Nov 27, 9:25 PM | ✅ abstract, question, Sec 5 | 🔥 high, first thing read |
+| 🔎 Dataset card: names removed | 🔗 all | ✅ Fri Nov 27, 9:22 PM | ✅ history squashed | 🔥 high, blind leak stopped |
+| 🔤 Causal L1 to Forward L1 | 🔗 all | ✅ Fri Nov 27, 9:22 PM | ✅ text, tables, figure | 🔥 high, no causal misreading |
+| 📄 References to page 5 | 🔗 all | ✅ Fri Nov 27, 9:22 PM | ✅ column freed | 🔥 high, room for results |
+| 🫥 Footnote: concurrent venues only | 🔗 all | ✅ Fri Nov 27, 7:22 PM | ✅ gate blocks preprint mention | 🔥 high, blind leak stopped |
+| 🏷️ Retitle v3, v5 | 👥 v3, 🔁 v5 | ✅ Fri Nov 27, 7:16 PM | ✅ owner pick | 🔥 high, claim matches evidence |
+| 🧷 One starting checkpoint stated | 🔗 all | ✅ Fri Nov 27, 7:05 PM | ✅ training clips only | 🔥 high, fair comparison |
+| 🎭 Masking called a proxy | 🔗 all | ✅ Fri Nov 27, 7:05 PM | ✅ not real occlusion | 🔥 high, construct validity |
+| 🧮 Method text matches code | 🔗 all | ✅ Fri Nov 27, morning | ✅ 3-stage clip curriculum | 🔥 high, main-track R2 |
+| 🪜 Attribution ladder, Table 2 | 🔗 all | ✅ Fri Nov 27, morning | ✅ paired, clustered intervals | 🔥 high, ablation critique |
+| 🧾 Corpus composition table | 📦 v4 | ✅ Fri Nov 27, 9:32 PM | ✅ Table 3, clips.csv | 🟢 medium, v4 documentation |
+| 🖼️ Figure 1 marked generated | 🔗 all | ✅ Fri Nov 27, 9:33 PM | ✅ owner: generated, no blur | 🟢 medium, responsible use |
+| ⏱️ Clip length 4-14 s | 🔗 all | ✅ Fri Nov 27, 9:33 PM | ✅ papers and dataset card | 🟢 medium, exact corpus facts |
+| 🔍 Figure 3: 9 pt numbers | 🔗 all | ✅ Fri Nov 27, 9:45 PM | ✅ pixel-only, owner pick | 🟢 medium, readability |
+| ❓ Why rivals win coherence | 🔗 all | ✅ Fri Nov 27, 9:22 PM | ✅ from saved ladder | 🟢 medium, reviewer ask |
+| 📐 Plain diagnostic definitions | 🔗 all | ✅ Fri Nov 27, 9:22 PM | ✅ all 13 defined | 🟢 medium, non-vision readers |
+| 🗂️ Judges saved per draft | 🔗 all | ✅ Fri Nov 27, 6:57 PM | ✅ 16 files, verbatim | 🟢 medium, one source |
+| 🧾 Table 2 caption exception | 🔗 all | ✅ Fri Nov 27, 7:05 PM | ✅ Ours minus RAW, 2B | 🟢 medium, clear significance |
+| 🔢 Slope gains 6.0%, 2.4% | 🔗 all | ✅ Fri Nov 27, 7:05 PM | ✅ from saved results | 🟢 medium, exact numbers |
+| ✍️ Shared tone rewrites | 🔗 all | ✅ Fri Nov 27, 7:05 PM | ✅ every number kept | 🟢 medium, tone |
+| 🧱 One shared source, gates | 🔗 all | ✅ Fri Nov 27, morning | ✅ all four pass | 🟢 medium, no drift |
+| 🔤 Thicken Figure 1 labels | 🔗 all | ⚪ undone Fri Nov 27 | ⚪ failed audit (VM44) | 🔸 low, no gain |
+| 🔗 Cross-channel leakage number | 🔗 all | ⚪ closed | ⚪ no factorized predictor | 🟢 medium, main-track R1 |
+| 🎞️ RGB decoding results | 🔗 all | ⚪ not planned | ⚪ no room, 4 pages | 🔸 low, student-abstract W4 |
+| 🏋️ Full fine-tuning, 1B·115k | 🚗 v1 | ⚪ not planned | ⚪ owner choice, ~31 h; ICML G3 now | 🟢 medium, third rival |
+| 🧯 CaSSLe, EWC rivals | 🔗 all | ⚪ parked, iter18 | ⚪ never finished, never evaluated; ICML G5 now | 🔸 low, continual rivals |
+| 🧪 iter18 dev arms | 🔗 all | ⚪ closed, iter18 | ⚪ variants, FactorJEPA chosen | 🔸 low, internal sweep |
+
+## 🔎 Where each row comes from
+
+| 🧩 Row | 🔗 Source |
+|---|---|
+| 🎬 Video held-out test | 🟠 S1 · 🔵 v4 C2 |
+| 🌍 Western clips | 🟢🟠🔵 v5 C1 |
+| 📚 General video retention | 🟠 v5 C1 |
+| 🔀 Shortcut test | 🟠 v5 C2 |
+| 🎲 Random-view control | 🟢 v4 C3 · 📜 W3 |
+| 🧩 Stage checkpoints | 🟢 v5 C2 |
+| 🚗 Forecasting probe | 🟢🟠🔵 v1 C1 |
+| 🏙️ City held-out retrain | 🟢 v1 C2 |
+| 🌱 Seeds | 🔵 v1 C4 |
+| 🏋️ Full fine-tuning 115k | 🟢 v1 C4 |
+| 🔤 Forward L1 rename | 🟠 S5 · 📜 R2 |
+| 📄 References to page 5 | 🟠 shared · 🟢 8 |
+| 📝 Tell Continual chairs | 🟢 9 · 🟠 v5 C5 |
+| 🏷️ Retitle v3, v5 | 🟠 v3 C2 |
+| 🔎 Dataset card check | 🟢🟠🔵 Part D |
+| 🔍 Figure 3 audit | visual audit, Nov 27 |
+| 📊 Density split | 🟠 S2 · Cog2Soc C.2 |
+| 📏 Raw effects, clustered | 🟢 5.2 · 🟣 SH4 |
+| 📐 Diagnostic definitions | 🔵 B10 · 🟣 SH6 |
+| ❓ Why rivals win | 📜 abstract R2 |
+| 🖼️ Figure 1 generated | 🟠 Part D |
+| ✍️ Venue rewrites | 🟢🟠🔵 Part E |
+| 📚 Continual positioning | 🟠 v5 C3 |
+| 🧾 Composition table | 🟠 v4 C4 |
+| 📈 Horizon curve | 🟠 v1 C4 |
+| 🪝 Hook figure | owner Nov 26 |
+| 📤 paper.pdf upload | 🟠 Part D |
+| 🫥 Footnote, venues | Part D · Cog2Soc D.2 |
+| 🧷 Starting checkpoint | 🟣 SH2 |
+| 🎭 Masking proxy | 🟢 S16, M7 |
+| 🧾 Table 2 caption | 🟢 S19 · 🟣 SH9 |
+| 🔢 Slope gains | 🟠 S5 |
+| ✍️ Shared tone rewrites | 🟢 S1 to S23 |
+| 🧮 Method matches code | 📜 main R2 |
+| 🪜 Attribution ladder | 📜 main R2 |
+| 🔗 Leakage number | 📜 main R1 |
+| 🎞️ RGB decoding | 📜 abstract W4 |
+| ✍️ Human label check | 🟢🟠🔵 v3, v4 C1 |
+| 🧮 Factual fixes, reframing | Cog2Soc reviewer, Nov 28 |
+| 🧾 Norm layers | draft agent, Nov 28 |

@@ -5,8 +5,8 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
 
 | Key | FactorJEPA value |
 |---|---|
-| Inventory: status | `overleaf/TODOs.md`, tables "GPU tasks" (status column) and "Done and closed" (done and result columns) |
-| Inventory: per-draft plan | the same file, table "GPU results per submission" (✅ in the draft, ❌ left out; the Note column is the reason) |
+| Inventory: status | `overleaf/TODOs.md` table "GPU tasks" (open G rows, status column) and `overleaf/v4_AAAI_workshop/TODOs.md` table "Done and closed" (done and result columns) |
+| Inventory: per-draft plan | `overleaf/v4_AAAI_workshop/TODOs.md`, table "GPU results per submission" (✅ in the draft, ❌ left out; the Note column is the reason) |
 | Inventory: results | `overleaf/v4_AAAI_workshop/common/results/*.json` (a file present = finished) |
 | Inventory: registry | `configs/arm_registry.yaml`, block `arms:` (every trained or merged arm) |
 | Drafts | v1_Human_Centric, v3_Cog2Soc_fixes, v4_Data2AgentEx, v5_Continual_Causality (`0_main.pdf` each) |
@@ -23,12 +23,12 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
   ],
   "inventory": {
     "todo_tables": [
-      {"file": "overleaf/TODOs.md", "heading": "GPU tasks", "name_col": 0, "status_cols": [3],
-       "check_unmapped": true, "ignore": ["Watchdog", "Stop box"]},
-      {"file": "overleaf/TODOs.md", "heading": "Done and closed", "name_col": 0, "status_cols": [2, 3],
+      {"file": "overleaf/TODOs.md", "heading": "GPU tasks", "name_col": 1, "status_cols": [9],
+       "check_unmapped": true, "ignore": []},
+      {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "Done and closed", "name_col": 0, "status_cols": [2, 3],
        "check_unmapped": false}
     ],
-    "plan_table": {"file": "overleaf/TODOs.md", "heading": "GPU results per submission", "note_col": 5,
+    "plan_table": {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "GPU results per submission", "note_col": 5,
                    "columns": {"v3_Cog2Soc_fixes": "Cog2Soc", "v4_Data2AgentEx": "Data2AgentEx",
                                "v5_Continual_Causality": "Continual", "v1_Human_Centric": "Human-Centric"}},
     "results_globs": ["overleaf/v4_AAAI_workshop/common/results/*.json"],
@@ -67,12 +67,16 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
      "keywords": ["Human check of automatic pairs", "\\d+% confirmed", "human rat(ings?|ers)", "kappa", "three raters"]},
     {"id": "retention", "name": "General video retention", "todo": "General video retention", "plan": "General video retention",
      "keywords": ["retention on (the )?(original|general)", "general[- ]video retention"]},
+    {"id": "western_retention", "name": "Retention on the remaining Western reference clips", "todo": "Retention on the remaining Western",
+     "keywords": ["retention on (the )?(remaining )?Western"]},
+    {"id": "seeds_4_5", "name": "Seeds 4 and 5 (FactorJEPA, RAW, LoRA)", "todo": "Seeds 4 and 5",
+     "keywords": ["seeds 4 and 5", "five seeds"]},
     {"id": "forecast_probe", "name": "Road-user forecasting probe", "todo": "Road-user forecasting", "plan": "Road-user forecasting",
-     "keywords": ["forecasting probe", "trajectory forecasting", "road-user forecasting"]},
+     "results": ["road_user_forecast_"], "keywords": ["forecasting probe", "trajectory forecasting", "road-user forecasting"]},
     {"id": "city_heldout", "name": "City held-out retrain", "todo": "City held-out", "plan": "City held-out",
      "keywords": ["no city is held out", "city[- ]held[- ]out", "held-out cit(y|ies)", "city-level splits"]},
     {"id": "full_ft_115k", "name": "Full fine-tuning, 115k", "todo": "Full fine-tuning", "plan": "Full fine-tuning",
-     "reason": "owner choice, ~31 h", "keywords": ["115k the only comparators", "full fine-tuning at 115k"]},
+     "reason": "not for the workshops; open as ICML G3", "keywords": ["full fine-tuning at 115k", "Full FT,? 1B\\s*·\\s*115k"]},
     {"id": "cassle_ewc", "name": "CaSSLe and EWC baselines", "todo": "CaSSLe(,| or) EWC rivals?",
      "arms": ["cassle_encoder", "ewc_encoder"],
      "keywords": ["CaSSLe", "\\bEWC\\b", "elastic weight"]},
