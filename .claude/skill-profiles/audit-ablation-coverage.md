@@ -73,7 +73,6 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
      "keywords": ["seeds 4 and 5", "five seeds"]},
     {"id": "m1_variance", "name": "M1 variance split by seed, video and clip (N2)", "results": ["m1_variance_split_"],
      "skip": {"v3_Cog2Soc_fixes": "submitted Nov 30, before M1", "v4_Data2AgentEx": "submitted Dec 1, before M1",
-              "v5_Continual_Causality": "one sentence, owner's call (TODOs N2)",
               "v1_Human_Centric": "one M1 paragraph planned with the N8 rewrites, by Dec 18"},
      "keywords": ["variance split", "seed-to-seed", "seeds would be needed", "share of the variance"]},
     {"id": "forecast_probe", "name": "Road-user forecasting probe", "todo": "Road-user forecasting", "plan": "Road-user forecasting",

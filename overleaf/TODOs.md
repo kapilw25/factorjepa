@@ -49,10 +49,10 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 | # | 🧩 Task | 🧭 Stage | ❓ Reviewer concern it answers | 🔁 Dec 8 | 🚗 Dec 25 | 🏛️ ICML | ⏱️ Cost | 📅 Start | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|---|---|---|---|---|---|
 | G1 | 📚 Retention on the remaining Western reference clips (1B) | 🔬 | Continual judges: retention unmeasured (ChatGPT: +4 pp) | ✅ | ✅ | ✅ | ~3 GPU-h | Dec 3 | ⏳ owner go Dec 3; commands in [runbook](runbook_gpu.md), owner launches (box refused SSH at 6 PM) | 🔥 |
-| G2 | 🌱 Seeds 4 and 5 for FactorJEPA, RAW and LoRA (M1: 5 seeds narrow the Mask-ratio interval to ±0.0038, ~15 to exclude zero) | 📐 | 1 · RAW does about as well | ⬜ | 🟡 | ✅ | ~6 runs | Dec 10 | ⛔ owner's call after M1 | 🟢 |
+| G2 | 🌱 Seeds 4 and 5 for FactorJEPA, RAW and LoRA (M1: 5 seeds narrow the Mask-ratio interval to ±0.0038, ~15 to exclude zero) | 📐 | 1 · RAW does about as well | ⬜ | 🟡 | ✅ | ~6 runs | Dec 10 | ⏳ owner pick Dec 3: keep as a bound on the gap, after G1 | 🟢 |
 | G3 | 🏋️ Full fine-tuning, 1B·115k | 🎯 | 5 · no full fine-tuning at 115k | ⬜ | 🟡 | ✅ | ~31 GPU-h | Dec 12 | ⛔ owner's go | 🟢 |
-| G4 | 🏙️ City held-out retrain | 🧪 | 7 · audit set and clip-level split (ChatGPT: +3 pp) | ⬜ | ✅ | ✅ | 35 to 90 GPU-h | Dec 18 | ⛔ owner's go | 🟢 |
-| G5 | 🧯 CaSSLe or EWC rival (code never run end to end) | 🎯 | Continual: no continual-learning rival (+1 to +2 pp, estimate) | ⬜ | ⬜ | 🟡 | ~6 GPU-h | Dec 15 | 🔴 code unfinished | 🟡 |
+| G4 | 🏙️ City held-out retrain | 🧪 | 7 · audit set and clip-level split (ChatGPT: +3 pp) | ⬜ | ✅ | ✅ | 35 to 90 GPU-h | Dec 18 | ⛔ owner's go; city split being drawn on CPU (Dec 3) | 🟢 |
+| G5 | 🧯 CaSSLe or EWC rival (code never run end to end) | 🎯 | Continual: no continual-learning rival (+1 to +2 pp, estimate) | ⬜ | ⬜ | 🟡 | ~6 GPU-h | Dec 15 | 🟡 code being finished on CPU (Dec 3) | 🟡 |
 
 **❓ Concern** (from the [main track](official_review/v1_AAAI27_main.md) and [student abstract](official_review/v3_AAAI27_student_abstract.md) reviews): 1 RAW does about as well · 2 evidence only in the latent space · 3 density on 2 of 5 axes · 4 no failure analysis by scene type · 5 no full fine-tuning at 115k · 6 rivals win the temporal rows · 7 audit set and clip-level split · 9 positioning against evaluation suites.
 
@@ -61,7 +61,7 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 | Order | 🧩 Job | 🚦 Status |
 |---|---|---|
 | 1 | G1 retention, rest of the 1B Western reference clips ([runbook](runbook_gpu.md)) | ⏳ owner launches |
-| 2 | G2 seeds 4 and 5 (M1: Mask-ratio needs ~15 seeds) | ⛔ owner's call |
+| 2 | G2 seeds 4 and 5, a bound on the gap (M1: settling it needs ~15 seeds) | ⏳ after G1, owner pick Dec 3 |
 | 3 | G3 full fine-tuning, 1B·115k | ⛔ owner's go |
 | 4 | G4 city held-out retrain | ⛔ owner's go |
 | later | 🟡 G5 CaSSLe or EWC | ✍️ code never run end to end |
@@ -73,13 +73,13 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 | N6 | 📧 E-mail Cog2Soc chairs about the other venues | none | disclosure | ⬜ | ⬜ | ⬜ | 10 min | now | 👤 draft ready, owner sends | 🔥 |
 | N7 | 📝 Tell Continual chairs about the preprint | none | originality rule | ✅ | ⬜ | ⬜ | 10 min | now, before Dec 7 AoE | 👤 owner | 🔥 |
 | N1 | ✍️ Reframe Continual as a diagnosis: abstract, intro, discussion; owner picks the title | 🔬 | 1, 2, 6 | ✅ core | ✅ reuse | ✅ reuse | ~1 day | Dec 2 | 🟡 abstract, intro, title done; discussion open | 🔥 |
-| N2 | 📊 M1 variance split by seed, source video and clip (CPU, [M1 script](../src/utils/variance_split.py)) | 📐 | 1, 7 | 🟡 one sentence, owner's call | ✅ | ✅ math | ~4 h | Dec 3 | ✅ Thu Dec 3, result in Done so far | 🔥 |
-| N3 | 📊 Breakdown by scene type: occlusion, road-user type, city, density (CPU) | 🔬 🧪 | 3, 4 | 🟡 if room | ✅ core | ✅ | ~1 day | Dec 4 | 🔴 | 🔥 |
+| N2 | 📊 M1 variance split by seed, source video and clip (CPU, [M1 script](../src/utils/variance_split.py)) | 📐 | 1, 7 | ✅ one sentence (owner pick Dec 3) | ✅ | ✅ math | ~4 h | Dec 3 | ✅ Thu Dec 3, result in Done so far | 🔥 |
+| N3 | 📊 Breakdown by scene type: occlusion, road-user type, city, density (CPU) | 🔬 🧪 | 3, 4 | 🟡 if room | ✅ core | ✅ | ~1 day | Dec 4 | 🟡 started Dec 3 (CPU), with density axes 3 to 5 | 🔥 |
 | N8 | ✍️ Human-Centric rewrites, abstract first | 🔬 | judges | ⬜ | ✅ | ⬜ | ~1 day | by Dec 18 | 🟡 partly done | 🔥 |
 | N10 | 🏛️ ICML writing: the four stages in 8 pages | all | all | ⬜ | ⬜ | ✅ | Jan 10 to 22 | Jan 10 | 🔴 | 🔥 |
-| N4 | ✍️ Positioning against video world-model suites | 🧪 | 9 | 🟡 one sentence | ✅ | ✅ | ~1 day | Dec 5 | 🔴 | 🟢 |
+| N4 | ✍️ Positioning against video world-model suites | 🧪 | 9 | 🟡 one sentence | ✅ | ✅ | ~1 day | Dec 5 | 🟡 started Dec 3 | 🟢 |
 | N9 | 📈 Horizon curve, per-Δt errors | 🔬 | 6 | ⬜ | ✅ | ✅ | to measure | Dec 7 | ⏳ only slopes saved | 🟢 |
-| N5 | 📊 M2 shrinkage test (CPU) | 📐 | 5, 6 | ⬜ | 🟡 | ✅ math | ~1 day | Dec 8 | 🔴 | 🟢 |
+| N5 | 📊 M2 shrinkage test (CPU) | 📐 | 5, 6 | ⬜ | 🟡 | ✅ math | ~1 day | Dec 8 | 🟡 started Dec 3, with T2 | 🟢 |
 | N11 | 🎓 Camera-ready for accepted workshops (Cog2Soc Thu Dec 10, Data2AgentEx Sun Dec 13) | none | none | ⬜ | ⬜ | ⬜ | 1 h each | on decision | ⚪ waiting | 🟢 |
 | N12 | 📧 Watchdog e-mail password | none | ops | ⬜ | ⬜ | ⬜ | 5 min | owner | 👤 old password rejected | 🟡 |
 | N13 | 🛑 Stop the box, rotate the HF token | none | spend, secret | ⬜ | ⬜ | ⬜ | 10 min | after Dec 25 | 👤 owner, 3 approvals | 🟡 |
@@ -99,8 +99,8 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 
 | # | 🧩 Task | ❓ Concern | 🔁 Dec 8 | 🚗 Dec 25 | 🏛️ ICML | ⏱️ Cost | 📅 Start | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|---|---|---|---|---|
-| H1 | 🧑‍⚖️ Human check v1: 300 clips, 3 raters, on the existing [rating page](https://claude.ai/artifact/15dFbZR5JVvphkwQwsD7q6) (v0: 100 pairs, κ 0.79) | 7 | ⬜ | ✅ | ✅ seed | 3× the Nov 29 round | Dec 6 | 🔴 raters needed | 🔥 |
-| H2 | 👥 Human labels to ~1,000 with agreement, datasheet, release as video IDs and timestamps | 7 | ⬜ | ⬜ | ✅ gate | several days | Dec 14 | 🔴 | 🟢 |
+| H1 | 🧑‍⚖️ Human check v1: 300 clips, 3 raters, on the existing [rating page](https://claude.ai/artifact/15dFbZR5JVvphkwQwsD7q6) (v0: 100 pairs, κ 0.79) | 7 | ⬜ | ✅ | ✅ seed | 3× the Nov 29 round | Dec 6 | 🟡 300-clip sample being drawn (Dec 3); raters needed | 🔥 |
+| H2 | 👥 Human labels to ~1,000 with agreement, datasheet, release as video IDs and timestamps | 7 | ⬜ | ⬜ | ✅ gate | several days | Dec 14 | 🟡 datasheet and release list drafting (Dec 3) | 🟢 |
 
 ## 🚦 Benchmark gate (ICML)
 
