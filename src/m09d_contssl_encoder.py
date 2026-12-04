@@ -13,6 +13,10 @@ Claude Code: re-WebSearch all 3 URLs on every read of this file.
 method ∈ {cassle, ewc} (cfg["contssl"]["method"], validated by utils.contssl.validate_contssl_cfg):
   cassle → trainable predictor g distills the FROZEN teacher (= previous model) feature (utils.contssl.run_cassle_step);
            the V-JEPA criterion mean(|g(z)−z̄|^loss_exp)/loss_exp is the distillation loss (CaSSLe reuses the SSL loss).
+           contssl.cassle.shared_forward=true (N26; surgery_base default false): the same loss without CaSSLe's
+           own two full-clip forwards — the target comes from the JEPA target forward (training.py
+           teacher_pool_sink) and the student feature from the motion_aux forward, one joint backward
+           (motion_aux_loss.run_motion_aux_step pooled_loss_fn = utils.contssl.CassleSharedForwardLoss).
   ewc    → before the first update, a per-sample empirical Fisher is estimated at θ* (= the init ckpt) over
            contssl.ewc.n_fisher_samples training-pool clips (utils.contssl.estimate_empirical_fisher); from step 0
            on, the analytic anchor grad 2λF(θ−θ*) is added after unscale_ (utils.contssl.add_ewc_grads).
@@ -163,7 +167,7 @@ from utils.motion_aux_loss import (
 # iter18 B3 (CaSSLe + EWC continual-SSL regularizers). cp-first novelty stayed in m09c1; this is m09d.
 from utils.contssl import (
     validate_contssl_cfg,
-    build_cassle_predictor, attach_cassle_to_optimizer, run_cassle_step,
+    build_cassle_predictor, attach_cassle_to_optimizer, run_cassle_step, CassleSharedForwardLoss,
     estimate_empirical_fisher, add_ewc_grads,
     contssl_resume_state, restore_contssl_state,
 )
@@ -592,15 +596,24 @@ def train(cfg: dict, args):
     contssl_cfg = cfg["contssl"]
     contssl_method = contssl_cfg["method"]
     cassle_head = None
+    cassle_shared = False   # N26: True only for cassle with contssl.cassle.shared_forward (read below)
     ewc_enabled = contssl_method == "ewc"
     fisher = None   # EWC: set by the Fisher pass at θ* (first trained stage) or restored from a resume anchor
     if contssl_method == "cassle":
         cassle_head = build_cassle_predictor(
             cfg["model"]["embed_dim"], contssl_cfg["cassle"]["hidden_dim"]).to(device)
+        cassle_shared = contssl_cfg["cassle"]["shared_forward"]
+        if cassle_shared and ma_head is None:
+            raise RuntimeError("contssl.cassle.shared_forward=true needs the motion_aux forward, "
+                               "but motion_aux is off (ma_head is None)")
         print(f"  [CaSSLe] distill predictor g: {cfg['model']['embed_dim']}→"
               f"{contssl_cfg['cassle']['hidden_dim']}→{cfg['model']['embed_dim']}, "
               f"weight={contssl_cfg['cassle']['weight']} (target = FROZEN teacher feature, "
               f"criterion = V-JEPA |·|^{loss_exp}/{loss_exp})")
+        print(f"  [CaSSLe] shared_forward={cassle_shared}: "
+              + ("target from the JEPA target forward, student feature from the motion_aux forward, "
+                 "one joint backward (no extra CaSSLe forwards)" if cassle_shared else
+                 "own student + teacher full-clip forwards (separate backward)"))
     else:
         print(f"  [EWC] per-sample empirical Fisher at θ* over {contssl_cfg['ewc']['n_fisher_samples']} "
               f"training clips before step 0; λ={contssl_cfg['ewc']['lambda']} (anchor → init ckpt θ*)")
@@ -1633,6 +1646,9 @@ def train(cfg: dict, args):
                 # step. With stage_steps=1 (SANITY) the old `continue` skipped to a non-
                 # existent next step → 0 successful steps → silent success. Now we retry
                 # until either (a) success, (b) sizer at min and OOMed → fail-hard.
+                # N26 CaSSLe shared forward: the JEPA step also hands back the FROZEN teacher's pooled
+                # final-layer feature from its target forward (None = old path, nothing collected).
+                teacher_pools = [] if cassle_shared else None
                 step_succeeded = False
                 while not step_succeeded:
                     try:
@@ -1648,7 +1664,7 @@ def train(cfg: dict, args):
                             cfg, dtype, mp_cfg, scaler, train_sizer, loss_exp,
                             init_params=init_params, drift_cfg=cfg["drift_control"],
                             loss_cfg=cfg["optimization"]["loss"],
-                            uw=uw_module)
+                            uw=uw_module, teacher_pool_sink=teacher_pools)
                         step_succeeded = True
                     except torch.cuda.OutOfMemoryError:
                         optimizer.zero_grad()  # discard partial grads from incomplete macro
@@ -1693,10 +1709,16 @@ def train(cfg: dict, args):
                 # iter13 v12+ (Phase 4): motion_aux forward+backward (no-op when
                 # ma_head is None). Accumulates grads onto the same buffers as
                 # JEPA + multi_task → single optimizer.step() consumes all three.
+                # N26: with cassle_shared, this forward's pooled student feature also feeds the
+                # CaSSLe term (target = the teacher pools above); both losses share ONE backward.
+                cassle_term = (CassleSharedForwardLoss(cassle_head, teacher_pools,
+                                                       contssl_cfg["cassle"]["weight"], loss_exp)
+                               if cassle_shared else None)
                 try:
                     ma_loss_val, ma_per_branch = run_motion_aux_step(
                         student, ma_head, ma_cfg, ma_lookup,
-                        batch_clips, batch_keys, scaler, mp_cfg, dtype, device)
+                        batch_clips, batch_keys, scaler, mp_cfg, dtype, device,
+                        pooled_loss_fn=cassle_term)
                 except torch.cuda.OutOfMemoryError:
                     optimizer.zero_grad()
                     torch.cuda.empty_cache()
@@ -1708,8 +1730,11 @@ def train(cfg: dict, args):
                 # accumulates onto the shared grad buffer (single optimizer.step consumes JEPA +
                 # motion_aux + this). No-op for the ewc arm (cassle_head is None). The returned
                 # distill loss is logged (loss_cassle) so SANITY/POC show the term is live.
+                # N26: with cassle_shared the term already ran inside the motion_aux step above.
                 cassle_val = 0.0
-                if cassle_head is not None:
+                if cassle_shared:
+                    cassle_val = cassle_term.value()
+                elif cassle_head is not None:
                     try:
                         cassle_val = run_cassle_step(
                             student, teacher, cassle_head, batch_clips, scaler,

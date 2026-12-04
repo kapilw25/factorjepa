@@ -66,6 +66,18 @@ def validate_contssl_cfg(cfg: dict) -> str:
                              f"distillation target; got surgery.teacher_mode="
                              f"{cfg['surgery']['teacher_mode']!r} (check --teacher-mode / "
                              f"TEACHER_MODE_OVERRIDE)")
+        # N26 shared forward: the student feature comes from the motion_aux full-clip forward, so
+        # motion_aux must run. `enabled` is the per-mode dict before merge_config_with_args and a
+        # bool after it; both forms are checked (the trainer validates after the merge).
+        if not isinstance(c["shared_forward"], bool):
+            raise ValueError(f"contssl.cassle.shared_forward must be a bool, got {c['shared_forward']!r}")
+        if c["shared_forward"]:
+            ma_on = cfg["motion_aux"]["enabled"]
+            ma_on = all(ma_on.values()) if isinstance(ma_on, dict) else ma_on
+            if ma_on is not True:
+                raise ValueError("contssl.cassle.shared_forward=true reuses the motion_aux student "
+                                 "forward, but motion_aux is off (motion_aux.enabled="
+                                 f"{cfg['motion_aux']['enabled']!r}; check --no-motion-aux)")
     else:
         e = contssl["ewc"]
         if not float(e["lambda"]) > 0.0:
@@ -175,6 +187,48 @@ def run_cassle_step(student, teacher, cassle_head: "nn.Module | None",
             student.return_hierarchical = s_had_hier
         if t_had_hier is not None:
             teacher.return_hierarchical = t_had_hier
+
+
+class CassleSharedForwardLoss:
+    """The CaSSLe term on REUSED forwards (N26, contssl.cassle.shared_forward=true).
+
+    Same loss as run_cassle_step, without its two extra full-clip forwards:
+      - target  = the FROZEN teacher's pooled final-layer feature, collected by
+                  utils.training._train_step_grad_accum(..., teacher_pool_sink=teacher_pools)
+                  from the JEPA target forward (one (micro_bs, D) entry per micro-batch);
+      - student = the pooled feature of the motion_aux full-clip forward: pass this object as
+                  utils.motion_aux_loss.run_motion_aux_step(..., pooled_loss_fn=...), which calls
+                  it once and backprops weight·L_cassle together with the motion_aux loss.
+    value() returns the unweighted distillation loss (logged as loss_cassle, as before).
+    """
+
+    def __init__(self, cassle_head: nn.Module, teacher_pools: list, weight_cassle: float,
+                 loss_exp: float):
+        if not teacher_pools:
+            raise RuntimeError("CassleSharedForwardLoss: teacher_pools is empty — the JEPA step did "
+                               "not fill teacher_pool_sink, so there is no distillation target")
+        self.cassle_head = cassle_head
+        self.z_teacher = torch.cat(teacher_pools, dim=0)                  # (B, D), no grad
+        self.weight_cassle = float(weight_cassle)
+        self.loss_exp = loss_exp
+        self._loss = None
+
+    def __call__(self, z_student: torch.Tensor) -> torch.Tensor:
+        if z_student.shape != self.z_teacher.shape:
+            raise RuntimeError(f"CassleSharedForwardLoss: student feature {tuple(z_student.shape)} "
+                               f"!= teacher target {tuple(self.z_teacher.shape)} — the two reused "
+                               f"forwards did not see the same batch")
+        if self._loss is not None:
+            raise RuntimeError("CassleSharedForwardLoss: called twice for one step")
+        loss = cassle_distill_loss(self.cassle_head(z_student), self.z_teacher, self.loss_exp)
+        self._loss = loss.detach()
+        return loss * self.weight_cassle
+
+    def value(self) -> float:
+        if self._loss is None:
+            raise RuntimeError("CassleSharedForwardLoss: value() before the motion_aux forward "
+                               "called it — the CaSSLe term did not run this step")
+        return float(self._loss.item())
 
 
 # ───────────────────────── EWC (Kirkpatrick PNAS'17) ─────────────────────────

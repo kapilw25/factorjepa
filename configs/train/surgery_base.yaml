@@ -402,6 +402,16 @@ motion_aux:
     dropout:    0.1
   head_lr_multiplier: 10.0
 
+# -- N26 (2026-12-03): CaSSLe shared-forward switch, base default OFF. Read ONLY by m09d_contssl_encoder
+# when contssl.method is cassle (cassle_encoder.yaml turns it on); every other trainer and arm ignores it,
+# and the shared step (utils.training._train_step_grad_accum teacher_pool_sink, utils.motion_aux_loss.
+# run_motion_aux_step pooled_loss_fn) runs its unchanged path when the switch is off. On = the CaSSLe
+# term reuses the JEPA target forward (teacher feature) and the motion_aux forward (student feature)
+# instead of two extra full-clip forwards. Same value at SANITY/POC/FULL (no mode gate).
+contssl:
+  cassle:
+    shared_forward: false
+
 # -- Monitoring (m09_common.setup_probe_pipeline reads knn_probe_clips to cap
 #    val pool /dev/shm footprint). m09c only consumes this single key; the
 #    full pretrain monitoring block (drift_loss_ratio_min, effective_rank_min_ratio,

@@ -693,7 +693,8 @@ def compute_total_loss(*, jepa: float, drift: float = 0.0,
 def _train_step_grad_accum(student, teacher, predictor, batch_clips,
                            all_masks_enc, all_masks_pred,
                            cfg, dtype, mp_cfg, scaler, sizer, loss_exp,
-                           init_params, drift_cfg, loss_cfg, uw):
+                           init_params, drift_cfg, loss_cfg, uw,
+                           teacher_pool_sink=None):
     """Forward+backward with adaptive micro-batch sizing + gradient accumulation (#48).
 
     Splits the macro batch into micro-batches of `sizer.size`, runs forward+backward
@@ -711,6 +712,16 @@ def _train_step_grad_accum(student, teacher, predictor, batch_clips,
 
     On OOM: cuda_cleanup + sizer.on_oom + raises — caller calls optimizer.zero_grad()
     to discard partial gradients and retries on the next producer batch.
+
+    teacher_pool_sink (N26, 2026-12-03): None (default) = the unchanged path, nothing extra
+    computed. A list = the caller also needs the teacher's clip-level feature and reuses THIS
+    target forward instead of running its own: the list is cleared on entry (an OOM retry
+    starts clean) and each micro-batch appends the detached token-mean of the teacher's
+    FINAL-layer output, (micro_bs, embed_dim), in batch order. Final layer = the last
+    embed_dim columns of the raw output, taken before the per-level layer_norm below; for the
+    V-JEPA 2.1 ViT that chunk is norms_block[-1](last block), the same tensor its forward
+    returns with return_hierarchical=False (2.0: the single output). torch.cat(sink) is then
+    (macro_bs, embed_dim), row-aligned with batch_clips.
     """
     embed_dim = cfg["model"]["embed_dim"]
     n_levels = cfg["model"]["n_output_distillation"]
@@ -722,6 +733,8 @@ def _train_step_grad_accum(student, teacher, predictor, batch_clips,
 
     j_val, m_val, c_val, infonce_val, tcc_val = 0.0, 0.0, 0.0, 0.0, 0.0
     uw_w_jepa_val, uw_w_infonce_val, uw_w_tcc_val = 0.0, 0.0, 0.0
+    if teacher_pool_sink is not None:
+        teacher_pool_sink.clear()
     i = 0
     while i < macro_bs:
         end = min(i + sizer.size, macro_bs)
@@ -743,6 +756,13 @@ def _train_step_grad_accum(student, teacher, predictor, batch_clips,
                     # official train script.
                     # iter17: training=True (hierarchical deep-sup) only for 2.1; 2.0 ViT.forward lacks it
                     h = teacher(bc, **({"training": True} if n_levels > 1 else {}))
+                    if teacher_pool_sink is not None:
+                        if h.size(-1) not in (embed_dim, n_levels * embed_dim):
+                            raise RuntimeError(
+                                f"teacher_pool_sink: teacher output width {h.size(-1)} is neither "
+                                f"embed_dim={embed_dim} nor n_levels*embed_dim={n_levels * embed_dim}; "
+                                f"cannot locate the final-layer feature")
+                        teacher_pool_sink.append(h[:, :, h.size(-1) - embed_dim:].mean(dim=1))
                     if h.size(-1) == n_levels * embed_dim:
                         chunks = [F.layer_norm(h[:, :, lvl * embed_dim:(lvl + 1) * embed_dim],
                                                (embed_dim,))

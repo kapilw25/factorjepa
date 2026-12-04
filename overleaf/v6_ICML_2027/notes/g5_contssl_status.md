@@ -38,6 +38,45 @@ set -o pipefail
 python -u tests/test_contssl.py 2>&1 | tee logs/test_contssl_$(date +%Y%m%d_%H%M%S).log
 ```
 
+## N26: CaSSLe shared forward (Thu Dec 3 2026 ~9:17 PM PST, owner pick ~9:05 PM)
+
+Switch `contssl.cassle.shared_forward`: `false` in `configs/train/surgery_base.yaml` (the base default), `true` in `configs/train/cassle_encoder.yaml`. Only m09d reads it, and only for the CaSSLe arm. When it is on, the CaSSLe term reuses two forwards the step already runs instead of its own student and teacher full-clip forwards. Every other arm and trainer runs the old code path (the new parameters default to None).
+
+| Piece | Off (old path, every other arm) | On (CaSSLe only) |
+|---|---|---|
+| Teacher target | own full-clip teacher forward in the CaSSLe step | pooled final layer of the JEPA target forward, collected by the shared training step (1) |
+| Student feature | own full-clip student forward and a separate backward | pooled feature of the motion_aux forward, one joint backward (2) |
+| Loss | the separate CaSSLe step (3) | the shared-forward CaSSLe loss (4): same criterion, weight and predictor g, same loss log column |
+| Needs | nothing | motion_aux on (on in every mode for this arm; the config check (5) stops the run otherwise) |
+
+Code names: (1) `utils.training._train_step_grad_accum(..., teacher_pool_sink=list)`; (2) `utils.motion_aux_loss.run_motion_aux_step(..., pooled_loss_fn=...)`; (3) `utils.contssl.run_cassle_step`; (4) `utils.contssl.CassleSharedForwardLoss`, logged as `loss_cassle`; (5) `validate_contssl_cfg`.
+
+The target is the same tensor: in the V-JEPA 2.1 ViT (`app/vjepa_2_1/models/vision_transformer.py`, checked Dec 3) the last chunk of the hierarchical output is `norms_block[-1]` of the last block, which is exactly what the forward returns with `return_hierarchical=False`; `training=True` changes nothing else in the forward.
+
+Tests: `tests/test_n26_cassle_shared_forward.py`, **9/9 pass** (CPU, venv_CITA, torch 2.15). Reruns: test_contssl 16/16, test_m09_finalize_resume 7/7, test_m09_mfu_wiring 6/6, test_n27_eval_outputs 11/11, test_m10_object_ids 6/6. ruff F,E9 clean on every touched file.
+
+| Check | Result |
+|---|---|
+| Off path against the pre-N26 code (git a7751564), m09d step order, 4 toy cases (2.1 with micro-batching, drift, saliency, InfoNCE, uncertainty weights; 2.0) | losses, all gradients (29 to 36) and all updated parameters and buffers (34 to 41) bit-identical, both without the new arguments (how other trainers call it) and with them set to None (m09d, switch off). A copy with one gradient scaled by 1.0000001 is caught |
+| On against off, same toy batch | JEPA and motion_aux losses bit-identical; teacher target and CaSSLe loss bit-identical on CPU; student gradients differ by at most 7.5e-8 (relative 6.9e-7), parameters after one AdamW step by at most 3e-8. Cause: one backward sums the two terms' gradients in a different order than two backwards (fp32 rounding) |
+| Passes per step | full-clip forwards: student 2 to 1, teacher (micro-batches + 1) to micro-batches; backward passes through the student: one fewer |
+| Fail loud | hook without the motion_aux forward, no scaler, loss without grad path, empty or misaligned target, double call, teacher output width that hides the final layer; the sink is cleared on entry (OOM retry) |
+| Config | among all arms only `cassle_encoder` is on; a non-bool switch and switch-on with motion_aux off (pre- and post-merge forms) are rejected |
+
+**Expected step time (estimate, not measured).** Unit F = one full-clip encoder forward over the 32-clip batch; with the model's activation checkpointing a forward plus backward costs about 4F. JEPA step about 3F (teacher 1F, student on the ~36% context tokens of the two masks about 1.4F, predictor about 0.6F), motion_aux 4F: a full fine-tuning step is about 7F. The old CaSSLe step adds 4F + 1F, about 12F. With the switch on it is about 7F, so CaSSLe should run at about the EWC (full fine-tuning) step time, about 0.58 times its old step (1.6 to 1.8 times faster across checkpointing on or off and the mask-size assumption). Applied to June's 213.8 s/step at 2B: about 125 s/step at 2B. Caveats: FLOPs explain only about 1.7 times of CaSSLe over full fine-tuning; if the June step was also slowed by memory pressure (a second 32-clip student graph), the gain can be larger. The ~24 s/step reference is FactorJEPA at 1B with staged unfreezing, not a like-for-like target for an all-block run at 2B.
+
+What the G5 GPU SANITY must check for N26 (added to the grep below):
+- The line `[CaSSLe] shared_forward=True` is printed and no RuntimeError comes from `CassleSharedForwardLoss`: the micro-batched teacher target is row-aligned with the 32-clip motion_aux batch on the real model.
+- `loss_cassle` > 0 and finite in `loss_log.jsonl`, next to `loss_motion_aux`.
+- Step time: s/step and `tokens_per_sec` of cassle against ewc on the same backbone (expected close); peak memory not above ewc's.
+- Optional A/B on real bf16 kernels: one SANITY with `shared_forward: false` (local edit on the box, `git checkout` the yaml after): step-0 `loss_jepa` and `loss_motion_aux` identical, `loss_cassle` equal up to bf16 rounding. Only a GPU run shows whether micro-batched teacher features equal full-batch ones under batch-size-dependent GEMM tiling.
+
+```bash
+# WHERE: devbox shell, repo root. CPU only, under 1 min.
+set -o pipefail
+python -u tests/test_n26_cassle_shared_forward.py 2>&1 | tee logs/test_n26_cassle_shared_forward_$(date +%Y%m%d_%H%M%S).log
+```
+
 ## What only a GPU SANITY run can still show
 
 - The real V-JEPA 2.1 encoder with `return_hierarchical=False` gives the (B, N, D) tokens g expects, under bf16 autocast and gradient checkpointing.
@@ -45,7 +84,7 @@ python -u tests/test_contssl.py 2>&1 | tee logs/test_contssl_$(date +%Y%m%d_%H%M
 - The Fisher pass itself: wall time of 320 single-clip backwards, the printed mean F (sets the scale of λ = 1000, never swept), the all-zero guard, the second streaming loader.
 - `loss_cassle` and `loss_ewc` rows in `loss_log.jsonl`. At SANITY (1 step) `loss_ewc` is exactly 0 because θ = θ* at step 0; a nonzero penalty first shows at POC step 1.
 - Saving the Fisher or g inside real anchors and the finalize path (export, `m09c_ckpt_best.pt`, anchor cleanup, `assert_finalized`). A resume is only exercised if a run is killed and restarted.
-- Step time. CaSSLe was parked in June at 213.8 s/step (2B).
+- Step time. CaSSLe was parked in June at 213.8 s/step (2B); with the N26 shared forward it is expected at about the EWC step time (estimate, see N26).
 
 ```bash
 # WHERE: GPU box, in tmux, repo root (/home/fj/factorjepa), train venv active. Owner launches.
@@ -65,13 +104,14 @@ done
 
 ```bash
 # WHERE: GPU box, after both SANITY runs. Pass = every line below prints.
-grep -h -E "\[contssl\] method=|\[CaSSLe\] distill predictor|\[EWC\] Fisher at|SURGERY COMPLETE" logs/g5_sanity_*_encoder_*.log
+grep -h -E "\[contssl\] method=|\[CaSSLe\] distill predictor|\[CaSSLe\] shared_forward=True|\[EWC\] Fisher at|SURGERY COMPLETE" logs/g5_sanity_*_encoder_*.log
+grep -h -E "surgery:(cassle|ewc)_single.*s/step" logs/g5_sanity_*_encoder_*.log | tail -n 4   # N26: cassle s/step close to ewc
 tail -n 1 outputs/sanity/vjepa_2_1_vitg_1B/train/m09d_cassle_encoder/loss_log.jsonl   # has loss_cassle > 0
 tail -n 1 outputs/sanity/vjepa_2_1_vitg_1B/train/m09d_ewc_encoder/loss_log.jsonl      # has loss_ewc (0 at step 0)
 ```
 
 ## Open risks
 
-- CaSSLe cost: the distillation runs its own student and teacher forwards on full clips. Reusing the motion_aux pooled forward or the JEPA target forward would cut it, but needs a hook in the shared `utils.training` step (about 60 lines, not done).
+- CaSSLe cost: done in N26 (above), behind `contssl.cassle.shared_forward`; the speed-up is an estimate until the SANITY or POC step time is measured.
 - Untuned: CaSSLe weight 1.0 and hidden 2048 (cassle defaults), EWC λ 1000 and 320 Fisher clips. The printed mean F at SANITY decides whether λ needs a POC sweep.
 - Not in G5 scope, same class as fix 7: m09e and m09f still lack the skip-all resume guard. m09d (like m09e and m09f) has no MFU logging, which m09c1 and m09b have.

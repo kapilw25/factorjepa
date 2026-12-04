@@ -380,7 +380,8 @@ def attach_motion_aux_to_optimizer(optimizer, ma_head: "MotionAuxHead | None",
 def run_motion_aux_step(student, ma_head: "MotionAuxHead | None",
                          ma_cfg: dict, ma_lookup,
                          batch_clips: torch.Tensor, batch_keys: list,
-                         scaler, mp_cfg: dict, dtype, device) -> tuple:
+                         scaler, mp_cfg: dict, dtype, device,
+                         pooled_loss_fn=None) -> tuple:
     """One motion_aux forward+backward over the macro-batch.
 
     Mirrors run_multi_task_step: toggles return_hierarchical OFF for this
@@ -392,7 +393,21 @@ def run_motion_aux_step(student, ma_head: "MotionAuxHead | None",
       - (0.0, {}) when ma_head is None OR batch_keys is empty.
       - Re-raises torch.cuda.OutOfMemoryError so the caller's per-step
         OOM handler (m09a's `continue`, m09c's sub-batch shrink) wins.
+
+    pooled_loss_fn (N26, 2026-12-03): None (default) = the unchanged path. A callable
+    = a caller that needs the student's clip-level feature reuses THIS full-clip forward
+    instead of running its own: it is called once, inside the autocast, with the pooled
+    (B, D) last-layer feature (grad attached) and returns an already-weighted scalar loss;
+    that loss joins the motion_aux loss in ONE backward (one graph, one encoder backward).
+    Raises RuntimeError when the forward is skipped (ma_head None or no batch_keys), when
+    scaler is None, or when the returned loss has no grad path (the caller's term would be
+    silently dropped).
     """
+    if pooled_loss_fn is not None and (ma_head is None or not batch_keys):
+        raise RuntimeError(
+            "run_motion_aux_step: pooled_loss_fn needs the motion_aux forward, which is skipped "
+            f"(ma_head is None: {ma_head is None}, batch_keys empty: {not batch_keys}) — the "
+            "caller's pooled loss would never run.")
     if ma_head is None or not batch_keys:
         return 0.0, {}
     # iter18 B1 PEFT: unwrap PeftModel → base ViT so the return_hierarchical toggle below takes (it lives on
@@ -420,6 +435,7 @@ def run_motion_aux_step(student, ma_head: "MotionAuxHead | None",
                 weight_mse=ma_cfg["weight_mse"],
                 device=device)
             ma_loss_scaled = ma_loss * float(ma_cfg["weight_motion"])
+            extra_scaled = pooled_loss_fn(pooled) if pooled_loss_fn is not None else None
         # iter15 Phase 6 fix (2026-05-15): always return the computed ma_loss
         # (val + train); gate backward separately on `scaler is not None` (=train
         # path). Pre-fix the gate also covered val (under torch.no_grad,
@@ -427,8 +443,20 @@ def run_motion_aux_step(student, ma_head: "MotionAuxHead | None",
         # in-loop best_val_loss tracker — see iter15 Phase 6 Cell A log L75/94.
         # Affects m09a2 + m09c2 (both call this util with scaler=None for val).
         loss_value = float(ma_loss.detach().item())
-        if scaler is not None and ma_loss_scaled.requires_grad and loss_value > 0.0:
-            scaler.scale(ma_loss_scaled).backward()
+        if extra_scaled is None:
+            if scaler is not None and ma_loss_scaled.requires_grad and loss_value > 0.0:
+                scaler.scale(ma_loss_scaled).backward()
+            return loss_value, ma_per_branch
+        # N26 shared forward: the caller's pooled loss MUST backprop (else its term is silently lost);
+        # the motion_aux part keeps its own gate above, and both go through ONE backward.
+        if scaler is None or not extra_scaled.requires_grad:
+            raise RuntimeError(
+                "run_motion_aux_step: pooled_loss_fn's loss cannot backprop (scaler is None: "
+                f"{scaler is None}, requires_grad: {extra_scaled.requires_grad}) — refusing a "
+                "silent no-op term.")
+        if ma_loss_scaled.requires_grad and loss_value > 0.0:
+            extra_scaled = ma_loss_scaled + extra_scaled
+        scaler.scale(extra_scaled).backward()
         return loss_value, ma_per_branch
     finally:
         if had_hier is not None:

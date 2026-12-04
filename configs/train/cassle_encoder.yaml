@@ -57,3 +57,7 @@ contssl:
     hidden_dim: 2048
     weight: 1.0                                     # λ_cassle on the L1 distillation term
     head_lr_multiplier: 10.0                        # g is a fresh head → scale its LR (matches motion_aux)
+    # N26 (2026-12-03, owner pick): reuse the JEPA target forward (teacher feature) and the motion_aux
+    # forward (student feature, one joint backward) instead of two extra full-clip forwards. Same loss;
+    # needs motion_aux on (validate_contssl_cfg FATALs otherwise). Base default false (surgery_base.yaml).
+    shared_forward: true

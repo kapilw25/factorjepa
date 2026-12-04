@@ -33,7 +33,7 @@ ELI5: find what an update teaches the model and what it costs, explain the patte
 |---|---|---|
 | 🎬 Video held-out test | 1,702 clips from 136 videos unused in training; the 1B ladder keeps its signs | 🧪 |
 | 🌱 Seeds, FactorJEPA minus RAW | Mask-ratio slope −0.0013 [−0.0016, −0.0010] in seed 1, +0.0011 and −0.0051 in seeds 2 and 3; mean −0.0018 [−0.0095, +0.0060], within noise | 📐 |
-| 🧮 M1 variance split (N2) | Mask-ratio slope: the SD of the gap across seeds (0.0031) is 23× one seed's video-clustered error, so seeds hold 99.5% of the variance and ~15 seeds would be needed to separate it; Future-frame L1, forward L1 and Motion cosine separate with 3 seeds ([M1 result](v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json)) | 📐 |
+| 🧮 M1 variance split (N2) | Mask-ratio slope: the SD of the gap across seeds (0.0031) is 23× one seed's video-clustered error, so seeds hold 99.5% of the variance and ~15 seeds would be needed to separate it; Future-frame L1 and Forward L1 separate with 3 seeds; Motion cosine on encoder features is negative in all 3 seeds but its interval (−0.0074 to +0.0008) needs about 4 ([encoder-only rerun](v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout_motion_enc.json)) ([M1 result](v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json)) | 📐 |
 | 🎲 Random-view control | random views with the same mask statistics do not flatten the slope | 🎯 |
 | 🧩 Stage checkpoints | Mask-ratio slope 0.0579 → 0.0568 → 0.0555 → 0.0511 across the stages of one run | 🎯 |
 | 🔀 Background swap, 327 pairs | whole-clip error stays within its interval; road-user error rises 0.022 to 0.024 in all four models; FactorJEPA minus RAW −0.0003 | 🎯 |
@@ -78,7 +78,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 |---|---|---|---|
 | 1 | 🔥 N1 Continual discussion, plus T1 and T3 in Continual, before the Sun Dec 6 freeze | lead, with before and after crops | ✅ Dec 3, crops sent |
 | 2 | 🔥 N3 scene breakdown and N14 density axes 3 to 5 | helper A | ✅ Dec 3 |
-| 3 | 🔥 N32 encoder-only Motion cosine and T2 video-grouped 115k bars in Continual and Human-Centric, Figure 3 redrawn | lead, figure by helper G | 🟡 recompute done, drafts next |
+| 3 | 🔥 N32 encoder-only Motion cosine and T2 video-grouped 115k bars in Continual and Human-Centric, Figure 3 redrawn | helpers E, G, I | ✅ Dec 3, crops sent |
 | 4 | 🔥 N20 H1 render prep and the top-up to 300 | helper C | ✅ Dec 3, 300 of 300 usable |
 | 5 | 🔥 N21 G1 comparison | lead | ⛔ after G1 (GPU) |
 | 6 | 🔥 N8 Human-Centric rewrite now (owner pick Dec 3), with M1, N3, N14, T1, T3, N32 and T2 | lead, crops | ⏳ after N32 |
@@ -93,7 +93,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | 14 | 🟢 N9 horizon curve | G6 (GPU) | ➡️ G6, owner pick Dec 3 |
 | 15 | 🟡 N25 MFU logging | helper C | ✅ Dec 3 |
 | 16 | 🟡 N29 mask id collision | helper D | ✅ Dec 3 |
-| 17 | 🟡 N26 CaSSLe speed, behind an off switch | helper F | ⏳ owner pick Dec 3 |
+| 17 | 🟡 N26 CaSSLe speed, behind an off switch | helper F | ✅ Dec 3 |
 | 18 | 🔵 N31 stage Motion cosine | GPU eval | ⏳ later |
 | 👤 | N6, N7, N12, N13, N23, T4, T5, T6, H1 raters | owner | 👤 |
 
@@ -108,7 +108,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | N3 | 📊 Breakdown by scene type: city, capture mode, density, occlusion, road-user type (CPU) | 🔬 🧪 | 3, 4 | 🟡 if room | ✅ core | ✅ | ~2 h | Dec 3 | ✅ Dec 3: vs RAW, worse on Forward L1 and Motion cosine in all 43 bins; Mask-ratio gain largest in markets and dense crowds, seed 1 only (seed 2 flips) ([result](v4_AAAI_workshop/common/results/scene_breakdown_1B10k_heldout.json)) | 🔥 |
 | N14 | 📊 Density axes 3 to 5: occlusion, interaction pressure, heterogeneity from the 115k masks, against BDD100K and nuScenes (CPU) | 🧪 | 3 | ⬜ | ✅ | ✅ gate | ~3 h | Dec 3 | ✅ Dec 3: heterogeneity 1.93 bits vs BDD100K 0.86 and nuScenes 1.55 (same formula), truncation 0.17 vs 0.07; occlusion needs a human check (N28) ([result](v4_AAAI_workshop/common/results/density_axes_denseworld115k.json)) | 🔥 |
 | N18 | 🧑‍⚖️ H1 prep: stratified 300-clip sample for the rating page (CPU) | 🧪 | 7 | ⬜ | ✅ | ✅ | ~30 min | Dec 3 | ✅ Dec 3: 300 clips from all 22 cities, density 99 low, 99 medium, 102 high; the box must render the clips before raters (H1) | 🔥 |
-| N32 | ❗ Motion cosine adds a trained motion head's outputs to the embedding; the frozen backbone has no head, and the drafts say "with no training" | 🔬 | 2, 6 | ✅ | ✅ | ✅ | ~2 h CPU recompute | Dec 3 | 🟡 recompute done Dec 3 (55 arms, parity within 3.4e-7, [map](v4_AAAI_workshop/common/results/motion_cos_encoder_only_map.md)): LoRA now leads Motion cosine at 115k, the Figure 3 Motion bar turns red; Continual and Human-Centric next | 🔥 |
+| N32 | ❗ Motion cosine adds a trained motion head's outputs to the embedding; the frozen backbone has no head, and the drafts say "with no training" | 🔬 | 2, 6 | ✅ | ✅ | ✅ | ~2 h CPU recompute | Dec 3 | ✅ Dec 3: encoder-only Motion cosine in Continual and Human-Centric (definition, tables, Western, Figure 3 redrawn); LoRA now leads Motion cosine at 115k; Data2AgentEx text unchanged | 🔥 |
 | N20 | 🧑‍⚖️ H1 render prep: a mode for a sample drawn in advance in the human-label kit (reserve rule, pair fields), so the box can cut the 300 clips (CPU code) | 🧪 | 7 | ⬜ | ✅ | ✅ | ~2 h | Dec 3 | ✅ Dec 3: kit mode built; topped up to 300 of 300 usable, every stratum at quota (owner pick); the box cuts the clips next | 🔥 |
 | N21 | 📊 G1 comparison: paired ladder of the 8 arms on the Western clips, Continual retention row (CPU) | 🔬 | Continual judges | ✅ | ✅ | ✅ | ~30 min | after G1 | ⛔ waits for G1 (GPU) | 🔥 |
 | N8 | ✍️ Human-Centric rewrites, abstract first, with the M1 paragraph and the N3 results | 🔬 | judges | ⬜ | ✅ | ⬜ | ~1 day | by Dec 18 | 🟡 partly done | 🔥 |
@@ -129,7 +129,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | N19 | 🧯 G5 prep: finish the CaSSLe and EWC code with CPU tests, no GPU run | 🎯 | Continual rival | ⬜ | ⬜ | 🟡 | ~2 to 3 h | Dec 3 | ✅ Dec 3: 8 fixes, 16 of 16 CPU tests ([status](v6_ICML_2027/notes/g5_contssl_status.md)); a GPU SANITY run is next | 🟡 |
 | N29 | 🐛 Mask object ids collide in busy frames (100 ids per anchor and category): 5 agents lost in 2 clips | none | data | ⬜ | ⬜ | 🟡 | ~1 h | Dec 4 | ✅ Dec 3: id blocks sized per clip, fails loud on overflow, 6 of 6 tests; SAM not rerun (2 clips, 5 road users affected in the saved masks) | 🟡 |
 | N25 | ⚡ MFU logging in m09d, m09e and m09f, as m09c1 and m09b have | none | ops | ⬜ | ⬜ | ⬜ | ~1 h | Dec 3 | ✅ Dec 3: MFU in m09d, m09e, m09f, 6 of 6 tests; a GPU SANITY run shows the values | 🟡 |
-| N26 | 🐢 CaSSLe speed: reuse an existing forward pass (~60 lines in the shared training step) | 🎯 | ops | ⬜ | ⬜ | 🟡 | ~half day | if G5 runs | ⏳ owner pick Dec 3: now, behind a switch that is off by default; CPU helper F | 🟡 |
+| N26 | 🐢 CaSSLe speed: reuse an existing forward pass (~60 lines in the shared training step) | 🎯 | ops | ⬜ | ⬜ | 🟡 | ~half day | if G5 runs | ✅ Dec 3: switch off by default (bit-identical off path, 9 of 9 tests), on only for CaSSLe; about 1.7x faster by pass count (estimate), G5 SANITY measures it | 🟡 |
 | N12 | 📧 Watchdog e-mail password | none | ops | ⬜ | ⬜ | ⬜ | 5 min | owner | 👤 old password rejected | 🟡 |
 | N13 | 🛑 Stop the box, rotate the HF token | none | spend, secret | ⬜ | ⬜ | ⬜ | 10 min | after Dec 25 | 👤 owner, 3 approvals | 🟡 |
 | N31 | 🐛 Stage checkpoints' Motion cosine on HF used the final encoder (the Dec 1 fix never reached HF); the stage table shows no Motion cosine | 🎯 | none | ⬜ | ⬜ | 🟡 | GPU eval | later | 🔴 | 🔵 |
@@ -139,7 +139,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | # | 🧩 Fix | 📄 Paper | ⏱️ Cost | 💰 RoI |
 |---|---|---|---|---|
 | T1 | 📏 Effect sizes, not interval widths (Cog2Soc done; Continual done Dec 3) | 🔁 🚗 🏛️ | ~30 min | 🟢 |
-| T2 | 📏 115k raw effects, clustered by source video (numbers from N15; owner pick Dec 3: all open papers) | 🔁 🚗 🏛️ | ~2 h | 🟢 |
+| T2 | 📏 115k raw effects, clustered by source video (done Dec 3 in Continual and Human-Centric, 141 source videos; ICML next) | 🔁 🚗 🏛️ | ~2 h | 🟢 |
 | T3 | 🖥️ Compute line: GPU type and hours per run (1B measured 2.2 to 5.1 h, in Continual Dec 3; 2B unknown) | 🔁 🚗 🏛️ | ~20 min | 🟡 |
 | T4 | 🧾 Norm layers in the method, one clause (👤 owner call) | 🔁 🚗 🏛️ | ~10 min | 🟡 |
 | T5 | 🔤 Figure 1 labels at 9 pt (👤 owner call; pixel thickening failed the audit) | 🔁 🚗 🏛️ | owner call | 🟡 |
