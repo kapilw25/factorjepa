@@ -12,7 +12,7 @@
 | 🏛️ ICML 2027 | abstract Fri Jan 15, 3:59 AM; paper Sat Jan 23, 3:59 AM (Jan 14 and Jan 22 AoE) | Sun Jan 10 | Diagnosis → M1 and M2 → validated evaluation benchmark (gate below) → controlled interventions, in 8 pages |
 | 👥 Cog2Soc (#14), 📦 Data2AgentEx (#11) | results Thu Dec 10 and Sun Dec 13 | n/a | camera-ready if accepted |
 
-Rows in every table are sorted by RoI (🔥, then 🟢, 🟡, 🔵), then by start date.
+Results-freeze dates confirmed by the owner (Thu Dec 3 2026, ~6:10 PM PST). Rows in every table are sorted by RoI (🔥, then 🟢, 🟡, 🔵), then by start date.
 
 **Legend:** 🔴 open · ⏳ queued · 🟡 running or partly done · ✅ done · ⛔ blocked · ⚪ waiting or closed · 👤 owner does it · ⬜ not in this paper · 🖥️ GPU · 📊 CPU · ✍️ writing · 👥 human · stage 🔬 diagnose · 📐 math · 🧪 validate · 🎯 intervene · RoI 🔥 high · 🟢 medium · 🟡 optional · 🔵 deferred
 
@@ -33,6 +33,7 @@ ELI5: find what an update teaches the model and what it costs, explain the patte
 |---|---|---|
 | 🎬 Video held-out test | 1,702 clips from 136 videos unused in training; the 1B ladder keeps its signs | 🧪 |
 | 🌱 Seeds, FactorJEPA minus RAW | Mask-ratio slope −0.0013 [−0.0016, −0.0010] in seed 1, +0.0011 and −0.0051 in seeds 2 and 3; mean −0.0018 [−0.0095, +0.0060], within noise | 📐 |
+| 🧮 M1 variance split (N2) | Mask-ratio slope: the SD of the gap across seeds (0.0031) is 23× one seed's video-clustered error, so seeds hold 99.5% of the variance and ~15 seeds would be needed to separate it; Future-frame L1, forward L1 and Motion cosine separate with 3 seeds ([M1 result](v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json)) | 📐 |
 | 🎲 Random-view control | random views with the same mask statistics do not flatten the slope | 🎯 |
 | 🧩 Stage checkpoints | Mask-ratio slope 0.0579 → 0.0568 → 0.0555 → 0.0511 across the stages of one run | 🎯 |
 | 🔀 Background swap, 327 pairs | whole-clip error stays within its interval; road-user error rises 0.022 to 0.024 in all four models; FactorJEPA minus RAW −0.0003 | 🎯 |
@@ -47,8 +48,8 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 
 | # | 🧩 Task | 🧭 Stage | ❓ Reviewer concern it answers | 🔁 Dec 8 | 🚗 Dec 25 | 🏛️ ICML | ⏱️ Cost | 📅 Start | 🚦 Status | 💰 RoI |
 |---|---|---|---|---|---|---|---|---|---|---|
-| G1 | 📚 Retention on the remaining Western reference clips (1B) | 🔬 | Continual judges: retention unmeasured (ChatGPT: +4 pp) | ✅ | ✅ | ✅ | ~3 GPU-h | Dec 3 | ⛔ owner's go | 🔥 |
-| G2 | 🌱 Seeds 4 and 5 for FactorJEPA, RAW and LoRA (M1 decides how many) | 📐 | 1 · RAW does about as well | ⬜ | 🟡 | ✅ | from M1 | Dec 10 | ⛔ after N2, owner's go | 🟢 |
+| G1 | 📚 Retention on the remaining Western reference clips (1B) | 🔬 | Continual judges: retention unmeasured (ChatGPT: +4 pp) | ✅ | ✅ | ✅ | ~3 GPU-h | Dec 3 | ⏳ owner go Dec 3; commands in [runbook](runbook_gpu.md), owner launches (box refused SSH at 6 PM) | 🔥 |
+| G2 | 🌱 Seeds 4 and 5 for FactorJEPA, RAW and LoRA (M1: 5 seeds narrow the Mask-ratio interval to ±0.0038, ~15 to exclude zero) | 📐 | 1 · RAW does about as well | ⬜ | 🟡 | ✅ | ~6 runs | Dec 10 | ⛔ owner's call after M1 | 🟢 |
 | G3 | 🏋️ Full fine-tuning, 1B·115k | 🎯 | 5 · no full fine-tuning at 115k | ⬜ | 🟡 | ✅ | ~31 GPU-h | Dec 12 | ⛔ owner's go | 🟢 |
 | G4 | 🏙️ City held-out retrain | 🧪 | 7 · audit set and clip-level split (ChatGPT: +3 pp) | ⬜ | ✅ | ✅ | 35 to 90 GPU-h | Dec 18 | ⛔ owner's go | 🟢 |
 | G5 | 🧯 CaSSLe or EWC rival (code never run end to end) | 🎯 | Continual: no continual-learning rival (+1 to +2 pp, estimate) | ⬜ | ⬜ | 🟡 | ~6 GPU-h | Dec 15 | 🔴 code unfinished | 🟡 |
@@ -59,8 +60,8 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 
 | Order | 🧩 Job | 🚦 Status |
 |---|---|---|
-| 1 | G1 retention, rest of the 1B Western reference clips | ⛔ owner's go |
-| 2 | G2 seeds 4 and 5 (count from M1) | ⛔ after N2, owner's go |
+| 1 | G1 retention, rest of the 1B Western reference clips ([runbook](runbook_gpu.md)) | ⏳ owner launches |
+| 2 | G2 seeds 4 and 5 (M1: Mask-ratio needs ~15 seeds) | ⛔ owner's call |
 | 3 | G3 full fine-tuning, 1B·115k | ⛔ owner's go |
 | 4 | G4 city held-out retrain | ⛔ owner's go |
 | later | 🟡 G5 CaSSLe or EWC | ✍️ code never run end to end |
@@ -72,7 +73,7 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 | N6 | 📧 E-mail Cog2Soc chairs about the other venues | none | disclosure | ⬜ | ⬜ | ⬜ | 10 min | now | 👤 draft ready, owner sends | 🔥 |
 | N7 | 📝 Tell Continual chairs about the preprint | none | originality rule | ✅ | ⬜ | ⬜ | 10 min | now, before Dec 7 AoE | 👤 owner | 🔥 |
 | N1 | ✍️ Reframe Continual as a diagnosis: abstract, intro, discussion; owner picks the title | 🔬 | 1, 2, 6 | ✅ core | ✅ reuse | ✅ reuse | ~1 day | Dec 2 | 🟡 abstract, intro, title done; discussion open | 🔥 |
-| N2 | 📊 M1 variance split by seed, source video and clip (CPU) | 📐 | 1, 7 | 🟡 one sentence | ✅ | ✅ math | ~4 h | Dec 3 | 🔴 | 🔥 |
+| N2 | 📊 M1 variance split by seed, source video and clip (CPU, [M1 script](../src/utils/variance_split.py)) | 📐 | 1, 7 | 🟡 one sentence, owner's call | ✅ | ✅ math | ~4 h | Dec 3 | ✅ Thu Dec 3, result in Done so far | 🔥 |
 | N3 | 📊 Breakdown by scene type: occlusion, road-user type, city, density (CPU) | 🔬 🧪 | 3, 4 | 🟡 if room | ✅ core | ✅ | ~1 day | Dec 4 | 🔴 | 🔥 |
 | N8 | ✍️ Human-Centric rewrites, abstract first | 🔬 | judges | ⬜ | ✅ | ⬜ | ~1 day | by Dec 18 | 🟡 partly done | 🔥 |
 | N10 | 🏛️ ICML writing: the four stages in 8 pages | all | all | ⬜ | ⬜ | ✅ | Jan 10 to 22 | Jan 10 | 🔴 | 🔥 |
@@ -121,7 +122,7 @@ M1 and M2 go into a paper only if they hold on the data.
 
 | ✅ | Condition |
 |---|---|
-| ⬜ | M1 (N2) splits the FactorJEPA minus RAW variance into seed, source video and clip, and explains why seed 1's interval (−0.0016 to −0.0010) excludes zero while the 3-seed interval (−0.0095 to +0.0060) does not; it also sets how many seeds G2 needs |
+| ✅ | M1 (N2) splits the FactorJEPA minus RAW variance into seed, source video and clip, and explains why seed 1's interval (−0.0016 to −0.0010) excludes zero while the 3-seed interval (−0.0095 to +0.0060) does not: a one-seed interval resamples test videos only, and the seed term it leaves out is 99.8% of the variance (seed SD 0.0031 vs video error 0.00014); G2 at 5 seeds gives ±0.0038, zero is excluded only at ~15 |
 | ⬜ | M2 (N5): L1 median shrinkage accounts for the prediction vs motion trade-off in the saved results |
 
 ## 💰 GPU budget
@@ -130,7 +131,7 @@ M1 and M2 go into a paper only if they hold on the data.
 |---|---|---|
 | 🔁 Continual (G1) | ~3 | 🔥 |
 | 🚗 Human-Centric (G4) | 35 to 90 | 🟢 |
-| 🏛️ ICML interventions (G2, G3) | ~31 plus the seeds M1 asks for | 🟢 |
+| 🏛️ ICML interventions (G2, G3) | ~31 plus G2 if kept (6 runs) | 🟢 |
 | 🏛️ ICML optional (G5) | ~6 | 🟡 |
 
 Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](official_review/v1_AAAI27_main.md), [student abstract](official_review/v3_AAAI27_student_abstract.md)), the ICML kit ([kit.json](v6_ICML_2027/feedback/input/kit.json)) and [venues.md](v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [v4_AAAI_workshop/TODOs.md](v4_AAAI_workshop/TODOs.md).
