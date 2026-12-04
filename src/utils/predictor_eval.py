@@ -15,6 +15,7 @@ PUBLIC API
     temporal_token_idx(num_frames, t_slots) -> LongTensor of token indices for those temporal slots
     to_pixel(batch) -> (B,3,T,H,W) bf16 cuda
     masked_predict_l1(encoder, predictor, pixel, m_enc, m_pred) -> (per_clip_l1 (B,), out, h_target)
+    m2_token_stats(out, h_target) -> {sq_err, pred_spread, target_spread, median_l1: (B,)}  (N27, m12d M2 outputs)
     bootstrap_ci  (re-exported from utils.bootstrap)
 """
 import contextlib
@@ -219,7 +220,9 @@ def safe_metric(fn, encoder, predictor, batch, num_frames, min_bs=1, h_full=None
     the retry; the 96 GB boxes never surfaced this only because of headroom.
     h_full: optional batch-shared full_target_h (m12e --metric all). None → call fn WITHOUT it
     (backward-compat for metrics that don't take it: pt_order + every m12f/probe_trio metric).
-    On OOM sub-batching it is split alongside the clip batch (h_full[:mid]/[mid:])."""
+    On OOM sub-batching it is split alongside the clip batch (h_full[:mid]/[mid:]).
+    fn may return one per-clip array (B, ...) or a tuple of them (the pt_*.compute_steps (values, steps) pair,
+    N27); on OOM halving each element is concatenated along the clip axis, a single array exactly as before."""
     oom = False
     try:
         if h_full is None:
@@ -236,6 +239,8 @@ def safe_metric(fn, encoder, predictor, batch, num_frames, min_bs=1, h_full=None
     hhi = None if h_full is None else h_full[mid:]
     lo = safe_metric(fn, encoder, predictor, batch[:mid], num_frames, min_bs, h_full=hlo)
     hi = safe_metric(fn, encoder, predictor, batch[mid:], num_frames, min_bs, h_full=hhi)
+    if isinstance(lo, tuple):
+        return tuple(np.concatenate([a, b], axis=0) for a, b in zip(lo, hi, strict=True))
     return np.concatenate([lo, hi], axis=0)
 
 
@@ -282,6 +287,54 @@ def masked_predict_l1(encoder, predictor, pixel, m_enc, m_pred, h_full=None):
         sys.exit(f"FATAL: predictor out {out.shape} != h_target {h_target.shape}")
     per_clip_l1 = (out.float() - h_target.float()).abs().mean(dim=(1, 2))
     return per_clip_l1.cpu().numpy().astype(np.float32), out, h_target
+
+
+# N27 (Dec 3 2026): per-clip outputs for the M2 L1-median-shrinkage predictions P6/P7
+# (overleaf/v4_AAAI_workshop/common/results/m2_shrinkage_preregistration.json), saved by m12d next to its L1.
+M2_STAT_NAMES = ("sq_err", "pred_spread", "target_spread", "median_l1")
+M2_STAT_DEFINITIONS = {
+    "l1": "mean over the clip's N masked tokens and C channels of |out - h| (the per_clip_mse.npy value)",
+    "sq_err": "mean over the clip's N masked tokens and C channels of (out - h)^2",
+    "pred_spread": "mean over C channels of the population std (divide by N) of the predictor output across the "
+                   "clip's N masked tokens",
+    "target_spread": "mean over C channels of the population std (divide by N) of the target tokens across the "
+                     "clip's N masked tokens",
+    "median_l1": "L1 of the per-clip token-median predictor: every masked token of the clip is predicted by the "
+                 "channel-wise median (torch.median, lower median for even N) of that clip's own N target tokens; "
+                 "mean over N and C of |h - median|. The median minimises L1 among constant predictions, so this is "
+                 "the L1 a prediction fully shrunk to the clip's typical token would reach (an oracle constant)",
+}
+
+
+@torch.no_grad()
+def m2_token_stats(out, h_target) -> dict:
+    """Per-clip M2 statistics of ONE masked-prediction forward: exactly the (out, h_target) pair whose L1
+    masked_predict_l1 returns (same masks, same float32 cast), so every statistic is on the same masks as the L1.
+
+    out      (B, N, C) predictor output for the N masked tokens of each clip (C = encoder output width, the
+             hierarchical concat for V-JEPA 2.1); h_target (B, N, C) the target tokens at the same positions.
+    Returns {name: (B,) np.float32} for name in M2_STAT_NAMES; definitions (also saved in the npz):
+      sq_err[b]        = mean_{n,c} (out[b,n,c] - h[b,n,c])^2
+      pred_spread[b]   = mean_c std_n out[b,n,c]        (population std over the clip's masked tokens)
+      target_spread[b] = mean_c std_n h[b,n,c]
+      median_l1[b]     = mean_{n,c} |h[b,n,c] - med_n h[b,n,c]|   (per-clip token-median predictor, see
+                         M2_STAT_DEFINITIONS["median_l1"])
+    Clip by clip, so the extra memory is one (N, C) float32 pair, far below the forward's. Read-only on its inputs.
+    """
+    if out.shape != h_target.shape or out.dim() != 3:
+        raise ValueError(f"m2_token_stats needs equal (B, N, C) tensors, got {tuple(out.shape)} vs "
+                         f"{tuple(h_target.shape)}")
+    b_n = out.shape[0]
+    res = {k: np.empty(b_n, dtype=np.float32) for k in M2_STAT_NAMES}
+    for b in range(b_n):
+        o = out[b].float()
+        h = h_target[b].float()
+        d = o - h
+        res["sq_err"][b] = (d * d).mean().item()
+        res["pred_spread"][b] = torch.std(o, dim=0, correction=0).mean().item()
+        res["target_spread"][b] = torch.std(h, dim=0, correction=0).mean().item()
+        res["median_l1"][b] = (h - h.median(dim=0).values).abs().mean().item()
+    return res
 
 
 @torch.no_grad()
@@ -364,6 +417,6 @@ def expand_mask(idx: torch.Tensor, B: int) -> torch.Tensor:
 __all__ = [
     "load_encoder_predictor", "build_mask_gen", "token_grid", "temporal_token_idx",
     "to_pixel", "masked_predict_l1", "full_target_h", "rollout_l1_per_horizon",
-    "perclip_slope", "expand_mask", "bootstrap_ci",
+    "perclip_slope", "expand_mask", "bootstrap_ci", "m2_token_stats", "M2_STAT_NAMES", "M2_STAT_DEFINITIONS",
     "NUM_FRAMES_DEFAULT", "CROP", "TUBELET_SIZE", "PATCH_SIZE",
 ]

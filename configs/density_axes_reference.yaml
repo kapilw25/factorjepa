@@ -1,0 +1,124 @@
+# Density axes 3 to 5 (occlusion, interaction pressure, heterogeneity): shared road-user taxonomy and the published
+# BDD100K / nuScenes / CityPersons statistics they are compared with. Read by src/utils/density_axes.py (measure).
+# Built Thu Dec 3 2026 for plan row N3 and the benchmark-gate density axes (overleaf/TODOs.md).
+#
+# Every number below is copied from the cited page; "quote" is the text the number comes from. Counts printed as
+# rounded values in the source (e.g. "2.6M") are kept as printed, and the rounding is noted.
+
+# Shared dynamic-agent taxonomy: group order is also the tie-break order for a clip's dominant road-user type.
+groups: [person, two_wheeler, car, bus_truck, rickshaw_cart, animal]
+
+# DENSEWORLD-115k: the 17 Grounding DINO categories of configs/train/surgery_base.yaml
+# (factor_datasets.grounding_dino.agent_taxonomy) mapped onto the shared groups. A category missing here is a fatal
+# error in density_axes.py, so a taxonomy change cannot slip through.
+denseworld_group_map:
+  person: [pedestrian, person, vendor, policeman]
+  two_wheeler: [motorcycle, bicycle, scooter]
+  car: [car]
+  bus_truck: [bus, truck]
+  rickshaw_cart: [auto rickshaw, cycle rickshaw, cart]
+  animal: [cow, bull, buffalo, dog]
+
+published:
+  bdd100k_detection:
+    name: "BDD100K detection set (one annotated frame per video, 10 classes)"
+    citation: "Yu et al., BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning, CVPR 2020"
+    url: "https://arxiv.org/pdf/1805.04687v2"
+    page: 3
+    where: "Figure 3 (a) Number of instances in each category, (b) Occlusion, (c) Truncation"
+    quote: "Figure 3: Instance statistics of our object categories. (a) Number of instances of each category, which
+      follows a long-tail distribution. (b) Roughly half of the instances are occluded. (c) About 7% of the instances
+      are truncated."
+    image_size: [720, 1280]
+    instance_counts: {car: 1021857, sign: 343777, light: 265906, person: 129262, truck: 42963, bus: 16505,
+                      bike: 10229, rider: 6461, motor: 4296, train: 179}
+    occluded: 871201
+    not_occluded: 970234
+    truncated: 127486
+    not_truncated: 1713949
+    occlusion_scope: "all 10 classes, including traffic signs and traffic lights (the figure gives no per-class split)"
+    group_map:
+      person: [person, rider]
+      two_wheeler: [bike, motor]
+      car: [car]
+      bus_truck: [bus, truck]
+    excluded: [sign, light, train]   # static classes, and train (no DENSEWORLD counterpart; 179 boxes)
+
+  bdd100k_mot:
+    name: "BDD100K MOT set (tracking boxes in video, 8 dynamic classes)"
+    citation: "Yu et al., BDD100K, CVPR 2020, supplementary material in the arXiv version"
+    url: "https://arxiv.org/pdf/1805.04687v2"
+    page: 10
+    where: "Table 11: Annotations of the BDD100K MOT dataset by category"
+    quote: "Boxes 3.3M 440K 23K 2.6M 177K 67K 1.9K 13K 33K / Truncated 346K 18K 1.4K 284K 26K 11K 557 1.4K 3.1K /
+      Occluded 2.2M 253K 18K 1.7M 132K 51K 1.9K 9.1K 26K (columns: Total, person, rider, car, truck, bus, train,
+      motorcycle, bicycle)"
+    rounding: "counts are printed rounded to 2 significant figures (K = thousand, M = million)"
+    boxes: {total: 3300000, person: 440000, rider: 23000, car: 2600000, truck: 177000, bus: 67000, train: 1900,
+            motorcycle: 13000, bicycle: 33000}
+    occluded: {total: 2200000, person: 253000, rider: 18000, car: 1700000, truck: 132000, bus: 51000, train: 1900,
+               motorcycle: 9100, bicycle: 26000}
+    truncated: {total: 346000, person: 18000, rider: 1400, car: 284000, truck: 26000, bus: 11000, train: 557,
+                motorcycle: 1400, bicycle: 3100}
+    group_map:
+      person: [person, rider]
+      two_wheeler: [motorcycle, bicycle]
+      car: [car]
+      bus_truck: [truck, bus]
+    excluded: [train]
+
+  bdd100k_persons_per_image:
+    citation: "Yu et al., BDD100K, CVPR 2020 (arXiv version)"
+    url: "https://arxiv.org/pdf/1805.04687v2"
+    page: 10
+    where: "Table 10: Comparisons on number of pedestrians with other datasets (training sets)"
+    quote: "# per image 1.4 (Caltech) 0.8 (KITTI) 7.0 (City) 1.2 (Ours)"
+    persons_per_image: 1.2
+
+  nuscenes:
+    name: "nuScenes (3D cuboids at 2 Hz keyframes, 360 degree camera and lidar coverage, 23 classes)"
+    citation: "Caesar et al., nuScenes: A multimodal dataset for autonomous driving, CVPR 2020"
+    url: "https://arxiv.org/pdf/1903.11027v5"
+    page: 5
+    where: "Section 2, Annotation statistics"
+    quote: "Per keyframe there are 7 pedestrians and 20 vehicles on average."
+    pedestrians_per_keyframe: 7
+    vehicles_per_keyframe: 20
+    visibility_definition: "percentage of object pixels visible in the panoramic view of all cameras, in four bins
+      0-40%, 40-60%, 60-80%, 80-100% (https://github.com/nutonomy/nuscenes-devkit/blob/master/docs/instructions_nuscenes.md)"
+    visibility_distribution_published: false
+    cuboid_counts_source:
+      url: "https://www.nuscenes.org/nuscenes"
+      secondary_url: "https://tillbeemelmanns.github.io/trustworthy_ai/data/data_card_nuScenes.pdf"
+      note: "the official page renders the table with JavaScript and could not be fetched; the numbers are taken from
+        the data card, which reproduces the table under 'Source: nuScenes' (vehicle.car 493,322, 42.30%; total
+        1,166,187 cuboids)"
+    cuboid_counts: {animal: 787, human.pedestrian.adult: 208240, human.pedestrian.child: 2066,
+                    human.pedestrian.construction_worker: 9161, human.pedestrian.personal_mobility: 395,
+                    human.pedestrian.police_officer: 727, human.pedestrian.stroller: 1072,
+                    human.pedestrian.wheelchair: 503, movable_object.barrier: 152087, movable_object.debris: 3016,
+                    movable_object.pushable_pullable: 24605, movable_object.trafficcone: 97959,
+                    static_object.bicycle_rack: 2713, vehicle.bicycle: 11859, vehicle.bus.bendy: 1820,
+                    vehicle.bus.rigid: 14501, vehicle.car: 493322, vehicle.construction: 14671,
+                    vehicle.emergency.ambulance: 49, vehicle.emergency.police: 638, vehicle.motorcycle: 12617,
+                    vehicle.trailer: 24860, vehicle.truck: 88519}
+    group_map:
+      person: [human.pedestrian.adult, human.pedestrian.child, human.pedestrian.construction_worker,
+               human.pedestrian.personal_mobility, human.pedestrian.police_officer, human.pedestrian.stroller,
+               human.pedestrian.wheelchair]
+      two_wheeler: [vehicle.motorcycle, vehicle.bicycle]
+      car: [vehicle.car, vehicle.emergency.police, vehicle.emergency.ambulance]
+      bus_truck: [vehicle.bus.bendy, vehicle.bus.rigid, vehicle.truck, vehicle.trailer, vehicle.construction]
+      animal: [animal]
+    excluded: [movable_object.barrier, movable_object.debris, movable_object.pushable_pullable,
+               movable_object.trafficcone, static_object.bicycle_rack]
+
+  citypersons_pair_overlap:
+    name: "CityPersons (Cityscapes driving frames, German cities), person pairs"
+    citation: "Shao et al., CrowdHuman: A Benchmark for Detecting Human in a Crowd, arXiv 2018"
+    url: "https://arxiv.org/pdf/1805.00123v1"
+    page: 6
+    where: "Table 4: Comparison of pair-wise overlap between two human instances (pair/img)"
+    quote: "iou>0.3 0.06 0.96 0.13 9.02 / iou>0.5 0.02 0.32 0.02 2.40 (columns Cal, City, COCO, CrowdHuman)"
+    box_type: "full-body (amodal) boxes, which overlap more than visible-extent boxes"
+    person_pairs_per_image: {"0.3": 0.96, "0.5": 0.32}

@@ -278,21 +278,20 @@ def load_subset_with_labels(subset_path, motion_features_path, *,
     return records, class_names
 
 
-def _extract_video_id(clip_key: str) -> str:
-    """Extract video_id from a clip_key (variable section depth).
+def clip_dir_id(clip_key: str) -> str:
+    """The directory immediately above the clip file (``parts[-2]``, any section depth).
 
-    Canonical formats observed in this repo:
-      * tier1/tier2: ``<tier>/<city>/<action>/<video_id>/<file>.mp4`` (5 parts)
-      * goa:        ``goa/<action>/<video_id>/<file>.mp4`` (4 parts)
-      * monuments:  ``monuments/<site>/<video_id>/<file>.mp4`` (4 parts)
+    This is the grouping key stratified_split has always used (iter16 M5, 2026-05-20), so every existing
+    action_labels.json split (1B and 2B eval_10k, the 115k FULL split, the held-out test-all labels) regenerates
+    byte-identical. It equals the source video (_extract_video_id) for every clip except the chunked long videos
+    of the 115k corpus, which are stored one clip per directory: there it is one id per clip.
 
-    The video_id is ALWAYS the directory immediately above the clip file →
-    ``parts[-2]`` regardless of section depth.
+    N30 (Dec 3 2026): in the existing 115k split those 3 chunked source videos (845 clips) sit in train AND val
+    AND test. Regrouping them by source video would move clips between the 115k train/val/test sets the 115k
+    runs were trained and scored on, so it is left to the owner; stratified_split prints the count when present.
 
-    iter16 M5 (2026-05-20): introduced for video-disjoint stratified_split.
-
-    FAIL LOUD per src/CLAUDE.md if the key has <3 parts (genuinely malformed
-    — no plausible upstream manifest produces such a shape).
+    FAIL LOUD per src/CLAUDE.md if the key has <3 parts (genuinely malformed — no plausible upstream manifest
+    produces such a shape).
     """
     parts = clip_key.split("/")
     if len(parts) < _MIN_KEY_PARTS:
@@ -302,6 +301,41 @@ def _extract_video_id(clip_key: str) -> str:
             f"Fix upstream manifest schema; do not silently fall through."
         )
     return parts[-2]
+
+
+def _extract_video_id(clip_key: str) -> str:
+    """Source-video id of a clip_key (variable section depth): the id every video-clustered interval, video-level
+    subset and different-video pairing in src/utils clusters on.
+
+    Canonical formats observed in this repo:
+      * tier1/tier2: ``<tier>/<city>/<action>/<video_id>/<video_id>-<NNN>.mp4`` (5 parts)
+      * goa:        ``goa/<action>/<video_id>/<video_id>-<NNN>.mp4`` (4 parts)
+      * monuments:  ``monuments/<site>/<video_id>/<video_id>-<NNN>.mp4`` (4 parts)
+      * western:    ``western/<city>/<mode>/<video_id>/<video_id>-<NNN>.mp4`` (5 parts)
+      * chunked long videos of the 115k corpus: ``<section>/<video_id>-<chunk>/<video_id>-<chunk>.mp4``, one clip
+        per directory (release manifest src/hf_denseworld_115k/clips.csv: rows with `chunk` set, 845 clips of
+        3 source videos, base_video_id = the source video).
+
+    The video id is the directory above the clip file, except when that directory IS the clip's file stem (the
+    chunked layout): then it is the stem without its trailing ``-<chunk>``. N30 (Dec 3 2026): before this the
+    chunked clips were 845 one-clip "videos" (1,559 ids for the 714 source videos of the 115k corpus). Checked
+    against clips.csv base_video_id on all 115,687 manifest rows (tests/test_action_labels.py); no key of the 10k,
+    held-out, city-held-out or Western sets uses the chunked layout, so their ids are unchanged.
+
+    FAIL LOUD on <3 parts (clip_dir_id) and on a directory equal to the file stem without a ``-<digits>`` suffix
+    (an unknown layout, not guessed).
+    """
+    dir_id = clip_dir_id(clip_key)
+    stem = clip_key.rsplit("/", 1)[1].rsplit(".", 1)[0]
+    if dir_id != stem:
+        return dir_id
+    base, sep, chunk = dir_id.rpartition("-")
+    if not (sep and base and chunk.isdigit()):
+        raise ValueError(
+            f"clip_key '{clip_key}': the clip directory equals the file stem but has no '-<chunk>' suffix — "
+            f"unknown key layout; add it to _extract_video_id instead of guessing its source video."
+        )
+    return base
 
 
 def subsample_manifest_for_mode(mode: str, clip_keys: list,
@@ -377,9 +411,11 @@ def stratified_split(records, train_pct=None, val_pct=None, seed=None,
 
     Mode-keyed split mechanism (iter16, 2026-05-21):
       - POC + FULL (paper-grade): VIDEO-DISJOINT via sklearn
-        ``StratifiedGroupKFold`` (groups = video_id). Every clip from a
-        given ``video_id`` lands in EXACTLY ONE split — no visual-style /
-        background leakage. See M5 plan for full rationale.
+        ``StratifiedGroupKFold`` (groups = clip_dir_id, the clip directory). Every clip from a
+        given directory lands in EXACTLY ONE split — no visual-style /
+        background leakage. See M5 plan for full rationale. N30 (Dec 3 2026): the groups stay
+        clip_dir_id so existing splits regenerate byte-identical; for the 3 chunked 115k source
+        videos that is one group per clip (see clip_dir_id), counted in a printed NOTE.
       - SANITY (code-correctness only): clip-level stratified shuffle via
         ``sklearn.StratifiedShuffleSplit``. Per CLAUDE.md, SANITY validates
         code paths, not paper-grade splits; the video-disjoint guarantee is
@@ -410,7 +446,7 @@ def stratified_split(records, train_pct=None, val_pct=None, seed=None,
     """
     if test_all:
         clip_keys = [r["clip_key"] for r in records]
-        n_v = len({_extract_video_id(k) for k in clip_keys})
+        n_v = len({clip_dir_id(k) for k in clip_keys})
         n_c = len({r["class_id"] for r in records})
         print(f"[stratified_split] TEST-ALL (cross-set eval): every clip → test; "
               f"N_clips={len(records)}, N_videos={n_v}, N_classes={n_c}; train/val/test = "
@@ -450,7 +486,7 @@ def stratified_split(records, train_pct=None, val_pct=None, seed=None,
         for i in train_idx: splits[clip_keys[i]] = "train"
         for i in val_idx:   splits[clip_keys[i]] = "val"
         for i in test_idx:  splits[clip_keys[i]] = "test"
-        n_v = len({_extract_video_id(k) for k in clip_keys})
+        n_v = len({clip_dir_id(k) for k in clip_keys})
         print(f"[stratified_split] SANITY clip-level (NOT video-disjoint): "
               f"N_clips={len(records)}, N_videos={n_v}, "
               f"N_classes={len(set(class_ids))}; train/val/test = "
@@ -461,7 +497,16 @@ def stratified_split(records, train_pct=None, val_pct=None, seed=None,
     # 1 — Build parallel arrays (vectorised on 115K records).
     clip_keys = np.array([r["clip_key"] for r in records])
     class_ids = np.array([r["class_id"] for r in records])
-    video_ids = np.array([_extract_video_id(k) for k in clip_keys])
+    video_ids = np.array([clip_dir_id(k) for k in clip_keys])
+    # N30: clips whose directory is not their source video (chunked long videos) are grouped per clip here.
+    src_ids = [_extract_video_id(k) for k in clip_keys]
+    chunked_src = [s for s, v in zip(src_ids, video_ids) if s != v]
+    n_chunked = len(chunked_src)
+    if n_chunked:
+        n_src = len(set(chunked_src))
+        print(f"[stratified_split] NOTE: {n_chunked} clips of {n_src} chunked source video(s) are grouped by clip "
+              f"directory (one group per clip), as in every existing split; they can land in several splits "
+              f"(utils.action_labels.clip_dir_id, N30)")
 
     n_classes = int(class_ids.max() + 1)
     n_videos  = len(np.unique(video_ids))
@@ -526,7 +571,7 @@ def stratified_split(records, train_pct=None, val_pct=None, seed=None,
     # 6 — Defense-in-depth: NO video may straddle splits (Phase-4 invariant).
     video_to_splits = defaultdict(set)
     for k, s in splits.items():
-        video_to_splits[_extract_video_id(k)].add(s)
+        video_to_splits[clip_dir_id(k)].add(s)
     straddlers = {v: sp for v, sp in video_to_splits.items() if len(sp) > 1}
     assert not straddlers, (
         f"BUG: {len(straddlers)} videos straddling splits — {dict(list(straddlers.items())[:5])}"
@@ -588,10 +633,10 @@ def _self_test():
     # per-class per-split CLIP and VIDEO counts (video-disjoint invariant proof).
     by_video_class = defaultdict(set)
     for r in records:
-        by_video_class[r["class"]].add(_extract_video_id(r["clip_key"]))
-    video_split = {}                                  # {video_id: split}
+        by_video_class[r["class"]].add(clip_dir_id(r["clip_key"]))
+    video_split = {}                                  # {video_id: split}  (the split's own grouping key)
     for k, s in splits.items():
-        video_split[_extract_video_id(k)] = s          # safe — disjoint by Phase-4 assert
+        video_split[clip_dir_id(k)] = s                # safe — disjoint by Phase-4 assert
 
     n_videos = len(video_split)
     print(f"\nTotal: {len(records)} clips · {n_videos} videos · "
@@ -614,7 +659,7 @@ def _self_test():
     # refactor regression): verify no video_id appears in >1 split.
     vmap = defaultdict(set)
     for k, s in splits.items():
-        vmap[_extract_video_id(k)].add(s)
+        vmap[clip_dir_id(k)].add(s)
     straddlers = {v: list(sp) for v, sp in vmap.items() if len(sp) > 1}
     if straddlers:
         print(f"\n  ❌ BUG: {len(straddlers)} videos straddle splits — "

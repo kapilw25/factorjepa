@@ -1,0 +1,2320 @@
+{
+  "dataset": "DENSEWORLD-115k",
+  "n_clips": 115687,
+  "n_videos": 714,
+  "segments": "data/full_local/m10_sam_segment/segments.json",
+  "tags": "data/full_local/tags.json",
+  "reference": "configs/density_axes_reference.yaml",
+  "thresholds": {
+    "anchor_frames": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "dup_iou": 0.9,
+    "drop_group_boxes": false,
+    "group_cover": 0.8,
+    "group_min_members": 2,
+    "occlusion_cover": 0.3,
+    "overlap_ious": [
+      0.3,
+      0.5
+    ],
+    "border_px": 1,
+    "nn_scale_k": 2.0,
+    "close_frac": 0.2
+  },
+  "clusters": {
+    "cluster_id": "release manifest base_video_id",
+    "n_source_videos": 714,
+    "n_ids_from_extract_video_id": 1559,
+    "n_chunked_clips": 845,
+    "note": "utils.action_labels._extract_video_id returns one id per clip for the chunked source videos (clip directories <id>-<chunk>), which would treat their clips as independent"
+  },
+  "validity_note": "Visual check by the analysis agent (one rater, not a human check), Dec 3 2026: 42 overlapping agent-box pairs from shard masks-00040 drawn on the stored middle frame (anchor frame 8), 6 full-frame pairs in each IoU band 0.5-0.7, 0.7-0.9 and >=0.9 and 8 zoomed pairs in each band 0.3-0.5, 0.5-0.7, 0.7-0.9. Pairs at IoU >=0.7 were almost all one object boxed twice (car and truck on one vehicle) or an object plus its neighbour in one box; pairs at 0.5-0.7 were mostly the same object or a group box (a row of parked motorcycles); pairs at 0.3-0.5 mixed true overlaps of two agents with group boxes and one false car box on a group of people. Box overlap from this automatic pipeline overstates occlusion, so the occlusion numbers are reported at three duplicate rules and need a human check before any claim.",
+  "count_mismatches_saved_vs_segments": {
+    "clips": {
+      "tier1/bangalore/walking/R404-bHTIQ4/R404-bHTIQ4-094.mp4": [
+        217,
+        220
+      ],
+      "tier2/kochi/drone/ZglsiZMQr84/ZglsiZMQr84-023.mp4": [
+        130,
+        132
+      ]
+    },
+    "note": "agents saved in the mask file vs n_agents counted by m10; m10 reserves 100 object ids per (anchor, category) session, so a session with more than 100 boxes reuses ids of the next session and the saved file loses those agents"
+  },
+  "frame_size_hw": {
+    "480x854": 99161,
+    "360x640": 13557,
+    "450x854": 1232,
+    "360x636": 1057,
+    "428x854": 377,
+    "480x852": 64,
+    "476x854": 57,
+    "480x800": 44,
+    "382x854": 31,
+    "250x144": 28,
+    "352x640": 21,
+    "426x240": 20,
+    "324x640": 18,
+    "360x638": 16,
+    "360x480": 4
+  },
+  "definitions": {
+    "agents": "categorized m10 objects on their anchor frame (frames [0, 4, 8, 12]); a box with IoU >= 0.9 to an earlier kept box on the same frame is the same agent boxed twice and dropped; group boxes are kept (no container rule)",
+    "occluded_share": "share of agents whose mask box is covered >= 0.3 by another single agent's mask box (|A intersect B| / |A|); boxes carry no depth, so this counts an agent behind another and also a small agent in front of a large one",
+    "truncated_share": "share of agents whose mask box touches the frame border (within 1 px)",
+    "overlap_pairs_iou>t": "agent pairs per anchor frame with mask-box IoU > t; person_ prefix: both agents in the person group",
+    "close_pairs": "agent pairs per anchor frame with box-centre distance < 0.20 x frame width (spatial part of the m10 candidate-interaction rule, interaction_mining.max_distance_frame_fraction of configs/train/surgery_3stage_DI_encoder.yaml)",
+    "close_neighbour_share": "share of agents whose nearest other agent on the same frame is within 2.00 box scales (centre distance / mean of the two sqrt(w h)); a lone agent is not close",
+    "median_nn_scaled": "median over agents with a neighbour of that scaled nearest-neighbour distance",
+    "n_interactions_m10": "m10 candidate interactions per clip: pairs whose mask centroids stay within the same d_max for >= interaction_mining.min_overlap_frames consecutive frames (segments.json)",
+    "group_entropy_bits": "Shannon entropy (bits) of the agents' shared road-user groups pooled over the anchor frames of the clip",
+    "pooled_group_entropy_bits": "entropy (bits) of the group counts pooled over all clips in scope",
+    "groups": {
+      "person": [
+        "pedestrian",
+        "person",
+        "vendor",
+        "policeman"
+      ],
+      "two_wheeler": [
+        "motorcycle",
+        "bicycle",
+        "scooter"
+      ],
+      "car": [
+        "car"
+      ],
+      "bus_truck": [
+        "bus",
+        "truck"
+      ],
+      "rickshaw_cart": [
+        "auto rickshaw",
+        "cycle rickshaw",
+        "cart"
+      ],
+      "animal": [
+        "cow",
+        "bull",
+        "buffalo",
+        "dog"
+      ]
+    },
+    "intervals": "95% percentile intervals, whole source videos resampled (10000 resamples, seed 42)"
+  },
+  "summary": {
+    "overall": {
+      "n_clips": 115687,
+      "n_videos": 714,
+      "share_clips_with_agents": 0.934452,
+      "clip_means": {
+        "occluded_share": {
+          "value": 0.558262,
+          "ci_lo": 0.544428,
+          "ci_hi": 0.57187,
+          "n_videos": 709,
+          "n_valid_resamples": 10000,
+          "n_clips": 108104,
+          "median": 0.614286,
+          "p10": 0.0,
+          "p90": 0.875
+        },
+        "truncated_share": {
+          "value": 0.212014,
+          "ci_lo": 0.20598,
+          "ci_hi": 0.218538,
+          "n_videos": 709,
+          "n_valid_resamples": 10000,
+          "n_clips": 108104,
+          "median": 0.176471,
+          "p10": 0.0,
+          "p90": 0.416667
+        },
+        "close_pairs": {
+          "value": 26.747588,
+          "ci_lo": 24.385248,
+          "ci_hi": 29.22793,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 12.0,
+          "p10": 0.0,
+          "p90": 70.25
+        },
+        "close_neighbour_share": {
+          "value": 0.80986,
+          "ci_lo": 0.796163,
+          "ci_hi": 0.822884,
+          "n_videos": 709,
+          "n_valid_resamples": 10000,
+          "n_clips": 108104,
+          "median": 0.928571,
+          "p10": 0.4,
+          "p90": 1.0
+        },
+        "median_nn_scaled": {
+          "value": 0.757947,
+          "ci_lo": 0.723924,
+          "ci_hi": 0.793672,
+          "n_videos": 703,
+          "n_valid_resamples": 10000,
+          "n_clips": 102843,
+          "median": 0.444822,
+          "p10": 0.21972,
+          "p90": 1.419002
+        },
+        "group_entropy_bits": {
+          "value": 1.017852,
+          "ci_lo": 0.983159,
+          "ci_hi": 1.05193,
+          "n_videos": 709,
+          "n_valid_resamples": 10000,
+          "n_clips": 108104,
+          "median": 1.097781,
+          "p10": 0.0,
+          "p90": 1.787789
+        },
+        "n_groups": {
+          "value": 2.771297,
+          "ci_lo": 2.685564,
+          "ci_hi": 2.851743,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 3.0,
+          "p10": 1.0,
+          "p90": 4.0
+        },
+        "agents_per_frame": {
+          "value": 8.265853,
+          "ci_lo": 7.806066,
+          "ci_hi": 8.732709,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 7.0,
+          "p10": 0.5,
+          "p90": 17.75
+        },
+        "overlap_pairs_iou>0.3": {
+          "value": 4.302275,
+          "ci_lo": 3.932032,
+          "ci_hi": 4.698005,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 2.0,
+          "p10": 0.0,
+          "p90": 11.0
+        },
+        "overlap_pairs_iou>0.5": {
+          "value": 2.330247,
+          "ci_lo": 2.136021,
+          "ci_hi": 2.538118,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 1.25,
+          "p10": 0.0,
+          "p90": 6.0
+        },
+        "person_overlap_pairs_iou>0.3": {
+          "value": 0.681449,
+          "ci_lo": 0.559964,
+          "ci_hi": 0.812258,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 1.5
+        },
+        "person_overlap_pairs_iou>0.5": {
+          "value": 0.392676,
+          "ci_lo": 0.324215,
+          "ci_hi": 0.465792,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 1.0
+        },
+        "n_interactions_m10": {
+          "value": 47.120385,
+          "ci_lo": 43.040837,
+          "ci_hi": 51.44434,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 17.0,
+          "p10": 0.0,
+          "p90": 123.0
+        },
+        "person_per_frame": {
+          "value": 2.256619,
+          "ci_lo": 1.970753,
+          "ci_hi": 2.557305,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 1.0,
+          "p10": 0.0,
+          "p90": 5.5
+        }
+      },
+      "pooled_agent_shares": {
+        "occluded_share": {
+          "value": 0.70026,
+          "ci_lo": 0.689034,
+          "ci_hi": 0.711022,
+          "n_videos": 709,
+          "n_valid_resamples": 10000
+        },
+        "truncated_share": {
+          "value": 0.205189,
+          "ci_lo": 0.200982,
+          "ci_hi": 0.209665,
+          "n_videos": 709,
+          "n_valid_resamples": 10000
+        },
+        "close_neighbour_share": {
+          "value": 0.933631,
+          "ci_lo": 0.928136,
+          "ci_hi": 0.938714,
+          "n_videos": 709,
+          "n_valid_resamples": 10000
+        }
+      },
+      "pooled_group_entropy_bits": {
+        "value": 1.937366,
+        "ci_lo": 1.905681,
+        "ci_hi": 1.963267,
+        "n_videos": 709,
+        "n_valid_resamples": 10000
+      },
+      "pooled_group_shares": {
+        "person": 0.273005,
+        "two_wheeler": 0.204594,
+        "car": 0.414883,
+        "bus_truck": 0.088053,
+        "rickshaw_cart": 0.016567,
+        "animal": 0.002898
+      },
+      "dominant_group_share_of_clips": {
+        "car": 0.49104,
+        "person": 0.257643,
+        "two_wheeler": 0.129427,
+        "none": 0.065548,
+        "bus_truck": 0.044836,
+        "rickshaw_cart": 0.006794,
+        "animal": 0.004711
+      },
+      "duplicate_share_of_raw_agents": 0.06937,
+      "group_box_share_of_raw_agents": 0.0,
+      "raw_agents_per_frame_mean": 8.881996
+    },
+    "by_capture_mode": {
+      "drive": {
+        "n_clips": 32185,
+        "n_videos": 209,
+        "share_clips_with_agents": 0.985148,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.548831,
+            "ci_lo": 0.526682,
+            "ci_hi": 0.570807,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 31707,
+            "median": 0.588235,
+            "p10": 0.142857,
+            "p90": 0.865672
+          },
+          "truncated_share": {
+            "value": 0.203713,
+            "ci_lo": 0.192187,
+            "ci_hi": 0.215896,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 31707,
+            "median": 0.171429,
+            "p10": 0.0,
+            "p90": 0.4
+          },
+          "close_pairs": {
+            "value": 25.256199,
+            "ci_lo": 22.32424,
+            "ci_hi": 28.467061,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 14.0,
+            "p10": 0.5,
+            "p90": 63.25
+          },
+          "close_neighbour_share": {
+            "value": 0.814598,
+            "ci_lo": 0.7924,
+            "ci_hi": 0.835761,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 31707,
+            "median": 0.92,
+            "p10": 0.466667,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 0.856971,
+            "ci_lo": 0.792336,
+            "ci_hi": 0.925869,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 30855,
+            "median": 0.511222,
+            "p10": 0.247887,
+            "p90": 1.633597
+          },
+          "group_entropy_bits": {
+            "value": 1.107783,
+            "ci_lo": 1.058628,
+            "ci_hi": 1.159726,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 31707,
+            "median": 1.188722,
+            "p10": 0.228538,
+            "p90": 1.781937
+          },
+          "n_groups": {
+            "value": 3.11204,
+            "ci_lo": 3.01481,
+            "ci_hi": 3.209614,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 3.0,
+            "p10": 2.0,
+            "p90": 4.0
+          },
+          "agents_per_frame": {
+            "value": 8.714789,
+            "ci_lo": 8.10672,
+            "ci_hi": 9.340948,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 7.5,
+            "p10": 1.75,
+            "p90": 17.25
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 3.823427,
+            "ci_lo": 3.453954,
+            "ci_hi": 4.213238,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 2.25,
+            "p10": 0.0,
+            "p90": 9.25
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 2.055197,
+            "ci_lo": 1.857985,
+            "ci_hi": 2.262842,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 1.25,
+            "p10": 0.0,
+            "p90": 5.0
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.21545,
+            "ci_lo": 0.159233,
+            "ci_hi": 0.307069,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.5
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.121804,
+            "ci_lo": 0.094013,
+            "ci_hi": 0.164307,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.25
+          },
+          "n_interactions_m10": {
+            "value": 44.757123,
+            "ci_lo": 38.261483,
+            "ci_hi": 52.15151,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 20.0,
+            "p10": 0.0,
+            "p90": 110.0
+          },
+          "person_per_frame": {
+            "value": 0.946691,
+            "ci_lo": 0.782258,
+            "ci_hi": 1.162939,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 0.5,
+            "p10": 0.0,
+            "p90": 2.25
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.675414,
+            "ci_lo": 0.65733,
+            "ci_hi": 0.692408,
+            "n_videos": 209,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.20543,
+            "ci_lo": 0.196331,
+            "ci_hi": 0.214658,
+            "n_videos": 209,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.922133,
+            "ci_lo": 0.912582,
+            "ci_hi": 0.930494,
+            "n_videos": 209,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.645483,
+          "ci_lo": 1.571294,
+          "ci_hi": 1.712694,
+          "n_videos": 209,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.10863,
+          "two_wheeler": 0.171242,
+          "car": 0.590849,
+          "bus_truck": 0.124754,
+          "rickshaw_cart": 0.003632,
+          "animal": 0.000892
+        },
+        "dominant_group_share_of_clips": {
+          "car": 0.785366,
+          "two_wheeler": 0.097623,
+          "bus_truck": 0.054249,
+          "person": 0.047165,
+          "none": 0.014852,
+          "rickshaw_cart": 0.000528,
+          "animal": 0.000217
+        },
+        "duplicate_share_of_raw_agents": 0.088324,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 9.559088
+      },
+      "drone": {
+        "n_clips": 5947,
+        "n_videos": 112,
+        "share_clips_with_agents": 0.619136,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.454293,
+            "ci_lo": 0.339151,
+            "ci_hi": 0.524412,
+            "n_videos": 111,
+            "n_valid_resamples": 10000,
+            "n_clips": 3682,
+            "median": 0.521739,
+            "p10": 0.0,
+            "p90": 0.877898
+          },
+          "truncated_share": {
+            "value": 0.224263,
+            "ci_lo": 0.205151,
+            "ci_hi": 0.250121,
+            "n_videos": 111,
+            "n_valid_resamples": 10000,
+            "n_clips": 3682,
+            "median": 0.162791,
+            "p10": 0.0,
+            "p90": 0.5
+          },
+          "close_pairs": {
+            "value": 15.364259,
+            "ci_lo": 5.489199,
+            "ci_hi": 25.189046,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 47.0
+          },
+          "close_neighbour_share": {
+            "value": 0.660696,
+            "ci_lo": 0.520817,
+            "ci_hi": 0.744763,
+            "n_videos": 111,
+            "n_valid_resamples": 10000,
+            "n_clips": 3682,
+            "median": 0.862407,
+            "p10": 0.0,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 1.056286,
+            "ci_lo": 0.84936,
+            "ci_hi": 1.47386,
+            "n_videos": 108,
+            "n_valid_resamples": 10000,
+            "n_clips": 3074,
+            "median": 0.45602,
+            "p10": 0.198216,
+            "p90": 2.185861
+          },
+          "group_entropy_bits": {
+            "value": 0.602221,
+            "ci_lo": 0.35334,
+            "ci_hi": 0.803239,
+            "n_videos": 111,
+            "n_valid_resamples": 10000,
+            "n_clips": 3682,
+            "median": 0.493663,
+            "p10": 0.0,
+            "p90": 1.534178
+          },
+          "n_groups": {
+            "value": 1.29393,
+            "ci_lo": 0.799139,
+            "ci_hi": 1.780582,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 1.0,
+            "p10": 0.0,
+            "p90": 4.0
+          },
+          "agents_per_frame": {
+            "value": 4.169035,
+            "ci_lo": 1.822463,
+            "ci_hi": 6.271747,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.75,
+            "p10": 0.0,
+            "p90": 13.5
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 2.292711,
+            "ci_lo": 0.614,
+            "ci_hi": 3.912705,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 6.5
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 1.242139,
+            "ci_lo": 0.345968,
+            "ci_hi": 2.10561,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 3.75
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.658315,
+            "ci_lo": 0.269399,
+            "ci_hi": 1.12275,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 1.75
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.378636,
+            "ci_lo": 0.157785,
+            "ci_hi": 0.642402,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 1.0
+          },
+          "n_interactions_m10": {
+            "value": 26.159408,
+            "ci_lo": 8.814346,
+            "ci_hi": 42.979601,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 63.0
+          },
+          "person_per_frame": {
+            "value": 1.875694,
+            "ci_lo": 0.859048,
+            "ci_hi": 3.027864,
+            "n_videos": 112,
+            "n_valid_resamples": 10000,
+            "n_clips": 5947,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 6.0
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.701007,
+            "ci_lo": 0.615805,
+            "ci_hi": 0.737634,
+            "n_videos": 111,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.207022,
+            "ci_lo": 0.191502,
+            "ci_hi": 0.224288,
+            "n_videos": 111,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.916126,
+            "ci_lo": 0.844368,
+            "ci_hi": 0.940672,
+            "n_videos": 111,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.770513,
+          "ci_lo": 1.488461,
+          "ci_hi": 1.835382,
+          "n_videos": 111,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.449911,
+          "two_wheeler": 0.177458,
+          "car": 0.310488,
+          "bus_truck": 0.05558,
+          "rickshaw_cart": 0.004205,
+          "animal": 0.00236
+        },
+        "dominant_group_share_of_clips": {
+          "none": 0.380864,
+          "person": 0.292753,
+          "car": 0.227342,
+          "bus_truck": 0.053136,
+          "two_wheeler": 0.043047,
+          "animal": 0.001682,
+          "rickshaw_cart": 0.001177
+        },
+        "duplicate_share_of_raw_agents": 0.043867,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 4.360308
+      },
+      "monument": {
+        "n_clips": 495,
+        "n_videos": 4,
+        "share_clips_with_agents": 0.828283,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.488227,
+            "ci_lo": 0.29629,
+            "ci_hi": 0.664832,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 410,
+            "median": 0.55,
+            "p10": 0.0,
+            "p90": 0.9
+          },
+          "truncated_share": {
+            "value": 0.165227,
+            "ci_lo": 0.099838,
+            "ci_hi": 0.211001,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 410,
+            "median": 0.137626,
+            "p10": 0.0,
+            "p90": 0.36025
+          },
+          "close_pairs": {
+            "value": 15.797475,
+            "ci_lo": 1.045852,
+            "ci_hi": 42.529762,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 2.25,
+            "p10": 0.0,
+            "p90": 48.5
+          },
+          "close_neighbour_share": {
+            "value": 0.707502,
+            "ci_lo": 0.49188,
+            "ci_hi": 0.887323,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 410,
+            "median": 0.857143,
+            "p10": 0.0,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 0.912446,
+            "ci_lo": 0.551533,
+            "ci_hi": 1.223059,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 361,
+            "median": 0.463951,
+            "p10": 0.228418,
+            "p90": 1.58549
+          },
+          "group_entropy_bits": {
+            "value": 0.546102,
+            "ci_lo": 0.094193,
+            "ci_hi": 0.822443,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 410,
+            "median": 0.439497,
+            "p10": -0.0,
+            "p90": 1.400748
+          },
+          "n_groups": {
+            "value": 1.777778,
+            "ci_lo": 0.733624,
+            "ci_hi": 2.676692,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 1.0,
+            "p10": 0.0,
+            "p90": 4.0
+          },
+          "agents_per_frame": {
+            "value": 5.232323,
+            "ci_lo": 0.956332,
+            "ci_hi": 11.045635,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 2.75,
+            "p10": 0.0,
+            "p90": 14.65
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 2.419192,
+            "ci_lo": 0.162664,
+            "ci_hi": 5.811508,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 0.25,
+            "p10": 0.0,
+            "p90": 7.75
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 1.243939,
+            "ci_lo": 0.065502,
+            "ci_hi": 2.90873,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 0.25,
+            "p10": 0.0,
+            "p90": 4.0
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.35,
+            "ci_lo": 0.083824,
+            "ci_hi": 1.025794,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.75
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.189394,
+            "ci_lo": 0.04625,
+            "ci_hi": 0.579365,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.25
+          },
+          "n_interactions_m10": {
+            "value": 27.856566,
+            "ci_lo": 3.384279,
+            "ci_hi": 66.285714,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 3.0,
+            "p10": 0.0,
+            "p90": 85.6
+          },
+          "person_per_frame": {
+            "value": 1.666162,
+            "ci_lo": 0.770588,
+            "ci_hi": 3.892857,
+            "n_videos": 4,
+            "n_valid_resamples": 10000,
+            "n_clips": 495,
+            "median": 0.75,
+            "p10": 0.0,
+            "p90": 3.9
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.709749,
+            "ci_lo": 0.480594,
+            "ci_hi": 0.774924,
+            "n_videos": 4,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.199421,
+            "ci_lo": 0.077626,
+            "ci_hi": 0.212229,
+            "n_videos": 4,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.908977,
+            "ci_lo": 0.73516,
+            "ci_hi": 0.952757,
+            "n_videos": 4,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.553427,
+          "ci_lo": 0.448535,
+          "ci_hi": 1.572501,
+          "n_videos": 4,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.318436,
+          "two_wheeler": 0.066506,
+          "car": 0.551158,
+          "bus_truck": 0.056178,
+          "rickshaw_cart": 0.005695,
+          "animal": 0.002027
+        },
+        "dominant_group_share_of_clips": {
+          "person": 0.452525,
+          "car": 0.341414,
+          "none": 0.171717,
+          "two_wheeler": 0.012121,
+          "bus_truck": 0.012121,
+          "rickshaw_cart": 0.006061,
+          "animal": 0.00404
+        },
+        "duplicate_share_of_raw_agents": 0.04683,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 5.489394
+      },
+      "rain": {
+        "n_clips": 7215,
+        "n_videos": 88,
+        "share_clips_with_agents": 0.897159,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.505829,
+            "ci_lo": 0.474382,
+            "ci_hi": 0.539586,
+            "n_videos": 84,
+            "n_valid_resamples": 10000,
+            "n_clips": 6473,
+            "median": 0.5625,
+            "p10": 0.0,
+            "p90": 0.861655
+          },
+          "truncated_share": {
+            "value": 0.250669,
+            "ci_lo": 0.228171,
+            "ci_hi": 0.275953,
+            "n_videos": 84,
+            "n_valid_resamples": 10000,
+            "n_clips": 6473,
+            "median": 0.188679,
+            "p10": 0.0,
+            "p90": 0.595109
+          },
+          "close_pairs": {
+            "value": 12.694525,
+            "ci_lo": 10.162501,
+            "ci_hi": 15.567131,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 3.5,
+            "p10": 0.0,
+            "p90": 35.0
+          },
+          "close_neighbour_share": {
+            "value": 0.740873,
+            "ci_lo": 0.697711,
+            "ci_hi": 0.780467,
+            "n_videos": 84,
+            "n_valid_resamples": 10000,
+            "n_clips": 6473,
+            "median": 0.875,
+            "p10": 0.0,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 0.812606,
+            "ci_lo": 0.732346,
+            "ci_hi": 0.895737,
+            "n_videos": 81,
+            "n_valid_resamples": 10000,
+            "n_clips": 5894,
+            "median": 0.442927,
+            "p10": 0.186997,
+            "p90": 1.634512
+          },
+          "group_entropy_bits": {
+            "value": 0.855882,
+            "ci_lo": 0.730733,
+            "ci_hi": 0.965684,
+            "n_videos": 84,
+            "n_valid_resamples": 10000,
+            "n_clips": 6473,
+            "median": 0.918296,
+            "p10": 0.0,
+            "p90": 1.667126
+          },
+          "n_groups": {
+            "value": 2.304505,
+            "ci_lo": 2.010833,
+            "ci_hi": 2.572965,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 2.0,
+            "p10": 0.0,
+            "p90": 4.0
+          },
+          "agents_per_frame": {
+            "value": 5.144075,
+            "ci_lo": 4.341312,
+            "ci_hi": 5.966361,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 3.5,
+            "p10": 0.0,
+            "p90": 12.0
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 2.392516,
+            "ci_lo": 1.95191,
+            "ci_hi": 2.860278,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 1.0,
+            "p10": 0.0,
+            "p90": 6.5
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 1.369508,
+            "ci_lo": 1.123232,
+            "ci_hi": 1.628196,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 0.5,
+            "p10": 0.0,
+            "p90": 3.75
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.175225,
+            "ci_lo": 0.126396,
+            "ci_hi": 0.223585,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.5
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.110464,
+            "ci_lo": 0.079487,
+            "ci_hi": 0.140825,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.25
+          },
+          "n_interactions_m10": {
+            "value": 28.376992,
+            "ci_lo": 22.624459,
+            "ci_hi": 34.679252,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 7.0,
+            "p10": 0.0,
+            "p90": 81.0
+          },
+          "person_per_frame": {
+            "value": 0.701143,
+            "ci_lo": 0.487706,
+            "ci_hi": 0.901455,
+            "n_videos": 88,
+            "n_valid_resamples": 10000,
+            "n_clips": 7215,
+            "median": 0.25,
+            "p10": 0.0,
+            "p90": 2.0
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.652279,
+            "ci_lo": 0.631865,
+            "ci_hi": 0.676776,
+            "n_videos": 84,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.217004,
+            "ci_lo": 0.202109,
+            "ci_hi": 0.235615,
+            "n_videos": 84,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.899096,
+            "ci_lo": 0.883437,
+            "ci_hi": 0.912656,
+            "n_videos": 84,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.754478,
+          "ci_lo": 1.548038,
+          "ci_hi": 1.912304,
+          "n_videos": 84,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.136301,
+          "two_wheeler": 0.184584,
+          "car": 0.55673,
+          "bus_truck": 0.109721,
+          "rickshaw_cart": 0.006803,
+          "animal": 0.00586
+        },
+        "dominant_group_share_of_clips": {
+          "car": 0.579071,
+          "person": 0.140818,
+          "two_wheeler": 0.116563,
+          "none": 0.102841,
+          "bus_truck": 0.048233,
+          "animal": 0.009286,
+          "rickshaw_cart": 0.003188
+        },
+        "duplicate_share_of_raw_agents": 0.093209,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 5.672834
+      },
+      "walking": {
+        "n_clips": 69845,
+        "n_videos": 301,
+        "share_clips_with_agents": 0.942544,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.574211,
+            "ci_lo": 0.555359,
+            "ci_hi": 0.592123,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 65832,
+            "median": 0.636364,
+            "p10": 0.074359,
+            "p90": 0.879518
+          },
+          "truncated_share": {
+            "value": 0.211818,
+            "ci_lo": 0.203798,
+            "ci_hi": 0.220311,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 65832,
+            "median": 0.178571,
+            "p10": 0.0,
+            "p90": 0.404762
+          },
+          "close_pairs": {
+            "value": 29.93336,
+            "ci_lo": 26.611548,
+            "ci_hi": 33.297486,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 14.25,
+            "p10": 0.0,
+            "p90": 78.0
+          },
+          "close_neighbour_share": {
+            "value": 0.823342,
+            "ci_lo": 0.804708,
+            "ci_hi": 0.840456,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 65832,
+            "median": 0.94,
+            "p10": 0.466667,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 0.688517,
+            "ci_lo": 0.648699,
+            "ci_hi": 0.730895,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 62659,
+            "median": 0.419048,
+            "p10": 0.212073,
+            "p90": 1.244682
+          },
+          "group_entropy_bits": {
+            "value": 1.016649,
+            "ci_lo": 0.964799,
+            "ci_hi": 1.063696,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 65832,
+            "median": 1.113552,
+            "p10": 0.0,
+            "p90": 1.808481
+          },
+          "n_groups": {
+            "value": 2.795333,
+            "ci_lo": 2.673648,
+            "ci_hi": 2.908871,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 3.0,
+            "p10": 1.0,
+            "p90": 4.0
+          },
+          "agents_per_frame": {
+            "value": 8.751786,
+            "ci_lo": 8.098545,
+            "ci_hi": 9.394577,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 7.5,
+            "p10": 0.5,
+            "p90": 18.5
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 4.90466,
+            "ci_lo": 4.360022,
+            "ci_hi": 5.471376,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 2.25,
+            "p10": 0.0,
+            "p90": 12.25
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 2.656582,
+            "ci_lo": 2.37418,
+            "ci_hi": 2.948045,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 1.25,
+            "p10": 0.0,
+            "p90": 6.75
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.952795,
+            "ci_lo": 0.775386,
+            "ci_hi": 1.148835,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 0.25,
+            "p10": 0.0,
+            "p90": 2.5
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.549284,
+            "ci_lo": 0.448898,
+            "ci_hi": 0.658731,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 1.5
+          },
+          "n_interactions_m10": {
+            "value": 52.066848,
+            "ci_lo": 46.569063,
+            "ci_hi": 57.772712,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 20.0,
+            "p10": 0.0,
+            "p90": 138.0
+          },
+          "person_per_frame": {
+            "value": 3.057542,
+            "ci_lo": 2.656764,
+            "ci_hi": 3.482559,
+            "n_videos": 301,
+            "n_valid_resamples": 10000,
+            "n_clips": 69845,
+            "median": 1.5,
+            "p10": 0.0,
+            "p90": 7.75
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.714503,
+            "ci_lo": 0.700655,
+            "ci_hi": 0.727418,
+            "n_videos": 301,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.204312,
+            "ci_lo": 0.198824,
+            "ci_hi": 0.209667,
+            "n_videos": 301,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.941819,
+            "ci_lo": 0.935222,
+            "ci_hi": 0.947615,
+            "n_videos": 301,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.969509,
+          "ci_lo": 1.933663,
+          "ci_hi": 1.998344,
+          "n_videos": 301,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.349362,
+          "two_wheeler": 0.222799,
+          "car": 0.329185,
+          "bus_truck": 0.07135,
+          "rickshaw_cart": 0.023642,
+          "animal": 0.003663
+        },
+        "dominant_group_share_of_clips": {
+          "car": 0.369833,
+          "person": 0.362331,
+          "two_wheeler": 0.153597,
+          "none": 0.057456,
+          "bus_truck": 0.039674,
+          "rickshaw_cart": 0.010538,
+          "animal": 0.006572
+        },
+        "duplicate_share_of_raw_agents": 0.060013,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 9.310541
+      }
+    },
+    "by_crowd_density_tag": {
+      "high": {
+        "n_clips": 25911,
+        "n_videos": 534,
+        "share_clips_with_agents": 0.988036,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.692083,
+            "ci_lo": 0.678986,
+            "ci_hi": 0.703418,
+            "n_videos": 495,
+            "n_valid_resamples": 10000,
+            "n_clips": 25601,
+            "median": 0.727273,
+            "p10": 0.446809,
+            "p90": 0.895349
+          },
+          "truncated_share": {
+            "value": 0.225977,
+            "ci_lo": 0.217918,
+            "ci_hi": 0.235088,
+            "n_videos": 495,
+            "n_valid_resamples": 10000,
+            "n_clips": 25601,
+            "median": 0.2,
+            "p10": 0.077778,
+            "p90": 0.398649
+          },
+          "close_pairs": {
+            "value": 54.750444,
+            "ci_lo": 50.296245,
+            "ci_hi": 58.906802,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 39.75,
+            "p10": 5.0,
+            "p90": 118.5
+          },
+          "close_neighbour_share": {
+            "value": 0.937687,
+            "ci_lo": 0.929829,
+            "ci_hi": 0.944119,
+            "n_videos": 495,
+            "n_valid_resamples": 10000,
+            "n_clips": 25601,
+            "median": 0.978261,
+            "p10": 0.846154,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 0.445112,
+            "ci_lo": 0.428619,
+            "ci_hi": 0.464957,
+            "n_videos": 473,
+            "n_valid_resamples": 10000,
+            "n_clips": 25436,
+            "median": 0.362671,
+            "p10": 0.216531,
+            "p90": 0.700166
+          },
+          "group_entropy_bits": {
+            "value": 1.022342,
+            "ci_lo": 0.952849,
+            "ci_hi": 1.091042,
+            "n_videos": 495,
+            "n_valid_resamples": 10000,
+            "n_clips": 25601,
+            "median": 1.132541,
+            "p10": 0.0,
+            "p90": 1.822719
+          },
+          "n_groups": {
+            "value": 3.020648,
+            "ci_lo": 2.888509,
+            "ci_hi": 3.147749,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 3.0,
+            "p10": 1.0,
+            "p90": 5.0
+          },
+          "agents_per_frame": {
+            "value": 13.758163,
+            "ci_lo": 13.094195,
+            "ci_hi": 14.352136,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 13.0,
+            "p10": 4.5,
+            "p90": 23.5
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 8.075084,
+            "ci_lo": 7.380199,
+            "ci_hi": 8.748829,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 5.75,
+            "p10": 0.75,
+            "p90": 17.0
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 4.416985,
+            "ci_lo": 4.054241,
+            "ci_hi": 4.765629,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 3.25,
+            "p10": 0.5,
+            "p90": 9.25
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 2.372853,
+            "ci_lo": 2.034428,
+            "ci_hi": 2.714078,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 0.75,
+            "p10": 0.0,
+            "p90": 7.0
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 1.349784,
+            "ci_lo": 1.159789,
+            "ci_hi": 1.539114,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 0.5,
+            "p10": 0.0,
+            "p90": 4.0
+          },
+          "n_interactions_m10": {
+            "value": 81.572768,
+            "ci_lo": 73.041631,
+            "ci_hi": 90.327913,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 44.0,
+            "p10": 3.0,
+            "p90": 190.0
+          },
+          "person_per_frame": {
+            "value": 6.646849,
+            "ci_lo": 6.007418,
+            "ci_hi": 7.266263,
+            "n_videos": 534,
+            "n_valid_resamples": 10000,
+            "n_clips": 25911,
+            "median": 4.5,
+            "p10": 1.25,
+            "p90": 15.0
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.755574,
+            "ci_lo": 0.745342,
+            "ci_hi": 0.764558,
+            "n_videos": 495,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.215719,
+            "ci_lo": 0.209112,
+            "ci_hi": 0.223008,
+            "n_videos": 495,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.971075,
+            "ci_lo": 0.96816,
+            "ci_hi": 0.973456,
+            "n_videos": 495,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.834488,
+          "ci_lo": 1.765355,
+          "ci_hi": 1.89094,
+          "n_videos": 495,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.48312,
+          "two_wheeler": 0.232385,
+          "car": 0.208271,
+          "bus_truck": 0.048293,
+          "rickshaw_cart": 0.02564,
+          "animal": 0.002291
+        },
+        "dominant_group_share_of_clips": {
+          "person": 0.556713,
+          "car": 0.20169,
+          "two_wheeler": 0.200494,
+          "bus_truck": 0.017406,
+          "none": 0.011964,
+          "rickshaw_cart": 0.010652,
+          "animal": 0.001081
+        },
+        "duplicate_share_of_raw_agents": 0.04283,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 14.373799
+      },
+      "low": {
+        "n_clips": 57360,
+        "n_videos": 697,
+        "share_clips_with_agents": 0.874529,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.447451,
+            "ci_lo": 0.434053,
+            "ci_hi": 0.461399,
+            "n_videos": 692,
+            "n_valid_resamples": 10000,
+            "n_clips": 50163,
+            "median": 0.482759,
+            "p10": 0.0,
+            "p90": 0.837209
+          },
+          "truncated_share": {
+            "value": 0.210711,
+            "ci_lo": 0.201606,
+            "ci_hi": 0.220371,
+            "n_videos": 692,
+            "n_valid_resamples": 10000,
+            "n_clips": 50163,
+            "median": 0.156863,
+            "p10": 0.0,
+            "p90": 0.5
+          },
+          "close_pairs": {
+            "value": 10.024869,
+            "ci_lo": 8.998593,
+            "ci_hi": 11.173702,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 2.75,
+            "p10": 0.0,
+            "p90": 28.0
+          },
+          "close_neighbour_share": {
+            "value": 0.68514,
+            "ci_lo": 0.669607,
+            "ci_hi": 0.700946,
+            "n_videos": 692,
+            "n_valid_resamples": 10000,
+            "n_clips": 50163,
+            "median": 0.810811,
+            "p10": 0.0,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 1.064545,
+            "ci_lo": 1.019888,
+            "ci_hi": 1.110175,
+            "n_videos": 681,
+            "n_valid_resamples": 10000,
+            "n_clips": 45281,
+            "median": 0.619195,
+            "p10": 0.218018,
+            "p90": 2.165283
+          },
+          "group_entropy_bits": {
+            "value": 0.864047,
+            "ci_lo": 0.832569,
+            "ci_hi": 0.8958,
+            "n_videos": 692,
+            "n_valid_resamples": 10000,
+            "n_clips": 50163,
+            "median": 0.918296,
+            "p10": 0.0,
+            "p90": 1.661073
+          },
+          "n_groups": {
+            "value": 2.261297,
+            "ci_lo": 2.168951,
+            "ci_hi": 2.349964,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 2.0,
+            "p10": 0.0,
+            "p90": 4.0
+          },
+          "agents_per_frame": {
+            "value": 4.442342,
+            "ci_lo": 4.140819,
+            "ci_hi": 4.756948,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 3.25,
+            "p10": 0.0,
+            "p90": 10.5
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 1.89443,
+            "ci_lo": 1.717608,
+            "ci_hi": 2.089724,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 0.5,
+            "p10": 0.0,
+            "p90": 5.25
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 1.033211,
+            "ci_lo": 0.942293,
+            "ci_hi": 1.132209,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 0.25,
+            "p10": 0.0,
+            "p90": 2.75
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.124839,
+            "ci_lo": 0.112827,
+            "ci_hi": 0.138077,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.25
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.077323,
+            "ci_lo": 0.069896,
+            "ci_hi": 0.08536,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.25
+          },
+          "n_interactions_m10": {
+            "value": 21.821932,
+            "ci_lo": 19.33202,
+            "ci_hi": 24.655859,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 4.0,
+            "p10": 0.0,
+            "p90": 59.0
+          },
+          "person_per_frame": {
+            "value": 0.547533,
+            "ci_lo": 0.50588,
+            "ci_hi": 0.593431,
+            "n_videos": 697,
+            "n_valid_resamples": 10000,
+            "n_clips": 57360,
+            "median": 0.25,
+            "p10": 0.0,
+            "p90": 1.5
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.613674,
+            "ci_lo": 0.597652,
+            "ci_hi": 0.630478,
+            "n_videos": 692,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.195857,
+            "ci_lo": 0.189759,
+            "ci_hi": 0.202159,
+            "n_videos": 692,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.859615,
+            "ci_lo": 0.849807,
+            "ci_hi": 0.869025,
+            "n_videos": 692,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.669616,
+          "ci_lo": 1.609357,
+          "ci_hi": 1.726708,
+          "n_videos": 692,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.123253,
+          "two_wheeler": 0.142459,
+          "car": 0.60395,
+          "bus_truck": 0.117095,
+          "rickshaw_cart": 0.008411,
+          "animal": 0.004832
+        },
+        "dominant_group_share_of_clips": {
+          "car": 0.567364,
+          "person": 0.157374,
+          "none": 0.125471,
+          "two_wheeler": 0.07901,
+          "bus_truck": 0.057305,
+          "animal": 0.008316,
+          "rickshaw_cart": 0.00516
+        },
+        "duplicate_share_of_raw_agents": 0.090948,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 4.886785
+      },
+      "med": {
+        "n_clips": 32416,
+        "n_videos": 613,
+        "share_clips_with_agents": 0.997655,
+        "clip_means": {
+          "occluded_share": {
+            "value": 0.624206,
+            "ci_lo": 0.612547,
+            "ci_hi": 0.63587,
+            "n_videos": 607,
+            "n_valid_resamples": 10000,
+            "n_clips": 32340,
+            "median": 0.653846,
+            "p10": 0.333333,
+            "p90": 0.885714
+          },
+          "truncated_share": {
+            "value": 0.202984,
+            "ci_lo": 0.197357,
+            "ci_hi": 0.208937,
+            "n_videos": 607,
+            "n_valid_resamples": 10000,
+            "n_clips": 32340,
+            "median": 0.180328,
+            "p10": 0.055556,
+            "p90": 0.363636
+          },
+          "close_pairs": {
+            "value": 33.95493,
+            "ci_lo": 32.052083,
+            "ci_hi": 35.914646,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 24.0,
+            "p10": 2.875,
+            "p90": 73.75
+          },
+          "close_neighbour_share": {
+            "value": 0.902126,
+            "ci_lo": 0.893846,
+            "ci_hi": 0.909808,
+            "n_videos": 607,
+            "n_valid_resamples": 10000,
+            "n_clips": 32340,
+            "median": 0.957143,
+            "p10": 0.75,
+            "p90": 1.0
+          },
+          "median_nn_scaled": {
+            "value": 0.573491,
+            "ci_lo": 0.553239,
+            "ci_hi": 0.595378,
+            "n_videos": 605,
+            "n_valid_resamples": 10000,
+            "n_clips": 32126,
+            "median": 0.422787,
+            "p10": 0.224477,
+            "p90": 0.983284
+          },
+          "group_entropy_bits": {
+            "value": 1.252867,
+            "ci_lo": 1.213417,
+            "ci_hi": 1.289329,
+            "n_videos": 607,
+            "n_valid_resamples": 10000,
+            "n_clips": 32340,
+            "median": 1.37236,
+            "p10": 0.413817,
+            "p90": 1.852814
+          },
+          "n_groups": {
+            "value": 3.474426,
+            "ci_lo": 3.39911,
+            "ci_hi": 3.544088,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 4.0,
+            "p10": 2.0,
+            "p90": 5.0
+          },
+          "agents_per_frame": {
+            "value": 10.641389,
+            "ci_lo": 10.288994,
+            "ci_hi": 10.984129,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 10.0,
+            "p10": 3.25,
+            "p90": 18.25
+          },
+          "overlap_pairs_iou>0.3": {
+            "value": 5.547237,
+            "ci_lo": 5.198663,
+            "ci_hi": 5.91855,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 3.75,
+            "p10": 0.5,
+            "p90": 11.75
+          },
+          "overlap_pairs_iou>0.5": {
+            "value": 2.957359,
+            "ci_lo": 2.782905,
+            "ci_hi": 3.142854,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 2.0,
+            "p10": 0.25,
+            "p90": 6.25
+          },
+          "person_overlap_pairs_iou>0.3": {
+            "value": 0.314382,
+            "ci_lo": 0.298217,
+            "ci_hi": 0.331172,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.75
+          },
+          "person_overlap_pairs_iou>0.5": {
+            "value": 0.185649,
+            "ci_lo": 0.176424,
+            "ci_hi": 0.195171,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.5
+          },
+          "n_interactions_m10": {
+            "value": 64.347174,
+            "ci_lo": 60.1643,
+            "ci_hi": 68.551538,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 36.0,
+            "p10": 3.0,
+            "p90": 153.0
+          },
+          "person_per_frame": {
+            "value": 1.77161,
+            "ci_lo": 1.704248,
+            "ci_hi": 1.838896,
+            "n_videos": 613,
+            "n_valid_resamples": 10000,
+            "n_clips": 32416,
+            "median": 1.5,
+            "p10": 0.25,
+            "p90": 3.5
+          }
+        },
+        "pooled_agent_shares": {
+          "occluded_share": {
+            "value": 0.707055,
+            "ci_lo": 0.696423,
+            "ci_hi": 0.717981,
+            "n_videos": 607,
+            "n_valid_resamples": 10000
+          },
+          "truncated_share": {
+            "value": 0.201202,
+            "ci_lo": 0.196532,
+            "ci_hi": 0.206055,
+            "n_videos": 607,
+            "n_valid_resamples": 10000
+          },
+          "close_neighbour_share": {
+            "value": 0.94961,
+            "ci_lo": 0.94623,
+            "ci_hi": 0.952703,
+            "n_videos": 607,
+            "n_valid_resamples": 10000
+          }
+        },
+        "pooled_group_entropy_bits": {
+          "value": 1.864646,
+          "ci_lo": 1.828327,
+          "ci_hi": 1.897305,
+          "n_videos": 607,
+          "n_valid_resamples": 10000
+        },
+        "pooled_group_shares": {
+          "person": 0.166483,
+          "two_wheeler": 0.221773,
+          "car": 0.488744,
+          "bus_truck": 0.107691,
+          "rickshaw_cart": 0.013213,
+          "animal": 0.002095
+        },
+        "dominant_group_share_of_clips": {
+          "car": 0.587272,
+          "person": 0.196014,
+          "two_wheeler": 0.161834,
+          "bus_truck": 0.0447,
+          "rickshaw_cart": 0.006602,
+          "none": 0.002345,
+          "animal": 0.001234
+        },
+        "duplicate_share_of_raw_agents": 0.079605,
+        "group_box_share_of_raw_agents": 0.0,
+        "raw_agents_per_frame_mean": 11.56176
+      }
+    }
+  },
+  "comparison_published": {
+    "truncation": {
+      "denseworld_pooled_agent_share": {
+        "all_clips": {
+          "value": 0.205189,
+          "ci_lo": 0.200982,
+          "ci_hi": 0.209665,
+          "n_videos": 709,
+          "n_valid_resamples": 10000
+        },
+        "drive_clips": {
+          "value": 0.20543,
+          "ci_lo": 0.196331,
+          "ci_hi": 0.214658,
+          "n_videos": 209,
+          "n_valid_resamples": 10000
+        }
+      },
+      "bdd100k_detection_share": 0.069232,
+      "bdd100k_detection_source": {
+        "citation": "Yu et al., BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning, CVPR 2020",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 3,
+        "where": "Figure 3 (a) Number of instances in each category, (b) Occlusion, (c) Truncation",
+        "quote": "Figure 3: Instance statistics of our object categories. (a) Number of instances of each category, which follows a long-tail distribution. (b) Roughly half of the instances are occluded. (c) About 7% of the instances are truncated."
+      },
+      "bdd100k_mot_share": 0.104848,
+      "bdd100k_mot_source": {
+        "citation": "Yu et al., BDD100K, CVPR 2020, supplementary material in the arXiv version",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 10,
+        "where": "Table 11: Annotations of the BDD100K MOT dataset by category",
+        "quote": "Boxes 3.3M 440K 23K 2.6M 177K 67K 1.9K 13K 33K / Truncated 346K 18K 1.4K 284K 26K 11K 557 1.4K 3.1K / Occluded 2.2M 253K 18K 1.7M 132K 51K 1.9K 9.1K 26K (columns: Total, person, rider, car, truck, bus, train, motorcycle, bicycle)"
+      },
+      "same_definition": "close",
+      "note": "BDD100K flags an instance as truncated when it extends outside the image (annotator judgement); DENSEWORLD counts an agent as truncated when its mask box touches the frame border. BDD100K detection counts cover all 10 classes including signs and lights; the MOT numbers cover the 8 dynamic classes and are printed rounded."
+    },
+    "occlusion": {
+      "denseworld_pooled_agent_share": {
+        "all_clips": {
+          "value": 0.70026,
+          "ci_lo": 0.689034,
+          "ci_hi": 0.711022,
+          "n_videos": 709,
+          "n_valid_resamples": 10000
+        },
+        "drive_clips": {
+          "value": 0.675414,
+          "ci_lo": 0.65733,
+          "ci_hi": 0.692408,
+          "n_videos": 209,
+          "n_valid_resamples": 10000
+        }
+      },
+      "bdd100k_detection_share": 0.47311,
+      "bdd100k_detection_source": {
+        "citation": "Yu et al., BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning, CVPR 2020",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 3,
+        "where": "Figure 3 (a) Number of instances in each category, (b) Occlusion, (c) Truncation",
+        "quote": "Figure 3: Instance statistics of our object categories. (a) Number of instances of each category, which follows a long-tail distribution. (b) Roughly half of the instances are occluded. (c) About 7% of the instances are truncated."
+      },
+      "bdd100k_mot_share": 0.666667,
+      "bdd100k_mot_person_share": 0.575,
+      "bdd100k_mot_car_share": 0.653846,
+      "bdd100k_mot_source": {
+        "citation": "Yu et al., BDD100K, CVPR 2020, supplementary material in the arXiv version",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 10,
+        "where": "Table 11: Annotations of the BDD100K MOT dataset by category",
+        "quote": "Boxes 3.3M 440K 23K 2.6M 177K 67K 1.9K 13K 33K / Truncated 346K 18K 1.4K 284K 26K 11K 557 1.4K 3.1K / Occluded 2.2M 253K 18K 1.7M 132K 51K 1.9K 9.1K 26K (columns: Total, person, rider, car, truck, bus, train, motorcycle, bicycle)"
+      },
+      "nuscenes": "no published visibility distribution found; visibility is defined over the 360-degree panorama of six cameras (percentage of object pixels visible in the panoramic view of all cameras, in four bins 0-40%, 40-60%, 60-80%, 80-100% (https://github.com/nutonomy/nuscenes-devkit/blob/master/docs/instructions_nuscenes.md))",
+      "same_definition": false,
+      "note": "Not the same quantity. BDD100K's occluded flag is an annotator judgement of occlusion by anything (other road users, poles, signs, parked objects); DENSEWORLD's share counts only occlusion by another detected agent, measured from mask boxes, and the detector misses heavily occluded agents, so the DENSEWORLD number is closer to a lower bound of the BDD100K-style quantity."
+    },
+    "interaction_pressure": {
+      "denseworld_person_overlap_pairs_per_frame": {
+        "0.3": {
+          "all_clips": {
+            "value": 0.681449,
+            "ci_lo": 0.559964,
+            "ci_hi": 0.812258,
+            "n_videos": 714,
+            "n_valid_resamples": 10000,
+            "n_clips": 115687,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 1.5
+          },
+          "drive_clips": {
+            "value": 0.21545,
+            "ci_lo": 0.159233,
+            "ci_hi": 0.307069,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.5
+          }
+        },
+        "0.5": {
+          "all_clips": {
+            "value": 0.392676,
+            "ci_lo": 0.324215,
+            "ci_hi": 0.465792,
+            "n_videos": 714,
+            "n_valid_resamples": 10000,
+            "n_clips": 115687,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 1.0
+          },
+          "drive_clips": {
+            "value": 0.121804,
+            "ci_lo": 0.094013,
+            "ci_hi": 0.164307,
+            "n_videos": 209,
+            "n_valid_resamples": 10000,
+            "n_clips": 32185,
+            "median": 0.0,
+            "p10": 0.0,
+            "p90": 0.25
+          }
+        }
+      },
+      "citypersons_person_pairs_per_image": {
+        "0.3": 0.96,
+        "0.5": 0.32
+      },
+      "citypersons_source": {
+        "citation": "Shao et al., CrowdHuman: A Benchmark for Detecting Human in a Crowd, arXiv 2018",
+        "url": "https://arxiv.org/pdf/1805.00123v1",
+        "page": 6,
+        "where": "Table 4: Comparison of pair-wise overlap between two human instances (pair/img)",
+        "quote": "iou>0.3 0.06 0.96 0.13 9.02 / iou>0.5 0.02 0.32 0.02 2.40 (columns Cal, City, COCO, CrowdHuman)"
+      },
+      "denseworld_close_pairs_per_frame": {
+        "all_clips": {
+          "value": 26.747588,
+          "ci_lo": 24.385248,
+          "ci_hi": 29.22793,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 12.0,
+          "p10": 0.0,
+          "p90": 70.25
+        },
+        "drive_clips": {
+          "value": 25.256199,
+          "ci_lo": 22.32424,
+          "ci_hi": 28.467061,
+          "n_videos": 209,
+          "n_valid_resamples": 10000,
+          "n_clips": 32185,
+          "median": 14.0,
+          "p10": 0.5,
+          "p90": 63.25
+        }
+      },
+      "same_definition": false,
+      "note": "Neither BDD100K nor nuScenes publishes a pair-proximity statistic, so no same-definition comparison with them is possible without their annotations (both need a registered download). The closest published pair statistic is CrowdHuman's person-pair overlap for CityPersons (German driving frames); it uses full-body boxes, which overlap more than the visible-extent mask boxes used here, so the comparison favours CityPersons. CityPersons frames are 2048x1024, DENSEWORLD frames 854x480: small far persons are labelled there and often missed here."
+    },
+    "heterogeneity": {
+      "denseworld_pooled_group_entropy_bits": {
+        "all_clips": {
+          "value": 1.937366,
+          "ci_lo": 1.905681,
+          "ci_hi": 1.963267,
+          "n_videos": 709,
+          "n_valid_resamples": 10000
+        },
+        "drive_clips": {
+          "value": 1.645483,
+          "ci_lo": 1.571294,
+          "ci_hi": 1.712694,
+          "n_videos": 209,
+          "n_valid_resamples": 10000
+        }
+      },
+      "denseworld_pooled_group_shares": {
+        "all_clips": {
+          "person": 0.273005,
+          "two_wheeler": 0.204594,
+          "car": 0.414883,
+          "bus_truck": 0.088053,
+          "rickshaw_cart": 0.016567,
+          "animal": 0.002898
+        },
+        "drive_clips": {
+          "person": 0.10863,
+          "two_wheeler": 0.171242,
+          "car": 0.590849,
+          "bus_truck": 0.124754,
+          "rickshaw_cart": 0.003632,
+          "animal": 0.000892
+        }
+      },
+      "bdd100k_detection": {
+        "entropy_bits": 0.860759,
+        "group_shares": {
+          "person": 0.110203,
+          "two_wheeler": 0.011794,
+          "car": 0.829717,
+          "bus_truck": 0.048286,
+          "rickshaw_cart": 0.0,
+          "animal": 0.0
+        },
+        "n_boxes_mapped": 1231573,
+        "max_entropy_bits_over_groups_present": 2.0
+      },
+      "bdd100k_detection_source": {
+        "citation": "Yu et al., BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning, CVPR 2020",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 3,
+        "where": "Figure 3 (a) Number of instances in each category, (b) Occlusion, (c) Truncation",
+        "quote": "Figure 3: Instance statistics of our object categories. (a) Number of instances of each category, which follows a long-tail distribution. (b) Roughly half of the instances are occluded. (c) About 7% of the instances are truncated."
+      },
+      "bdd100k_mot": {
+        "entropy_bits": 1.038956,
+        "group_shares": {
+          "person": 0.138085,
+          "two_wheeler": 0.013719,
+          "car": 0.775425,
+          "bus_truck": 0.072771,
+          "rickshaw_cart": 0.0,
+          "animal": 0.0
+        },
+        "n_boxes_mapped": 3353000,
+        "max_entropy_bits_over_groups_present": 2.0
+      },
+      "bdd100k_mot_source": {
+        "citation": "Yu et al., BDD100K, CVPR 2020, supplementary material in the arXiv version",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 10,
+        "where": "Table 11: Annotations of the BDD100K MOT dataset by category",
+        "quote": "Boxes 3.3M 440K 23K 2.6M 177K 67K 1.9K 13K 33K / Truncated 346K 18K 1.4K 284K 26K 11K 557 1.4K 3.1K / Occluded 2.2M 253K 18K 1.7M 132K 51K 1.9K 9.1K 26K (columns: Total, person, rider, car, truck, bus, train, motorcycle, bicycle)"
+      },
+      "nuscenes": {
+        "entropy_bits": 1.548906,
+        "group_shares": {
+          "person": 0.250804,
+          "two_wheeler": 0.027631,
+          "car": 0.557694,
+          "bus_truck": 0.162982,
+          "rickshaw_cart": 0.0,
+          "animal": 0.000888
+        },
+        "n_boxes_mapped": 885807,
+        "max_entropy_bits_over_groups_present": 2.321928
+      },
+      "nuscenes_source": {
+        "url": "https://www.nuscenes.org/nuscenes",
+        "secondary_url": "https://tillbeemelmanns.github.io/trustworthy_ai/data/data_card_nuScenes.pdf",
+        "note": "the official page renders the table with JavaScript and could not be fetched; the numbers are taken from the data card, which reproduces the table under 'Source: nuScenes' (vehicle.car 493,322, 42.30%; total 1,166,187 cuboids)"
+      },
+      "same_definition": "corpus level only",
+      "note": "Same formula on the same 6 shared groups: entropy of the pooled box counts per group. Per-clip entropy cannot be computed from published numbers. The label sets differ: BDD100K has no animal or rickshaw/cart class and nuScenes no rickshaw/cart class, so part of any gap is what each dataset labels; DENSEWORLD boxes come from a detector (with duplicates removed), the others from annotators."
+    },
+    "count_context": {
+      "denseworld_persons_per_frame": {
+        "all_clips": {
+          "value": 2.256619,
+          "ci_lo": 1.970753,
+          "ci_hi": 2.557305,
+          "n_videos": 714,
+          "n_valid_resamples": 10000,
+          "n_clips": 115687,
+          "median": 1.0,
+          "p10": 0.0,
+          "p90": 5.5
+        },
+        "drive_clips": {
+          "value": 0.946691,
+          "ci_lo": 0.782258,
+          "ci_hi": 1.162939,
+          "n_videos": 209,
+          "n_valid_resamples": 10000,
+          "n_clips": 32185,
+          "median": 0.5,
+          "p10": 0.0,
+          "p90": 2.25
+        }
+      },
+      "bdd100k_persons_per_image": 1.2,
+      "bdd100k_source": {
+        "citation": "Yu et al., BDD100K, CVPR 2020 (arXiv version)",
+        "url": "https://arxiv.org/pdf/1805.04687v2",
+        "page": 10,
+        "where": "Table 10: Comparisons on number of pedestrians with other datasets (training sets)",
+        "quote": "# per image 1.4 (Caltech) 0.8 (KITTI) 7.0 (City) 1.2 (Ours)"
+      },
+      "nuscenes_pedestrians_per_keyframe": 7,
+      "nuscenes_source": {
+        "citation": "Caesar et al., nuScenes: A multimodal dataset for autonomous driving, CVPR 2020",
+        "url": "https://arxiv.org/pdf/1903.11027v5",
+        "page": 5,
+        "where": "Section 2, Annotation statistics",
+        "quote": "Per keyframe there are 7 pedestrians and 20 vehicles on average."
+      },
+      "note": "Context for the detector's recall, not a density axis of this module: nuScenes counts are over six cameras (360 degrees) and lidar range, BDD100K over one 1280x720 frame."
+    }
+  }
+}

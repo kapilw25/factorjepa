@@ -3,13 +3,21 @@ Copy-first (cp m09c1_surgery_encoder.py → m09d_contssl_encoder.py, 2026-06-03)
 fine-tune is inherited verbatim; the two regularizers bolt on config-gated via utils.contssl.
 
 Gold standard #1 (training loop primitives): https://github.com/facebookresearch/vjepa2/blob/main/app/vjepa_2_1/train.py
-Gold standard #2 (CaSSLe — self-supervised continual learning): https://github.com/DonkeyShot21/cassle  (Fini CVPR'22)
-Gold standard #3 (EWC — elastic weight consolidation): https://github.com/moskomule/ewc.pytorch  (Kirkpatrick PNAS'17)
+Gold standard #2 (CaSSLe — self-supervised continual learning): https://github.com/DonkeyShot21/cassle
+    Fini et al., "Self-Supervised Models are Continual Learners", CVPR 2022, arXiv:2112.04215.
+Gold standard #3 (EWC — elastic weight consolidation): https://github.com/moskomule/ewc.pytorch
+    Kirkpatrick et al., "Overcoming catastrophic forgetting in neural networks", PNAS 114(13):3521-3526,
+    2017, doi:10.1073/pnas.1611835114, arXiv:1612.00796.
 Claude Code: re-WebSearch all 3 URLs on every read of this file.
 
-method ∈ {cassle, ewc} (cfg["contssl"]["method"]):
-  cassle → trainable predictor g distills the FROZEN teacher (= previous model) feature (utils.contssl.run_cassle_step).
-  ewc    → online diagonal Fisher anchors weights to the pretrained init θ* (utils.contssl.add_ewc_grads).
+method ∈ {cassle, ewc} (cfg["contssl"]["method"], validated by utils.contssl.validate_contssl_cfg):
+  cassle → trainable predictor g distills the FROZEN teacher (= previous model) feature (utils.contssl.run_cassle_step);
+           the V-JEPA criterion mean(|g(z)−z̄|^loss_exp)/loss_exp is the distillation loss (CaSSLe reuses the SSL loss).
+  ewc    → before the first update, a per-sample empirical Fisher is estimated at θ* (= the init ckpt) over
+           contssl.ewc.n_fisher_samples training-pool clips (utils.contssl.estimate_empirical_fisher); from step 0
+           on, the analytic anchor grad 2λF(θ−θ*) is added after unscale_ (utils.contssl.add_ewc_grads).
+  Both regularizer states (g's weights / the Fisher) ride every resume anchor (utils.contssl.contssl_resume_state),
+  and loss_log.jsonl logs loss_cassle / loss_ewc every step.
 The must-beat: vjepa_surgery (structured factor blocks) > CaSSLe / EWC (unstructured anti-forgetting), CI-separated.
 
 USAGE — FULL arg set (run_train.sh is the canonical caller; it wires EVERY arg below.
@@ -37,7 +45,8 @@ data.local_data_dir; <M> = sanity|poc|full; swap --FULL→--SANITY/--POC for oth
         --saliency             <optimization.loss.saliency_weighting → on|off> \
         --spd                  <optimization.spd.enabled → on|off> \
         --replay               <replay.raw_pretrain_pct → on|off> \
-        --no-wandb 2>&1 | tee logs/m09c_surgery_3stage_DI_encoder_full.log
+        --no-wandb 2>&1 | tee logs/m09d_cassle_encoder_full_$(date +%Y%m%d_%H%M%S).log
+    # ewc arm: --train-config configs/train/ewc_encoder.yaml --output-dir outputs/<M>/m09d_ewc_encoder.
     # ALL 7 recipe knobs are MANDATORY (required=True, iter17) — no silent yaml fallback inside
     #   the trainer. run_train.sh resolves each from the train yaml (single source) with the
     #   optional env-var override (run_recipe_v3_sweep.sh) winning, then ALWAYS passes the value
@@ -58,6 +67,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")   # Prevent OpenMP thread explosio
 import argparse
 import copy
 import csv
+import functools
 import gc
 import json
 import random
@@ -152,13 +162,16 @@ from utils.motion_aux_loss import (
 )
 # iter18 B3 (CaSSLe + EWC continual-SSL regularizers). cp-first novelty stayed in m09c1; this is m09d.
 from utils.contssl import (
+    validate_contssl_cfg,
     build_cassle_predictor, attach_cassle_to_optimizer, run_cassle_step,
-    init_fisher, accumulate_fisher, add_ewc_grads,
+    estimate_empirical_fisher, add_ewc_grads,
+    contssl_resume_state, restore_contssl_state,
 )
 from utils.probe_labels import ensure_probe_labels_for_mode
 from torch.utils.data import DataLoader
 from utils.data_paths import artifact  # iter18 W4: canonical artifact names (pipeline.yaml)
 from utils.stream_autotune import resolve_stream_workers  # iter18: num_workers auto-tune
+from utils.mfu_calculator import build_calculator, measured_peak_flops  # training MFU (same as m09a1)
 
 # iter18 W7 (PLR2004): semantic named constants.
 _CKPT_NAME_MIN_PARTS = 3   # ckpt filename: <stem>_<step>_<tag>
@@ -573,26 +586,24 @@ def train(cfg: dict, args):
     # iter18 B3: CaSSLe / EWC continual-SSL regularizer state (utils.contssl). `method` gates which
     # anti-forgetting term rides on top of the all-48-block JEPA fine-tune:
     #   cassle → a trainable predictor g distills the FROZEN teacher (= previous model) feature.
-    #   ewc    → an online diagonal Fisher anchors weights to the pretrained init θ* (= init_params).
+    #   ewc    → a per-sample empirical Fisher estimated at θ* (= init_params) BEFORE the first update
+    #            anchors weights to θ* from step 0 (Kirkpatrick PNAS'17).
+    # validate_contssl_cfg already ran in main() (FAIL LOUD before any GPU work); re-read the method here.
     contssl_cfg = cfg["contssl"]
     contssl_method = contssl_cfg["method"]
     cassle_head = None
-    fisher = None
+    ewc_enabled = contssl_method == "ewc"
+    fisher = None   # EWC: set by the Fisher pass at θ* (first trained stage) or restored from a resume anchor
     if contssl_method == "cassle":
         cassle_head = build_cassle_predictor(
             cfg["model"]["embed_dim"], contssl_cfg["cassle"]["hidden_dim"]).to(device)
         print(f"  [CaSSLe] distill predictor g: {cfg['model']['embed_dim']}→"
               f"{contssl_cfg['cassle']['hidden_dim']}→{cfg['model']['embed_dim']}, "
-              f"weight={contssl_cfg['cassle']['weight']} (target = FROZEN teacher feature)")
-    elif contssl_method == "ewc":
-        fisher = init_fisher(student)
-        print(f"  [EWC] online diagonal Fisher over first "
-              f"{contssl_cfg['ewc']['n_fisher_batches']} steps; λ={contssl_cfg['ewc']['lambda']} "
-              f"(anchor → pretrained init θ*)")
+              f"weight={contssl_cfg['cassle']['weight']} (target = FROZEN teacher feature, "
+              f"criterion = V-JEPA |·|^{loss_exp}/{loss_exp})")
     else:
-        raise ValueError(
-            f"contssl.method must be 'cassle' or 'ewc', got {contssl_method!r} "
-            f"(configs/train/{{cassle,ewc}}_encoder.yaml)")
+        print(f"  [EWC] per-sample empirical Fisher at θ* over {contssl_cfg['ewc']['n_fisher_samples']} "
+              f"training clips before step 0; λ={contssl_cfg['ewc']['lambda']} (anchor → init ckpt θ*)")
 
     mask_generators = build_mask_generators(cfg)
 
@@ -895,6 +906,11 @@ def train(cfg: dict, args):
             predictor.load_state_dict(_rck["predictor"])
         if uw_module is not None and "uw" in _rck:
             uw_module.load_state_dict(_rck["uw"])
+        # iter18 B3 (G5, 2026-12-03): restore the regularizer state saved by contssl_resume_state —
+        # CaSSLe g's weights (in place) / the EWC Fisher. KeyError (fail loud) on an anchor without it.
+        fisher = restore_contssl_state(_rck, cassle_head, ewc_enabled)
+        if fisher is not None:
+            print(f"  [EWC] Fisher restored from {_pick.name} ({len(fisher)} tensors) — no re-estimate")
         global_step = int(_rck["step"])
         if "resume_stage_idx" in _rck:
             # mid-stage `_latest` anchor (iter18): optimizer/scheduler restored at
@@ -1292,6 +1308,110 @@ def train(cfg: dict, args):
             print("  [probe] traceback follows; aborting per CLAUDE.md FAIL HARD:", flush=True)
             raise
 
+    # Resume-into-completed-run guard (parity with m09c1/m09b, cefdf186): optimizer/scheduler are
+    # (re)built INSIDE the stage loop, so when EVERY stage is skipped (resumed from a stage-COMPLETE
+    # anchor: training finished, finalize crashed) they and jepa_val would be unbound at the post-loop
+    # ckpt_best save / summary. That save passes include_optimizer=False, so None is never dereferenced.
+    optimizer = scheduler = jepa_val = None
+
+    # Batch source (streaming DataLoader or legacy FactorSampler) — ONE construction path shared by the
+    # training stages and the EWC Fisher pass, so the GPU SANITY exercises the same code for both.
+    def _make_batch_source(mode_mixture_, n_batches_, base_seed_):
+        if streaming_enabled:
+            # iter14 recipe-v3 #5 (2026-05-09): CLEAR raw replay. When
+            # cfg["replay"]["raw_pretrain_pct"] > 0, the dataset interleaves
+            # raw mp4 clips (no factor view) at the configured probability.
+            # raw_clip_keys defaults to ALL keys in mp4_index (i.e., the
+            # streaming manifest's pool).
+            ds_ = StreamingFactorDataset(
+                mp4_index=mp4_index,
+                mask_index=mask_index,
+                factor_manifest=streaming_manifest,
+                factor_cfg=factor_cfg_streaming,
+                mode_mixture=mode_mixture_,
+                num_frames=num_frames,
+                crop_size=crop_size,
+                di_legacy_index=di_legacy_index,
+                base_seed=base_seed_,
+                steps_per_epoch=n_batches_ * batch_size,
+                interaction_cfg=cfg["interaction_mining"],
+                raw_replay_pct=cfg["replay"]["raw_pretrain_pct"],
+                raw_clip_keys=None,  # default: full mp4_index pool
+            )
+            fs_cfg_ = cfg["factor_streaming"]
+            loader_ = DataLoader(
+                ds_,
+                batch_size=batch_size,
+                num_workers=fs_cfg_["num_workers"],
+                prefetch_factor=fs_cfg_["prefetch_factor"] if fs_cfg_["num_workers"] > 0 else None,
+                persistent_workers=fs_cfg_["persistent_workers"] if fs_cfg_["num_workers"] > 0 else False,
+                pin_memory=fs_cfg_["pin_memory"],
+                worker_init_fn=_streaming_worker_init if fs_cfg_["num_workers"] > 0 else None,
+            )
+            return loader_, iter(loader_), None
+        return None, None, FactorSampler(factor_index, mode_mixture_)
+
+    def _next_batch(stream_iter_, sampler_):
+        """→ (batch_clips (B, C, T, H, W) on device, batch_keys). batch_keys threaded for the multi-task
+        probe loss (iter13). Streaming yields {"tensor", "factor_type", "clip_key"}; the sampler returns
+        (factor, clip_key, path)."""
+        keys_ = []
+        if stream_iter_ is not None:
+            batch_ = next(stream_iter_)
+            clips_ = batch_["tensor"].to(device).permute(0, 2, 1, 3, 4)     # (B,T,C,H,W) → (B,C,T,H,W)
+            if "clip_key" in batch_:
+                _ck = batch_["clip_key"]
+                keys_ = list(_ck) if not isinstance(_ck, list) else _ck
+            return clips_, keys_
+        tensors_ = []
+        for _ in range(batch_size):
+            _, clip_key_, clip_path_ = sampler_.sample()
+            tensors_.append(load_factor_clip(clip_path_, num_frames, crop_size))
+            keys_.append(clip_key_)
+        return torch.stack(tensors_).to(device).permute(0, 2, 1, 3, 4), keys_
+
+    def _make_masks(bs_):
+        enc_, pred_ = [], []
+        for mg in mask_generators:
+            m_enc, m_pred = mg(bs_)
+            enc_.append(m_enc.to(device))
+            pred_.append(m_pred.to(device))
+        return enc_, pred_
+
+    def _zero_fisher_pass_grads():
+        student.zero_grad(set_to_none=True)
+        predictor.zero_grad(set_to_none=True)
+        if uw_module is not None:
+            uw_module.zero_grad(set_to_none=True)
+
+    def _fisher_sample_backwards(mode_mixture_, n_samples_, base_seed_):
+        """Yield one closure per training-pool clip; each runs the arm's SSL forward+backward on that
+        ONE clip at the current θ (utils.training._train_step_grad_accum with a batch of 1, no drift
+        term). Own loader + seed (base_seed_) so the training stream stays the one the other arms see."""
+        n_batches_ = -(-n_samples_ // batch_size)                          # ceil
+        loader_, iter_, sampler_ = _make_batch_source(mode_mixture_, n_batches_, base_seed_)
+        yielded_ = 0
+        for _ in range(n_batches_):
+            clips_, _ = _next_batch(iter_, sampler_)
+            enc_, pred_ = _make_masks(clips_.shape[0])
+            for j in range(clips_.shape[0]):
+                if yielded_ == n_samples_:
+                    break
+                yield functools.partial(
+                    _train_step_grad_accum, student, teacher, predictor, clips_[j:j + 1],
+                    [m[j:j + 1] for m in enc_], [m[j:j + 1] for m in pred_],
+                    cfg, dtype, mp_cfg, scaler, train_sizer, loss_exp,
+                    init_params=None, drift_cfg=None,
+                    loss_cfg=cfg["optimization"]["loss"], uw=uw_module)
+                yielded_ += 1
+        del loader_, iter_, sampler_
+
+    # MFU (Model FLOPs Utilization) — same fields, cadence and log/jsonl/wandb keys as m09a1/m09c1
+    # (utils.mfu_calculator). Peak = dense BF16 GEMM measured ONCE on THIS GPU. fork_rng saves and
+    # restores the CPU + CUDA RNG state around the benchmark's torch.randn, so measuring consumes
+    # no training RNG (measurement only: seed-1 runs stay comparable).
+    with torch.random.fork_rng(devices=[device]):
+        mfu_peak_flops = measured_peak_flops(get_pipeline_config(), device)
     try:
         for stage_idx, stage_cfg in enumerate(stages):
             if stage_idx <= resume_after_stage:
@@ -1355,6 +1475,17 @@ def train(cfg: dict, args):
             # n_trainable blocks become trainable, shallower blocks stay frozen. Driven per-stage by train().
             set_trainable_prefix(student, n_trainable)
 
+            # MFU calculator per stage: N_train counts the requires_grad params AFTER this stage's
+            # trainability is set (the staged unfreeze changes it); N_fwd, arch and peak as m09a1.
+            mfu_calc = build_calculator(
+                forward_modules=[student, predictor],
+                trainable_modules=[student, predictor],   # only requires_grad params -> N_train
+                model_cfg=cfg["model"], num_frames=cfg["data"]["num_frames"],
+                peak_flops=mfu_peak_flops)
+            print(f"[mfu] peak={mfu_calc.peak/1e12:.0f} TFLOPS(dense bf16) "
+                  f"N_fwd={mfu_calc.n_fwd/1e9:.2f}B N_train={mfu_calc.n_train/1e9:.3f}B "
+                  f"T={mfu_calc.seq_len} tok/clip", flush=True)
+
             # Rebuild optimizer (only trainable params)
             # iter14 recipe-v3 (2026-05-09): pass init_params so SPDAdamW can
             # build its anchor mapping when cfg["optimization"]["spd"]["enabled"]
@@ -1409,48 +1540,38 @@ def train(cfg: dict, args):
                 print(f"  [resume] stage {stage_idx} continues at local step "
                       f"{stage_start_step}/{stage_steps} (optimizer/scheduler restored)")
 
+            # iter18 B3 EWC (G5, 2026-12-03): Fisher pass at θ* BEFORE the first update (Kirkpatrick
+            # PNAS'17; ewc.pytorch _diag_fisher): per-sample squared grads of the arm's SSL loss over
+            # n_fisher_samples training-pool clips, after set_trainable_prefix so F covers exactly the
+            # trainable set. Runs once (the first trained stage); a resume restores F from the anchor
+            # instead. Replaces the old online window, which never anchored when total_steps <=
+            # n_fisher_batches (always true at SANITY), left the first steps unanchored, squared
+            # batch-mean grads, and was lost on resume (zero Fisher → no anchor, silently).
+            if ewc_enabled and fisher is None:
+                if global_step != 0:
+                    raise RuntimeError(f"EWC: Fisher missing at global_step={global_step} — it must be "
+                                       f"estimated at θ* (step 0) or restored from the resume anchor")
+                _t_f = time.time()
+                fisher, _n_f = estimate_empirical_fisher(
+                    student,
+                    _fisher_sample_backwards(mode_mixture, contssl_cfg["ewc"]["n_fisher_samples"],
+                                             seed + len(stages)),   # seed no training stage uses
+                    grad_scale=scaler.get_scale(),
+                    zero_grad=_zero_fisher_pass_grads)
+                _f_sum = float(sum(f.sum().item() for f in fisher.values()))
+                _f_numel = sum(f.numel() for f in fisher.values())
+                print(f"  [EWC] Fisher at θ*: {_n_f} per-sample backwards over {len(fisher)} tensors "
+                      f"({_f_numel:,} params), mean F={_f_sum / _f_numel:.3e}, "
+                      f"{time.time() - _t_f:.0f}s", flush=True)
+                if not _f_sum > 0.0:
+                    raise RuntimeError("EWC: Fisher is all zero — no trainable param received a gradient")
+
             # Factor source for this stage — streaming DataLoader (iter9+) or
             # legacy synchronous FactorSampler (iter8 1K POC). Exactly one is
-            # active per stage; the other stays None.
-            sampler = None
-            stream_loader = None
-            stream_iter = None
-            if streaming_enabled:
-                # iter14 recipe-v3 #5 (2026-05-09): CLEAR raw replay. When
-                # cfg["replay"]["raw_pretrain_pct"] > 0, the dataset interleaves
-                # raw mp4 clips (no factor view) at the configured probability.
-                # raw_clip_keys defaults to ALL keys in mp4_index (i.e., the
-                # streaming manifest's pool). To anchor against pretrain
-                # specifically, pass a different list (future enhancement).
-                replay_pct = cfg["replay"]["raw_pretrain_pct"]
-                ds = StreamingFactorDataset(
-                    mp4_index=mp4_index,
-                    mask_index=mask_index,
-                    factor_manifest=streaming_manifest,
-                    factor_cfg=factor_cfg_streaming,
-                    mode_mixture=mode_mixture,
-                    num_frames=num_frames,
-                    crop_size=crop_size,
-                    di_legacy_index=di_legacy_index,
-                    base_seed=seed + stage_idx,
-                    steps_per_epoch=stage_steps * batch_size,
-                    interaction_cfg=cfg["interaction_mining"],
-                    raw_replay_pct=replay_pct,
-                    raw_clip_keys=None,  # default: full mp4_index pool
-                )
-                fs_cfg = cfg["factor_streaming"]
-                stream_loader = DataLoader(
-                    ds,
-                    batch_size=batch_size,
-                    num_workers=fs_cfg["num_workers"],
-                    prefetch_factor=fs_cfg["prefetch_factor"] if fs_cfg["num_workers"] > 0 else None,
-                    persistent_workers=fs_cfg["persistent_workers"] if fs_cfg["num_workers"] > 0 else False,
-                    pin_memory=fs_cfg["pin_memory"],
-                    worker_init_fn=_streaming_worker_init if fs_cfg["num_workers"] > 0 else None,
-                )
-                stream_iter = iter(stream_loader)
-            else:
-                sampler = FactorSampler(factor_index, mode_mixture)
+            # active per stage; the other stays None. Same constructor args as
+            # before the G5 refactor (base_seed = seed + stage_idx, stage_steps batches).
+            stream_loader, stream_iter, sampler = _make_batch_source(
+                mode_mixture, stage_steps, seed + stage_idx)
 
             pbar = make_pbar(total=stage_steps, desc=f"surgery:{stage_name}", unit="step",
                              initial=stage_start_step)   # iter18: honest bar on mid-stage resume
@@ -1489,37 +1610,13 @@ def train(cfg: dict, args):
                 probe_steps_stage = set()   # stage_boundary cadence → end-probes only
 
             for local_step in range(stage_start_step, stage_steps):
-                # Build batch from factor clips — streaming DataLoader or legacy sampler.
-                # batch_keys threaded for multi-task probe loss (iter13). Streaming
-                # yields {"tensor", "factor_type", "clip_key"} (utils/training.py:1363);
-                # collator turns clip_key into a list. Sampler returns
-                # (factor, clip_key, path) (utils/training.py:1071) — capture the key.
-                batch_keys = []
-                if stream_iter is not None:
-                    batch = next(stream_iter)
-                    batch_clips = batch["tensor"].to(device)              # (B, T, C, H, W)
-                    batch_clips = batch_clips.permute(0, 2, 1, 3, 4)      # (B, C, T, H, W)
-                    if "clip_key" in batch:
-                        _ck = batch["clip_key"]
-                        batch_keys = list(_ck) if not isinstance(_ck, list) else _ck
-                else:
-                    batch_tensors = []
-                    for _ in range(batch_size):
-                        _, clip_key, clip_path = sampler.sample()
-                        clip_tensor = load_factor_clip(clip_path, num_frames, crop_size)
-                        batch_tensors.append(clip_tensor)
-                        batch_keys.append(clip_key)
-                    batch_clips = torch.stack(batch_tensors).to(device)
-                    batch_clips = batch_clips.permute(0, 2, 1, 3, 4)      # (B, C, T, H, W)
-
+                # Build batch from factor clips — streaming DataLoader or legacy sampler
+                # (shared _next_batch closure; same code path as the EWC Fisher pass).
+                batch_clips, batch_keys = _next_batch(stream_iter, sampler)
                 actual_bs = batch_clips.shape[0]
 
                 # Generate masks
-                all_masks_enc, all_masks_pred = [], []
-                for mg in mask_generators:
-                    m_enc, m_pred = mg(actual_bs)
-                    all_masks_enc.append(m_enc.to(device))
-                    all_masks_pred.append(m_pred.to(device))
+                all_masks_enc, all_masks_pred = _make_masks(actual_bs)
 
                 # Adaptive grad-accumulation forward+backward (#48 / #53 / #55). Replaces
                 # the inline forward/backward block — same semantics (loss-scaled by
@@ -1579,13 +1676,6 @@ def train(cfg: dict, args):
                         print(f"  OOM at step {global_step}: sub-batch shrunk to "
                               f"{train_sizer.size}, retrying SAME macro")
 
-                # iter18 B3 EWC: snapshot the diagonal Fisher from the PURE JEPA grads (read HERE —
-                # before multi_task/motion_aux contaminate them) over the first n_fisher_batches steps,
-                # where θ≈θ* (online-EWC estimate of the Kirkpatrick Fisher at the pretrained init).
-                if fisher is not None and global_step < contssl_cfg["ewc"]["n_fisher_batches"]:
-                    accumulate_fisher(student, fisher, contssl_cfg["ewc"]["n_fisher_batches"],
-                                      scaler.get_scale())
-
                 # Multi-task forward+backward (no-op when mt_head is None or
                 # batch_keys empty). Accumulates onto the same param.grad
                 # buffer as the JEPA grads → single optimizer.step() consumes both.
@@ -1616,12 +1706,14 @@ def train(cfg: dict, args):
 
                 # iter18 B3 CaSSLe: distill g(student) → FROZEN teacher feature. Scaled backward
                 # accumulates onto the shared grad buffer (single optimizer.step consumes JEPA +
-                # motion_aux + this). No-op for the ewc arm (cassle_head is None).
+                # motion_aux + this). No-op for the ewc arm (cassle_head is None). The returned
+                # distill loss is logged (loss_cassle) so SANITY/POC show the term is live.
+                cassle_val = 0.0
                 if cassle_head is not None:
                     try:
-                        run_cassle_step(
+                        cassle_val = run_cassle_step(
                             student, teacher, cassle_head, batch_clips, scaler,
-                            mp_cfg, dtype, device, contssl_cfg["cassle"]["weight"])
+                            mp_cfg, dtype, contssl_cfg["cassle"]["weight"], loss_exp)
                     except torch.cuda.OutOfMemoryError:
                         optimizer.zero_grad()
                         torch.cuda.empty_cache()
@@ -1632,10 +1724,11 @@ def train(cfg: dict, args):
                 # Single optimizer step per macro batch — preserves effective BS = batch_size
                 scaler.unscale_(optimizer)
                 # iter18 B3 EWC: add the analytic anchor grad 2λF(θ−θ*) AFTER unscale_ (grads now in the
-                # true domain). No-op for the cassle arm (fisher is None); waits until the Fisher is
-                # populated (global_step ≥ n_fisher_batches).
-                if fisher is not None and global_step >= contssl_cfg["ewc"]["n_fisher_batches"]:
-                    add_ewc_grads(student, fisher, init_params, contssl_cfg["ewc"]["lambda"])
+                # true domain), from step 0 (F was estimated at θ* before the stage loop's first step).
+                # No-op for the cassle arm (fisher is None). Penalty value logged as loss_ewc.
+                ewc_val = 0.0
+                if fisher is not None:
+                    ewc_val = add_ewc_grads(student, fisher, init_params, contssl_cfg["ewc"]["lambda"])
                 _clip_params = list(student.parameters()) + list(predictor.parameters())
                 if mt_head is not None:
                     _clip_params += list(mt_head.parameters())
@@ -1673,6 +1766,11 @@ def train(cfg: dict, args):
                     mt_cfg=mt_cfg if mt_head is not None else None,
                     ma=ma_loss_val if ma_head is not None else 0.0,
                     ma_cfg=ma_cfg if ma_head is not None else None)
+                # iter18 B3 (G5): the continual-SSL regularizer is part of the optimized objective →
+                # loss_total carries it (weight·L_cassle for the cassle arm, λΣF(θ−θ*)² for ewc; 0 else).
+                if cassle_head is not None:
+                    total_val += float(contssl_cfg["cassle"]["weight"]) * cassle_val
+                total_val += ewc_val
 
                 # iter14 (2026-05-08): per-step block_drift_mean — parity with m09a:965-967.
                 # IDENTICAL metric to per-val (track_block_drift_at_val): both compute
@@ -1682,6 +1780,16 @@ def train(cfg: dict, args):
                 drift_per_block = compute_block_drift(student, init_params)
                 block_drift_mean = (float(sum(drift_per_block) / len(drift_per_block))
                                     if drift_per_block else 0.0)
+
+                # Windowed throughput, computed BEFORE the step record (m09a1 order) so the
+                # jsonl/wandb rows can carry MFU; the tqdm postfix below reads the same values.
+                running_loss += jepa_val
+                window_steps += 1
+                now = time.time()
+                window_elapsed = now - window_start
+                throughput = window_steps / window_elapsed if window_elapsed > 0 else 0.0
+                mfu_rep = mfu_calc.report(   # real-time MFU: honest + 6N + tokens/sec
+                    mfu_calc.tokens_per_sec_from_steps(throughput, batch_size), "train")
 
                 step_record = {
                     "step": global_step, "stage": stage_name,
@@ -1697,6 +1805,7 @@ def train(cfg: dict, args):
                     "uw_w_infonce": round(uw_w_infonce, 6),
                     "uw_w_tcc": round(uw_w_tcc, 6),
                     "lr": lr_val, "grad_norm": round(gn_val, 4),
+                    **mfu_rep,   # mfu (honest), mfu_6n, tokens_per_sec
                 }
                 if mt_head is not None:
                     step_record["loss_multi_task"] = round(mt_loss_val, 6)
@@ -1707,6 +1816,10 @@ def train(cfg: dict, args):
                     step_record["loss_motion_aux_ce"]  = round(ma_per_branch["ce"], 6)
                     step_record["loss_motion_aux_mse"] = round(ma_per_branch["mse"], 6)
                     step_record["motion_aux_n_kept"]   = ma_per_branch["n_kept"]
+                if cassle_head is not None:
+                    step_record["loss_cassle"] = round(cassle_val, 6)   # unweighted distill loss
+                if fisher is not None:
+                    step_record["loss_ewc"] = round(ewc_val, 10)        # λ Σ F (θ−θ*)² (0 at step 0: θ=θ*)
                 _log_step(step_record)
                 csv_writer.writerow([global_step, stage_name, f"{jepa_val:.6f}",
                                      f"{masked_val:.6f}", f"{context_val:.6f}",
@@ -1723,6 +1836,8 @@ def train(cfg: dict, args):
                     "loss/uw_w_tcc": uw_w_tcc,
                     "lr": lr_val,
                     "grad_norm": gn_val, "stage": stage_idx,
+                    "mfu": mfu_rep["mfu"], "mfu_6n": mfu_rep["mfu_6n"],
+                    "tokens_per_s": mfu_rep["tokens_per_sec"],
                 }
                 if mt_head is not None:
                     wb_metrics["loss/multi_task"] = mt_loss_val
@@ -1732,23 +1847,24 @@ def train(cfg: dict, args):
                     wb_metrics["loss/motion_aux"]     = ma_loss_val
                     wb_metrics["loss/motion_aux/ce"]  = ma_per_branch["ce"]
                     wb_metrics["loss/motion_aux/mse"] = ma_per_branch["mse"]
+                if cassle_head is not None:
+                    wb_metrics["loss/cassle"] = cassle_val
+                if fisher is not None:
+                    wb_metrics["loss/ewc"] = ewc_val
                 log_metrics(wb_run, wb_metrics, step=global_step)
 
                 # tqdm postfix — windowed rolling mean (matches m09a:814-823 pattern).
                 # At surgery's ~60 s/step wall, 30-s window usually fires every step →
                 # effectively a per-step loss display. Shown fields: stage · rolling-mean
-                # jepa loss · LR · grad norm · throughput (step/s ≈ 1/s-per-step).
-                running_loss += jepa_val
-                window_steps += 1
-                now = time.time()
-                window_elapsed = now - window_start
-                throughput = window_steps / window_elapsed if window_elapsed > 0 else 0.0
+                # jepa loss · LR · grad norm · throughput (step/s ≈ 1/s-per-step) · MFU.
+                # running_loss/window_steps/throughput/mfu_rep are updated above the step record.
                 if window_elapsed >= _RATE_WINDOW_S:
                     pbar.set_postfix_str(
                         f"S{stage_idx + 1} loss={running_loss / window_steps:.4f} "
                         f"lr={lr_val:.2e} "
                         f"grad={gn_val:.2f} "
-                        f"{throughput:.2f} step/s")
+                        f"{throughput:.2f} step/s "
+                        f"mfu={mfu_rep['mfu']:.3f}")
                     window_start = now
                     window_steps = 0
                     running_loss = 0.0
@@ -1778,7 +1894,8 @@ def train(cfg: dict, args):
                         scaler, global_step, best_state[best_ckpt_metric], full=cfg["checkpoint"]["full_resume_anchor"],
                         uw=uw_module,
                         extra={"resume_stage_idx": stage_idx,
-                               "resume_local_step": local_step + 1})
+                               "resume_local_step": local_step + 1,
+                               **contssl_resume_state(cassle_head, fisher)})
                     timed_gate.mark()
 
                 # iter18 (2026-06-06): wall-clock anchor — fires when NO full save
@@ -1792,7 +1909,8 @@ def train(cfg: dict, args):
                         scaler, global_step, best_state[best_ckpt_metric], full=cfg["checkpoint"]["full_resume_anchor"],
                         uw=uw_module,
                         extra={"resume_stage_idx": stage_idx,
-                               "resume_local_step": local_step + 1})
+                               "resume_local_step": local_step + 1,
+                               **contssl_resume_state(cassle_head, fisher)})
                     timed_gate.mark()
                     print(f"  [timed-ckpt] {CHECKPOINT_PREFIX}_latest.pt @ step {global_step} "
                           f"(stage {stage_idx}, local_step {local_step + 1}) — wall-clock anchor",
@@ -1816,7 +1934,7 @@ def train(cfg: dict, args):
                 save_training_checkpoint(output_dir / f"{CHECKPOINT_PREFIX}_stage{stage_idx}.pt",
                                          student, teacher, predictor, optimizer, scheduler,
                                          scaler, global_step, best_state["top1"], full=cfg["checkpoint"]["full_resume_anchor"],
-                                         uw=uw_module)
+                                         uw=uw_module, extra=contssl_resume_state(cassle_head, fisher))
                 cleanup_stage_checkpoints(output_dir, CHECKPOINT_PREFIX, keep_n=1)
                 timed_gate.mark()
                 _run_probe_at_step(stage_idx, stage_name, global_step)
@@ -1824,7 +1942,7 @@ def train(cfg: dict, args):
             save_training_checkpoint(output_dir / f"{CHECKPOINT_PREFIX}_stage{stage_idx}.pt",
                                      student, teacher, predictor, optimizer, scheduler,
                                      scaler, global_step, 0.0, full=cfg["checkpoint"]["full_resume_anchor"],
-                                     uw=uw_module)
+                                     uw=uw_module, extra=contssl_resume_state(cassle_head, fisher))
             # Per-stage rotation: keep only the newest stage checkpoint on disk. Without
             # this, the run accumulates 3 × ~15 GB = ~45 GB of redundant rollback points
             # (cause of the 2026-04-19 disk-full halt on 199 GB /workspace). `keep_n=1`
@@ -2006,14 +2124,12 @@ def train(cfg: dict, args):
 # MAIN
 # ═════════════════════════════════════════════════════════════════════════
 
-def main():
-    # Reduce CUDA fragmentation — lets allocator grow existing segments rather than
-    # reserving fresh blocks. Critical for grad-accum: small micro-batches + repeated
-    # alloc/free patterns fragment the heap fast. Idempotent (env only read at first
-    # CUDA init). Pairs with AdaptiveBatchSizer + per-epoch gc (#47/#48/#53).
-    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+def build_parser() -> argparse.ArgumentParser:
+    """The m09d CLI (G5, 2026-12-03: split out of main() so tests/test_contssl.py can parse the exact
+    flag set run_train.sh passes, on CPU, without launching training)."""
     parser = argparse.ArgumentParser(
-        description="Ch11 factor surgery: 3-stage progressive unfreeze + D_L/D_A/D_I factor datasets")
+        description="iter18 B3 continual-SSL baselines: CaSSLe distillation / EWC Fisher anchor on the "
+                    "all-block JEPA fine-tune")
     # iter13 v13 R1 (2026-05-07): 16 shared CLI args (mode flags, --batch-size,
     # --max-epochs, --output-dir, --lambda-reg, --val-subset, --val-local-data,
     # --probe-* + --probe-action-labels + --no-probe, --taxonomy-labels-json,
@@ -2080,6 +2196,16 @@ def main():
                           action="store_false",
                           help="Force legacy .npy factor path (overrides yaml mode gate)")
     add_wandb_args(parser)
+    return parser
+
+
+def main():
+    # Reduce CUDA fragmentation — lets allocator grow existing segments rather than
+    # reserving fresh blocks. Critical for grad-accum: small micro-batches + repeated
+    # alloc/free patterns fragment the heap fast. Idempotent (env only read at first
+    # CUDA init). Pairs with AdaptiveBatchSizer + per-epoch gc (#47/#48/#53).
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    parser = build_parser()
     args = parser.parse_args()
 
     # Cache-policy prompt — shells stay thin (CLAUDE.md DELETE PROTECTION).
@@ -2102,8 +2228,12 @@ def main():
     else:
         cfg = load_merged_config(args.model_config, args.train_config)
     cfg = merge_config_with_args(cfg, args)
+    # iter18 B3 (G5): FAIL LOUD on a missing/invalid contssl block BEFORE any GPU work (after the CLI
+    # recipe merge, so a --teacher-mode EMA override on the cassle arm is caught here).
+    method = validate_contssl_cfg(cfg)
+    print(f"  [contssl] method={method} (validated)")
 
-    # Dispatch: surgery (only mode in this module)
+    # Dispatch: continual-SSL training (only mode in this module)
     train(cfg, args)
 
 

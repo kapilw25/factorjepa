@@ -14,6 +14,12 @@ ONE standalone entry: loads the ViT-G encoder+predictor ONCE per variant (rule-3
 and dispatches --metric {one|all} to the utils/pt_*.py compute fns (which share
 utils/predictor_eval.py). Mirrors probe_future_mse.py's forward + paired_per_variant structure.
 
+Outputs per variant and metric: per_clip_<m>.npy, clip_keys_<m>.npy, aggregate_<m>.json and, when
+pipeline.yaml probe.predictor_temporal.save_step_errors is true (N27, Dec 3 2026), per_clip_steps_<m>.npz:
+steps (N, *step_shape) = the per-clip L1 at each step the saved value reduces (per Δt for tdist, per future
+slot for causal, per mask ratio, per horizon), clip_keys, axes (JSON) and reduction (the formula back to
+per_clip_<m>.npy). The saved per-clip values are identical with the flag on or off (tests/test_n27_eval_outputs.py).
+
 Gold standard: facebookresearch/vjepa2/app/vjepa_2_1/train.py
 GPU-VALIDATION REQUIRED post-eval (§3.1) — written CPU-checked; not yet GPU-smoked (eval holds GPU).
 
@@ -45,7 +51,7 @@ from utils.cache_policy import (
     add_cache_policy_arg, guarded_delete, resolve_cache_policy_interactive,
 )
 from utils.cgroup_monitor import print_cgroup_header, start_oom_watchdog
-from utils.checkpoint import save_array_checkpoint, save_json_checkpoint
+from utils.checkpoint import save_array_checkpoint, save_json_checkpoint, save_npz_checkpoint
 from utils.config import add_local_data_arg, check_gpu, get_pipeline_config
 from utils.data_download import ensure_local_data, iter_clips_parallel
 from utils.decode_feeder import DecodeFeeder
@@ -62,6 +68,10 @@ from utils.data_paths import artifact  # iter18 W4: canonical artifact names (pi
 
 _PCFG = get_pipeline_config()
 CHECKPOINT_EVERY = _PCFG["streaming"]["checkpoint_every"]
+# N27 (Dec 3 2026): per-step errors behind each saved value (horizon curve, plan rows N9/G6). Gated by yaml.
+SAVE_STEPS = _PCFG["probe"]["predictor_temporal"]["save_step_errors"]
+if not isinstance(SAVE_STEPS, bool):
+    sys.exit(f"FATAL: pipeline.yaml probe.predictor_temporal.save_step_errors must be true/false, got {SAVE_STEPS!r}")
 
 # metric name → (compute fn, lower_is_better, one-line interpretation)
 METRICS = {
@@ -72,6 +82,31 @@ METRICS = {
     "maskratio":    (pt_maskratio.compute,    True,  "L1-vs-maskratio slope; lower = graceful degrade"),
     "order":        (pt_order.compute,        None,  "shuffled−ordered ΔL1; sign = order reliance"),
 }
+# metric name → its pt_* module: compute_steps (values, per-step array), step_axes(num_frames), STEP_REDUCTION.
+# compute == compute_steps(...)[0] in every module, so a metric's saved values do not depend on SAVE_STEPS.
+STEP_MODULES = {"rollout": pt_rollout, "causal": pt_causal, "tdist": pt_tdist,
+                "teacher_free": pt_teacher_free, "maskratio": pt_maskratio, "order": pt_order}
+
+
+def steps_path(out_dir: Path, metric: str) -> Path:
+    """<out_dir>/per_clip_steps_<metric>.npz (pipeline.yaml artifacts.per_clip_steps_fmt)."""
+    return out_dir / artifact("per_clip_steps_fmt").format(metric)
+
+
+def save_steps_npz(out_dir: Path, metric: str, steps, keys, num_frames: int) -> Path:
+    """Write the per-clip per-step array of one metric: steps (N, *step_shape) float32, clip_keys (N,) str in the
+    row order of per_clip_<metric>.npy / clip_keys_<metric>.npy, axes = JSON [{name, values}] of the step axes,
+    reduction = how per_clip_<metric>.npy follows from steps. Loads with np.load(..., allow_pickle=False)."""
+    mod = STEP_MODULES[metric]
+    st = np.asarray(steps, dtype=np.float32)
+    axes = mod.step_axes(num_frames)
+    want = tuple(len(a["values"]) for a in axes)
+    if st.ndim != 1 + len(want) or st.shape[1:] != want or st.shape[0] != len(keys):
+        sys.exit(f"FATAL: {metric} steps shape {st.shape} != (n_clips={len(keys)}, {want}) from step_axes")
+    path = steps_path(out_dir, metric)
+    save_npz_checkpoint(path, steps=st, clip_keys=np.array([str(k) for k in keys]),
+                        axes=np.array(json.dumps(axes)), reduction=np.array(mod.STEP_REDUCTION))
+    return path
 
 # V-JEPA-only (predictor required) — runtime-discovered from the encoder registry.
 KNOWN_VARIANTS = tuple(n for n, s in ENCODERS.items() if s.get("kind") == "vjepa")
@@ -98,11 +133,16 @@ def run_forward_stage(args, wb) -> None:
     for m in metrics:
         agg = out_dir / f"aggregate_{m}.json"
         pcl = out_dir / f"per_clip_{m}.npy"
+        stp = steps_path(out_dir, m)
         if agg.exists() and pcl.exists() and args.cache_policy == "1":
             print(f"  [keep] {m}: {agg.name} present — skipping (--cache-policy 2 to redo)")
+            if SAVE_STEPS and not stp.exists():
+                print(f"  [keep] {m}: {stp.name} ABSENT — these outputs predate save_step_errors; write the per-step "
+                      f"array with a fresh --output-root (keeps these files) or --cache-policy 2 (recomputes them)")
             continue
         guarded_delete(pcl, args.cache_policy, f"per_clip_{m}")
         guarded_delete(agg, args.cache_policy, f"aggregate_{m}")
+        guarded_delete(stp, args.cache_policy, f"per_clip_steps_{m}")
         todo.append(m)
     if not todo:
         print("  all requested metrics cached — nothing to do")
@@ -132,6 +172,7 @@ def run_forward_stage(args, wb) -> None:
     # `--metric all` → .m12e_ckpt_all.npz; `--metric tdist` → .m12e_ckpt_tdist.npz.
     ckpt = out_dir / f".m12e_ckpt_{args.metric}.npz"
     acc = {m: [] for m in todo}
+    acc_steps = {m: [] for m in todo}   # N27: per-clip step rows, in lockstep with acc (filled only when SAVE_STEPS)
     keys_acc, processed = [], set()
     if ckpt.exists():
         try:
@@ -143,10 +184,18 @@ def run_forward_stage(args, wb) -> None:
                     acc[m] = list(d[m].tolist())
                 if len(acc[m]) != len(keys_acc):
                     raise ValueError(f"resume ckpt {m} len {len(acc[m])} != keys {len(keys_acc)}")
+                if SAVE_STEPS:
+                    if f"steps__{m}" not in d.files:
+                        raise ValueError(f"resume ckpt has no per-step array for {m} (written before "
+                                         f"save_step_errors) — the steps of its {len(keys_acc)} clips would be lost")
+                    acc_steps[m] = list(d[f"steps__{m}"])
+                    if len(acc_steps[m]) != len(keys_acc):
+                        raise ValueError(f"resume ckpt steps__{m} len {len(acc_steps[m])} != keys {len(keys_acc)}")
             print(f"  Resume: {len(processed)} clips cached")
         except (ValueError, KeyError) as e:
             print(f"  WARN: resume ckpt unusable ({e}); starting fresh")
             acc = {m: [] for m in todo}
+            acc_steps = {m: [] for m in todo}
             keys_acc, processed = [], set()
 
     target = set(test_keys) - processed
@@ -178,7 +227,14 @@ def run_forward_stage(args, wb) -> None:
                         h_shared = torch.cat(list(_hf), -1) if isinstance(_hf, (list, tuple)) else _hf
                 for m in todo:
                     mh = None if m == "order" else h_shared   # order re-encodes its permuted pixel → cannot share
-                    vals = _safe_metric(METRICS[m][0], encoder, predictor, batch, args.num_frames, h_full=mh)
+                    if SAVE_STEPS:   # N27: same forward + same reduction (compute == compute_steps(...)[0])
+                        vals, steps = _safe_metric(STEP_MODULES[m].compute_steps, encoder, predictor, batch,
+                                                   args.num_frames, h_full=mh)
+                        if len(steps) != len(pend_k):
+                            sys.exit(f"FATAL: metric {m} returned {len(steps)} step rows for {len(pend_k)} clips")
+                        acc_steps[m].extend(np.asarray(steps, dtype=np.float32))
+                    else:
+                        vals = _safe_metric(METRICS[m][0], encoder, predictor, batch, args.num_frames, h_full=mh)
                     if len(vals) != len(pend_k):
                         sys.exit(f"FATAL: metric {m} returned {len(vals)} vals for {len(pend_k)} clips")
                     acc[m].extend(float(v) for v in vals)
@@ -205,9 +261,11 @@ def run_forward_stage(args, wb) -> None:
                 if len(pend_t) >= bs:
                     _flush()
                     if n_since >= CHECKPOINT_EVERY:
+                        steps_ck = ({f"steps__{m}": np.asarray(acc_steps[m], dtype=np.float32) for m in todo}
+                                    if SAVE_STEPS else {})
                         np.savez(ckpt.with_suffix(".tmp.npz"),
                                  keys=np.array(keys_acc, dtype=object),
-                                 **{m: np.array(acc[m], dtype=np.float32) for m in todo})
+                                 **{m: np.array(acc[m], dtype=np.float32) for m in todo}, **steps_ck)
                         ckpt.with_suffix(".tmp.npz").replace(ckpt)
                         n_since = 0
             _flush()
@@ -231,6 +289,11 @@ def run_forward_stage(args, wb) -> None:
         }, out_dir / f"aggregate_{m}.json")
         print(f"  {m}: mean={arr.mean():.5f} std={arr.std():.5f} N={arr.size}")
         log_metrics(wb, {f"{args.variant}_{m}_mean": float(arr.mean())})
+        if SAVE_STEPS:
+            if len(acc_steps[m]) != arr.size:
+                sys.exit(f"FATAL: {m}: {len(acc_steps[m])} step rows != {arr.size} values")
+            sp = save_steps_npz(out_dir, m, acc_steps[m], keys_acc, args.num_frames)
+            print(f"  {m}: per-step errors {np.asarray(acc_steps[m]).shape} -> {sp.name}")
 
 
 def run_paired_per_variant_stage(args, wb) -> None:

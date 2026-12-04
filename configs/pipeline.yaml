@@ -142,8 +142,10 @@ artifacts:
   clip_keys: "clip_keys.npy"
   aggregate_mse: "aggregate_mse.json"
   probe_future_mse_per_variant: "probe_future_mse_per_variant.json"
+  per_clip_m2_stats: "per_clip_m2_stats.npz"     # N27: m12d M2 per-clip outputs (probe.future_mse.save_m2_stats)
   # m12e predictor-temporal
   predictor_temporal_per_variant: "predictor_temporal_per_variant.json"
+  per_clip_steps_fmt: "per_clip_steps_{}.npz"     # N27: m12e per-step errors per metric (save_step_errors)
   # m10 / m11
   segments: "segments.json"
   masks_shard_glob: "masks-*.tar"
@@ -789,6 +791,10 @@ probe:
                                      # SHARED by m12d/e/f). m12d was the last SERIAL decoder — one
                                      # decode_to_tensor per clip in its forward loop between predictor
                                      # forwards; feeder workers decode continuously into a bounded ready_q.
+    save_m2_stats:     true          # N27 (Dec 3 2026): also write per_clip_m2_stats.npz (artifacts) = per clip, on the
+                                     # SAME forward/masks as per_clip_mse.npy: squared error, predictor-output spread,
+                                     # target-token spread, L1 of the per-clip token-median predictor (definitions:
+                                     # utils.predictor_eval.m2_token_stats). Existing outputs are unchanged either way.
   predictor_temporal:                # m12e_predictor_temporal.py (Stages 8b/9b) — iter16 §3.3/§3.4
     batch_size:        4             # EMPIRICAL: BS 4→32 gave ~0× (2.9→3.28 s/clip, 12% SLOWER) — m12e is compute-bound at 98% util (per-clip sequential predictor rollout), NOT batch-starved; low VRAM was a red herring. Reverted to 4. m12e _safe_metric OOM-backoff.
     decode_workers:    16            # iter19 2026-07-07: parallel clip-DECODE pool. m12e decoded clips
@@ -799,7 +805,18 @@ probe:
     deltas:            [1, 2, 4, 8]  # §3.4: was pt_tdist._DELTAS — Δt target-offset sweep (frames)
     mask_ratios:       [0.3, 0.5, 0.7, 0.9]  # §3.4: was pt_maskratio._RATIOS — masked-token fraction
     seed:              0             # §3.4: was pt_maskratio._SEED / pt_order._SEED (det. partition)
-  encoder_temporal:                  # m12f_encoder_temporal.py (Stages 8c/9c) — iter18 revival + speedups #1-#8
+    save_step_errors:  true          # N27 (Dec 3 2026): also write per_clip_steps_<metric>.npz (artifacts) = the per-clip
+                                     # per-step L1 behind each saved value (tdist per Δt, maskratio per ratio, rollout per
+                                     # horizon, causal per future slot, teacher_free per rollout and horizon, order per
+                                     # frame order) + clip keys + axes; per_clip_<metric>.npy is unchanged either way.
+  heldout_eval_plans:                # scripts/heldout_video_eval.sh: what runs per arm; env HELDOUT_EVAL_PLAN picks one
+    heldout:                         # the video held-out test (Nov 27 2026) and G1; the plan when the env var is unset
+      m12e_metrics:    "causal maskratio"        # m12e --metric runs, space-separated
+      motion_cos:      true                       # also lease student_encoder.pt and run m12b features + cosine
+    g6:                              # G6 eval-only pass (N27/N9): per-step errors + M2 outputs; Motion cosine is saved
+      m12e_metrics:    "causal maskratio tdist"  # tdist = the Δt horizon curve (Forward L1 and Mask-ratio rerun with steps)
+      motion_cos:      false
+  encoder_temporal:                 # m12f_encoder_temporal.py (Stages 8c/9c) — iter18 revival + speedups #1-#8
     batch_size:        32            # §opt 4→32: fills idle VRAM; iter18 #4: OOM now HALVES the clip batch
                                      # (recursive sub-batch, m12e safe_metric pattern) instead of sys.exit
     decode_workers:    16            # iter19 2026-07-08: parallel clip-DECODE pool — mirror of predictor_

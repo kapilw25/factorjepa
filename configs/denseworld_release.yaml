@@ -1,0 +1,52 @@
+# DENSEWORLD-115k release pieces for the ICML benchmark gate (TODOs rows G4, H1, H2; Thu Dec 3 2026).
+# Read by src/utils/city_heldout_split.py (city-disjoint split for the city held-out retrain, G4) and
+# src/utils/human_check_v1_sample.py (clip sample of human check v1, H1). Both take their seed from
+# configs/pipeline.yaml data_prep.default_seed; the target test share and tolerance of the split are CLI arguments.
+
+sections:
+  # clips.csv `section` is tier1/<city>/<mode>, tier2/<city>/<mode>, goa/<mode> or monuments/<site>.
+  # A monument site belongs to the city it stands in, so a city-disjoint split keeps it with that city.
+  site_city:
+    gateway_of_india_mumbai: mumbai
+    red_fort_delhi: delhi
+    mysore_palace: mysuru
+  monument_mode: monument          # capture mode of monuments/<site> clips (tags.json tour_type uses the same word)
+
+city_split:
+  # After every capture mode, the held-out side should hold a city of each of these section groups where possible,
+  # so the city held-out test is not a test of small cities only (tier 1 holds 59% of the clips).
+  cover_groups: [tier1, tier2]
+
+human_check_v1:
+  # Items per (pair stratum, crowd density): 3x the v0 round (configs/human_label_check.yaml sampling.quota,
+  # 60 candidates + 24 near misses + 16 far pairs = 100), so 300 items in the same proportions.
+  quota:
+    candidate: {low: 60, med: 60, high: 60}
+    near_negative: {low: 24, med: 24, high: 24}
+    far_negative: {low: 15, med: 15, high: 18}
+  density_field: crowd_density     # tags.json field; v0 kit, utils/density_split.py and density_scene_split.py use it
+  scene_field: scene_type          # recorded per item (v0 field `scene`)
+  count_measure: n_agents          # segments.json field, binned with the density_count result's edges (reported only)
+  candidate_stratum: candidate     # the pair stratum that needs a mined interaction in the clip
+  candidate_field: n_interactions  # segments.json: mined interaction events; a candidate pair needs at least one
+  min_agents_for_pair: 2           # segments.json n_agents a clip needs before it can hold any pair
+  one_item_per_source_video: true  # as v0: at most one rated item per YouTube source video
+  exclude_v0_source_videos: false  # owner order excludes the v0 clips; their source videos stay eligible
+  first_item_number: 101           # ids h101.. so v1 answers never collide with v0's h001..h100 on the rating page
+  # Replacement clips per item, used in order if the box render finds no pair of the planned type in a clip (or the
+  # clip is narrower than 320 px). v0 population (manifest_private.json, eval_10k masks): of the 7,852 clips with two
+  # or more road users, about 80% held a near-miss pair and 57% a far pair; a candidate slot already requires a mined
+  # interaction, so only the width check can fail it. The rarer strata get more reserves.
+  reserves_per_item: {candidate: 3, near_negative: 4, far_negative: 6}
+  # Top-up (owner decision Thu Dec 3 2026 ~8:30 PM PST, "Top up to 300 now"; src/utils/human_check_v1_topup.py). The
+  # real-mask dry run of the drawn sample kept 294 of 300 items: clips with few road users rarely hold a co-visible
+  # pair. The dropped items are redrawn in their own cell from clips with at least min_agents_for_pair[stratum] road
+  # users; the other items stay as drawn.
+  top_up:
+    target_pair_rate: 0.9          # share of the dry run's scanned clips at or above the threshold that hold a usable pair
+    min_support_clips: 200         # a threshold counts only with at least this many scanned clips at or above it
+    # Derived Thu Dec 3 2026 by `human_check_v1_topup.py derive` from the dry run of all 1,307 sample clips
+    # (data/human_label_check/v1/pair_rate_by_count_v1.json): usable-pair share at the threshold vs at the old rule
+    # (n_agents >= 2): candidate 0.997 (unchanged), near_negative 0.912 (1,013 of 1,111) vs 0.803, far_negative 0.908
+    # (521 of 574) vs 0.599. top-up fails loud if these differ from the derivation file.
+    min_agents_for_pair: {candidate: 2, near_negative: 8, far_negative: 38}

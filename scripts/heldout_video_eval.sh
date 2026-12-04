@@ -14,6 +14,10 @@
 # <motion_ckpt_name> (optional, default student_encoder.pt) is the file Motion cosine (m12b) loads. Stage snapshots of
 # one run share <hf_arm_dir>, so their spec must name the snapshot here too; without it every snapshot was scored
 # with the run's final student_encoder.pt (eval_stages2, Dec 1 2026: Motion 0.0488 for all three snapshots).
+# Per-arm plan (N27, Dec 3 2026): env HELDOUT_EVAL_PLAN names a block of configs/pipeline.yaml
+# probe.heldout_eval_plans (which m12e metrics run, whether Motion cosine runs); unset = "heldout", the original
+# sequence (m12d, m12e causal + maskratio, m12b). The G6 pass sets HELDOUT_EVAL_PLAN=g6 (overleaf/runbook_gpu.md);
+# heldout_video_parallel.sh passes the variable on to every arm.
 set -o pipefail
 if [ $# -lt 9 ]; then
     echo "FATAL: usage: $0 <gpu_cap_gb> <hf_repo> <hf_train_root> <local_data> <probe_root> <out_root> <lease_dir> <model_cfg> <arm spec>..."
@@ -21,6 +25,14 @@ if [ $# -lt 9 ]; then
 fi
 CAP=$1; REPO=$2; TRAIN_ROOT=$3; LOCAL=$4; PROBE=$5; OUT=$6; LEASE=$7; MCFG=$8; shift 8
 PT_BATCH="$(python scripts/lib/yaml_extract.py configs/pipeline.yaml probe.predictor_temporal.batch_size)" || exit 2
+PLAN="${HELDOUT_EVAL_PLAN:-heldout}"
+PT_METRICS="$(python scripts/lib/yaml_extract.py configs/pipeline.yaml "probe.heldout_eval_plans.${PLAN}.m12e_metrics")" || exit 2
+MOTION_COS="$(python scripts/lib/yaml_extract.py configs/pipeline.yaml "probe.heldout_eval_plans.${PLAN}.motion_cos")" || exit 2
+case "$MOTION_COS" in
+    True|False) ;;
+    *) echo "FATAL: probe.heldout_eval_plans.${PLAN}.motion_cos must be true/false, got '$MOTION_COS'"; exit 2 ;;
+esac
+echo "  eval plan: $PLAN (m12e: $PT_METRICS; Motion cosine: $MOTION_COS)"
 # Shared decoded-frame cache, same switch and keys as scripts/run_eval.sh: each clip is decoded once
 # and every later stage and arm reads the cached frames (decode is deterministic, so outputs are
 # unchanged). EVAL_FRAME_CACHE_DIR may be pre-set (e.g. a RAM disk when the box disk is tight).
@@ -51,13 +63,17 @@ for SPEC in "$@"; do
         --model-config "$MCFG" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" --local-data "$LOCAL" \
         --output-root "$OUT/probe_future_mse" --num-frames 16 --cache-policy 1 --no-wandb \
         2>&1 | tee "logs/heldout_m12d_${V}_${TS}.log" || exit 4
-    for M in causal maskratio; do
+    for M in $PT_METRICS; do
         FJ_GPU_MEM_GB=$CAP python -u src/m12e_predictor_temporal.py --POC --stage forward --metric "$M" --variant "$V" \
             --encoder-ckpt "$BEST" --model-config "$MCFG" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" \
             --local-data "$LOCAL" --output-root "$OUT/predictor_temporal" --num-frames 16 --batch-size "$PT_BATCH" \
             --cache-policy 1 --no-wandb 2>&1 | tee "logs/heldout_m12e_${M}_${V}_${TS}.log" || exit 4
     done
     python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$CKPT" --cache-policy 2 || exit 5
+    if [ "$MOTION_COS" = "False" ]; then
+        echo "== $(date '+%F %T') arm $V done (plan $PLAN: no Motion cosine)"
+        continue
+    fi
     python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --dest-dir "$LEASE" || exit 3
     FJ_GPU_MEM_GB=$CAP python -u src/m12b_motion_cos.py --POC --stage features --encoder "$V" \
         --encoder-ckpt "$LEASE/$TRAIN_ROOT/$DIR/$MCKPT" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" \

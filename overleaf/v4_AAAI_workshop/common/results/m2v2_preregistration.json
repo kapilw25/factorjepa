@@ -1,0 +1,79 @@
+{
+  "written": "Thu Dec 3 2026 8:25 PM PST, before any Western per-clip array, pooled feature or label was downloaded or opened by this analysis",
+  "owner_decision": "Thu Dec 3 2026 ~8:20 PM PST: restate M2 after the first preregistration failed its gate (m2_shrinkage_preregistration.json: P1 contradicted, P2 mixed); Motion cosine is reported on encoder features only from now on",
+  "claim": "Continual adaptation of the V-JEPA encoder (L1 latent objective plus the motion-aux loss, every arm) contracts the encoder's pooled feature distribution and lowers the motion-class structure of the encoder features. Formed from P3 and P4 of the first M2 test on the 1B 10k unseen-video clips (3 seeds), the 2B 10k clips and the 1B 115k clips; none of those data are used to test it here.",
+  "what_is_already_known_about_the_test_sets": {
+    "western": "western_1B10k_paired.json (in this folder) holds aggregate Future-frame L1, Forward L1, Mask-ratio slope and full-vector Motion cosine deltas for the 4 Western arms. This analysis has not opened it. Neither encoder-only Motion cosine nor feature dispersion has been computed on Western by anyone in this analysis.",
+    "g2_seeds_4_5": "not trained yet",
+    "g4_city_heldout": "not run yet",
+    "g6_eval_only": "not run yet"
+  },
+  "definitions": {
+    "encoder_features": "the first model.embed_dim columns of probe_motion_cos/<arm>/pooled_features_test.npy (mean-pooled encoder tokens; the motion-aux head outputs that follow them are dropped), L2-normalised per clip",
+    "dispersion": "per clip, squared distance of its normalised encoder feature to the arm centroid; the arm value is the mean (1 - |centroid|^2)",
+    "motion_cos_encoder_only": "m12b_motion_cos formula on the encoder features over the arm's whole test set: mean cosine to other clips of the same motion class minus mean cosine to clips of other classes",
+    "motion_magnitude": "fg_mean_mag from the m04d RAFT motion features of the same clips (overall optical-flow speed)",
+    "gain": "per clip, L1_A - L1_B (positive = B predicts better)",
+    "pairs": "A:B, delta = B minus A; core pairs plain:RAW, plain:FactorJEPA, RAW:FactorJEPA, LoRA:FactorJEPA (B is the more contracted arm in every first-test result); plain = continued pretraining (pretrain_encoder)"
+  },
+  "intervals_and_pass_rule": {
+    "intervals": "95%, clip BCa (utils.bootstrap.paired_bca, or scipy BCa for rank statistics) and video-clustered (whole source videos resampled, utils.paired_ladder.video_clustered_ci or the same draw scheme)",
+    "per_pair": "held = both intervals on the predicted side of 0; contradicted = the video-clustered interval wholly on the other side; otherwise not separable",
+    "per_data_set_for_the_claim": "survives = no core pair contradicts C1 or C2, and each of C1 and C2 holds in at least 3 of the 4 core pairs (in every seed pair where there are several); fails = any core pair contradicts C1 or C2, or C1 or C2 holds in fewer than 2 of the 4 core pairs; otherwise weak",
+    "paper_gate": "the claim goes into a paper only if it survives Western and at least one of G2 seeds 4-5 or G4; G6 decides whether the paper may also say that part of the L1 gain is contraction (G6b)"
+  },
+  "predictions": {
+    "C1_contraction": {
+      "statement": "B's encoder features are less dispersed than A's.",
+      "test": "mean per-clip delta of dispersion, B - A < 0",
+      "pairs": "core pairs plus plain:LoRA",
+      "failure": "video-clustered interval wholly above 0 in a core pair",
+      "data_sets": {"western": "runnable now on CPU", "g2_seeds_4_5": "waits for GPU (seed pairs 4 and 5; plain has one seed)",
+                    "g4_city_heldout": "waits for GPU (the pairs among plain, RAW, FactorJEPA, LoRA that G4 trains, on the held-out city's clips)"}
+    },
+    "C2_motion_structure": {
+      "statement": "B's encoder features carry less motion-class structure than A's.",
+      "test": "mean per-clip delta of encoder-only Motion cosine, B - A < 0",
+      "pairs": "core pairs; plain:LoRA reported without a prediction (on the 1B 10k unseen-video clips LoRA's encoder-only Motion cosine was above plain's while its dispersion was below)",
+      "failure": "video-clustered interval wholly above 0 in a core pair",
+      "data_sets": {"western": "runnable now on CPU", "g2_seeds_4_5": "waits for GPU", "g4_city_heldout": "waits for GPU"}
+    },
+    "S1_motion_gradient": {
+      "statement": "Secondary, not part of the gate: B's prediction gain over A rises with motion magnitude (the direction the first test found, opposite to its P1).",
+      "test": "Spearman rho(gain, motion magnitude) > 0 for Future-frame L1 and Forward L1",
+      "pairs": "core pairs",
+      "failure": "video-clustered interval wholly below 0",
+      "data_sets": {"western": "runnable now on CPU", "g2_seeds_4_5": "waits for GPU", "g4_city_heldout": "waits for GPU"}
+    },
+    "S2_arm_ordering": {
+      "statement": "Secondary: across arms, lower mean Future-frame L1 goes with lower dispersion.",
+      "test": "Spearman across arms rho(mean Future-frame L1, dispersion) > 0, arm-level Fieller-Hartley-Pearson interval",
+      "pairs": "arms, not pairs",
+      "failure": "arm-level interval wholly below 0",
+      "data_sets": {"western": "not testable (4 arms; an arm-level interval needs more)",
+                    "g2_seeds_4_5": "waits for GPU (RAW, FactorJEPA, LoRA seeds 4 and 5 plus plain: 7 arms)"}
+    },
+    "G6a_target_spread": {
+      "statement": "B's target tokens are spread less within a clip than A's.",
+      "test": "mean per-clip delta of target-token spread (G6 output), B - A < 0",
+      "pairs": "core pairs",
+      "failure": "video-clustered interval wholly above 0 in a core pair",
+      "data_sets": {"g6_eval_only": "waits for GPU"}
+    },
+    "G6b_gain_share_from_contraction": {
+      "statement": "Part of B's Future-frame L1 gain is contraction: the L1 of a per-clip token-median predictor (a predictor that knows nothing about the future) also falls for B.",
+      "test": "mean per-clip log(tokenmedianL1_B / tokenmedianL1_A) < 0; reported with the share mean log(tokenmedianL1_B/tokenmedianL1_A) / mean log(L1_B/L1_A)",
+      "pairs": "core pairs where B has the lower mean Future-frame L1",
+      "failure": "video-clustered interval wholly above 0",
+      "data_sets": {"g6_eval_only": "waits for GPU"}
+    },
+    "G6c_prediction_spread": {
+      "statement": "B's predictor outputs are spread less within a clip than A's.",
+      "test": "mean per-clip delta of predictor-output spread (G6 output), B - A < 0",
+      "pairs": "core pairs",
+      "failure": "video-clustered interval wholly above 0 in a core pair",
+      "data_sets": {"g6_eval_only": "waits for GPU"}
+    },
+    "not_used": "G6 per-clip squared error and per-step errors are not part of this claim (the squared-error median signature belonged to the failed first account)"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "written": "Thu Dec 3 2026 6:34 PM PST, before any per-clip correlation, bin contrast, dispersion or encoder-only Motion cosine was computed",
+  "account": "L1 median shrinkage. Every arm trains its predictor with an L1 latent loss (optimization.loss_exp 1.0 in configs/train/base_optimization.yaml; utils.training.compute_jepa_loss), whose minimiser is the coordinatewise conditional median of the target tokens. The account says adaptation pulls predictions (and, through the jointly trained encoder, the representation) toward typical content: average L1 falls, motion-specific detail is lost, so Motion cosine falls.",
+  "metrics": {
+    "future_l1": "Future-frame L1: per-clip mean |predictor output - target tokens| on masked tokens (probe_future_mse per_clip_mse.npy; the file name says mse but utils.predictor_eval.masked_predict_l1 computes L1), lower is better",
+    "forward_l1": "Forward L1: causal future-block L1, predict the second half of the clip from the first (predictor_temporal per_clip_causal.npy), lower is better",
+    "motion_cos": "Motion cosine: per clip, mean cosine to same-motion-class test clips minus mean cosine to other-class test clips, on mean-pooled features (probe_motion_cos per_clip_motion_cos.npy). The pooled vector is [encoder dims | motion-aux head outputs, zero padded] for every trained arm (m12b share-features path), higher is better",
+    "motion_magnitude": "per-clip fg_mean_mag from m04d RAFT motion features (overall optical-flow speed, not agent-only motion); its quartiles define the still/slow/medium/fast part of the motion class"
+  },
+  "pairs": "A:B with delta = B minus A: plain:RAW, plain:FactorJEPA, RAW:FactorJEPA, LoRA:FactorJEPA. In every pair the account names B as the more shrunk arm (adapted vs plain continued pretraining; FactorJEPA has the lowest Motion cosine of the three trained recipes). gain = L1_A - L1_B per clip (positive = B predicts better).",
+  "predictions": {
+    "P0_aggregate_comovement": {
+      "statement": "B has lower mean Future-frame L1 and lower mean Motion cosine than A (prediction bought with motion).",
+      "status_at_writing": "KNOWN before this preregistration (aggregate means already in paired_ladder_heldout_video.json and m1_variance_split_1B10k_heldout.json); recorded for completeness, not a blind test",
+      "test": "sign of the mean deltas with clip BCa and video-clustered 95% intervals"
+    },
+    "P1_motion_gradient": {
+      "statement": "B's per-clip L1 gain over A is largest on low-motion clips and shrinks or reverses on high-motion clips.",
+      "test": "(a) Spearman rho(gain, motion magnitude) < 0; (b) mean gain on still clips minus mean gain on fast clips > 0; for Future-frame L1 and Forward L1",
+      "note": "a positive slope (gains larger on fast clips) would instead fit an encoder-side variant in which the model removes hard-to-predict motion variance from its own target space; P1 as stated is the predictor-side median account"
+    },
+    "P2_clip_coupling": {
+      "statement": "Across clips, the clips where B's L1 gain is largest are the clips where B's Motion cosine falls most.",
+      "test": "Spearman rho(gain, motion_cos_B - motion_cos_A) < 0; for Future-frame L1 and Forward L1"
+    },
+    "P3_dispersion": {
+      "statement": "B's pooled encoder features are less dispersed than A's.",
+      "test": "per clip, squared distance of the L2-normalised encoder part of the pooled vector to its arm centroid; mean delta B - A < 0"
+    },
+    "P4_encoder_locus": {
+      "statement": "B's Motion cosine drop is present in the L1-trained encoder dims alone.",
+      "test": "Motion cosine recomputed on the encoder dims only (motion-aux head outputs dropped); mean delta B - A < 0"
+    },
+    "P5_arm_ordering": {
+      "statement": "Across all arms evaluated on the same clips, arms with lower mean Future-frame L1 have less dispersed features and lower Motion cosine.",
+      "test": "Spearman across arms: rho(mean Future-frame L1, dispersion) > 0 and rho(mean Future-frame L1, mean Motion cosine) > 0"
+    },
+    "P6_prediction_spread": {
+      "statement": "B's predicted tokens are spread less, relative to its target tokens, than A's, and B's Future-frame L1 gain shrinks once L1 is divided by the target-token spread.",
+      "test": "needs per-clip predictor-output and target-token spread; not in the saved arrays"
+    },
+    "P7_median_signature": {
+      "statement": "B's gain is smaller in squared error than in absolute error (a median, not a mean, moved).",
+      "test": "needs per-clip squared error next to L1; only per-clip L1 is saved"
+    }
+  },
+  "verdict_rule": {
+    "per_seed_pair": "held when the video-clustered 95% interval and the clip BCa 95% interval both lie on the predicted side of 0; contradicted when the video-clustered interval lies entirely on the opposite side; otherwise not separable",
+    "family": "held = held in every seed pair; contradicted = contradicted in every seed pair; mixed = at least one held and one contradicted; otherwise partial, reported with counts",
+    "scales": "primary test: 1B 10k unseen-video clips, 3 seeds per trained recipe (plain has 1 seed). Same predictions re-tested on the 2B 10k clip-split results (1 seed) and the 1B 115k results (LoRA:FactorJEPA only; RAW was not run at 115k and plain's 115k eval is incomplete)",
+    "gate": "M2 goes into a paper only if P1 to P4 hold at the primary scale"
+  }
+}

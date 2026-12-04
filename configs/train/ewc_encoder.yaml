@@ -3,9 +3,10 @@
 # (copy-first: cp m09c1 → m09d_contssl_encoder.py; the regularizer rides utils.contssl).
 #
 # WHAT IT IS: m09d trains ALL 48 blocks on RAW clips (= full_ft) PLUS L_ewc = λ Σ F_i (θ_i − θ*_i)².
-# The diagonal Fisher F is estimated ONLINE from the first n_fisher_batches steps' JEPA grads (θ≈θ*),
-# then anchors important weights to the pretrained init. The must-beat: surgery (structured factor
-# blocks) > EWC (unstructured Fisher anchor), CI-separated.
+# The diagonal empirical Fisher F is estimated at θ* (the init ckpt) BEFORE the first update, from
+# per-sample squared grads over n_fisher_samples training-pool clips (Kirkpatrick PNAS'17; ewc.pytorch
+# _diag_fisher), then anchors important weights to θ* from step 0. The must-beat: surgery (structured
+# factor blocks) > EWC (unstructured Fisher anchor), CI-separated.
 #
 # USAGE (2B ViT-G = run_train's default BACKBONE = the BIGGEST):
 #   POC/FULL:  BACKBONE=vjepa_2_1_vitG ./scripts/run_train.sh ewc_encoder --POC
@@ -45,11 +46,14 @@ drift_control:
 replay:
   raw_pretrain_pct: 1.0
 
-# iter18 B3 EWC penalty (Kirkpatrick PNAS'17). Consumed by m09d via utils.contssl.add_ewc_grads.
-# NOTE (tunable at POC): λ + n_fisher_batches are research-design defaults. n_fisher_batches must stay
-# below the POC step count or the penalty never fires (online Fisher accumulates first, anchors after).
+# iter18 B3 EWC penalty (Kirkpatrick PNAS'17). Consumed by m09d via utils.contssl.estimate_empirical_fisher
+# (once, at θ*) + utils.contssl.add_ewc_grads (every step). Validated by utils.contssl.validate_contssl_cfg.
+# NOTE (tunable at POC): λ + n_fisher_samples are research-design defaults, not yet swept.
+# G5 (2026-12-03): n_fisher_batches (an online window over the first 10 TRAINING steps) became
+# n_fisher_samples: a separate pass at θ* with one sample per backward. 320 = the old budget (10 × 32
+# clips), i.e. about 10 training steps of compute; same value at SANITY/POC/FULL (no mode gate).
 contssl:
   method: ewc
   ewc:
     lambda: 1000.0                                  # λ on the Fisher anchor (Kirkpatrick uses large λ)
-    n_fisher_batches: 10                            # online-Fisher window (steps near θ*); < POC steps
+    n_fisher_samples: 320                           # training-pool clips in the per-sample Fisher pass at θ*

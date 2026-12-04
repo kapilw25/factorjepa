@@ -20,6 +20,22 @@ estimated. Ratings are collected on a private Artifact page; src/utils/human_lab
          Writes <out-dir>/clips/<id>.mp4, <out-dir>/sheets/<id>.jpg (4-frame contact sheet for checking),
          <out-dir>/items_public.json (what the page shows: no stratum) and <out-dir>/manifest_private.json
          (strata, weights, population counts; never published).
+  build-from-sample  the same kit from a sample drawn in advance on CPU (human check v1, TODOs rows N18/N20/H1:
+         data/human_label_check/v1/sample_v1.json by src/utils/human_check_v1_sample.py, ids h101..h400 so v1
+         answers never collide with v0's on the rating page). No population scan and no sampling here:
+         1. scan_clip (step 1 above) on the masks of every planned and reserve clip of the sample;
+         2. utils/human_label_presampled.py applies the sample's reserve rule (a clip narrower than render.width
+            or without a pair of the planned stratum gives way to the item's next reserve, skipping a reserve
+            whose source video already carries a final item; an item with no usable reserve is dropped and
+            reported), draws the pair as v0 did (uniform among the clip's pairs of the planned stratum, seeded
+            per item and slot) and fills n_stratum_pairs_in_clip and weight = clip_weight x pairs, with the
+            sub-stratum item counts recounted after replacements;
+         3. render_item (step 3 above) on the chosen clips; the same four outputs as build, with the item records
+            in the sample's schema plus the v0 fields (pair, render, weight, youtube_t_sec) and a "selection"
+            record per item (slot, reserve level, rejected clips and why).
+  dry-run-sample  steps 1 and 2 of build-from-sample only (masks, no video, no shard sidecars; CPU): which items
+         keep a usable clip, which reserves they use, what was rejected and why, and the per-clip pair facts (frame
+         width, co-visible pairs per stratum) that utils/human_check_v1_topup.py derives its count threshold from.
   clean  guarded_delete (--cache-policy 2) of the scratch out dir once the kit is copied off the box.
 
 The YouTube link per item points at the clip's approximate start in the source video: the corpus clips are a
@@ -36,6 +52,36 @@ USAGE (on the box, from the repo root, a few cores at low priority; the GPU job 
         --release-csv src/hf_denseworld_115k/clips.csv --out-dir /dev/shm/fj_hlc/kit --workers 4 \\
         2>&1 | tee logs/human_label_kit_$(date +%Y%m%d_%H%M%S).log
     python -u src/utils/human_label_kit.py clean --out-dir /dev/shm/fj_hlc/kit --cache-policy 2
+
+USAGE build-from-sample, human check v1 (WHERE: GPU box, repo root, in tmux; CPU only, a few cores at low priority,
+the GPU job is not touched; about 3 GB in /dev/shm). Needs on the box: data/human_label_check/v1/{sample_v1.json,
+clips_to_fetch_v1.json, strata_counts_v1.csv} (data/ is not in git: plan row N22) and data/full_local/full_local.json.
+    set -o pipefail
+    cd /home/fj/factorjepa && git pull -q && git log --oneline -1
+    test -f data/full_local/full_local.json || hf download anonymousML123/factorjepa-outputs \\
+        data/full_local/full_local.json --repo-type dataset --local-dir .
+    # 1. the planned + reserve clips (1,306 after the Dec 3 top-up; mp4 + sidecar json), out of the corpus shards on HF
+    nice -n 19 python -u src/utils/hf_shard_subset.py --repo anonymousML123/factorjepa-outputs \\
+        --shard-prefix data/full_local/m00d_download_subset/ --corpus data/full_local/full_local.json \\
+        --subset data/human_label_check/v1/clips_to_fetch_v1.json --output-dir /dev/shm/fj_hc1/clips_local \\
+        --workers 8 2>&1 | tee logs/hf_shard_subset_hc1_$(date +%Y%m%d_%H%M%S).log
+    # 2. their m10 masks, streamed out of the 78 mask shards on HF
+    nice -n 19 python -u src/utils/hf_mask_subset.py --repo anonymousML123/factorjepa-outputs \\
+        --shard-prefix data/full_local/m10_sam_segment/masks- \\
+        --subset data/human_label_check/v1/clips_to_fetch_v1.json --output-dir /dev/shm/fj_hc1/masks \\
+        --workers 8 2>&1 | tee logs/hf_mask_subset_hc1_$(date +%Y%m%d_%H%M%S).log
+    # 3. select, draw the pairs, render the 300 rater clips
+    nice -n 19 python -u src/utils/human_label_kit.py build-from-sample \\
+        --sample data/human_label_check/v1/sample_v1.json \\
+        --strata-counts data/human_label_check/v1/strata_counts_v1.csv \\
+        --clips-csv src/hf_denseworld_115k/clips.csv \\
+        --density-count overleaf/v4_AAAI_workshop/common/results/density_count_1B10k_heldout.json \\
+        --config configs/human_label_check.yaml --mining-config configs/train/surgery_base.yaml \\
+        --masks-dir /dev/shm/fj_hc1/masks --shards-dir /dev/shm/fj_hc1/clips_local/m00d_download_subset \\
+        --out-dir /dev/shm/fj_hc1/kit --workers 4 \\
+        2>&1 | tee logs/human_label_kit_v1_$(date +%Y%m%d_%H%M%S).log
+    # 4. one file to copy off the box (manifest_private.json holds the strata: never publish it)
+    tar -C /dev/shm/fj_hc1 -czf /dev/shm/fj_hc1/human_check_v1_kit.tgz kit
 """
 import argparse
 import csv
@@ -57,6 +103,9 @@ from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from utils.cache_policy import add_cache_policy_arg, guarded_delete, resolve_cache_policy_interactive  # noqa: E402
+from utils.city_heldout_split import load_clips  # noqa: E402
+from utils.human_check_v1_sample import load_count_bins  # noqa: E402
+from utils import human_label_presampled as presampled  # noqa: E402
 
 N_SAMPLED_FRAMES = 16   # m10 decode_video_bytes(num_frames=16): the frame grid every mask / box lives on
 STRATA = ("candidate", "near_negative", "far_negative")
@@ -146,8 +195,8 @@ def load_tags(tags_json: Path, density_field: str, scene_field: str) -> dict:
     return out
 
 
-def index_shards(shards_dir: Path, wanted: set) -> dict:
-    """clip_key -> (tar path, mp4 member name) for the wanted clips (reads the json sidecars only)."""
+def shard_sidecars(shards_dir: Path, wanted: set) -> dict:
+    """clip_key -> (tar path, mp4 member name, sidecar json) for the wanted clips (reads the json sidecars only)."""
     idx = {}
     for tar_path in sorted(Path(shards_dir).glob("*.tar")):
         with tarfile.open(tar_path) as tf:
@@ -157,12 +206,17 @@ def index_shards(shards_dir: Path, wanted: set) -> dict:
                 meta = json.loads(tf.extractfile(m).read())
                 key = f"{meta['section']}/{meta['video_id']}/{meta['source_file']}"
                 if key in wanted:
-                    idx[key] = (str(tar_path), m.name[:-5] + ".mp4")
+                    idx[key] = (str(tar_path), m.name[:-5] + ".mp4", meta)
     missing = wanted - set(idx)
     if missing:
         raise RuntimeError(f"index_shards: {len(missing)} selected clips not found in {shards_dir}: "
                            f"{sorted(missing)[:3]}")
     return idx
+
+
+def index_shards(shards_dir: Path, wanted: set) -> dict:
+    """clip_key -> (tar path, mp4 member name) for the wanted clips (reads the json sidecars only)."""
+    return {k: (tar, member) for k, (tar, member, _) in shard_sidecars(shards_dir, wanted).items()}
 
 
 # ── sampling ─────────────────────────────────────────────────────────────────
@@ -370,6 +424,23 @@ def render_item(job: tuple) -> dict:
             "size_px": [W, H]}
 
 
+# ── kit records ──────────────────────────────────────────────────────────────
+
+def public_record(it: dict, fa: dict, video_id: str, t_link: int) -> dict:
+    """One item of items_public.json: what the rating page shows (no stratum, no weight)."""
+    return {"id": it["id"], "clip": f"clips/{it['id']}.mp4",
+            "youtube": f"https://www.youtube.com/watch?v={video_id}&t={t_link}s",
+            "auto_groups": fa["auto_groups"], "red_group": fa["red_group"],
+            "blue_group": fa["blue_group"], "example": it["id"].startswith("ex")}
+
+
+def private_record(it: dict, fa: dict, t_link: int, offset_sec: float) -> dict:
+    """One item of manifest_private.json: the sampling record, its pair, the render facts, the YouTube second."""
+    return {**{k: v for k, v in it.items() if k != "pair"},
+            "pair": {k: v for k, v in it["pair"].items()}, "render": fa,
+            "youtube_t_sec": t_link, "clip_offset_in_source_sec": round(offset_sec, 2)}
+
+
 # ── main ─────────────────────────────────────────────────────────────────────
 
 def cmd_build(args) -> None:
@@ -432,13 +503,8 @@ def cmd_build(args) -> None:
         fa = facts[it["id"]]
         vid, off = offsets[it["clip_key"]]
         t_link = int(off + fa["clip_window_sec"][0])
-        public.append({"id": it["id"], "clip": f"clips/{it['id']}.mp4",
-                       "youtube": f"https://www.youtube.com/watch?v={vid}&t={t_link}s",
-                       "auto_groups": fa["auto_groups"], "red_group": fa["red_group"],
-                       "blue_group": fa["blue_group"], "example": it["id"].startswith("ex")})
-        private.append({**{k: v for k, v in it.items() if k != "pair"},
-                        "pair": {k: v for k, v in it["pair"].items()}, "render": fa,
-                        "youtube_t_sec": t_link, "clip_offset_in_source_sec": round(off, 2)})
+        public.append(public_record(it, fa, vid, t_link))
+        private.append(private_record(it, fa, t_link, off))
     (out / "items_public.json").write_text(json.dumps(public, indent=1))
     (out / "manifest_private.json").write_text(json.dumps({
         "created": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "config": cfg, "mining": mcfg,
@@ -446,6 +512,106 @@ def cmd_build(args) -> None:
     sizes = [f["mp4_bytes"] for f in facts.values()]
     print(f"build: {len(items)} items + {len(examples)} example-pool items -> {out}; mp4 total "
           f"{sum(sizes) / 1e6:.1f} MB (max {max(sizes) / 1e3:.0f} KB)")
+
+
+def scan_sample_clips(sample: dict, masks: Path, mcfg: dict, near_factor: float, workers: int) -> dict:
+    """v0 scan (scan_clip) of every planned and reserve clip of a drawn sample, with v0's check that every mined
+    pair is a co-visible pair (the eligibility rule matches mine_interactions)."""
+    jobs = []
+    for k in presampled.candidate_keys(sample):
+        pth = masks / (k.replace("/", "__") + ".npz")
+        if not pth.exists():
+            raise RuntimeError(f"build-from-sample: mask file missing for {k}: {pth}")
+        jobs.append((k, str(pth), mcfg["max_distance_frame_fraction"], mcfg["min_overlap_frames"], near_factor))
+    scans = {}
+    with Pool(workers) as pool:
+        for r in tqdm(pool.imap_unordered(scan_clip, jobs, chunksize=16), total=len(jobs), desc="scan masks"):
+            scans[r["clip_key"]] = r
+    n_mined_pairs = sum(r["n_mined_pairs"] for r in scans.values())
+    n_cand = sum(1 for r in scans.values() for p in r["pairs"] if p["stratum"] == "candidate")
+    if n_cand != n_mined_pairs:
+        raise RuntimeError(f"build-from-sample: {n_mined_pairs - n_cand} mined pairs are not co-visible pairs; the "
+                           f"eligibility rule does not match mine_interactions")
+    return scans
+
+
+def plan_from_sample(sample: dict, scans: dict, shards_dir: Path, clips_csv: Path, density_count: Path,
+                     strata_counts: Path, min_width: int) -> tuple:
+    """Reserve rule, pair draw and v0 fields (utils/human_label_presampled.py) for a drawn sample.
+    Returns (final item records sorted by id, shard index of their clips, rejected clips per item, dropped ids)."""
+    hc, sc = sample["config"]["human_check_v1"], sample["config"]["sections"]
+    choice, rejected, dropped = presampled.select_final(sample["items"], sample["reserves"], scans, min_width,
+                                                        hc["one_item_per_source_video"])
+    final_keys = {c["clip_key"] for c in choice.values()}
+    side = shard_sidecars(shards_dir, final_keys)
+    rows, group = load_clips(clips_csv, sc["site_city"], sc["monument_mode"])
+    clip_rows = {r["clip_key"]: r for r in rows if r["clip_key"] in final_keys}
+    if set(clip_rows) != final_keys:
+        raise RuntimeError(f"plan: {len(final_keys - set(clip_rows))} chosen clips are not in {clips_csv}")
+    edges, bin_names, _ = load_count_bins(density_count, hc["count_measure"])
+    items = presampled.final_items(sample, choice, rejected, scans, {k: v[2] for k, v in side.items()}, clip_rows,
+                                   group, (edges, bin_names), presampled.load_substratum_eligible(strata_counts))
+    return items, side, rejected, dropped
+
+
+def cmd_build_from_sample(args) -> None:
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    mcfg = yaml.safe_load(Path(args.mining_config).read_text())["interaction_mining"]
+    scfg, rcfg = cfg["sampling"], cfg["render"]
+    groups_of = {cat: g for g, cats in cfg["category_groups"].items() for cat in cats}
+    sample = json.loads(Path(args.sample).read_text())
+    out = Path(args.out_dir)
+    (out / "clips").mkdir(parents=True, exist_ok=True)
+    (out / "sheets").mkdir(parents=True, exist_ok=True)
+    masks = Path(args.masks_dir)
+    t_start = time.time()
+    scans = scan_sample_clips(sample, masks, mcfg, scfg["near_factor"], args.workers)
+    print(f"scan: {len(scans)} planned + reserve clips in {time.time() - t_start:.0f}s")
+    items, side, rejected, dropped = plan_from_sample(
+        sample, scans, Path(args.shards_dir), Path(args.clips_csv), Path(args.density_count),
+        Path(args.strata_counts), rcfg["width"])
+    summary = presampled.selection_summary(sample, items, rejected, dropped)
+    print(f"selection: {json.dumps(summary)}")
+    rjobs = [(it, side[it["clip_key"]][0], side[it["clip_key"]][1],
+              str(masks / (it["clip_key"].replace("/", "__") + ".npz")), str(out), rcfg, groups_of) for it in items]
+    facts = {}
+    with Pool(args.workers) as pool:
+        for r in tqdm(pool.imap_unordered(render_item, rjobs), total=len(rjobs), desc="render clips"):
+            facts[r["id"]] = r
+    public, private = [], []
+    for it in items:
+        fa = facts[it["id"]]
+        off = it["clip_offset_in_source_sec"]
+        t_link = int(off + fa["clip_window_sec"][0])
+        public.append(public_record(it, fa, it["video_id"], t_link))
+        private.append(private_record({k: v for k, v in it.items() if k != "clip_offset_in_source_sec"},
+                                      fa, t_link, off))
+    (out / "items_public.json").write_text(json.dumps(public, indent=1))
+    (out / "manifest_private.json").write_text(json.dumps({
+        "created": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "config": cfg, "mining": mcfg,
+        "population": presampled.population_after(sample, items, dropped), "items": private,
+        "sample": {"path": str(args.sample), "created": sample["created"], "seed": sample["seed"],
+                   "config": sample["config"], "inputs": sample["inputs"]},
+        "selection": summary}, indent=1))
+    sizes = [f["mp4_bytes"] for f in facts.values()]
+    print(f"build-from-sample: {len(items)} items ({len(dropped)} dropped: {dropped}) -> {out}; mp4 total "
+          f"{sum(sizes) / 1e6:.1f} MB (max {max(sizes) / 1e3:.0f} KB)")
+
+
+def cmd_dry_run_sample(args) -> None:
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    mcfg = yaml.safe_load(Path(args.mining_config).read_text())["interaction_mining"]
+    sample = json.loads(Path(args.sample).read_text())
+    hc = sample["config"]["human_check_v1"]
+    scans = scan_sample_clips(sample, Path(args.masks_dir), mcfg, cfg["sampling"]["near_factor"], args.workers)
+    choice, rejected, dropped = presampled.select_final(sample["items"], sample["reserves"], scans,
+                                                        cfg["render"]["width"], hc["one_item_per_source_video"])
+    rep = {"created": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "sample": str(args.sample),
+           **presampled.dry_run_report(sample, scans, choice, rejected, dropped, cfg["render"]["width"])}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep["summary"], indent=1))
+    print(f"dry-run-sample: {len(choice)} of {len(sample['items'])} items usable -> {args.out}")
 
 
 def cmd_clean(args) -> None:
@@ -466,12 +632,34 @@ def main() -> None:
     b.add_argument("--release-csv", required=True)
     b.add_argument("--out-dir", required=True)
     b.add_argument("--workers", type=int, required=True)
+    s = sub.add_parser("build-from-sample")
+    s.add_argument("--sample", required=True, help="sample_v1.json of src/utils/human_check_v1_sample.py")
+    s.add_argument("--strata-counts", required=True, help="strata_counts_v1.csv of the same sampler run")
+    s.add_argument("--clips-csv", required=True, help="release clips.csv the sampler read")
+    s.add_argument("--density-count", required=True, help="density_count result json the sampler read")
+    s.add_argument("--config", required=True)
+    s.add_argument("--mining-config", required=True)
+    s.add_argument("--masks-dir", required=True)
+    s.add_argument("--shards-dir", required=True)
+    s.add_argument("--out-dir", required=True)
+    s.add_argument("--workers", type=int, required=True)
+    r = sub.add_parser("dry-run-sample")
+    r.add_argument("--sample", required=True, help="sample_v1.json of src/utils/human_check_v1_sample.py")
+    r.add_argument("--config", required=True)
+    r.add_argument("--mining-config", required=True)
+    r.add_argument("--masks-dir", required=True)
+    r.add_argument("--out", required=True, help="dry-run json (summary, choices, per-clip pair facts)")
+    r.add_argument("--workers", type=int, required=True)
     c = sub.add_parser("clean")
     c.add_argument("--out-dir", required=True)
     add_cache_policy_arg(c)
     args = ap.parse_args()
     if args.cmd == "build":
         cmd_build(args)
+    elif args.cmd == "build-from-sample":
+        cmd_build_from_sample(args)
+    elif args.cmd == "dry-run-sample":
+        cmd_dry_run_sample(args)
     else:
         cmd_clean(args)
 

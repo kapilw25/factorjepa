@@ -1,0 +1,751 @@
+{
+  "scale": "2B 10k",
+  "root": "outputs/poc/vjepa_2_1_vitG_2B/eval/eval_10k",
+  "arm_prefix": "vjepa_2_1_",
+  "arms": {
+    "plain": "pretrain_encoder",
+    "RAW": "surgery_raw_encoder",
+    "FactorJEPA": "surgical_3stage_DI_diheavy_encoder",
+    "LoRA": "peft_lora_encoder"
+  },
+  "ci_level": 0.95,
+  "n_resamples": 10000,
+  "bootstrap_seed": 42,
+  "seed_term": "not estimable: one trained seed per recipe at this scale",
+  "seed_reference": {
+    "source": "overleaf/v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json",
+    "scale": "outputs/heldout_video",
+    "note": "SD across 3 seeds of the paired delta at 1B 10k (unseen-video clips); a projection, not a measurement, at this scale"
+  },
+  "checkpoint_parity": {},
+  "metrics": {
+    "future": {
+      "direction": "lower",
+      "arm_means": {
+        "plain": 0.5329914,
+        "RAW": 0.4966183,
+        "FactorJEPA": 0.4959288,
+        "LoRA": 0.504026
+      },
+      "arm_n_clips": {
+        "plain": 1825,
+        "RAW": 1825,
+        "FactorJEPA": 1825,
+        "LoRA": 1825
+      },
+      "pairs": {
+        "plain:RAW": {
+          "delta": "RAW minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0363732,
+          "relative_pct": -6.824,
+          "clip_bca": [
+            -0.037283,
+            -0.035444
+          ],
+          "video_clustered": [
+            -0.038316,
+            -0.03453
+          ],
+          "video_over_clip_width": 2.0587276,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "RAW": 0.0010118
+            }
+          }
+        },
+        "RAW:FactorJEPA": {
+          "delta": "FactorJEPA minus RAW",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0006895,
+          "relative_pct": -0.139,
+          "clip_bca": [
+            -0.001403,
+            4.3e-05
+          ],
+          "video_clustered": [
+            -0.001445,
+            5.8e-05
+          ],
+          "video_over_clip_width": 1.0394191,
+          "verdict_clip": "not separable",
+          "verdict_video": "not separable",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0003864,
+            "seed_sd_over_video_se_1B10k": 1.0214004,
+            "abs_delta_in_seed_sds": 1.7843906,
+            "projected_interval_with_seed_term": [
+              -0.0017564,
+              0.0003774
+            ],
+            "projected_verdict": "not separable"
+          }
+        },
+        "plain:FactorJEPA": {
+          "delta": "FactorJEPA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0370627,
+          "relative_pct": -6.954,
+          "clip_bca": [
+            -0.038033,
+            -0.036088
+          ],
+          "video_clustered": [
+            -0.039167,
+            -0.035078
+          ],
+          "video_over_clip_width": 2.1023136,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "FactorJEPA": 0.0011281
+            }
+          }
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0080972,
+          "relative_pct": -1.607,
+          "clip_bca": [
+            -0.008916,
+            -0.007288
+          ],
+          "video_clustered": [
+            -0.009421,
+            -0.006851
+          ],
+          "video_over_clip_width": 1.5786241,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0025173,
+            "seed_sd_over_video_se_1B10k": 4.5037335,
+            "abs_delta_in_seed_sds": 3.2166349,
+            "projected_interval_with_seed_term": [
+              -0.0131956,
+              -0.0029988
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "LoRA:RAW": {
+          "delta": "RAW minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0074077,
+          "relative_pct": -1.47,
+          "clip_bca": [
+            -0.008188,
+            -0.006654
+          ],
+          "video_clustered": [
+            -0.008544,
+            -0.006321
+          ],
+          "video_over_clip_width": 1.4491525,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0025831,
+            "seed_sd_over_video_se_1B10k": 5.4176453,
+            "abs_delta_in_seed_sds": 2.8677738,
+            "projected_interval_with_seed_term": [
+              -0.0125911,
+              -0.0022244
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "plain:LoRA": {
+          "delta": "LoRA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0289654,
+          "relative_pct": -5.434,
+          "clip_bca": [
+            -0.029877,
+            -0.028059
+          ],
+          "video_clustered": [
+            -0.030846,
+            -0.02714
+          ],
+          "video_over_clip_width": 2.0385039,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "LoRA": 0.0016819
+            }
+          }
+        }
+      }
+    },
+    "forward": {
+      "direction": "lower",
+      "arm_means": {
+        "plain": 0.5583137,
+        "RAW": 0.5280514,
+        "FactorJEPA": 0.528711,
+        "LoRA": 0.5328256
+      },
+      "arm_n_clips": {
+        "plain": 1825,
+        "RAW": 1825,
+        "FactorJEPA": 1825,
+        "LoRA": 1825
+      },
+      "pairs": {
+        "plain:RAW": {
+          "delta": "RAW minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0302623,
+          "relative_pct": -5.42,
+          "clip_bca": [
+            -0.030971,
+            -0.02956
+          ],
+          "video_clustered": [
+            -0.032194,
+            -0.028466
+          ],
+          "video_over_clip_width": 2.6420978,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "RAW": 0.0013728
+            }
+          }
+        },
+        "RAW:FactorJEPA": {
+          "delta": "FactorJEPA minus RAW",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": 0.0006595,
+          "relative_pct": 0.125,
+          "clip_bca": [
+            0.000508,
+            0.000816
+          ],
+          "video_clustered": [
+            0.000365,
+            0.000977
+          ],
+          "video_over_clip_width": 1.987013,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0006524,
+            "seed_sd_over_video_se_1B10k": 4.5692834,
+            "abs_delta_in_seed_sds": 1.0109531,
+            "projected_interval_with_seed_term": [
+              -0.0006552,
+              0.0019743
+            ],
+            "projected_verdict": "not separable"
+          }
+        },
+        "plain:FactorJEPA": {
+          "delta": "FactorJEPA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0296027,
+          "relative_pct": -5.302,
+          "clip_bca": [
+            -0.030334,
+            -0.028899
+          ],
+          "video_clustered": [
+            -0.031571,
+            -0.027747
+          ],
+          "video_over_clip_width": 2.6648084,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "FactorJEPA": 0.0013166
+            }
+          }
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0041146,
+          "relative_pct": -0.772,
+          "clip_bca": [
+            -0.004449,
+            -0.003783
+          ],
+          "video_clustered": [
+            -0.004844,
+            -0.00342
+          ],
+          "video_over_clip_width": 2.1381381,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0019418,
+            "seed_sd_over_video_se_1B10k": 5.8223515,
+            "abs_delta_in_seed_sds": 2.1189647,
+            "projected_interval_with_seed_term": [
+              -0.0079865,
+              -0.0002427
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "LoRA:RAW": {
+          "delta": "RAW minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0047742,
+          "relative_pct": -0.896,
+          "clip_bca": [
+            -0.005058,
+            -0.0045
+          ],
+          "video_clustered": [
+            -0.005399,
+            -0.004182
+          ],
+          "video_over_clip_width": 2.1810036,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0022271,
+            "seed_sd_over_video_se_1B10k": 8.9568506,
+            "abs_delta_in_seed_sds": 2.1436629,
+            "projected_interval_with_seed_term": [
+              -0.0091814,
+              -0.0003669
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "plain:LoRA": {
+          "delta": "LoRA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0254881,
+          "relative_pct": -4.565,
+          "clip_bca": [
+            -0.026188,
+            -0.024809
+          ],
+          "video_clustered": [
+            -0.027289,
+            -0.023792
+          ],
+          "video_over_clip_width": 2.5358956,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "LoRA": 0.0009682
+            }
+          }
+        }
+      }
+    },
+    "maskratio": {
+      "direction": "lower",
+      "arm_means": {
+        "plain": 0.0625115,
+        "RAW": 0.0564606,
+        "FactorJEPA": 0.0530899,
+        "LoRA": 0.0537058
+      },
+      "arm_n_clips": {
+        "plain": 1825,
+        "RAW": 1825,
+        "FactorJEPA": 1825,
+        "LoRA": 1825
+      },
+      "pairs": {
+        "plain:RAW": {
+          "delta": "RAW minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0060509,
+          "relative_pct": -9.68,
+          "clip_bca": [
+            -0.006227,
+            -0.00587
+          ],
+          "video_clustered": [
+            -0.006455,
+            -0.005642
+          ],
+          "video_over_clip_width": 2.2773109,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "RAW": 0.0026465
+            }
+          }
+        },
+        "RAW:FactorJEPA": {
+          "delta": "FactorJEPA minus RAW",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0033707,
+          "relative_pct": -5.97,
+          "clip_bca": [
+            -0.003462,
+            -0.003289
+          ],
+          "video_clustered": [
+            -0.003519,
+            -0.003219
+          ],
+          "video_over_clip_width": 1.734104,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0031094,
+            "seed_sd_over_video_se_1B10k": 22.8819386,
+            "abs_delta_in_seed_sds": 1.0840409,
+            "projected_interval_with_seed_term": [
+              -0.0094669,
+              0.0027254
+            ],
+            "projected_verdict": "not separable"
+          }
+        },
+        "plain:FactorJEPA": {
+          "delta": "FactorJEPA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0094216,
+          "relative_pct": -15.072,
+          "clip_bca": [
+            -0.009612,
+            -0.00923
+          ],
+          "video_clustered": [
+            -0.009846,
+            -0.008995
+          ],
+          "video_over_clip_width": 2.2277487,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "FactorJEPA": 0.0020574
+            }
+          }
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0006159,
+          "relative_pct": -1.147,
+          "clip_bca": [
+            -0.000797,
+            -0.000438
+          ],
+          "video_clustered": [
+            -0.00099,
+            -0.000247
+          ],
+          "video_over_clip_width": 2.0696379,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0017465,
+            "seed_sd_over_video_se_1B10k": 13.0487248,
+            "abs_delta_in_seed_sds": 0.3526442,
+            "projected_interval_with_seed_term": [
+              -0.0040591,
+              0.0028273
+            ],
+            "projected_verdict": "not separable"
+          }
+        },
+        "LoRA:RAW": {
+          "delta": "RAW minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": 0.0027548,
+          "relative_pct": 5.129,
+          "clip_bca": [
+            0.002569,
+            0.002947
+          ],
+          "video_clustered": [
+            0.002322,
+            0.00317
+          ],
+          "video_over_clip_width": 2.2433862,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0030365,
+            "seed_sd_over_video_se_1B10k": 21.8400295,
+            "abs_delta_in_seed_sds": 0.9072365,
+            "projected_interval_with_seed_term": [
+              -0.0032117,
+              0.0087213
+            ],
+            "projected_verdict": "not separable"
+          }
+        },
+        "plain:LoRA": {
+          "delta": "LoRA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0088057,
+          "relative_pct": -14.087,
+          "clip_bca": [
+            -0.009087,
+            -0.008534
+          ],
+          "video_clustered": [
+            -0.009463,
+            -0.008142
+          ],
+          "video_over_clip_width": 2.3887884,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "LoRA": 0.0005523
+            }
+          }
+        }
+      }
+    },
+    "motion_cos": {
+      "direction": "higher",
+      "arm_means": {
+        "plain": 0.1513079,
+        "RAW": 0.1333909,
+        "FactorJEPA": 0.1156649,
+        "LoRA": 0.1695978
+      },
+      "arm_n_clips": {
+        "plain": 1825,
+        "RAW": 1825,
+        "FactorJEPA": 1825,
+        "LoRA": 1825
+      },
+      "pairs": {
+        "plain:RAW": {
+          "delta": "RAW minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.017917,
+          "relative_pct": -11.841,
+          "clip_bca": [
+            -0.020383,
+            -0.015587
+          ],
+          "video_clustered": [
+            -0.02337,
+            -0.012867
+          ],
+          "video_over_clip_width": 2.18995,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "RAW": 0.0013496
+            }
+          }
+        },
+        "RAW:FactorJEPA": {
+          "delta": "FactorJEPA minus RAW",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.017726,
+          "relative_pct": -13.289,
+          "clip_bca": [
+            -0.018402,
+            -0.017068
+          ],
+          "video_clustered": [
+            -0.019183,
+            -0.016344
+          ],
+          "video_over_clip_width": 2.1281859,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0028507,
+            "seed_sd_over_video_se_1B10k": 4.7275798,
+            "abs_delta_in_seed_sds": 6.218119,
+            "projected_interval_with_seed_term": [
+              -0.0234908,
+              -0.0119612
+            ],
+            "projected_verdict": "B worse"
+          }
+        },
+        "plain:FactorJEPA": {
+          "delta": "FactorJEPA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.035643,
+          "relative_pct": -23.557,
+          "clip_bca": [
+            -0.037939,
+            -0.033428
+          ],
+          "video_clustered": [
+            -0.040797,
+            -0.03099
+          ],
+          "video_over_clip_width": 2.1740191,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "FactorJEPA": 0.003484
+            }
+          }
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0539329,
+          "relative_pct": -31.8,
+          "clip_bca": [
+            -0.055704,
+            -0.052254
+          ],
+          "video_clustered": [
+            -0.057494,
+            -0.050499
+          ],
+          "video_over_clip_width": 2.0275362,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0032281,
+            "seed_sd_over_video_se_1B10k": 3.7879002,
+            "abs_delta_in_seed_sds": 16.7073075,
+            "projected_interval_with_seed_term": [
+              -0.0611622,
+              -0.0467035
+            ],
+            "projected_verdict": "B worse"
+          }
+        },
+        "LoRA:RAW": {
+          "delta": "RAW minus LoRA",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": -0.0362069,
+          "relative_pct": -21.349,
+          "clip_bca": [
+            -0.037671,
+            -0.0348
+          ],
+          "video_clustered": [
+            -0.039036,
+            -0.033474
+          ],
+          "video_over_clip_width": 1.9373041,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0028209,
+            "seed_sd_over_video_se_1B10k": 7.2763271,
+            "abs_delta_in_seed_sds": 12.8352184,
+            "projected_interval_with_seed_term": [
+              -0.0423958,
+              -0.030018
+            ],
+            "projected_verdict": "B worse"
+          }
+        },
+        "plain:LoRA": {
+          "delta": "LoRA minus plain",
+          "n_clips": 1825,
+          "n_videos": 127,
+          "partial": false,
+          "delta_mean": 0.0182899,
+          "relative_pct": 12.088,
+          "clip_bca": [
+            0.016273,
+            0.02024
+          ],
+          "video_clustered": [
+            0.013877,
+            0.022715
+          ],
+          "video_over_clip_width": 2.22788,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "LoRA": 0.0019262
+            }
+          }
+        }
+      }
+    }
+  }
+}

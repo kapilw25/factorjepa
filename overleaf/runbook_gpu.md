@@ -46,3 +46,83 @@ bash scripts/heldout_video_eval.sh 22 anonymousML123/factorjepa-outputs outputs/
 set -o pipefail
 python -u src/utils/hf_outputs.py upload-additive outputs/western_ref 2>&1 | tee logs/upload_western_ref_g1_$(date +%Y%m%d_%H%M%S).log
 ```
+
+## 🧯 G5: CaSSLe and EWC SANITY, only on the owner's go (code finished on CPU Thu Dec 3, N19)
+
+```bash
+# WHERE: GPU box, in tmux, repo root (/home/fj/factorjepa), train venv active. Two short SANITY runs on the 1B backbone.
+# Why and what passes: overleaf/v6_ICML_2027/notes/g5_contssl_status.md. If an old June SANITY resume anchor of an arm
+# is still on disk, that arm stops with "anchor has no contssl state": rerun only that arm with CACHE_POLICY_ALL=2.
+set -o pipefail
+cd /home/fj/factorjepa && git pull -q && git log --oneline -1
+for ARM in cassle_encoder ewc_encoder; do
+  BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 \
+  SURGERY_INIT=outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+    ./scripts/run_train.sh "$ARM" --SANITY 2>&1 | tee logs/g5_sanity_${ARM}_$(date +%Y%m%d_%H%M%S).log
+done
+# Pass = each of these prints: [contssl] method=, [CaSSLe] distill predictor, [EWC] Fisher at, SURGERY COMPLETE
+grep -h -E "\[contssl\] method=|\[CaSSLe\] distill predictor|\[EWC\] Fisher at|SURGERY COMPLETE" logs/g5_sanity_*_encoder_*.log
+```
+
+## 📈 G6: horizon curve and M2 outputs, eval only (code N27 finished on CPU Thu Dec 3)
+
+```bash
+# WHERE: GPU box, in tmux, repo root (/home/fj/factorjepa), eval venv active. No training; 10 saved 1B 10k arms on the
+# 1,702 unseen-video clips: plain continued pretraining, RAW x3 seeds, FactorJEPA x3 seeds, LoRA x3 seeds.
+# Per arm (pipeline.yaml probe.heldout_eval_plans.g6): m12d Future-frame L1 + per_clip_m2_stats.npz (squared error,
+# prediction spread, target spread, token-median L1 on the same masks), m12e Forward L1, Mask-ratio slope and the
+# L1-vs-Δt slope, each with per_clip_steps_<metric>.npz (per-step errors + clip keys). Motion cosine is not rerun.
+# Writes a NEW root outputs/heldout_video_g6; the shipped outputs/heldout_video is never touched.
+set -o pipefail
+mkdir -p logs
+cd /home/fj/factorjepa && git pull -q 2>&1 | tee logs/g6_git_pull_$(date +%Y%m%d_%H%M%S).log
+git log --oneline -1 2>&1 | tee logs/g6_git_head_$(date +%Y%m%d_%H%M%S).log
+# Step 0: inputs. Both paths must list. "No such file" for either -> run the next block, else go to step 1.
+ls data/heldout_video_local/manifest.json outputs/heldout_video/probe_action/action_labels.json 2>&1 | tee logs/g6_inputs_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 0b, only when step 0 printed "No such file". WHERE: GPU box, CPU only, in tmux. eval-heldout profile (~4 GB):
+# outputs/heldout_video from HF and the 1,702 held-out clips cut from the corpus shards.
+set -o pipefail
+bash scripts/setup_new_box.sh --profile eval-heldout --skip-env 2>&1 | tee logs/setup_new_box_g6_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 1: the eval. WHERE: GPU box, in tmux. Three waves of at most 4 arms under CUDA MPS, 20 GB cap per arm (the
+# README's 4-arm setting). HELDOUT_EVAL_PLAN=g6 reaches every arm through heldout_video_parallel.sh. HF_TOKEN must be
+# in the environment for the checkpoint lease (README: set -a; source .env; set +a). A wave that fails does not stop
+# the next; rerun it alone afterwards, finished outputs are kept (--cache-policy 1).
+set -o pipefail
+HELDOUT_EVAL_PLAN=g6 bash scripts/heldout_video_parallel.sh 20 anonymousML123/factorjepa-outputs \
+    outputs/poc/vjepa_2_1_vitg_1B/train data/heldout_video_local outputs/heldout_video/probe_action \
+    outputs/heldout_video_g6 ckpt_lease configs/model/vjepa2_1_vitg.yaml \
+    "vjepa_2_1_vitg_pretrain_encoder|m09a_pretrain_encoder|m09a_ckpt_best.pt" \
+    "vjepa_2_1_vitg_surgery_raw_encoder|m09c_surgery_raw_encoder|m09c_ckpt_best.pt" \
+    "vjepa_2_1_vitg_surgery_raw_seed2_encoder|m09c_surgery_raw_seed2_encoder|m09c_ckpt_best.pt" \
+    "vjepa_2_1_vitg_surgery_raw_seed3_encoder|m09c_surgery_raw_seed3_encoder|m09c_ckpt_best.pt" \
+    2>&1 | tee logs/g6_wave1_$(date +%Y%m%d_%H%M%S).log
+HELDOUT_EVAL_PLAN=g6 bash scripts/heldout_video_parallel.sh 20 anonymousML123/factorjepa-outputs \
+    outputs/poc/vjepa_2_1_vitg_1B/train data/heldout_video_local outputs/heldout_video/probe_action \
+    outputs/heldout_video_g6 ckpt_lease configs/model/vjepa2_1_vitg.yaml \
+    "vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder|m09c_surgery_3stage_DI_diheavy_encoder|m09c_ckpt_best.pt" \
+    "vjepa_2_1_vitg_surgical_3stage_DI_diheavy_seed2_encoder|m09c_surgery_3stage_DI_diheavy_seed2_encoder|m09c_ckpt_best.pt" \
+    "vjepa_2_1_vitg_surgical_3stage_DI_diheavy_seed3_encoder|m09c_surgery_3stage_DI_diheavy_seed3_encoder|m09c_ckpt_best.pt" \
+    2>&1 | tee logs/g6_wave2_$(date +%Y%m%d_%H%M%S).log
+HELDOUT_EVAL_PLAN=g6 bash scripts/heldout_video_parallel.sh 20 anonymousML123/factorjepa-outputs \
+    outputs/poc/vjepa_2_1_vitg_1B/train data/heldout_video_local outputs/heldout_video/probe_action \
+    outputs/heldout_video_g6 ckpt_lease configs/model/vjepa2_1_vitg.yaml \
+    "vjepa_2_1_vitg_peft_lora_encoder|m09b_peft_lora_encoder|m09c_ckpt_best.pt" \
+    "vjepa_2_1_vitg_peft_lora_seed2_encoder|m09b_peft_lora_seed2_encoder|m09c_ckpt_best.pt" \
+    "vjepa_2_1_vitg_peft_lora_seed3_encoder|m09b_peft_lora_seed3_encoder|m09c_ckpt_best.pt" \
+    2>&1 | tee logs/g6_wave3_$(date +%Y%m%d_%H%M%S).log
+# Pass = 10 M2 files and 30 per-step files (10 arms x causal, maskratio, tdist).
+ls outputs/heldout_video_g6/probe_future_mse/*/per_clip_m2_stats.npz outputs/heldout_video_g6/predictor_temporal/*/per_clip_steps_*.npz 2>&1 | tee logs/g6_outputs_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 2: results to HF (no-delete upload). WHERE: GPU box, after step 1 lists 40 files. The session then downloads
+# outputs/heldout_video_g6 on the devbox CPU for the horizon curve (N9) and M2 predictions P6 and P7.
+set -o pipefail
+python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video_g6 2>&1 | tee logs/upload_heldout_video_g6_$(date +%Y%m%d_%H%M%S).log
+```

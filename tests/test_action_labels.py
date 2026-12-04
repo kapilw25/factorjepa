@@ -16,7 +16,9 @@ from pathlib import Path
 # Make src/ importable when this file is run directly from repo root.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from utils.action_labels import _extract_video_id, stratified_split  # noqa: E402
+from utils.action_labels import _extract_video_id, clip_dir_id, stratified_split  # noqa: E402
+
+RELEASE_MANIFEST = Path(__file__).resolve().parent.parent / "src" / "hf_denseworld_115k" / "clips.csv"
 
 
 # ── Synthetic-data fixtures ───────────────────────────────────────────
@@ -81,6 +83,75 @@ def test_extract_video_id_empty_raises():
         assert "1 parts" in str(e), f"expected diagnostic in msg, got: {e}"
         return
     raise AssertionError("expected ValueError on empty clip_key")
+
+
+# ── N30 (Dec 3 2026): chunked long videos ─────────────────────────────
+
+def test_extract_video_id_chunked_layout():
+    """<base>-<chunk>/<base>-<chunk>.mp4 (one clip per directory) → the source video <base>; clip_dir_id keeps the
+    per-clip directory the existing splits were grouped by. A '-' inside the YouTube id is kept."""
+    k = "tier1/mumbai/walking/DFQO7Zn-KM4-1000/DFQO7Zn-KM4-1000.mp4"
+    assert _extract_video_id(k) == "DFQO7Zn-KM4"
+    assert clip_dir_id(k) == "DFQO7Zn-KM4-1000"
+    k2 = "tier2/ahmedabad/walking/DIYHkv1_J8I-1169/DIYHkv1_J8I-1169.mp4"
+    assert _extract_video_id(k2) == "DIYHkv1_J8I" and clip_dir_id(k2) == "DIYHkv1_J8I-1169"
+    plain = "western/london/walking/abcDEF12345/abcDEF12345-007.mp4"
+    assert _extract_video_id(plain) == clip_dir_id(plain) == "abcDEF12345"
+
+
+def test_extract_video_id_unknown_dir_equals_stem_raises():
+    """A directory equal to the file stem without a -<digits> suffix is an unknown layout → ValueError."""
+    for bad in ("goa/walking/clipname/clipname.mp4", "goa/walking/vid-x/vid-x.mp4", "goa/walking/-12/-12.mp4"):
+        try:
+            _extract_video_id(bad)
+        except ValueError as e:
+            assert "unknown key layout" in str(e), e
+            continue
+        raise AssertionError(f"expected ValueError for {bad}")
+    assert clip_dir_id("goa/walking/clipname/clipname.mp4") == "clipname"
+    try:
+        clip_dir_id("a/b.mp4")
+    except ValueError as e:
+        assert "2 parts" in str(e), e
+    else:
+        raise AssertionError("clip_dir_id must reject a 2-part key")
+
+
+def test_extract_video_id_matches_release_manifest():
+    """Every row of the 115k release manifest: _extract_video_id == base_video_id (714 source videos) and
+    clip_dir_id == the manifest's video_id column (1,559 directory ids, chunk ids for the 845 chunked clips)."""
+    import csv
+    with open(RELEASE_MANIFEST, newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 115687, len(rows)
+    bad = [r["clip_key"] for r in rows if _extract_video_id(r["clip_key"]) != r["base_video_id"]]
+    assert not bad, f"{len(bad)} rows disagree with base_video_id, e.g. {bad[:3]}"
+    bad_dir = [r["clip_key"] for r in rows if clip_dir_id(r["clip_key"]) != r["video_id"]]
+    assert not bad_dir, f"{len(bad_dir)} rows: clip_dir_id != video_id, e.g. {bad_dir[:3]}"
+    chunked = [r for r in rows if r["chunk"]]
+    assert len(chunked) == 845 and len({r["base_video_id"] for r in chunked}) == 3
+    assert all(_extract_video_id(r["clip_key"]) != clip_dir_id(r["clip_key"]) for r in chunked)
+    assert len({r["base_video_id"] for r in rows}) == 714 and len({r["video_id"] for r in rows}) == 1559
+
+
+def test_stratified_split_groups_by_clip_dir():
+    """stratified_split still groups by clip directory (existing splits regenerate byte-identical): with chunked
+    clips present it prints the N30 NOTE, keeps every clip directory in one split, and covers every record."""
+    import contextlib
+    import io
+    records = _synth_records(n_videos_per_class=6, n_clips_per_video=10, n_classes=5)
+    for i in range(12):   # one chunked source video, one clip per directory, all class 0
+        k = f"tier1/city/walk/chunkVid-{1000 + i}/chunkVid-{1000 + i}.mp4"
+        records.append({"clip_key": k, "class": "cls_0", "class_id": 0})
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        splits = stratified_split(records, train_pct=0.60, val_pct=0.20, seed=99, min_per_split=1, mode="poc")
+    assert "NOTE: 12 clips of 1 chunked source video(s)" in buf.getvalue(), buf.getvalue()
+    assert len(splits) == len(records)
+    vmap = defaultdict(set)
+    for k, s in splits.items():
+        vmap[clip_dir_id(k)].add(s)
+    assert all(len(v) == 1 for v in vmap.values())
 
 
 # ── stratified_split tests ────────────────────────────────────────────

@@ -229,6 +229,10 @@ factor_datasets:
   # surgery training can later use it to *weight* loss without *gating* masks.
   min_stability_score: 0.0             # disabled — Option B; M1 still computed for observability
   min_mask_area_pct: 0.001             # Minimum mask area as fraction of frame (filters tree trunk false positives)
+  # N29 (Dec 3 2026): m10 object ids per (anchor, category) SAM session. The block for a clip is
+  # max(this, its largest session's box count) (src/utils/sam_object_ids.py), so ids never collide; 100 is the
+  # block every existing mask file was written with, so a clip whose sessions all fit keeps its exact ids.
+  obj_id_block_min: 100
 
   # iter13 v13 FIX-18 (2026-05-07): SAHI tile inference for DINO (Layer B, opt-in).
   # Default OFF — enable per-run via `--sahi-slicing` CLI flag. SAHI paper

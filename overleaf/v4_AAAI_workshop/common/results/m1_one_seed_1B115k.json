@@ -1,0 +1,726 @@
+{
+  "scale": "1B 115k",
+  "root": "outputs/full/vjepa_2_1_vitg_1B/eval/full",
+  "arm_prefix": "vjepa_2_1_vitg_",
+  "arms": {
+    "frozen": "frozen",
+    "plain": "pretrain_encoder",
+    "FactorJEPA": "surgical_3stage_DI_diheavy_encoder",
+    "LoRA": "peft_lora_encoder"
+  },
+  "ci_level": 0.95,
+  "n_resamples": 10000,
+  "bootstrap_seed": 42,
+  "seed_term": "not estimable: one trained seed per recipe at this scale",
+  "seed_reference": {
+    "source": "overleaf/v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json",
+    "scale": "outputs/heldout_video",
+    "note": "SD across 3 seeds of the paired delta at 1B 10k (unseen-video clips); a projection, not a measurement, at this scale"
+  },
+  "checkpoint_parity": {
+    "LoRA:forward": {
+      "checkpoint": "predictor_temporal/vjepa_2_1_vitg_peft_lora_encoder/.m12e_ckpt_all.npz:causal:keys",
+      "n_checkpoint": 23000,
+      "n_final": 23106,
+      "n_shared": 23000,
+      "max_abs_diff": 0.0
+    },
+    "LoRA:maskratio": {
+      "checkpoint": "predictor_temporal/vjepa_2_1_vitg_peft_lora_encoder/.m12e_ckpt_all.npz:maskratio:keys",
+      "n_checkpoint": 23000,
+      "n_final": 23106,
+      "n_shared": 23000,
+      "max_abs_diff": 0.0
+    },
+    "frozen:forward": {
+      "checkpoint": "predictor_temporal/vjepa_2_1_vitg_frozen/.m12e_ckpt_causal.npz:causal:keys",
+      "n_checkpoint": 23000,
+      "n_final": 23106,
+      "n_shared": 23000,
+      "max_abs_diff": 0.0
+    },
+    "frozen:maskratio": {
+      "checkpoint": "predictor_temporal/vjepa_2_1_vitg_frozen/.m12e_ckpt_all.npz:maskratio:keys",
+      "n_checkpoint": 23000,
+      "n_final": 23106,
+      "n_shared": 23000,
+      "max_abs_diff": 0.0
+    }
+  },
+  "metrics": {
+    "future": {
+      "direction": "lower",
+      "arm_means": {
+        "frozen": 0.6406795,
+        "FactorJEPA": 0.5728056,
+        "LoRA": 0.5892417
+      },
+      "arm_n_clips": {
+        "frozen": 23106,
+        "FactorJEPA": 23106,
+        "LoRA": 23106
+      },
+      "pairs": {
+        "plain:RAW": {
+          "status": "not available at this scale",
+          "missing": [
+            "plain",
+            "RAW"
+          ]
+        },
+        "RAW:FactorJEPA": {
+          "status": "not available at this scale",
+          "missing": [
+            "RAW"
+          ]
+        },
+        "plain:FactorJEPA": {
+          "status": "not available at this scale",
+          "missing": [
+            "plain"
+          ]
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0164361,
+          "relative_pct": -2.789,
+          "clip_bca": [
+            -0.01673,
+            -0.016138
+          ],
+          "video_clustered": [
+            -0.018746,
+            -0.014069
+          ],
+          "video_over_clip_width": 7.9003378,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.018773,
+              -0.014104
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0025173,
+            "seed_sd_over_video_se_1B10k": 4.5037335,
+            "abs_delta_in_seed_sds": 6.5292443,
+            "projected_interval_with_seed_term": [
+              -0.021896,
+              -0.0109761
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "plain:LoRA": {
+          "status": "not available at this scale",
+          "missing": [
+            "plain"
+          ]
+        },
+        "frozen:FactorJEPA": {
+          "delta": "FactorJEPA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0678739,
+          "relative_pct": -10.594,
+          "clip_bca": [
+            -0.068103,
+            -0.067641
+          ],
+          "video_clustered": [
+            -0.069181,
+            -0.06642
+          ],
+          "video_over_clip_width": 5.9761905,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.069221,
+              -0.066473
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "FactorJEPA": 0.0011281
+            }
+          }
+        },
+        "frozen:LoRA": {
+          "delta": "LoRA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0514378,
+          "relative_pct": -8.029,
+          "clip_bca": [
+            -0.051751,
+            -0.051122
+          ],
+          "video_clustered": [
+            -0.053739,
+            -0.048974
+          ],
+          "video_over_clip_width": 7.5755167,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.053746,
+              -0.048978
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "LoRA": 0.0016819
+            }
+          }
+        }
+      }
+    },
+    "forward": {
+      "direction": "lower",
+      "arm_means": {
+        "frozen": 0.6554903,
+        "plain": 0.5946502,
+        "FactorJEPA": 0.5974168,
+        "LoRA": 0.6069768
+      },
+      "arm_n_clips": {
+        "frozen": 23106,
+        "plain": 11500,
+        "FactorJEPA": 23106,
+        "LoRA": 23106
+      },
+      "pairs": {
+        "plain:RAW": {
+          "status": "not available at this scale",
+          "missing": [
+            "RAW"
+          ]
+        },
+        "RAW:FactorJEPA": {
+          "status": "not available at this scale",
+          "missing": [
+            "RAW"
+          ]
+        },
+        "plain:FactorJEPA": {
+          "delta": "FactorJEPA minus plain",
+          "n_clips": 11500,
+          "n_videos": 64,
+          "partial": true,
+          "delta_mean": -0.0014047,
+          "relative_pct": -0.236,
+          "clip_bca": [
+            -0.001517,
+            -0.001296
+          ],
+          "video_clustered": [
+            -0.002194,
+            -0.00053
+          ],
+          "video_over_clip_width": 7.5294118,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "FactorJEPA": 0.0013166
+            }
+          }
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.00956,
+          "relative_pct": -1.575,
+          "clip_bca": [
+            -0.009772,
+            -0.009349
+          ],
+          "video_clustered": [
+            -0.011471,
+            -0.007584
+          ],
+          "video_over_clip_width": 9.1891253,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.011503,
+              -0.007633
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0019418,
+            "seed_sd_over_video_se_1B10k": 5.8223515,
+            "abs_delta_in_seed_sds": 4.9232563,
+            "projected_interval_with_seed_term": [
+              -0.0138334,
+              -0.0052866
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "plain:LoRA": {
+          "delta": "LoRA minus plain",
+          "n_clips": 11500,
+          "n_videos": 64,
+          "partial": true,
+          "delta_mean": 0.0091299,
+          "relative_pct": 1.535,
+          "clip_bca": [
+            0.008875,
+            0.009392
+          ],
+          "video_clustered": [
+            0.006811,
+            0.011488
+          ],
+          "video_over_clip_width": 9.0464217,
+          "verdict_clip": "B worse",
+          "verdict_video": "B worse",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "LoRA": 0.0009682
+            }
+          }
+        },
+        "frozen:FactorJEPA": {
+          "delta": "FactorJEPA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0580735,
+          "relative_pct": -8.86,
+          "clip_bca": [
+            -0.058231,
+            -0.057915
+          ],
+          "video_clustered": [
+            -0.059635,
+            -0.056394
+          ],
+          "video_over_clip_width": 10.2563291,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.059714,
+              -0.056425
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "FactorJEPA": 0.0013166
+            }
+          }
+        },
+        "frozen:LoRA": {
+          "delta": "LoRA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0485135,
+          "relative_pct": -7.401,
+          "clip_bca": [
+            -0.04877,
+            -0.048253
+          ],
+          "video_clustered": [
+            -0.050719,
+            -0.046208
+          ],
+          "video_over_clip_width": 8.7253385,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.050717,
+              -0.046217
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "LoRA": 0.0009682
+            }
+          }
+        }
+      }
+    },
+    "maskratio": {
+      "direction": "lower",
+      "arm_means": {
+        "frozen": 0.0653988,
+        "plain": 0.059004,
+        "FactorJEPA": 0.0474975,
+        "LoRA": 0.0577655
+      },
+      "arm_n_clips": {
+        "frozen": 23106,
+        "plain": 11500,
+        "FactorJEPA": 23106,
+        "LoRA": 23106
+      },
+      "pairs": {
+        "plain:RAW": {
+          "status": "not available at this scale",
+          "missing": [
+            "RAW"
+          ]
+        },
+        "RAW:FactorJEPA": {
+          "status": "not available at this scale",
+          "missing": [
+            "RAW"
+          ]
+        },
+        "plain:FactorJEPA": {
+          "delta": "FactorJEPA minus plain",
+          "n_clips": 11500,
+          "n_videos": 64,
+          "partial": true,
+          "delta_mean": -0.0124673,
+          "relative_pct": -21.13,
+          "clip_bca": [
+            -0.012563,
+            -0.012373
+          ],
+          "video_clustered": [
+            -0.013247,
+            -0.011748
+          ],
+          "video_over_clip_width": 7.8894737,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "FactorJEPA": 0.0020574
+            }
+          }
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.010268,
+          "relative_pct": -17.775,
+          "clip_bca": [
+            -0.010352,
+            -0.010186
+          ],
+          "video_clustered": [
+            -0.010841,
+            -0.00967
+          ],
+          "video_over_clip_width": 7.0542169,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.010855,
+              -0.009667
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0017465,
+            "seed_sd_over_video_se_1B10k": 13.0487248,
+            "abs_delta_in_seed_sds": 5.8791887,
+            "projected_interval_with_seed_term": [
+              -0.0137408,
+              -0.0067952
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "plain:LoRA": {
+          "delta": "LoRA minus plain",
+          "n_clips": 11500,
+          "n_videos": 64,
+          "partial": true,
+          "delta_mean": -0.0017912,
+          "relative_pct": -3.036,
+          "clip_bca": [
+            -0.001903,
+            -0.001683
+          ],
+          "video_clustered": [
+            -0.002493,
+            -0.001096
+          ],
+          "video_over_clip_width": 6.35,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "plain": "no seeds in M1",
+              "LoRA": 0.0005523
+            }
+          }
+        },
+        "frozen:FactorJEPA": {
+          "delta": "FactorJEPA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0179012,
+          "relative_pct": -27.372,
+          "clip_bca": [
+            -0.018001,
+            -0.017799
+          ],
+          "video_clustered": [
+            -0.018911,
+            -0.016977
+          ],
+          "video_over_clip_width": 9.5742574,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.01892,
+              -0.016951
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "FactorJEPA": 0.0020574
+            }
+          }
+        },
+        "frozen:LoRA": {
+          "delta": "LoRA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": -0.0076332,
+          "relative_pct": -11.672,
+          "clip_bca": [
+            -0.007752,
+            -0.007515
+          ],
+          "video_clustered": [
+            -0.008573,
+            -0.006762
+          ],
+          "video_over_clip_width": 7.6413502,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              -0.008581,
+              -0.006741
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "LoRA": 0.0005523
+            }
+          }
+        }
+      }
+    },
+    "motion_cos": {
+      "direction": "higher",
+      "arm_means": {
+        "frozen": 0.0063435,
+        "FactorJEPA": 0.0972397,
+        "LoRA": 0.0776726
+      },
+      "arm_n_clips": {
+        "frozen": 23106,
+        "FactorJEPA": 23106,
+        "LoRA": 23106
+      },
+      "pairs": {
+        "plain:RAW": {
+          "status": "not available at this scale",
+          "missing": [
+            "plain",
+            "RAW"
+          ]
+        },
+        "RAW:FactorJEPA": {
+          "status": "not available at this scale",
+          "missing": [
+            "RAW"
+          ]
+        },
+        "plain:FactorJEPA": {
+          "status": "not available at this scale",
+          "missing": [
+            "plain"
+          ]
+        },
+        "LoRA:FactorJEPA": {
+          "delta": "FactorJEPA minus LoRA",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": 0.0195671,
+          "relative_pct": 25.192,
+          "clip_bca": [
+            0.0193,
+            0.019837
+          ],
+          "video_clustered": [
+            0.017597,
+            0.021762
+          ],
+          "video_over_clip_width": 7.7560521,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              0.017541,
+              0.021746
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "seed_sd_of_delta": 0.0032281,
+            "seed_sd_over_video_se_1B10k": 3.7879002,
+            "abs_delta_in_seed_sds": 6.0614794,
+            "projected_interval_with_seed_term": [
+              0.0129062,
+              0.0262279
+            ],
+            "projected_verdict": "B better"
+          }
+        },
+        "plain:LoRA": {
+          "status": "not available at this scale",
+          "missing": [
+            "plain"
+          ]
+        },
+        "frozen:FactorJEPA": {
+          "delta": "FactorJEPA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": 0.0908962,
+          "relative_pct": 1432.899,
+          "clip_bca": [
+            0.090162,
+            0.091615
+          ],
+          "video_clustered": [
+            0.085784,
+            0.096819
+          ],
+          "video_over_clip_width": 7.5946318,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              0.085714,
+              0.096776
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "FactorJEPA": 0.003484
+            }
+          }
+        },
+        "frozen:LoRA": {
+          "delta": "LoRA minus frozen",
+          "n_clips": 23106,
+          "n_videos": 336,
+          "partial": false,
+          "delta_mean": 0.0713291,
+          "relative_pct": 1124.441,
+          "clip_bca": [
+            0.070755,
+            0.07189
+          ],
+          "video_clustered": [
+            0.067488,
+            0.075712
+          ],
+          "video_over_clip_width": 7.245815,
+          "verdict_clip": "B better",
+          "verdict_video": "B better",
+          "scene_folder_keys": 197,
+          "video_clustered_source_id": {
+            "ci": [
+              0.067536,
+              0.075701
+            ],
+            "n_videos": 141,
+            "verdict": "B better"
+          },
+          "seed_reference_1B10k": {
+            "pair_not_in_M1": true,
+            "family_seed_sd_of_mean": {
+              "frozen": "no seeds in M1",
+              "LoRA": 0.0019262
+            }
+          }
+        }
+      }
+    }
+  }
+}

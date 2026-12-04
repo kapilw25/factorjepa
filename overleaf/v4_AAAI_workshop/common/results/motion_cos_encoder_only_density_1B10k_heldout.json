@@ -1,0 +1,1108 @@
+{
+  "root": "perclip/heldout",
+  "tags": "hf/data/full_local/tags.json",
+  "taxonomy": "configs/tag_taxonomy.json",
+  "arms": {
+    "pretrain_encoder": "plain",
+    "surgery_raw_encoder": "RAW",
+    "surgical_3stage_DI_diheavy_encoder": "FactorJEPA",
+    "peft_lora_encoder": "LoRA"
+  },
+  "metrics": {
+    "motion_cos": {
+      "label": "motion cosine (encoder only)",
+      "direction": "higher"
+    }
+  },
+  "pairs_convention": "pair A:B -> delta = B minus A, per clip, matched by clip key",
+  "bootstrap": {
+    "n_resamples": 10000,
+    "ci_level": 0.95,
+    "seed": 42,
+    "method": "BCa, whole source videos resampled (scipy.stats.bootstrap on the video index array); per-bin intervals resample the videos present in that bin, the difference of differences and the trend slope resample all videos jointly",
+    "cluster_id": "utils.action_labels._extract_video_id(clip_key) (same as utils.paired_ladder)"
+  },
+  "bin_rule": {
+    "rule": "bins are the tag's own ordered levels; a level with fewer than min_clips clips or fewer than min_videos source videos is merged into its smaller adjacent bin, repeated until every bin passes; fixed before results were read",
+    "min_clips": 100,
+    "min_videos": 10
+  },
+  "primary": {
+    "field": "crowd_density",
+    "metric": "motion_cos",
+    "pair": "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder"
+  },
+  "fields": {
+    "crowd_density": {
+      "levels": [
+        "low",
+        "med",
+        "high"
+      ],
+      "bins": [
+        {
+          "bin": "low",
+          "levels": [
+            "low"
+          ],
+          "n_clips": 1098,
+          "n_videos": 124,
+          "mean_tag_confidence": 0.9186,
+          "scene_type_share_top4": {
+            "residential_lane": 0.264,
+            "highway": 0.148,
+            "promenade": 0.125,
+            "transit": 0.1
+          },
+          "tier_share": {
+            "tier2": 0.658,
+            "tier1": 0.301,
+            "goa": 0.041
+          }
+        },
+        {
+          "bin": "med",
+          "levels": [
+            "med"
+          ],
+          "n_clips": 363,
+          "n_videos": 89,
+          "mean_tag_confidence": 0.8609,
+          "scene_type_share_top4": {
+            "commercial": 0.278,
+            "market": 0.182,
+            "transit": 0.152,
+            "junction": 0.127
+          },
+          "tier_share": {
+            "tier2": 0.645,
+            "tier1": 0.355
+          }
+        },
+        {
+          "bin": "high",
+          "levels": [
+            "high"
+          ],
+          "n_clips": 241,
+          "n_videos": 61,
+          "mean_tag_confidence": 0.9523,
+          "scene_type_share_top4": {
+            "market": 0.705,
+            "commercial": 0.079,
+            "junction": 0.066,
+            "transit": 0.037
+          },
+          "tier_share": {
+            "tier2": 0.606,
+            "tier1": 0.394
+          }
+        }
+      ],
+      "means": {
+        "motion_cos": {
+          "pretrain_encoder": {
+            "low": {
+              "mean": 0.04353,
+              "ci_lo": 0.038986,
+              "ci_hi": 0.048943,
+              "ci_half": 0.004978,
+              "n_videos": 124,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.034691,
+              "ci_lo": 0.031449,
+              "ci_hi": 0.037827,
+              "ci_half": 0.003189,
+              "n_videos": 89,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.035747,
+              "ci_lo": 0.031484,
+              "ci_hi": 0.043063,
+              "ci_half": 0.00579,
+              "n_videos": 61,
+              "excludes_zero": true
+            }
+          },
+          "surgery_raw_encoder": {
+            "low": {
+              "mean": 0.041131,
+              "ci_lo": 0.036622,
+              "ci_hi": 0.046357,
+              "ci_half": 0.004868,
+              "n_videos": 124,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.032138,
+              "ci_lo": 0.028918,
+              "ci_hi": 0.035316,
+              "ci_half": 0.003199,
+              "n_videos": 89,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.033712,
+              "ci_lo": 0.029619,
+              "ci_hi": 0.040071,
+              "ci_half": 0.005226,
+              "n_videos": 61,
+              "excludes_zero": true
+            }
+          },
+          "surgical_3stage_DI_diheavy_encoder": {
+            "low": {
+              "mean": 0.036346,
+              "ci_lo": 0.032292,
+              "ci_hi": 0.041012,
+              "ci_half": 0.00436,
+              "n_videos": 124,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.028659,
+              "ci_lo": 0.025722,
+              "ci_hi": 0.031541,
+              "ci_half": 0.002909,
+              "n_videos": 89,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.030113,
+              "ci_lo": 0.02636,
+              "ci_hi": 0.036133,
+              "ci_half": 0.004887,
+              "n_videos": 61,
+              "excludes_zero": true
+            }
+          },
+          "peft_lora_encoder": {
+            "low": {
+              "mean": 0.047448,
+              "ci_lo": 0.042404,
+              "ci_hi": 0.053309,
+              "ci_half": 0.005453,
+              "n_videos": 124,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.037351,
+              "ci_lo": 0.034054,
+              "ci_hi": 0.04078,
+              "ci_half": 0.003363,
+              "n_videos": 89,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.039975,
+              "ci_lo": 0.035331,
+              "ci_hi": 0.04726,
+              "ci_half": 0.005964,
+              "n_videos": 61,
+              "excludes_zero": true
+            }
+          }
+        }
+      },
+      "pairs": {
+        "motion_cos": {
+          "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": {
+            "direction": "higher",
+            "per_bin": {
+              "low": {
+                "cluster_bca": {
+                  "mean": -0.004785,
+                  "ci_lo": -0.005527,
+                  "ci_hi": -0.004197,
+                  "ci_half": 0.000665,
+                  "n_videos": 124,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.005477,
+                  "ci_hi": -0.00415,
+                  "ci_half": 0.000663,
+                  "n_videos": 124
+                },
+                "n_clips": 1098
+              },
+              "med": {
+                "cluster_bca": {
+                  "mean": -0.003479,
+                  "ci_lo": -0.003976,
+                  "ci_hi": -0.003021,
+                  "ci_half": 0.000477,
+                  "n_videos": 89,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.00398,
+                  "ci_hi": -0.003023,
+                  "ci_half": 0.000478,
+                  "n_videos": 89
+                },
+                "n_clips": 363
+              },
+              "high": {
+                "cluster_bca": {
+                  "mean": -0.003599,
+                  "ci_lo": -0.004212,
+                  "ci_hi": -0.003147,
+                  "ci_half": 0.000532,
+                  "n_videos": 61,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.004131,
+                  "ci_hi": -0.003084,
+                  "ci_half": 0.000524,
+                  "n_videos": 61
+                },
+                "n_clips": 241
+              }
+            },
+            "did_high_minus_low": {
+              "mean": 0.001186,
+              "ci_lo": 0.000358,
+              "ci_hi": 0.002029,
+              "ci_half": 0.000835,
+              "n_videos": 136,
+              "excludes_zero": true
+            },
+            "trend_slope_per_level": {
+              "mean": 0.000737,
+              "ci_lo": 0.000314,
+              "ci_hi": 0.001212,
+              "ci_half": 0.000449,
+              "n_videos": 136,
+              "excludes_zero": true
+            },
+            "monotone_point_estimates": "not monotone",
+            "within_video_did_high_minus_low": {
+              "mean": 0.000392,
+              "ci_lo": -0.000589,
+              "ci_hi": 0.001404,
+              "ci_half": 0.000997,
+              "n_videos": 50,
+              "excludes_zero": false
+            },
+            "relative_to_A": {
+              "per_bin_pct_of_A": {
+                "low": {
+                  "mean": -11.63266,
+                  "ci_lo": -12.643031,
+                  "ci_hi": -10.674011,
+                  "ci_half": 0.98451,
+                  "n_videos": 124,
+                  "excludes_zero": true
+                },
+                "med": {
+                  "mean": -10.824791,
+                  "ci_lo": -12.043601,
+                  "ci_hi": -9.731995,
+                  "ci_half": 1.155803,
+                  "n_videos": 89,
+                  "excludes_zero": true
+                },
+                "high": {
+                  "mean": -10.674982,
+                  "ci_lo": -11.95205,
+                  "ci_hi": -9.428967,
+                  "ci_half": 1.261541,
+                  "n_videos": 61,
+                  "excludes_zero": true
+                }
+              },
+              "did_high_minus_low_pct_points": {
+                "mean": 0.957678,
+                "ci_lo": -0.533015,
+                "ci_hi": 2.406047,
+                "ci_half": 1.469531,
+                "n_videos": 136,
+                "excludes_zero": false
+              }
+            }
+          },
+          "pretrain_encoder:surgery_raw_encoder": {
+            "direction": "higher",
+            "per_bin": {
+              "low": {
+                "cluster_bca": {
+                  "mean": -0.002399,
+                  "ci_lo": -0.003424,
+                  "ci_hi": -0.001432,
+                  "ci_half": 0.000996,
+                  "n_videos": 124,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.003395,
+                  "ci_hi": -0.001397,
+                  "ci_half": 0.000999,
+                  "n_videos": 124
+                },
+                "n_clips": 1098
+              },
+              "med": {
+                "cluster_bca": {
+                  "mean": -0.002553,
+                  "ci_lo": -0.003832,
+                  "ci_hi": -0.001405,
+                  "ci_half": 0.001214,
+                  "n_videos": 89,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.003792,
+                  "ci_hi": -0.001381,
+                  "ci_half": 0.001205,
+                  "n_videos": 89
+                },
+                "n_clips": 363
+              },
+              "high": {
+                "cluster_bca": {
+                  "mean": -0.002035,
+                  "ci_lo": -0.003481,
+                  "ci_hi": -0.000417,
+                  "ci_half": 0.001532,
+                  "n_videos": 61,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.003596,
+                  "ci_hi": -0.000527,
+                  "ci_half": 0.001534,
+                  "n_videos": 61
+                },
+                "n_clips": 241
+              }
+            },
+            "did_high_minus_low": {
+              "mean": 0.000364,
+              "ci_lo": -0.001393,
+              "ci_hi": 0.00221,
+              "ci_half": 0.001802,
+              "n_videos": 136,
+              "excludes_zero": false
+            },
+            "trend_slope_per_level": {
+              "mean": 0.000114,
+              "ci_lo": -0.000727,
+              "ci_hi": 0.000998,
+              "ci_half": 0.000863,
+              "n_videos": 136,
+              "excludes_zero": false
+            },
+            "monotone_point_estimates": "not monotone",
+            "within_video_did_high_minus_low": {
+              "mean": -0.00065,
+              "ci_lo": -0.002724,
+              "ci_hi": 0.001165,
+              "ci_half": 0.001944,
+              "n_videos": 50,
+              "excludes_zero": false
+            },
+            "relative_to_A": {
+              "per_bin_pct_of_A": {
+                "low": {
+                  "mean": -5.511242,
+                  "ci_lo": -7.802731,
+                  "ci_hi": -3.338844,
+                  "ci_half": 2.231944,
+                  "n_videos": 124,
+                  "excludes_zero": true
+                },
+                "med": {
+                  "mean": -7.360126,
+                  "ci_lo": -10.874975,
+                  "ci_hi": -4.027607,
+                  "ci_half": 3.423684,
+                  "n_videos": 89,
+                  "excludes_zero": true
+                },
+                "high": {
+                  "mean": -5.692154,
+                  "ci_lo": -9.200038,
+                  "ci_hi": -1.043332,
+                  "ci_half": 4.078353,
+                  "n_videos": 61,
+                  "excludes_zero": true
+                }
+              },
+              "did_high_minus_low_pct_points": {
+                "mean": -0.180912,
+                "ci_lo": -4.399399,
+                "ci_hi": 4.77931,
+                "ci_half": 4.589354,
+                "n_videos": 136,
+                "excludes_zero": false
+              }
+            }
+          },
+          "peft_lora_encoder:surgical_3stage_DI_diheavy_encoder": {
+            "direction": "higher",
+            "per_bin": {
+              "low": {
+                "cluster_bca": {
+                  "mean": -0.011102,
+                  "ci_lo": -0.012658,
+                  "ci_hi": -0.009814,
+                  "ci_half": 0.001422,
+                  "n_videos": 124,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.012567,
+                  "ci_hi": -0.009746,
+                  "ci_half": 0.00141,
+                  "n_videos": 124
+                },
+                "n_clips": 1098
+              },
+              "med": {
+                "cluster_bca": {
+                  "mean": -0.008692,
+                  "ci_lo": -0.009573,
+                  "ci_hi": -0.007866,
+                  "ci_half": 0.000854,
+                  "n_videos": 89,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.009597,
+                  "ci_hi": -0.007883,
+                  "ci_half": 0.000857,
+                  "n_videos": 89
+                },
+                "n_clips": 363
+              },
+              "high": {
+                "cluster_bca": {
+                  "mean": -0.009862,
+                  "ci_lo": -0.011746,
+                  "ci_hi": -0.008653,
+                  "ci_half": 0.001546,
+                  "n_videos": 61,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.011337,
+                  "ci_hi": -0.008426,
+                  "ci_half": 0.001456,
+                  "n_videos": 61
+                },
+                "n_clips": 241
+              }
+            },
+            "did_high_minus_low": {
+              "mean": 0.00124,
+              "ci_lo": -0.000895,
+              "ci_hi": 0.003131,
+              "ci_half": 0.002013,
+              "n_videos": 136,
+              "excludes_zero": false
+            },
+            "trend_slope_per_level": {
+              "mean": 0.00098,
+              "ci_lo": -5.6e-05,
+              "ci_hi": 0.002023,
+              "ci_half": 0.001039,
+              "n_videos": 136,
+              "excludes_zero": false
+            },
+            "monotone_point_estimates": "not monotone",
+            "within_video_did_high_minus_low": {
+              "mean": 0.000477,
+              "ci_lo": -0.001963,
+              "ci_hi": 0.002688,
+              "ci_half": 0.002326,
+              "n_videos": 50,
+              "excludes_zero": false
+            },
+            "relative_to_A": {
+              "per_bin_pct_of_A": {
+                "low": {
+                  "mean": -23.398022,
+                  "ci_lo": -25.080758,
+                  "ci_hi": -21.662543,
+                  "ci_half": 1.709108,
+                  "n_videos": 124,
+                  "excludes_zero": true
+                },
+                "med": {
+                  "mean": -23.272101,
+                  "ci_lo": -25.260735,
+                  "ci_hi": -21.33926,
+                  "ci_half": 1.960738,
+                  "n_videos": 89,
+                  "excludes_zero": true
+                },
+                "high": {
+                  "mean": -24.670273,
+                  "ci_lo": -27.39958,
+                  "ci_hi": -22.441201,
+                  "ci_half": 2.479189,
+                  "n_videos": 61,
+                  "excludes_zero": true
+                }
+              },
+              "did_high_minus_low_pct_points": {
+                "mean": -1.272251,
+                "ci_lo": -4.185471,
+                "ci_hi": 1.407604,
+                "ci_half": 2.796538,
+                "n_videos": 136,
+                "excludes_zero": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "traffic_density": {
+      "levels": [
+        "low",
+        "med",
+        "high"
+      ],
+      "bins": [
+        {
+          "bin": "low",
+          "levels": [
+            "low"
+          ],
+          "n_clips": 940,
+          "n_videos": 120,
+          "mean_tag_confidence": 0.9196,
+          "scene_type_share_top4": {
+            "residential_lane": 0.303,
+            "promenade": 0.143,
+            "heritage_tourist": 0.087,
+            "skyline_aerial": 0.086
+          },
+          "tier_share": {
+            "tier2": 0.682,
+            "tier1": 0.27,
+            "goa": 0.048
+          }
+        },
+        {
+          "bin": "med",
+          "levels": [
+            "med"
+          ],
+          "n_clips": 451,
+          "n_videos": 95,
+          "mean_tag_confidence": 0.8926,
+          "scene_type_share_top4": {
+            "commercial": 0.22,
+            "highway": 0.171,
+            "market": 0.164,
+            "transit": 0.164
+          },
+          "tier_share": {
+            "tier2": 0.561,
+            "tier1": 0.439
+          }
+        },
+        {
+          "bin": "high",
+          "levels": [
+            "high"
+          ],
+          "n_clips": 311,
+          "n_videos": 78,
+          "mean_tag_confidence": 0.9428,
+          "scene_type_share_top4": {
+            "market": 0.357,
+            "commercial": 0.164,
+            "junction": 0.154,
+            "transit": 0.148
+          },
+          "tier_share": {
+            "tier2": 0.669,
+            "tier1": 0.331
+          }
+        }
+      ],
+      "means": {
+        "motion_cos": {
+          "pretrain_encoder": {
+            "low": {
+              "mean": 0.042044,
+              "ci_lo": 0.037764,
+              "ci_hi": 0.047329,
+              "ci_half": 0.004783,
+              "n_videos": 120,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.038737,
+              "ci_lo": 0.034301,
+              "ci_hi": 0.044258,
+              "ci_half": 0.004979,
+              "n_videos": 95,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.038624,
+              "ci_lo": 0.03388,
+              "ci_hi": 0.047773,
+              "ci_half": 0.006946,
+              "n_videos": 78,
+              "excludes_zero": true
+            }
+          },
+          "surgery_raw_encoder": {
+            "low": {
+              "mean": 0.039422,
+              "ci_lo": 0.03532,
+              "ci_hi": 0.044468,
+              "ci_half": 0.004574,
+              "n_videos": 120,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.037147,
+              "ci_lo": 0.03249,
+              "ci_hi": 0.042953,
+              "ci_half": 0.005232,
+              "n_videos": 95,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.035826,
+              "ci_lo": 0.031242,
+              "ci_hi": 0.044737,
+              "ci_half": 0.006748,
+              "n_videos": 78,
+              "excludes_zero": true
+            }
+          },
+          "surgical_3stage_DI_diheavy_encoder": {
+            "low": {
+              "mean": 0.034687,
+              "ci_lo": 0.030986,
+              "ci_hi": 0.03919,
+              "ci_half": 0.004102,
+              "n_videos": 120,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.033228,
+              "ci_lo": 0.029099,
+              "ci_hi": 0.038246,
+              "ci_half": 0.004574,
+              "n_videos": 95,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.03208,
+              "ci_lo": 0.027765,
+              "ci_hi": 0.040614,
+              "ci_half": 0.006425,
+              "n_videos": 78,
+              "excludes_zero": true
+            }
+          },
+          "peft_lora_encoder": {
+            "low": {
+              "mean": 0.045965,
+              "ci_lo": 0.041328,
+              "ci_hi": 0.0518,
+              "ci_half": 0.005236,
+              "n_videos": 120,
+              "excludes_zero": true
+            },
+            "med": {
+              "mean": 0.042545,
+              "ci_lo": 0.037595,
+              "ci_hi": 0.048973,
+              "ci_half": 0.005689,
+              "n_videos": 95,
+              "excludes_zero": true
+            },
+            "high": {
+              "mean": 0.041464,
+              "ci_lo": 0.036556,
+              "ci_hi": 0.051006,
+              "ci_half": 0.007225,
+              "n_videos": 78,
+              "excludes_zero": true
+            }
+          }
+        }
+      },
+      "pairs": {
+        "motion_cos": {
+          "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": {
+            "direction": "higher",
+            "per_bin": {
+              "low": {
+                "cluster_bca": {
+                  "mean": -0.004736,
+                  "ci_lo": -0.005472,
+                  "ci_hi": -0.004169,
+                  "ci_half": 0.000652,
+                  "n_videos": 120,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.005407,
+                  "ci_hi": -0.004127,
+                  "ci_half": 0.00064,
+                  "n_videos": 120
+                },
+                "n_clips": 940
+              },
+              "med": {
+                "cluster_bca": {
+                  "mean": -0.003919,
+                  "ci_lo": -0.004816,
+                  "ci_hi": -0.003224,
+                  "ci_half": 0.000796,
+                  "n_videos": 95,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.004737,
+                  "ci_hi": -0.003165,
+                  "ci_half": 0.000786,
+                  "n_videos": 95
+                },
+                "n_clips": 451
+              },
+              "high": {
+                "cluster_bca": {
+                  "mean": -0.003745,
+                  "ci_lo": -0.00428,
+                  "ci_hi": -0.003292,
+                  "ci_half": 0.000494,
+                  "n_videos": 78,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.00426,
+                  "ci_hi": -0.003279,
+                  "ci_half": 0.00049,
+                  "n_videos": 78
+                },
+                "n_clips": 311
+              }
+            },
+            "did_high_minus_low": {
+              "mean": 0.000991,
+              "ci_lo": 0.000277,
+              "ci_hi": 0.001831,
+              "ci_half": 0.000777,
+              "n_videos": 136,
+              "excludes_zero": true
+            },
+            "trend_slope_per_level": {
+              "mean": 0.000548,
+              "ci_lo": 0.000182,
+              "ci_hi": 0.000994,
+              "ci_half": 0.000406,
+              "n_videos": 136,
+              "excludes_zero": true
+            },
+            "monotone_point_estimates": "increasing",
+            "within_video_did_high_minus_low": {
+              "mean": -0.000322,
+              "ci_lo": -0.001244,
+              "ci_hi": 0.00054,
+              "ci_half": 0.000892,
+              "n_videos": 64,
+              "excludes_zero": false
+            },
+            "relative_to_A": {
+              "per_bin_pct_of_A": {
+                "low": {
+                  "mean": -12.012837,
+                  "ci_lo": -13.069186,
+                  "ci_hi": -11.00683,
+                  "ci_half": 1.031178,
+                  "n_videos": 120,
+                  "excludes_zero": true
+                },
+                "med": {
+                  "mean": -10.548753,
+                  "ci_lo": -11.814577,
+                  "ci_hi": -9.39925,
+                  "ci_half": 1.207664,
+                  "n_videos": 95,
+                  "excludes_zero": true
+                },
+                "high": {
+                  "mean": -10.453806,
+                  "ci_lo": -11.689214,
+                  "ci_hi": -9.210307,
+                  "ci_half": 1.239454,
+                  "n_videos": 78,
+                  "excludes_zero": true
+                }
+              },
+              "did_high_minus_low_pct_points": {
+                "mean": 1.559031,
+                "ci_lo": -0.025386,
+                "ci_hi": 3.036326,
+                "ci_half": 1.530856,
+                "n_videos": 136,
+                "excludes_zero": false
+              }
+            }
+          },
+          "pretrain_encoder:surgery_raw_encoder": {
+            "direction": "higher",
+            "per_bin": {
+              "low": {
+                "cluster_bca": {
+                  "mean": -0.002621,
+                  "ci_lo": -0.003655,
+                  "ci_hi": -0.001647,
+                  "ci_half": 0.001004,
+                  "n_videos": 120,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.003629,
+                  "ci_hi": -0.00162,
+                  "ci_half": 0.001004,
+                  "n_videos": 120
+                },
+                "n_clips": 940
+              },
+              "med": {
+                "cluster_bca": {
+                  "mean": -0.00159,
+                  "ci_lo": -0.002719,
+                  "ci_hi": -0.000241,
+                  "ci_half": 0.001239,
+                  "n_videos": 95,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.002768,
+                  "ci_hi": -0.000298,
+                  "ci_half": 0.001235,
+                  "n_videos": 95
+                },
+                "n_clips": 451
+              },
+              "high": {
+                "cluster_bca": {
+                  "mean": -0.002798,
+                  "ci_lo": -0.004106,
+                  "ci_hi": -0.001702,
+                  "ci_half": 0.001202,
+                  "n_videos": 78,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.004009,
+                  "ci_hi": -0.001612,
+                  "ci_half": 0.001198,
+                  "n_videos": 78
+                },
+                "n_clips": 311
+              }
+            },
+            "did_high_minus_low": {
+              "mean": -0.000177,
+              "ci_lo": -0.00177,
+              "ci_hi": 0.001264,
+              "ci_half": 0.001517,
+              "n_videos": 136,
+              "excludes_zero": false
+            },
+            "trend_slope_per_level": {
+              "mean": 9.5e-05,
+              "ci_lo": -0.000649,
+              "ci_hi": 0.000852,
+              "ci_half": 0.00075,
+              "n_videos": 136,
+              "excludes_zero": false
+            },
+            "monotone_point_estimates": "not monotone",
+            "within_video_did_high_minus_low": {
+              "mean": 0.001333,
+              "ci_lo": -0.000417,
+              "ci_hi": 0.003183,
+              "ci_half": 0.0018,
+              "n_videos": 64,
+              "excludes_zero": false
+            },
+            "relative_to_A": {
+              "per_bin_pct_of_A": {
+                "low": {
+                  "mean": -6.234575,
+                  "ci_lo": -8.636615,
+                  "ci_hi": -4.023737,
+                  "ci_half": 2.306439,
+                  "n_videos": 120,
+                  "excludes_zero": true
+                },
+                "med": {
+                  "mean": -4.105258,
+                  "ci_lo": -7.220336,
+                  "ci_hi": -0.606282,
+                  "ci_half": 3.307027,
+                  "n_videos": 95,
+                  "excludes_zero": true
+                },
+                "high": {
+                  "mean": -7.244327,
+                  "ci_lo": -10.527215,
+                  "ci_hi": -4.411375,
+                  "ci_half": 3.05792,
+                  "n_videos": 78,
+                  "excludes_zero": true
+                }
+              },
+              "did_high_minus_low_pct_points": {
+                "mean": -1.009751,
+                "ci_lo": -4.802064,
+                "ci_hi": 2.615221,
+                "ci_half": 3.708643,
+                "n_videos": 136,
+                "excludes_zero": false
+              }
+            }
+          },
+          "peft_lora_encoder:surgical_3stage_DI_diheavy_encoder": {
+            "direction": "higher",
+            "per_bin": {
+              "low": {
+                "cluster_bca": {
+                  "mean": -0.011279,
+                  "ci_lo": -0.012945,
+                  "ci_hi": -0.010008,
+                  "ci_half": 0.001469,
+                  "n_videos": 120,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.012787,
+                  "ci_hi": -0.009874,
+                  "ci_half": 0.001456,
+                  "n_videos": 120
+                },
+                "n_clips": 940
+              },
+              "med": {
+                "cluster_bca": {
+                  "mean": -0.009316,
+                  "ci_lo": -0.010878,
+                  "ci_hi": -0.008042,
+                  "ci_half": 0.001418,
+                  "n_videos": 95,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.010774,
+                  "ci_hi": -0.007947,
+                  "ci_half": 0.001414,
+                  "n_videos": 95
+                },
+                "n_clips": 451
+              },
+              "high": {
+                "cluster_bca": {
+                  "mean": -0.009383,
+                  "ci_lo": -0.010618,
+                  "ci_hi": -0.008483,
+                  "ci_half": 0.001068,
+                  "n_videos": 78,
+                  "excludes_zero": true
+                },
+                "video_clustered_percentile": {
+                  "ci_lo": -0.010472,
+                  "ci_hi": -0.008382,
+                  "ci_half": 0.001045,
+                  "n_videos": 78
+                },
+                "n_clips": 311
+              }
+            },
+            "did_high_minus_low": {
+              "mean": 0.001896,
+              "ci_lo": 0.000305,
+              "ci_hi": 0.003716,
+              "ci_half": 0.001705,
+              "n_videos": 136,
+              "excludes_zero": true
+            },
+            "trend_slope_per_level": {
+              "mean": 0.001114,
+              "ci_lo": 0.000274,
+              "ci_hi": 0.002111,
+              "ci_half": 0.000918,
+              "n_videos": 136,
+              "excludes_zero": true
+            },
+            "monotone_point_estimates": "not monotone",
+            "within_video_did_high_minus_low": {
+              "mean": -0.000478,
+              "ci_lo": -0.002292,
+              "ci_hi": 0.001215,
+              "ci_half": 0.001753,
+              "n_videos": 64,
+              "excludes_zero": false
+            },
+            "relative_to_A": {
+              "per_bin_pct_of_A": {
+                "low": {
+                  "mean": -24.537692,
+                  "ci_lo": -26.283221,
+                  "ci_hi": -22.695639,
+                  "ci_half": 1.793791,
+                  "n_videos": 120,
+                  "excludes_zero": true
+                },
+                "med": {
+                  "mean": -21.897812,
+                  "ci_lo": -23.864714,
+                  "ci_hi": -19.933637,
+                  "ci_half": 1.965539,
+                  "n_videos": 95,
+                  "excludes_zero": true
+                },
+                "high": {
+                  "mean": -22.629743,
+                  "ci_lo": -24.795774,
+                  "ci_hi": -20.260375,
+                  "ci_half": 2.2677,
+                  "n_videos": 78,
+                  "excludes_zero": true
+                }
+              },
+              "did_high_minus_low_pct_points": {
+                "mean": 1.90795,
+                "ci_lo": -0.844556,
+                "ci_hi": 4.514583,
+                "ci_half": 2.679569,
+                "n_videos": 136,
+                "excludes_zero": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "field_crosstab": {
+    "high|high": 155,
+    "high|low": 54,
+    "high|med": 32,
+    "low|high": 32,
+    "low|low": 843,
+    "low|med": 223,
+    "med|high": 124,
+    "med|low": 43,
+    "med|med": 196
+  }
+}

@@ -47,6 +47,9 @@ replay:
   raw_pretrain_pct: 1.0                             # ALL raw clips = the continual-SSL data
 
 # iter18 B3 CaSSLe predictor g (Fini CVPR'22 BN-MLP: D→hidden→D). Consumed by m09d via utils.contssl.
+# Distillation criterion = the V-JEPA loss mean(|g(z)−z̄|^loss_exp)/loss_exp (CaSSLe reuses the SSL loss);
+# hidden_dim 2048 and weight 1.0 are the cassle repo's predictive-distiller defaults (distill_proj_hidden_dim,
+# distill_lamb). Requires surgery.teacher_mode FROZEN (validate_contssl_cfg FATALs otherwise).
 # NOTE (tunable at POC): weight + hidden_dim are research-design defaults, not yet swept.
 contssl:
   method: cassle

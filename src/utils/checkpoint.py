@@ -86,6 +86,20 @@ def save_array_checkpoint(array: np.ndarray, checkpoint_file: Path) -> None:
     os.replace(tmp_file, checkpoint_file)
 
 
+def save_npz_checkpoint(checkpoint_file: Path, **arrays) -> None:
+    """Atomic save of several named arrays to one .npz (np.savez, uncompressed) via per-PID tmp + os.replace().
+    The tmp name ends in `.npz` so np.savez does not append a second suffix (errors_N_fixes.md #82)."""
+    checkpoint_file = Path(checkpoint_file)
+    if checkpoint_file.suffix != ".npz":
+        raise ValueError(f"save_npz_checkpoint needs a .npz path, got {checkpoint_file}")
+    if not arrays:
+        raise ValueError(f"save_npz_checkpoint: no arrays given for {checkpoint_file}")
+    checkpoint_file.parent.mkdir(parents=True, exist_ok=True)
+    tmp_file = checkpoint_file.with_suffix(f".tmp{os.getpid()}.npz")
+    np.savez(tmp_file, **arrays)
+    os.replace(tmp_file, checkpoint_file)
+
+
 def save_json_checkpoint(data: dict | list, checkpoint_file: Path) -> None:
     """Atomic JSON checkpoint save. Use for tags, metadata, config summaries.
     Suffix order matches save_array_checkpoint for consistency (json.dump uses a

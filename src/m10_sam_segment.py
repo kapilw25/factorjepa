@@ -113,6 +113,7 @@ from transformers import (
     Sam3TrackerVideoProcessor,
 )
 from utils.data_paths import artifact  # iter18 W4: canonical artifact names (pipeline.yaml)
+from utils.sam_object_ids import object_id, object_id_block, plan_sessions  # N29: collision-free object ids
 
 # iter18 W7 (PLR2004): semantic named constants.
 _BIN_THRESH = 127   # uint8 midpoint — mask binarization
@@ -426,8 +427,13 @@ def segment_clip(sam_model, sam_processor, dino_processor, dino_model,
                  dilation_px: int, min_confidence: float,
                  min_mask_area_pct: float,
                  box_threshold: float, text_threshold: float,
-                 min_stability_score: float = 0.0) -> dict:
+                 min_stability_score: float = 0.0, *, obj_id_block_min: int) -> dict:
     """Grounded-SAM segmentation (HF backend): DINO boxes → Sam3TrackerVideoModel tracks.
+
+    N29 (Dec 3 2026): object ids come from utils.sam_object_ids — block per (anchor, category) session =
+    max(obj_id_block_min, largest session's box count), so a busy anchor can no longer reuse the next session's
+    ids (the old fixed 100-id block lost 5 agents in 2 clips of the 115k release); FAIL LOUD on overflow and when
+    the counted anchor agents differ from the saved categorized objects.
 
     Multi-anchor re-seed at frames [0,4,8,12] for T=16. Each anchor × detected-category
     opens an HF inference session, seeds boxes on that anchor frame, propagates forward
@@ -513,7 +519,10 @@ def segment_clip(sam_model, sam_processor, dino_processor, dino_model,
     accepted_compact = []
     n_filtered_by_stability = 0
     n_agents = 0
-    obj_id_offset = 0  # reserve 100 ids per (anchor,category) session so D_I can tell them apart
+    # N29: one SAM session per (anchor, category) with ≥1 valid box; each reserves `id_block` clip-level ids
+    # (utils.sam_object_ids: max(yaml obj_id_block_min, largest session) — never shared between sessions).
+    sessions = plan_sessions(dino_per_anchor, anchors, H, W)
+    id_block = object_id_block([len(b) for _, _, b in sessions], obj_id_block_min)
 
     def _accept_mask(mask_np, prob):
         """Accept/reject a candidate mask + record per-mask quality if accepted.
@@ -547,83 +556,72 @@ def segment_clip(sam_model, sam_processor, dino_processor, dino_model,
         accepted_compact.append(compactness(m))        # M6 (collect on raw, pre-dilation mask)
         return m
 
-    for anchor in anchors:
-        boxes_by_cat = dino_per_anchor[anchor]
+    # Sessions in the old (anchor, category) order; boxes clamped to frame bounds (#28), xyxy pixel coords —
+    # HF accepts pixel xyxy (utils.sam_object_ids.plan_sessions, the former inline loop).
+    for s_idx, (anchor, category, boxes_xyxy) in enumerate(sessions):
         segment_frames = anchor_segments[anchor]
-        if not boxes_by_cat:
-            continue
 
-        for category, boxes in boxes_by_cat.items():
-            # Clamp DINO boxes to frame bounds (#28), keep xyxy pixel coords — HF accepts pixel xyxy.
-            boxes_xyxy = []
-            for x0, y0, x1, y1 in boxes:
-                x0c = max(0.0, min(float(W), x0))
-                y0c = max(0.0, min(float(H), y0))
-                x1c = max(0.0, min(float(W), x1))
-                y1c = max(0.0, min(float(H), y1))
-                if x1c - x0c <= 0 or y1c - y0c <= 0:
-                    continue
-                boxes_xyxy.append([x0c, y0c, x1c, y1c])
-            if not boxes_xyxy:
-                continue
+        # HF API: one obj_id per box. `input_boxes` expected_depth=3:
+        # [image level, box level, box coordinates]. Points are depth-4 (extra
+        # object level), but boxes are flat per image. Parallel with obj_ids.
+        local_ids = list(range(len(boxes_xyxy)))
+        input_boxes = [boxes_xyxy]  # [[[x1,y1,x2,y2], ...]]
+        sam_processor.add_inputs_to_inference_session(
+            inference_session=session,
+            frame_idx=anchor,
+            obj_ids=local_ids,
+            input_boxes=input_boxes,
+        )
 
-            # HF API: one obj_id per box. `input_boxes` expected_depth=3:
-            # [image level, box level, box coordinates]. Points are depth-4 (extra
-            # object level), but boxes are flat per image. Parallel with obj_ids.
-            local_ids = list(range(len(boxes_xyxy)))
-            input_boxes = [boxes_xyxy]  # [[[x1,y1,x2,y2], ...]]
-            sam_processor.add_inputs_to_inference_session(
+        # Propagate forward within this anchor's segment only — max_frame_num_to_track=3
+        # covers frames [anchor..anchor+3]; HF wrapper clips correctly (unlike raw sam3 #35).
+        max_track = max(1, segment_size - 1)
+        try:
+            for output in sam_model.propagate_in_video_iterator(
                 inference_session=session,
-                frame_idx=anchor,
-                obj_ids=local_ids,
-                input_boxes=input_boxes,
-            )
+                start_frame_idx=anchor,
+                max_frame_num_to_track=max_track,
+                reverse=False,
+            ):
+                fidx = int(output.frame_idx)
+                if fidx not in segment_frames:
+                    continue
+                # HF returns pred_masks as logits at model resolution — post_process_masks
+                # resizes to original (H, W) and applies sigmoid + threshold.
+                masks_full = sam_processor.post_process_masks(
+                    [output.pred_masks], original_sizes=[(H, W)], binarize=True,
+                )[0]  # (n_objs, 1, H, W) bool
+                # Mask confidence from object_score_logits (sigmoid → [0,1]).
+                # Dataclass attr is `object_score_logits`, NOT `iou_scores` (that's SAM2's name).
+                probs = torch.sigmoid(
+                    output.object_score_logits.detach().float()
+                ).squeeze().cpu().numpy()
+                if probs.ndim == 0:
+                    probs = probs.reshape(1)
+                for i in range(masks_full.shape[0]):
+                    mask_np = masks_full[i, 0].detach().cpu().numpy()
+                    prob = float(probs[i])
+                    m = _accept_mask(mask_np, prob)
+                    if m is not None:
+                        global_id = object_id(s_idx, i, id_block)   # N29: OverflowError, never a reused id
+                        masks_per_frame.setdefault(fidx, {})[global_id] = m
+                        if fidx == anchor:
+                            obj_id_to_cat[global_id] = category
+                            n_agents += 1
+                        accepted_probs.append(prob)
+        except RuntimeError as e:
+            print(f"  WARN: HF Sam3Tracker propagate anchor={anchor} cat={category}: {e}")
 
-            # Propagate forward within this anchor's segment only — max_frame_num_to_track=3
-            # covers frames [anchor..anchor+3]; HF wrapper clips correctly (unlike raw sam3 #35).
-            max_track = max(1, segment_size - 1)
-            try:
-                for output in sam_model.propagate_in_video_iterator(
-                    inference_session=session,
-                    start_frame_idx=anchor,
-                    max_frame_num_to_track=max_track,
-                    reverse=False,
-                ):
-                    fidx = int(output.frame_idx)
-                    if fidx not in segment_frames:
-                        continue
-                    # HF returns pred_masks as logits at model resolution — post_process_masks
-                    # resizes to original (H, W) and applies sigmoid + threshold.
-                    masks_full = sam_processor.post_process_masks(
-                        [output.pred_masks], original_sizes=[(H, W)], binarize=True,
-                    )[0]  # (n_objs, 1, H, W) bool
-                    # Mask confidence from object_score_logits (sigmoid → [0,1]).
-                    # Dataclass attr is `object_score_logits`, NOT `iou_scores` (that's SAM2's name).
-                    probs = torch.sigmoid(
-                        output.object_score_logits.detach().float()
-                    ).squeeze().cpu().numpy()
-                    if probs.ndim == 0:
-                        probs = probs.reshape(1)
-                    for i in range(masks_full.shape[0]):
-                        mask_np = masks_full[i, 0].detach().cpu().numpy()
-                        prob = float(probs[i])
-                        m = _accept_mask(mask_np, prob)
-                        if m is not None:
-                            global_id = obj_id_offset + i
-                            masks_per_frame.setdefault(fidx, {})[global_id] = m
-                            if fidx == anchor:
-                                obj_id_to_cat[global_id] = category
-                                n_agents += 1
-                            accepted_probs.append(prob)
-            except RuntimeError as e:
-                print(f"  WARN: HF Sam3Tracker propagate anchor={anchor} cat={category}: {e}")
+        # Reset prompts + obj_ids + tracklets between (anchor × category) pairs.
+        # `reset_tracking_data()` keeps the encoded video cache (expensive); use that
+        # instead of `reset_inference_session()` which would force re-encoding for every
+        # category. Method lives on the session object, not the processor.
+        session.reset_tracking_data()
 
-            # Reset prompts + obj_ids + tracklets between (anchor × category) pairs.
-            # `reset_tracking_data()` keeps the encoded video cache (expensive); use that
-            # instead of `reset_inference_session()` which would force re-encoding for every
-            # category. Method lives on the session object, not the processor.
-            session.reset_tracking_data()
-            obj_id_offset += 100
+    # N29: every agent counted on its anchor frame must be a distinct saved object (the old 100-id block broke this).
+    if n_agents != len(obj_id_to_cat):
+        raise RuntimeError(f"m10 object ids collided: {n_agents} anchor agents counted but {len(obj_id_to_cat)} "
+                           f"categorized objects kept (block {id_block}, {len(sessions)} sessions)")
 
     boxes_by_cat = {c: [] for c in sorted(all_detected_categories)}
 
@@ -1090,6 +1088,7 @@ def main():
     # "filter disabled"; missing key now KeyErrors instead of silently disabling.
     min_stability_score = factor_cfg["min_stability_score"]
     min_mask_area_pct = factor_cfg["min_mask_area_pct"]
+    obj_id_block_min = factor_cfg["obj_id_block_min"]   # N29: minimum object ids per (anchor, category) session
     interaction_cfg = train_cfg["interaction_mining"]
 
     # Grounding DINO config
@@ -1220,6 +1219,7 @@ def main():
                 box_threshold=box_threshold,
                 text_threshold=text_threshold,
                 min_stability_score=min_stability_score,
+                obj_id_block_min=obj_id_block_min,
             )
 
             # Mine interactions (D_I) — now annotated with cat_a/cat_b for typed filtering (#77)
@@ -1333,6 +1333,7 @@ def main():
         "min_confidence_threshold": min_confidence,
         "min_stability_score": min_stability_score,   # iter13 v13 FIX-18
         "min_mask_area_pct": min_mask_area_pct,
+        "obj_id_block_min": obj_id_block_min,         # N29: per-clip id block = max(this, largest session)
         "elapsed_sec": elapsed,
         "pipeline": "grounded-sam",
         "dino_model": dino_model_id,

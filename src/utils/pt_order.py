@@ -6,18 +6,27 @@ temporal order, once with the frames temporally SHUFFLED (same mask positions). 
 (>0 → order-dependent; ~0 → order-blind). Discriminative-temporal, orthogonal to MSE.
 Gold: Shuffle&Learn (Misra ECCV16); arrow-of-time insensitivity studies.
 
+N27 (Dec 3 2026): compute_steps also returns both L1s; compute is its first element.
+
 GPU-VALIDATION REQUIRED post-eval (§3.1).
 """
-import numpy as np  # noqa: F401
+import numpy as np
 import torch
 
 from utils.predictor_eval import (
     PT_SEED, expand_mask, masked_predict_l1, temporal_token_idx, to_pixel, token_grid,
 )
 
+STEP_REDUCTION = "per_clip_order = steps[:, 1] - steps[:, 0]: shuffled minus ordered L1 of the last slot"
 
-def compute(encoder, predictor, batch, num_frames) -> "np.ndarray":
-    """batch (B,T,3,H,W) cpu → per-clip ΔL1 (shuffled − ordered) (B,)."""
+
+def step_axes(num_frames) -> list:
+    """[{name, values}] of compute_steps' step array after the clip axis."""
+    return [{"name": "frame_order", "values": ["ordered", "shuffled"]}]
+
+
+def compute_steps(encoder, predictor, batch, num_frames) -> tuple:
+    """batch (B,T,3,H,W) cpu → (per-clip ΔL1 shuffled − ordered (B,), per-clip [ordered, shuffled] L1 (B, 2))."""
     Tp, _, _, _ = token_grid(num_frames)
     pixel = to_pixel(batch)
     b = pixel.shape[0]
@@ -32,4 +41,9 @@ def compute(encoder, predictor, batch, num_frames) -> "np.ndarray":
     pixel_sh = pixel[:, :, perm_t, :, :].contiguous()
     l1_sh, _, _ = masked_predict_l1(encoder, predictor, pixel_sh, m_enc, m_pred)
 
-    return l1_sh - l1_ord
+    return l1_sh - l1_ord, np.stack([l1_ord, l1_sh], axis=1)
+
+
+def compute(encoder, predictor, batch, num_frames) -> "np.ndarray":
+    """batch (B,T,3,H,W) cpu → per-clip ΔL1 (shuffled − ordered) (B,)."""
+    return compute_steps(encoder, predictor, batch, num_frames)[0]

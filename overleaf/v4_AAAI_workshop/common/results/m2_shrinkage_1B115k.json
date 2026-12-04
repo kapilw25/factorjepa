@@ -1,0 +1,1144 @@
+{
+  "scale": "1B 115k, 23,106 test clips, 1 seed",
+  "root": "outputs/full/vjepa_2_1_vitg_1B/eval/full",
+  "arm_prefix": "vjepa_2_1_vitg_",
+  "ci_level": 0.95,
+  "n_resamples": 10000,
+  "bootstrap_seed": 42,
+  "bca_max_n": 50000,
+  "preregistered": {
+    "written": "Thu Dec 3 2026 6:34 PM PST, before any per-clip correlation, bin contrast, dispersion or encoder-only Motion cosine was computed",
+    "account": "L1 median shrinkage. Every arm trains its predictor with an L1 latent loss (optimization.loss_exp 1.0 in configs/train/base_optimization.yaml; utils.training.compute_jepa_loss), whose minimiser is the coordinatewise conditional median of the target tokens. The account says adaptation pulls predictions (and, through the jointly trained encoder, the representation) toward typical content: average L1 falls, motion-specific detail is lost, so Motion cosine falls.",
+    "metrics": {
+      "future_l1": "Future-frame L1: per-clip mean |predictor output - target tokens| on masked tokens (probe_future_mse per_clip_mse.npy; the file name says mse but utils.predictor_eval.masked_predict_l1 computes L1), lower is better",
+      "forward_l1": "Forward L1: causal future-block L1, predict the second half of the clip from the first (predictor_temporal per_clip_causal.npy), lower is better",
+      "motion_cos": "Motion cosine: per clip, mean cosine to same-motion-class test clips minus mean cosine to other-class test clips, on mean-pooled features (probe_motion_cos per_clip_motion_cos.npy). The pooled vector is [encoder dims | motion-aux head outputs, zero padded] for every trained arm (m12b share-features path), higher is better",
+      "motion_magnitude": "per-clip fg_mean_mag from m04d RAFT motion features (overall optical-flow speed, not agent-only motion); its quartiles define the still/slow/medium/fast part of the motion class"
+    },
+    "pairs": "A:B with delta = B minus A: plain:RAW, plain:FactorJEPA, RAW:FactorJEPA, LoRA:FactorJEPA. In every pair the account names B as the more shrunk arm (adapted vs plain continued pretraining; FactorJEPA has the lowest Motion cosine of the three trained recipes). gain = L1_A - L1_B per clip (positive = B predicts better).",
+    "predictions": {
+      "P0_aggregate_comovement": {
+        "statement": "B has lower mean Future-frame L1 and lower mean Motion cosine than A (prediction bought with motion).",
+        "status_at_writing": "KNOWN before this preregistration (aggregate means already in paired_ladder_heldout_video.json and m1_variance_split_1B10k_heldout.json); recorded for completeness, not a blind test",
+        "test": "sign of the mean deltas with clip BCa and video-clustered 95% intervals"
+      },
+      "P1_motion_gradient": {
+        "statement": "B's per-clip L1 gain over A is largest on low-motion clips and shrinks or reverses on high-motion clips.",
+        "test": "(a) Spearman rho(gain, motion magnitude) < 0; (b) mean gain on still clips minus mean gain on fast clips > 0; for Future-frame L1 and Forward L1",
+        "note": "a positive slope (gains larger on fast clips) would instead fit an encoder-side variant in which the model removes hard-to-predict motion variance from its own target space; P1 as stated is the predictor-side median account"
+      },
+      "P2_clip_coupling": {
+        "statement": "Across clips, the clips where B's L1 gain is largest are the clips where B's Motion cosine falls most.",
+        "test": "Spearman rho(gain, motion_cos_B - motion_cos_A) < 0; for Future-frame L1 and Forward L1"
+      },
+      "P3_dispersion": {
+        "statement": "B's pooled encoder features are less dispersed than A's.",
+        "test": "per clip, squared distance of the L2-normalised encoder part of the pooled vector to its arm centroid; mean delta B - A < 0"
+      },
+      "P4_encoder_locus": {
+        "statement": "B's Motion cosine drop is present in the L1-trained encoder dims alone.",
+        "test": "Motion cosine recomputed on the encoder dims only (motion-aux head outputs dropped); mean delta B - A < 0"
+      },
+      "P5_arm_ordering": {
+        "statement": "Across all arms evaluated on the same clips, arms with lower mean Future-frame L1 have less dispersed features and lower Motion cosine.",
+        "test": "Spearman across arms: rho(mean Future-frame L1, dispersion) > 0 and rho(mean Future-frame L1, mean Motion cosine) > 0"
+      },
+      "P6_prediction_spread": {
+        "statement": "B's predicted tokens are spread less, relative to its target tokens, than A's, and B's Future-frame L1 gain shrinks once L1 is divided by the target-token spread.",
+        "test": "needs per-clip predictor-output and target-token spread; not in the saved arrays"
+      },
+      "P7_median_signature": {
+        "statement": "B's gain is smaller in squared error than in absolute error (a median, not a mean, moved).",
+        "test": "needs per-clip squared error next to L1; only per-clip L1 is saved"
+      }
+    },
+    "verdict_rule": {
+      "per_seed_pair": "held when the video-clustered 95% interval and the clip BCa 95% interval both lie on the predicted side of 0; contradicted when the video-clustered interval lies entirely on the opposite side; otherwise not separable",
+      "family": "held = held in every seed pair; contradicted = contradicted in every seed pair; mixed = at least one held and one contradicted; otherwise partial, reported with counts",
+      "scales": "primary test: 1B 10k unseen-video clips, 3 seeds per trained recipe (plain has 1 seed). Same predictions re-tested on the 2B 10k clip-split results (1 seed) and the 1B 115k results (LoRA:FactorJEPA only; RAW was not run at 115k and plain's 115k eval is incomplete)",
+      "gate": "M2 goes into a paper only if P1 to P4 hold at the primary scale"
+    }
+  },
+  "inputs": {
+    "families": {
+      "LoRA": [
+        "peft_lora_encoder"
+      ],
+      "FactorJEPA": [
+        "surgical_3stage_DI_diheavy_encoder"
+      ]
+    },
+    "pairs": [
+      "LoRA:FactorJEPA"
+    ],
+    "ordering_arms": [
+      "peft_lora_encoder",
+      "surgical_3stage_DI_diheavy_encoder"
+    ],
+    "l1_metrics": [
+      "future=probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower",
+      "forward=predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower"
+    ],
+    "mcos_metric": "probe_motion_cos/{arm}/per_clip_motion_cos.npy:probe_motion_cos/{arm}/clip_keys_test.npy:higher",
+    "pooled": "probe_motion_cos/{arm}/pooled_features_test.npy:probe_motion_cos/{arm}/clip_keys_test.npy",
+    "action_labels": "outputs/full/vjepa_2_1_vitg_1B/eval/full/probe_action/action_labels.json",
+    "model_config": "configs/model/vjepa2_1_vitg.yaml",
+    "embed_dim": 1408,
+    "motion_features": "data/full_local/m04d_motion_features/motion_features.npy",
+    "motion_feature": "fg_mean_mag",
+    "low_bin": "still",
+    "high_bin": "fast"
+  },
+  "n_clips": 23106,
+  "n_videos": 336,
+  "n_per_motion_bin": {
+    "fast": 5775,
+    "medium": 5761,
+    "slow": 5784,
+    "still": 5786
+  },
+  "motion_cos_recompute": {
+    "peft_lora_encoder": {
+      "max_abs_diff_vs_saved": 2.01e-07,
+      "head_width": 48
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+      "max_abs_diff_vs_saved": 1.87e-07,
+      "head_width": 48
+    }
+  },
+  "arm_means": {
+    "peft_lora_encoder": {
+      "future": 0.5892417,
+      "forward": 0.6069768,
+      "mcos": 0.0776726,
+      "mcos_encoder_dims": 0.0773863,
+      "mcos_head_dims": 0.1069558,
+      "dispersion": 0.1893027
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+      "future": 0.5728056,
+      "forward": 0.5974168,
+      "mcos": 0.0972397,
+      "mcos_encoder_dims": 0.0714709,
+      "mcos_head_dims": 0.4490911,
+      "dispersion": 0.1804481
+    }
+  },
+  "pairs": {
+    "LoRA:FactorJEPA": {
+      "delta": "FactorJEPA minus LoRA",
+      "seed_pairs": [
+        [
+          "peft_lora_encoder",
+          "surgical_3stage_DI_diheavy_encoder"
+        ]
+      ],
+      "statistics": [
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P0",
+          "metric": "future",
+          "stat": "mean delta B-A",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.0164361,
+          "clip_bca": [
+            -0.01673,
+            -0.016138
+          ],
+          "video_clustered": [
+            -0.018746,
+            -0.014069
+          ],
+          "verdict": "held",
+          "seconds": 68.7
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P0",
+          "metric": "forward",
+          "stat": "mean delta B-A",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.00956,
+          "clip_bca": [
+            -0.009772,
+            -0.009349
+          ],
+          "video_clustered": [
+            -0.011471,
+            -0.007584
+          ],
+          "verdict": "held",
+          "seconds": 66.8
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P0",
+          "metric": "mcos",
+          "stat": "mean delta B-A",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0195671,
+          "clip_bca": [
+            0.0193,
+            0.019837
+          ],
+          "video_clustered": [
+            0.017597,
+            0.021762
+          ],
+          "verdict": "contradicted",
+          "seconds": 54.4
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "rho(gain, motion magnitude)",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.5493561,
+          "clip_bca": [
+            0.539903,
+            0.5591116
+          ],
+          "video_clustered": [
+            0.4959065,
+            0.5963013
+          ],
+          "verdict": "contradicted",
+          "seconds": 385.5
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "mean gain still minus fast",
+          "sign": 1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.0334471,
+          "clip_bca": [
+            -0.0341643,
+            -0.0327741
+          ],
+          "video_clustered": [
+            -0.036562,
+            -0.030431
+          ],
+          "verdict": "contradicted",
+          "seconds": 72.5
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "context rho(L1_A, motion magnitude)",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.1136123,
+          "clip_bca": [
+            0.1007688,
+            0.1266443
+          ],
+          "video_clustered": [
+            0.0035868,
+            0.2258194
+          ],
+          "verdict": "context",
+          "seconds": 384.9
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "context rho(gain / L1_A, motion magnitude)",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.551087,
+          "clip_bca": [
+            0.5417116,
+            0.560801
+          ],
+          "video_clustered": [
+            0.4978796,
+            0.5972915
+          ],
+          "verdict": "context",
+          "seconds": 389.3
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P2",
+          "metric": "future",
+          "stat": "rho(gain, Motion cosine B-A)",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.1912469,
+          "clip_bca": [
+            0.1785389,
+            0.2040028
+          ],
+          "video_clustered": [
+            0.0947219,
+            0.2816184
+          ],
+          "verdict": "contradicted",
+          "seconds": 390.7
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "rho(gain, motion magnitude)",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.6614364,
+          "clip_bca": [
+            0.6536255,
+            0.6691672
+          ],
+          "video_clustered": [
+            0.6041232,
+            0.708244
+          ],
+          "verdict": "contradicted",
+          "seconds": 384.0
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "mean gain still minus fast",
+          "sign": 1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.0282879,
+          "clip_bca": [
+            -0.0287572,
+            -0.0278423
+          ],
+          "video_clustered": [
+            -0.0307702,
+            -0.0258756
+          ],
+          "verdict": "contradicted",
+          "seconds": 73.5
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "context rho(L1_A, motion magnitude)",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0421701,
+          "clip_bca": [
+            0.0291148,
+            0.054582
+          ],
+          "video_clustered": [
+            -0.0574413,
+            0.1481958
+          ],
+          "verdict": "context",
+          "seconds": 384.2
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "context rho(gain / L1_A, motion magnitude)",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.6623086,
+          "clip_bca": [
+            0.6544624,
+            0.6699814
+          ],
+          "video_clustered": [
+            0.6047514,
+            0.7090154
+          ],
+          "verdict": "context",
+          "seconds": 389.3
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P2",
+          "metric": "forward",
+          "stat": "rho(gain, Motion cosine B-A)",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.2113566,
+          "clip_bca": [
+            0.198342,
+            0.2242025
+          ],
+          "video_clustered": [
+            0.1012231,
+            0.3127776
+          ],
+          "verdict": "contradicted",
+          "seconds": 346.2
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P3",
+          "metric": "encoder features",
+          "stat": "mean delta B-A dispersion",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.0088547,
+          "clip_bca": [
+            -0.009243,
+            -0.008456
+          ],
+          "video_clustered": [
+            -0.011428,
+            -0.006259
+          ],
+          "verdict": "held",
+          "seconds": 12.6
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P4",
+          "metric": "Motion cosine, encoder dims",
+          "stat": "mean delta B-A",
+          "sign": -1,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.0059155,
+          "clip_bca": [
+            -0.006079,
+            -0.005757
+          ],
+          "video_clustered": [
+            -0.006988,
+            -0.004712
+          ],
+          "verdict": "held",
+          "seconds": 13.6
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P4",
+          "metric": "Motion cosine, head dims",
+          "stat": "mean delta B-A",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.3421353,
+          "clip_bca": [
+            0.339182,
+            0.345082
+          ],
+          "video_clustered": [
+            0.322718,
+            0.362548
+          ],
+          "verdict": "context",
+          "seconds": 13.2
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "mean gain on fast clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0369479,
+          "n_clips": 5775,
+          "clip_bca": [
+            0.03638,
+            0.037529
+          ],
+          "video_clustered": [
+            0.034474,
+            0.03942
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "mean gain on medium clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0176834,
+          "n_clips": 5761,
+          "clip_bca": [
+            0.017157,
+            0.01819
+          ],
+          "video_clustered": [
+            0.015942,
+            0.019433
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "mean gain on slow clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0076536,
+          "n_clips": 5784,
+          "clip_bca": [
+            0.007216,
+            0.008098
+          ],
+          "video_clustered": [
+            0.00653,
+            0.008714
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "future",
+          "stat": "mean gain on still clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0035008,
+          "n_clips": 5786,
+          "clip_bca": [
+            0.003095,
+            0.003904
+          ],
+          "video_clustered": [
+            0.001561,
+            0.005146
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "mean gain on fast clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0269053,
+          "n_clips": 5775,
+          "clip_bca": [
+            0.0265,
+            0.027321
+          ],
+          "video_clustered": [
+            0.024864,
+            0.028947
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "mean gain on medium clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0108271,
+          "n_clips": 5761,
+          "clip_bca": [
+            0.010469,
+            0.011173
+          ],
+          "video_clustered": [
+            0.009474,
+            0.012087
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "mean gain on slow clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": 0.0019259,
+          "n_clips": 5784,
+          "clip_bca": [
+            0.001675,
+            0.002187
+          ],
+          "video_clustered": [
+            0.00105,
+            0.002705
+          ],
+          "verdict": "context"
+        },
+        {
+          "pair": "LoRA:FactorJEPA",
+          "seed": 1,
+          "test": "P1",
+          "metric": "forward",
+          "stat": "mean gain on still clips",
+          "sign": 0,
+          "arm_a": "peft_lora_encoder",
+          "arm_b": "surgical_3stage_DI_diheavy_encoder",
+          "value": -0.0013826,
+          "n_clips": 5786,
+          "clip_bca": [
+            -0.001584,
+            -0.001173
+          ],
+          "video_clustered": [
+            -0.002746,
+            -0.000152
+          ],
+          "verdict": "context"
+        }
+      ]
+    }
+  },
+  "summary": [
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P0",
+      "metric": "forward",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.00956
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.011471,
+          -0.007584
+        ]
+      ],
+      "per_seed_verdict": [
+        "held"
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P0",
+      "metric": "future",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0164361
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.018746,
+          -0.014069
+        ]
+      ],
+      "per_seed_verdict": [
+        "held"
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P0",
+      "metric": "mcos",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        0.0195671
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.017597,
+          0.021762
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "context rho(L1_A, motion magnitude)",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0421701
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.0574413,
+          0.1481958
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "context rho(gain / L1_A, motion magnitude)",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.6623086
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.6047514,
+          0.7090154
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "mean gain on fast clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0269053
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.024864,
+          0.028947
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "mean gain on medium clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0108271
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.009474,
+          0.012087
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "mean gain on slow clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0019259
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.00105,
+          0.002705
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "mean gain on still clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        -0.0013826
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.002746,
+          -0.000152
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "mean gain still minus fast",
+      "predicted": "> 0",
+      "per_seed_value": [
+        -0.0282879
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.0307702,
+          -0.0258756
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "< 0",
+      "per_seed_value": [
+        0.6614364
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.6041232,
+          0.708244
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "context rho(L1_A, motion magnitude)",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.1136123
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.0035868,
+          0.2258194
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "context rho(gain / L1_A, motion magnitude)",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.551087
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.4978796,
+          0.5972915
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "mean gain on fast clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0369479
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.034474,
+          0.03942
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "mean gain on medium clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0176834
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.015942,
+          0.019433
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "mean gain on slow clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0076536
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.00653,
+          0.008714
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "mean gain on still clips",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.0035008
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.001561,
+          0.005146
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "mean gain still minus fast",
+      "predicted": "> 0",
+      "per_seed_value": [
+        -0.0334471
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.036562,
+          -0.030431
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "< 0",
+      "per_seed_value": [
+        0.5493561
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.4959065,
+          0.5963013
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P2",
+      "metric": "forward",
+      "stat": "rho(gain, Motion cosine B-A)",
+      "predicted": "< 0",
+      "per_seed_value": [
+        0.2113566
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.1012231,
+          0.3127776
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P2",
+      "metric": "future",
+      "stat": "rho(gain, Motion cosine B-A)",
+      "predicted": "< 0",
+      "per_seed_value": [
+        0.1912469
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.0947219,
+          0.2816184
+        ]
+      ],
+      "per_seed_verdict": [
+        "contradicted"
+      ],
+      "verdict": "contradicted"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P3",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0088547
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.011428,
+          -0.006259
+        ]
+      ],
+      "per_seed_verdict": [
+        "held"
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P4",
+      "metric": "Motion cosine, encoder dims",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0059155
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.006988,
+          -0.004712
+        ]
+      ],
+      "per_seed_verdict": [
+        "held"
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "test": "P4",
+      "metric": "Motion cosine, head dims",
+      "stat": "mean delta B-A",
+      "predicted": "none (context)",
+      "per_seed_value": [
+        0.3421353
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.322718,
+          0.362548
+        ]
+      ],
+      "per_seed_verdict": [
+        "context"
+      ],
+      "verdict": "context"
+    }
+  ],
+  "P5_arm_ordering": {
+    "verdict": "not testable",
+    "reason": "only 2 ordering arms"
+  },
+  "not_testable_with_saved_arrays": {
+    "P6_prediction_spread": "needs per-clip spread of the predictor outputs and of the target tokens",
+    "P7_median_signature": "needs per-clip squared error on the same masks as the saved L1",
+    "saved_by_the_predictor_eval": [
+      "aggregate_motion_aux_l1.json",
+      "aggregate_mse.json",
+      "clip_keys.npy",
+      "per_clip_motion_aux_l1.npy",
+      "per_clip_mse.npy"
+    ],
+    "evidence_dir": "outputs/full/vjepa_2_1_vitg_1B/eval/full/probe_future_mse/vjepa_2_1_vitg_peft_lora_encoder"
+  },
+  "seconds": 415.6
+}

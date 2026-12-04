@@ -45,7 +45,7 @@ from utils.cache_policy import (
     guarded_delete,
     resolve_cache_policy_interactive,
 )
-from utils.checkpoint import save_array_checkpoint, save_json_checkpoint
+from utils.checkpoint import save_array_checkpoint, save_json_checkpoint, save_npz_checkpoint
 from utils.config import add_local_data_arg, check_gpu, get_pipeline_config
 from utils.data_download import ensure_local_data, iter_clips_parallel
 from utils.decode_feeder import BatchFeeder, DecodeFeeder
@@ -55,8 +55,11 @@ from utils.frozen_features import (
     decode_to_tensor,
 )
 from utils.predictor_eval import (
+    M2_STAT_DEFINITIONS,
+    M2_STAT_NAMES,
     build_mask_gen,
     load_encoder_predictor,
+    m2_token_stats,
     masked_predict_l1,
     to_pixel,
 )
@@ -85,6 +88,10 @@ _MODEL_CFG     = _get_mcfg(None)["model"]              # None → default vjepa2
 NUM_FRAMES_DEFAULT = _PCFG["probe"]["num_frames"]
 CROP           = _MODEL_CFG["crop_size"]                # used by decode_to_tensor (V-JEPA 2.1 384)
 CHECKPOINT_EVERY = _PCFG["streaming"]["checkpoint_every"]
+# N27 (Dec 3 2026): M2 per-clip outputs (P6/P7 of m2_shrinkage_preregistration.json), gated by yaml.
+SAVE_M2 = _PCFG["probe"]["future_mse"]["save_m2_stats"]
+if not isinstance(SAVE_M2, bool):
+    sys.exit(f"FATAL: pipeline.yaml probe.future_mse.save_m2_stats must be true/false, got {SAVE_M2!r}")
 
 # Variants understood by --paired_per_variant. P1 ships frozen only; P2 adds the
 # m09a continual-pretrain output; P3 adds the m09c factor-surgery output. m09b
@@ -135,7 +142,7 @@ def _forward_one_batch(encoder, predictor, mask_gen, batch: torch.Tensor):
 
 # ── Stage 1 — forward on test split ───────────────────────────────────
 
-def _save_mse_ckpt(ckpt_file: Path, mse_acc, keys_acc, ma_acc=None) -> None:
+def _save_mse_ckpt(ckpt_file: Path, mse_acc, keys_acc, ma_acc=None, m2_acc=None) -> None:
     """Atomic .npz checkpoint. Suffix is .tmp.npz (not .npz.tmp) —
     np.savez auto-appends .npz when the path doesn't end in .npz, which
     would silently rename our tmp behind our back. See errors_N_fixes.md #82.
@@ -143,6 +150,7 @@ def _save_mse_ckpt(ckpt_file: Path, mse_acc, keys_acc, ma_acc=None) -> None:
     D2 (2026-05-16): when `ma_acc` is provided, also persists the parallel
     motion_aux-augmented per-clip L1 accumulator so resume keeps the two
     streams in lockstep length-wise. Mismatch → FATAL on next flush.
+    N27 (Dec 3 2026): `m2_acc` ({name: list}, M2_STAT_NAMES) persists the M2 per-clip outputs the same way.
     """
     if not mse_acc:
         return
@@ -155,18 +163,27 @@ def _save_mse_ckpt(ckpt_file: Path, mse_acc, keys_acc, ma_acc=None) -> None:
         if len(ma_acc) != len(mse_acc):
             sys.exit(f"FATAL: ma_acc length {len(ma_acc)} != mse_acc length {len(mse_acc)} at ckpt save")
         payload["ma"] = np.array(ma_acc, dtype=np.float32)
+    if m2_acc is not None:
+        for name, vals in m2_acc.items():
+            if len(vals) != len(mse_acc):
+                sys.exit(f"FATAL: m2 {name} length {len(vals)} != mse_acc length {len(mse_acc)} at ckpt save")
+            payload[f"m2_{name}"] = np.array(vals, dtype=np.float32)
     np.savez(tmp, **payload)
     os.replace(tmp, ckpt_file)
 
 
 def _flush_batch_forward(batch, pending_keys, encoder, predictor, mask_gen,
                          sizer, mse_acc, keys_acc, pbar,
-                         ma_head=None, ma_acc=None, embed_dim=None):
+                         ma_head=None, ma_acc=None, embed_dim=None, m2_acc=None):
     """Sub-batch with OOM-retry. Mirrors frozen_features._flush_batch.
 
     D2 (2026-05-16): when `ma_head` is provided, also accumulates per-clip L1
     in motion_aux-augmented feature space (mean-pool over tokens → ma_head →
     L1 between pooled-augmented pred + target). Appends to `ma_acc`.
+
+    N27 (Dec 3 2026): when `m2_acc` ({name: list} over M2_STAT_NAMES) is given, also appends the M2 per-clip
+    outputs of utils.predictor_eval.m2_token_stats on the SAME (out, h_target) as the L1 — same masks, computed
+    after the forward succeeded, no RNG use — so mse_acc is identical with or without it.
 
     iter19 2026-07-09 rungs 2+3: `batch` arrives pre-STACKED + pinned from BatchFeeder (the
     0.1-0.2s main-thread torch.stack moved to the builder thread) and is uploaded ONCE here —
@@ -198,10 +215,14 @@ def _flush_batch_forward(batch, pending_keys, encoder, predictor, mask_gen,
             ma_pred = torch.cat([out_logits, out_vec], dim=-1)                 # (B, K+n_dims)
             ma_tgt  = torch.cat([tgt_logits, tgt_vec], dim=-1)                 # (B, K+n_dims)
             per_clip_ma_l1 = (ma_pred - ma_tgt).abs().mean(dim=-1).cpu().numpy()  # (B,)
+        m2 = m2_token_stats(out, h_target) if m2_acc is not None else None   # N27: same forward as per_clip_l1
         for r in range(per_clip_l1.shape[0]):
             mse_acc.append(float(per_clip_l1[r]))
             if ma_acc is not None and per_clip_ma_l1 is not None:
                 ma_acc.append(float(per_clip_ma_l1[r]))
+            if m2 is not None:
+                for name in M2_STAT_NAMES:
+                    m2_acc[name].append(float(m2[name][r]))
             keys_acc.append(pending_keys[i + r])
             pbar.update(1)
         sizer.after_batch_success()
@@ -215,6 +236,11 @@ def run_forward_stage(args, wb) -> None:
         <output_root>/<variant>/per_clip_mse.npy        (N_test,) float32
         <output_root>/<variant>/clip_keys.npy           (N_test,) str
         <output_root>/<variant>/aggregate_mse.json      {mse_mean, mse_std, mse_ci, n}
+        <output_root>/<variant>/per_clip_m2_stats.npz   N27, when probe.future_mse.save_m2_stats: clip_keys, l1 (the
+            per_clip_mse.npy values), sq_err, pred_spread, target_spread, median_l1 (each (N_test,) float32, rows in
+            clip_keys.npy order, all from the same forward and masks as the L1) and definitions (JSON string;
+            utils.predictor_eval.M2_STAT_DEFINITIONS). The mask draw is per batch, so pair these with the L1 of
+            the SAME run, never with a per_clip_mse.npy from another run.
     """
     if args.variant is None:
         sys.exit("FATAL: --stage forward requires --variant")
@@ -239,12 +265,17 @@ def run_forward_stage(args, wb) -> None:
     out_mse = out_dir / artifact("per_clip_mse")
     out_keys = out_dir / artifact("clip_keys")
     out_agg = out_dir / artifact("aggregate_mse")
+    out_m2 = out_dir / artifact("per_clip_m2_stats")
     if out_mse.exists() and out_keys.exists() and args.cache_policy == "1":
         print(f"  [keep] {out_mse} present -- skipping (--cache-policy 2 to redo)")
+        if SAVE_M2 and not out_m2.exists():
+            print(f"  [keep] {out_m2.name} ABSENT — these outputs predate save_m2_stats; write it with a fresh "
+                  f"--output-root (keeps these files) or --cache-policy 2 (recomputes them)")
         return
     guarded_delete(out_mse, args.cache_policy, "per_clip_mse")
     guarded_delete(out_keys, args.cache_policy, "clip_keys")
     guarded_delete(out_agg, args.cache_policy, "aggregate_mse")
+    guarded_delete(out_m2, args.cache_policy, "per_clip_m2_stats")
 
     labels = load_action_labels(args.action_probe_root / artifact("action_labels"))
     test_keys = [k for k, info in labels.items() if info["split"] == "test"]
@@ -275,6 +306,7 @@ def run_forward_stage(args, wb) -> None:
     ckpt_file = out_dir / ".probe_future_mse_ckpt.npz"
     mse_acc, keys_acc, processed = [], [], set()
     ma_acc = [] if ma_head is not None else None    # D2: parallel ma-L1 accumulator (None when augment OFF)
+    m2_acc = {n: [] for n in M2_STAT_NAMES} if SAVE_M2 else None   # N27: M2 per-clip outputs (None when OFF)
     if ckpt_file.exists():
         try:
             data = np.load(ckpt_file, allow_pickle=True)
@@ -289,12 +321,21 @@ def run_forward_stage(args, wb) -> None:
                 ma_acc = list(data["ma"].tolist())
                 if len(ma_acc) != len(mse_acc):
                     sys.exit(f"FATAL: resume ckpt mse({len(mse_acc)}) != ma({len(ma_acc)}) — corrupt cache")
+            if m2_acc is not None:
+                lacking = [n for n in M2_STAT_NAMES if f"m2_{n}" not in data.files]
+                if lacking:   # a ckpt written before save_m2_stats: its clips have no M2 outputs → recompute all
+                    raise ValueError(f"resume ckpt has no M2 arrays {lacking} (written before save_m2_stats)")
+                m2_acc = {n: list(data[f"m2_{n}"].tolist()) for n in M2_STAT_NAMES}
+                if any(len(v) != len(mse_acc) for v in m2_acc.values()):
+                    sys.exit(f"FATAL: resume ckpt mse({len(mse_acc)}) != m2 lengths "
+                             f"{ {n: len(v) for n, v in m2_acc.items()} } — corrupt cache")
         except SystemExit:
             raise
         except Exception as e:
             print(f"  WARN: resume ckpt corrupt ({e}), starting fresh")
             mse_acc, keys_acc, processed = [], [], set()
             ma_acc = [] if ma_head is not None else None
+            m2_acc = {n: [] for n in M2_STAT_NAMES} if SAVE_M2 else None
 
     target_keys = set(test_keys) - processed
     if not target_keys:
@@ -333,10 +374,11 @@ def run_forward_stage(args, wb) -> None:
                     _flush_batch_forward(batch_t, pending_keys,
                                          encoder, predictor, mask_gen,
                                          sizer, mse_acc, keys_acc, pbar,
-                                         ma_head=ma_head, ma_acc=ma_acc, embed_dim=embed_dim)
+                                         ma_head=ma_head, ma_acc=ma_acc, embed_dim=embed_dim,
+                                         m2_acc=m2_acc)
                 n_since_ckpt += len(pending_keys)
                 if n_since_ckpt >= CHECKPOINT_EVERY:
-                    _save_mse_ckpt(ckpt_file, mse_acc, keys_acc, ma_acc=ma_acc)
+                    _save_mse_ckpt(ckpt_file, mse_acc, keys_acc, ma_acc=ma_acc, m2_acc=m2_acc)
                     n_since_ckpt = 0
         finally:
             tar_stop.set()
@@ -386,6 +428,17 @@ def run_forward_stage(args, wb) -> None:
         print(f"  per_clip_motion_aux_l1: mean={ma_arr.mean():.4f}  std={ma_arr.std():.4f}  N={len(ma_arr)}")
         log_metrics(wb, {f"{args.variant}_ma_l1_mean": float(ma_arr.mean()),
                          f"{args.variant}_ma_l1_std":  float(ma_arr.std())})
+
+    # N27 (Dec 3 2026): M2 per-clip outputs, rows aligned with per_clip_mse.npy / clip_keys.npy of THIS run.
+    if m2_acc is not None:
+        bad = {n: len(v) for n, v in m2_acc.items() if len(v) != len(mse_acc)}
+        if bad:
+            sys.exit(f"FATAL: M2 arrays {bad} != mse_acc length {len(mse_acc)} at final save")
+        m2_arr = {n: np.asarray(m2_acc[n], dtype=np.float32) for n in M2_STAT_NAMES}
+        save_npz_checkpoint(out_m2, clip_keys=np.array([str(k) for k in keys_acc]), l1=mse_arr, **m2_arr,
+                            definitions=np.array(json.dumps(M2_STAT_DEFINITIONS)))
+        print("  per_clip_m2_stats: " + "  ".join(f"{n} mean={m2_arr[n].mean():.4f}" for n in M2_STAT_NAMES)
+              + f"  N={len(mse_arr)} -> {out_m2.name}")
 
 
 # ── Stage 2 — paired Δ across V-JEPA variants (CPU) ──────────────────
