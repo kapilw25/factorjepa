@@ -95,7 +95,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | 16 | 🟡 N29 mask id collision | helper D | ✅ Dec 3 |
 | 17 | 🟡 N26 CaSSLe speed, behind an off switch | helper F | ✅ Dec 3 |
 | 18 | 🔵 N31 stage Motion cosine | GPU eval | ⏳ later |
-| 19 | 🟡 Figure 3 temporal-order label reads 1.0 on a 0.98 bar (open drafts) | lead | 👤 waits for the owner: 1 shows 0.98, 2 keeps 1.0 |
+| 19 | 🟡 Figure 3 temporal-order label reads 1.0 on a 0.98 bar (Continual; Human-Centric cut Figure 3) | lead | ✅ Dec 4: shows 0.98 (owner pick), only that label changed |
 | 👤 | N6, N7, N12, N13, N23, N33, T4, T5, T6, H1 raters | owner | 👤 |
 
 ## ✍️ Non-GPU tasks
@@ -127,7 +127,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | N33 | 👤 ICML title: the working title echoes the Continual workshop title, which can break double-blind review | 🏛️ | none | ⬜ | ⬜ | ✅ | 5 min | before Jan 14 | 👤 owner | 🟢 |
 | N24 | 🛠️ Finalize-only resume guard in m09e and m09f, the bug G5 fixed in m09d (m09f trains G3) | 🎯 | none | ⬜ | ⬜ | ✅ | ~1 h | Dec 3 | ✅ Dec 3: guard in m09e and m09f, 7 of 7 tests | 🟢 |
 | N9 | 📈 Horizon curve, per-Δt errors | 🔬 | 6 | ⬜ | ✅ | ✅ | GPU eval pass | Dec 7 | ➡️ G6 (owner pick Dec 3); eval outputs first (N27) | 🟢 |
-| N11 | 🎓 Camera-ready for accepted workshops (Cog2Soc Thu Dec 10, Data2AgentEx Sun Dec 13) | none | none | ⬜ | ⬜ | ⬜ | 1 h each | on decision | ⚪ waiting | 🟢 |
+| N11 | 🎓 Camera-ready for accepted workshops (Cog2Soc Thu Dec 10, Data2AgentEx Sun Dec 13) | none | none | ⬜ | ⬜ | ⬜ | 1 h each | on decision | ⚪ waiting; check the old Figure 3, which prints the 0.98 temporal-order bar as 1.0 | 🟢 |
 | N19 | 🧯 G5 prep: finish the CaSSLe and EWC code with CPU tests, no GPU run | 🎯 | Continual rival | ⬜ | ⬜ | 🟡 | ~2 to 3 h | Dec 3 | ✅ Dec 3: 8 fixes, 16 of 16 CPU tests ([status](v6_ICML_2027/notes/g5_contssl_status.md)); a GPU SANITY run is next | 🟡 |
 | N29 | 🐛 Mask object ids collide in busy frames (100 ids per anchor and category): 5 agents lost in 2 clips | none | data | ⬜ | ⬜ | 🟡 | ~1 h | Dec 4 | ✅ Dec 3: id blocks sized per clip, fails loud on overflow, 6 of 6 tests; SAM not rerun (2 clips, 5 road users affected in the saved masks) | 🟡 |
 | N25 | ⚡ MFU logging in m09d, m09e and m09f, as m09c1 and m09b have | none | ops | ⬜ | ⬜ | ⬜ | ~1 h | Dec 3 | ✅ Dec 3: MFU in m09d, m09e, m09f, 6 of 6 tests; a GPU SANITY run shows the values | 🟡 |

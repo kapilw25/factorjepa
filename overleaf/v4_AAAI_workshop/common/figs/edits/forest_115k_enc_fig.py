@@ -11,6 +11,7 @@ the four pixel edits in this folder). Their effects are built in here:
   forest_tick_gap_and_nicks.py   neighbouring x-tick labels at least a word space apart (VM45); spines drawn
                                  above the bars, so a bar's white outline cannot nick the frame (VM46)
   forest_drop_times.py           value labels without the 'x' suffix
+Value labels have one decimal, two when one decimal would cross a colour edge (value_label; temporal-order 0.98).
 The canvas, axes box, fonts, colours and offsets match forest_115k_col.png (1842 x 2372 px at 600 dpi, 221 x 285 pt),
 so every row whose number did not change sits where it was.
 
@@ -125,6 +126,13 @@ def barcol(v):
     return GREEN if v >= 1.0 else (AMBER if v >= 0.0 else RED)
 
 
+def value_label(v):
+    """One decimal, or two when the one-decimal number would sit across a colour edge (0 or 1) from its bar
+    (temporal-order 0.98 printed 1.0 on an amber bar; owner pick Fri Dec 4 2026: show 0.98)."""
+    s = f"{v:.1f}"
+    return s if barcol(float(s)) == barcol(v) else f"{v:.2f}"
+
+
 # ---- figure -----------------------------------------------------------------------------------------------------------
 plt.rcParams.update({"font.family": "serif", "font.weight": "bold", "text.color": "black", "pdf.fonttype": 42,
                      "axes.linewidth": 1.5, "axes.edgecolor": "black", "axes.unicode_minus": False,
@@ -150,7 +158,7 @@ for y, v in zip(ys, vals):
     inside = abs(v) >= INSIDE_FROM
     dx = (5 if v < 0 else -5) if inside else (3 if v >= 0 else -3)
     ha = ("left" if v < 0 else "right") if inside else ("left" if v >= 0 else "right")
-    ax.annotate(f"{v:.1f}", (v, y), xytext=(dx, 0), textcoords="offset points", va="center", ha=ha,
+    ax.annotate(value_label(v), (v, y), xytext=(dx, 0), textcoords="offset points", va="center", ha=ha,
                 fontsize=VALUE_PT, fontweight="bold", color=VALUE_IN if inside else VALUE_OUT)
 ax.set_xticks(ticks)
 ax.set_xticklabels(["0" if t == 0 else f"{t:g}" for t in ticks], fontsize=TICK_PT, fontweight="bold")
@@ -200,7 +208,7 @@ fig.savefig(a.out + ".pdf", facecolor="white")
 print(f"Motion cosine separation, {a.set}: old {old_mcos:.2f} -> encoder-only {rows['mcos'][0]:.2f} "
       f"(results JSON {forest['old']['separation']} -> {forest['new']['separation']})")
 for k, y, v in zip(ORDER, ys, vals):
-    print(f"  row {len(ORDER) - y:2d}  {SHORT[k]:17s} {v:8.2f}  label {v:.1f}  {barcol(v)}  "
+    print(f"  row {len(ORDER) - y:2d}  {SHORT[k]:17s} {v:8.2f}  label {value_label(v)}  {barcol(v)}  "
           f"OURS {rows[k][1]} vs {rows[k][2]}")
 print(f"tick-label shifts px {[round(float(s), 1) for s in shift]}, ink gaps px {gaps} (need >= {min_gap:.1f})")
 print("wrote", a.out + ".png", a.out + ".pdf")
