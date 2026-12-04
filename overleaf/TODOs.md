@@ -52,7 +52,7 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 |---|---|---|---|---|---|---|---|---|---|---|
 | G1 | 📚 Retention on the remaining Western reference clips (1B) | 🔬 | Continual judges: retention unmeasured (ChatGPT: +4 pp) | ✅ | ✅ | ✅ | ~3 GPU-h | Dec 3 | ⏳ owner go Dec 3; commands in [runbook](runbook_gpu.md), owner launches (box refused SSH at 6 PM) | 🔥 |
 | G2 | 🌱 Seeds 4 and 5 for FactorJEPA, RAW and LoRA (M1: 5 seeds narrow the Mask-ratio interval to ±0.0038, ~15 to exclude zero) | 📐 | 1 · RAW does about as well | ⬜ | 🟡 | ✅ | ~6 runs | Dec 10 | ⏳ owner pick Dec 3: keep as a bound on the gap, after G1 | 🟢 |
-| G6 | 📈 Horizon curve and M2 outputs: an eval-only pass that saves per-step errors and prediction spread (N27 code first) | 🔬 📐 | 6 · rivals win the temporal rows | ⬜ | ✅ | ✅ | ~3 GPU-h (estimate) | Dec 11 | ⛔ owner pick Dec 3; after G2 and N27 | 🟢 |
+| G6 | 📈 Horizon curve and M2 outputs: an eval-only pass that saves per-step errors and prediction spread (N27 code first) | 🔬 📐 | 6 · rivals win the temporal rows | ⬜ | ✅ | ✅ | ~3 GPU-h (estimate) | Dec 11 | ⛔ owner pick Dec 3; after G2 (N27 code done) | 🟢 |
 | G3 | 🏋️ Full fine-tuning, 1B·115k | 🎯 | 5 · no full fine-tuning at 115k | ⬜ | 🟡 | ✅ | ~31 GPU-h | Dec 12 | ⛔ owner's go | 🟢 |
 | G4 | 🏙️ City held-out retrain | 🧪 | 7 · audit set and clip-level split (ChatGPT: +3 pp) | ⬜ | ✅ | ✅ | 35 to 90 GPU-h | Dec 18 | ⛔ owner's go; city split ready (N16); retrain needed, 1,407 of the 7,724 training clips are from held-out cities | 🟢 |
 | G5 | 🧯 CaSSLe or EWC rival (code never run end to end) | 🎯 | Continual: no continual-learning rival (+1 to +2 pp, estimate) | ⬜ | ⬜ | 🟡 | ~6 GPU-h | Dec 15 | 🔴 CPU code done (N19); GPU SANITY first, owner's go | 🟡 |
@@ -65,7 +65,7 @@ One RTX PRO 6000 (96 GB), user fj. Jobs run one at a time through the queue (`sr
 |---|---|---|
 | 1 | G1 retention, rest of the 1B Western reference clips ([runbook](runbook_gpu.md)) | ⏳ owner launches |
 | 2 | G2 seeds 4 and 5, a bound on the gap (M1: settling it needs ~15 seeds) | ⏳ after G1, owner pick Dec 3 |
-| 3 | G6 horizon curve and M2 outputs, eval only | ⛔ after G2 and N27 |
+| 3 | G6 horizon curve and M2 outputs, eval only | ⛔ after G2 (N27 code done) |
 | 4 | G3 full fine-tuning, 1B·115k | ⛔ owner's go |
 | 5 | G4 city held-out retrain | ⛔ owner's go |
 | later | 🟡 G5 CaSSLe or EWC | ⛔ CPU code done (N19); GPU SANITY first, owner's go |
@@ -86,7 +86,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | 8 | 🟢 N5 M2 test and N15 M1 at 115k and 2B; restated M2 | helper B | ✅ Dec 3; restated M2 passes Western, waits for G2 or G4 |
 | 9 | 🟢 N27 eval outputs for G6 | helper D | ✅ Dec 3 |
 | 10 | 🟢 N24 resume guard in m09e and m09f | helper C | ✅ Dec 3 |
-| 11 | 🟢 T1 and T3 in Human-Centric | lead, with N8 | ⏳ queued |
+| 11 | 🟢 T1 and T3 in Human-Centric | lead, with N8 | ✅ Dec 3, with N8 |
 | 12 | 🟢 N22 keep the split and the sample | lead | ✅ Dec 3, in the release folder (owner pick) |
 | 13 | 🟢 N30 video id for chunked videos | helper D | ✅ Dec 3 |
 | 13b | 🟢 N28 occlusion check by people | with H1 raters | ⏳ queued |
@@ -95,6 +95,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | 16 | 🟡 N29 mask id collision | helper D | ✅ Dec 3 |
 | 17 | 🟡 N26 CaSSLe speed, behind an off switch | helper F | ✅ Dec 3 |
 | 18 | 🔵 N31 stage Motion cosine | GPU eval | ⏳ later |
+| 19 | 🟡 Figure 3 temporal-order label reads 1.0 on a 0.98 bar (open drafts) | lead | 👤 waits for the owner: 1 shows 0.98, 2 keeps 1.0 |
 | 👤 | N6, N7, N12, N13, N23, N33, T4, T5, T6, H1 raters | owner | 👤 |
 
 ## ✍️ Non-GPU tasks
@@ -114,7 +115,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | N8 | ✍️ Human-Centric rewrites, abstract first, with the M1 paragraph and the N3 results | 🔬 | judges | ⬜ | ✅ | ⬜ | ~1 day | by Dec 18 | ✅ Dec 3: abstract and new section 5, Diagnosis by Scene Type (scene table, M1, two density axes, T1, T3); Figure 3 cut and Figure 2 at full width (owner picks); 4 pages | 🔥 |
 | N10 | 🏛️ ICML writing: the four stages in 8 pages | all | all | ⬜ | ⬜ | ✅ | Jan 10 to 22 | Jan 10 | 🟡 skeleton done Dec 3 ([draft](v6_ICML_2027/draft/0_main.tex), official ICML 2027 template, main text 6 of 8 pages, 14 marked slots); full text from Jan 10 | 🔥 |
 | N4 | ✍️ Positioning against video world-model suites, each checked on its official page | 🧪 | 9 | 🟡 one sentence | ✅ | ✅ gate | ~2 h | Dec 3 | ✅ Dec 3: [15 suites](v6_ICML_2027/notes/positioning_suites.md), 4 differences that hold for every row | 🟢 |
-| N5 | 📊 M2 shrinkage test on the saved per-clip results, predictions written first (CPU) | 📐 | 5, 6 | ⬜ | 🟡 | ✅ math | ~1 h | Dec 3 | ✅ Dec 3: fails as preregistered (P1 contradicted, P2 mixed); owner pick Dec 3: restate M2 as feature contraction with a new preregistration (running) | 🟢 |
+| N5 | 📊 M2 shrinkage test on the saved per-clip results, predictions written first (CPU) | 📐 | 5, 6 | ⬜ | 🟡 | ✅ math | ~1 h | Dec 3 | ✅ Dec 3: fails as preregistered (P1 contradicted, P2 mixed); owner pick Dec 3: restated M2 (feature contraction) preregistered and passing on Western, see Math gate | 🟢 |
 | N15 | 📊 M1 at 115k and 2B: raw effects clustered by source video (CPU, closes T2) | 📐 | 1, 7 | ⬜ | 🟡 | ✅ | ~1 h | Dec 3 | ✅ Dec 3: 2B and 115k effects with video intervals; seed term not estimable at one seed ([2B](v4_AAAI_workshop/common/results/m1_one_seed_2B10k.json), [115k](v4_AAAI_workshop/common/results/m1_one_seed_1B115k.json)) | 🟢 |
 | N16 | 🗺️ City-disjoint split for G4: held-out cities, clip counts, train pool (CPU) | 🧪 | 7 | ⬜ | ✅ | ✅ gate | ~30 min | Dec 3 | ✅ Dec 3: Hyderabad, Indore, Lucknow, Mysuru, Pune held out (16,460 clips, 14.2%, all 5 modes); 17 cities train | 🟢 |
 | N17 | 📄 Datasheet and release list of video IDs and timestamps (CPU, part of H2) | 🧪 | gate | ⬜ | ⬜ | ✅ gate | ~1 h | Dec 3 | ✅ Dec 3: [datasheet](v6_ICML_2027/release/datasheet.md) with 12 owner questions, timestamps list | 🟢 |
