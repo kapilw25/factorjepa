@@ -126,9 +126,9 @@
 \newcommand{\nSeedMaskMeanCI}{$-$0.0095 to +0.0060}
 % M1 variance split (src/utils/variance_split.py, Thu Dec 3 2026; common/results/m1_variance_split_1B10k_heldout.json,
 % metrics.maskratio.pairs."RAW:FactorJEPA"): one_seed_view.seed_sd_of_delta 0.0031094, seed_sd_over_video_se 22.88,
-% seeds_needed_to_exclude_zero 15. Continual only (owner pick Thu Dec 3 ~6:30 PM PST).
+% seeds_needed_to_exclude_zero 15. Continual (owner pick Thu Dec 3 ~6:30 PM PST) and Human-Centric (N8, Dec 3 ~8:45 PM PST).
 \newcommand{\nMOneRatio}{23}
-% T3 compute line, Continual only (owner pick Thu Dec 3 ~7:55 PM PST): measured wall time of the 1B 10k training runs,
+% T3 compute line, Continual (owner pick Thu Dec 3 ~7:55 PM PST) and Human-Centric (N8): measured wall time of the 1B 10k training runs,
 % one GPU per arm, from iter/iter19_train_115kclips/plan.md (v5_1B POC train logs: FactorJEPA 3:16, LoRA 3:14,
 % surgery family 3:05 to 4:06, FT baselines 2:14 to 5:03). Training only; evaluation not included.
 \newcommand{\nRunHoursLo}{2.2}
@@ -200,3 +200,44 @@
 \newcommand{\nFullMaskCI}{16.7 to 18.8\%}
 \newcommand{\nFullMotPct}{7.6\%}
 \newcommand{\nFullMotCI}{6.1 to 9.0\%}
+% ---- Human-Centric only (N8 rewrite, owner decision Thu Dec 3 2026 ~8:45 PM PST; written ~9:35 PM PST) ----
+% N3 diagnosis by scene type: FactorJEPA minus RAW on the 1,702 unseen-video clips (1B, 10k), pair "RAW:FactorJEPA" of
+% common/results/scene_breakdown_1B10k_heldout_motion_enc.json (src/utils/scene_breakdown.py rerun Thu Dec 3 2026 ~9:28 PM
+% PST with Motion cosine read from the N32 encoder-only per-clip arrays; its future, forward and maskratio entries equal
+% scene_breakdown_1B10k_heldout.json, whose motion_cos column is the old head-inclusive one and is not quoted; only the
+% Holm-adjusted p values move). Row macros: splits.<split>.bins.<bin>.n_videos & forward per_bin.<bin>.seed1.mean &
+% motion_cos per_bin.<bin>.seed1.mean & maskratio per_bin.<bin>.seeds.per_seed_means (seed pairs 1, 2, 3), rounded to 4
+% decimals. Read from the same file: forward is above zero in every seed and its t_interval_over_seeds excludes zero in
+% all 43 eligible bins; motion_cos is below zero in every seed (sign_agreement 3) in all 43, every seed-1 video interval
+% excludes zero, no 3-seed t interval does; maskratio seed 2 is above zero in all 43 bins, seed 3 below zero in all 43,
+% no 3-seed t interval excludes zero; maskratio heterogeneity_seed1 p_holm_all_tests: scene_type 3.3e-12, crowd_density
+% 2.9e-10, road_user_type 7.4e-05, capture_mode 7.3e-05, city 1.0 (unadjusted 0.092).
+\newcommand{\nSceneBins}{43}        % bins with n_videos >= min_videos_per_bin over the 10 splits, the 'all' row excluded
+\newcommand{\nSceneMinVideos}{10}   % min_videos_per_bin
+\newcommand{\nSceneTests}{120}      % n_heterogeneity_tests (Holm family)
+\newcommand{\nScAll}{136 & +.0031 & $-$.0043 & $-$.0013 & +.0011 & $-$.0051}      % all.all
+\newcommand{\nScMarket}{60 & +.0034 & $-$.0037 & $-$.0030 & +.0008 & $-$.0076}    % scene_type.market
+\newcommand{\nScHighway}{44 & +.0025 & $-$.0049 & +.0001 & +.0015 & $-$.0030}    % scene_type.highway
+\newcommand{\nScDense}{61 & +.0035 & $-$.0036 & $-$.0030 & +.0009 & $-$.0074}     % crowd_density.high
+\newcommand{\nScSparse}{124 & +.0032 & $-$.0048 & $-$.0008 & +.0011 & $-$.0044}   % crowd_density.low
+\newcommand{\nScPed}{77 & +.0033 & $-$.0042 & $-$.0024 & +.0008 & $-$.0064}       % road_user_type.person
+\newcommand{\nScCar}{115 & +.0030 & $-$.0043 & $-$.0010 & +.0012 & $-$.0048}      % road_user_type.car
+\newcommand{\nScWalk}{43 & +.0028 & $-$.0040 & $-$.0018 & +.0011 & $-$.0060}      % capture_mode.walking
+\newcommand{\nScDrive}{37 & +.0025 & $-$.0042 & $-$.0004 & +.0015 & $-$.0042}     % capture_mode.drive
+% M1 for encoder-only Motion cosine: common/results/m1_variance_split_1B10k_heldout_motion_enc.json
+% metrics.motion_cos_encoder.pairs."RAW:FactorJEPA" (per-seed deltas -0.0043, -0.0041, -0.0014; seed-level t_ci
+% [-0.0074, +0.0008]), seeds_needed_to_exclude_zero 4. Future-frame and Forward L1 need 3 (m1_variance_split_1B10k_heldout
+% .json metrics.{future,forward}.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero), the three seeds there are.
+\newcommand{\nMOneSeedsMot}{4}
+% N14 density axes, common/results/density_axes_denseworld115k.json comparison_published (dup_iou 0.7; Thu Dec 3 2026):
+% heterogeneity.denseworld_pooled_group_entropy_bits.all_clips.value 1.932 [1.904, 1.957] vs bdd100k_detection
+% .entropy_bits 0.861 and nuscenes.entropy_bits 1.549 (same formula, six shared groups; note: BDD100K labels no animal or
+% rickshaw, nuScenes no rickshaw; DENSEWORLD boxes are detector boxes); truncation.denseworld_pooled_agent_share.all_clips
+% .value 0.173 [0.169, 0.177] vs bdd100k_detection_share 0.069 (same_definition: close). The _upper_dup0.9 and
+% _lower_dup0.5 variants give 1.94 and 1.92 bits, 0.21 and 0.17. Occlusion (not the same quantity, needs a human check)
+% and interaction pressure (no published comparison) are not printed.
+\newcommand{\nHetDW}{1.93}
+\newcommand{\nHetBDD}{0.86}
+\newcommand{\nHetNus}{1.55}
+\newcommand{\nTruncDW}{17\%}
+\newcommand{\nTruncBDD}{7\%}

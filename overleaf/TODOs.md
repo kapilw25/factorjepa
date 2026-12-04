@@ -81,8 +81,8 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | 3 | 🔥 N32 encoder-only Motion cosine and T2 video-grouped 115k bars in Continual and Human-Centric, Figure 3 redrawn | helpers E, G, I | ✅ Dec 3, crops sent |
 | 4 | 🔥 N20 H1 render prep and the top-up to 300 | helper C | ✅ Dec 3, 300 of 300 usable |
 | 5 | 🔥 N21 G1 comparison | lead | ⛔ after G1 (GPU) |
-| 6 | 🔥 N8 Human-Centric rewrite now (owner pick Dec 3), with M1, N3, N14, T1, T3, N32 and T2 | lead, crops | ⏳ after N32 |
-| 7 | 🔥 N10 ICML skeleton now (owner pick Dec 3), full text from Jan 10 | lead | ⏳ started Dec 3 |
+| 6 | 🔥 N8 Human-Centric rewrite (owner pick Dec 3) | helper J | ✅ Dec 3 |
+| 7 | 🔥 N10 ICML skeleton (owner pick Dec 3), full text from Jan 10 | helper H, then lead | ✅ skeleton Dec 3; text Jan 10 |
 | 8 | 🟢 N5 M2 test and N15 M1 at 115k and 2B; restated M2 | helper B | ✅ Dec 3; restated M2 passes Western, waits for G2 or G4 |
 | 9 | 🟢 N27 eval outputs for G6 | helper D | ✅ Dec 3 |
 | 10 | 🟢 N24 resume guard in m09e and m09f | helper C | ✅ Dec 3 |
@@ -95,7 +95,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | 16 | 🟡 N29 mask id collision | helper D | ✅ Dec 3 |
 | 17 | 🟡 N26 CaSSLe speed, behind an off switch | helper F | ✅ Dec 3 |
 | 18 | 🔵 N31 stage Motion cosine | GPU eval | ⏳ later |
-| 👤 | N6, N7, N12, N13, N23, T4, T5, T6, H1 raters | owner | 👤 |
+| 👤 | N6, N7, N12, N13, N23, N33, T4, T5, T6, H1 raters | owner | 👤 |
 
 ## ✍️ Non-GPU tasks
 
@@ -111,8 +111,8 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | N32 | ❗ Motion cosine adds a trained motion head's outputs to the embedding; the frozen backbone has no head, and the drafts say "with no training" | 🔬 | 2, 6 | ✅ | ✅ | ✅ | ~2 h CPU recompute | Dec 3 | ✅ Dec 3: encoder-only Motion cosine in Continual and Human-Centric (definition, tables, Western, Figure 3 redrawn); LoRA now leads Motion cosine at 115k; Data2AgentEx text unchanged | 🔥 |
 | N20 | 🧑‍⚖️ H1 render prep: a mode for a sample drawn in advance in the human-label kit (reserve rule, pair fields), so the box can cut the 300 clips (CPU code) | 🧪 | 7 | ⬜ | ✅ | ✅ | ~2 h | Dec 3 | ✅ Dec 3: kit mode built; topped up to 300 of 300 usable, every stratum at quota (owner pick); the box cuts the clips next | 🔥 |
 | N21 | 📊 G1 comparison: paired ladder of the 8 arms on the Western clips, Continual retention row (CPU) | 🔬 | Continual judges | ✅ | ✅ | ✅ | ~30 min | after G1 | ⛔ waits for G1 (GPU) | 🔥 |
-| N8 | ✍️ Human-Centric rewrites, abstract first, with the M1 paragraph and the N3 results | 🔬 | judges | ⬜ | ✅ | ⬜ | ~1 day | by Dec 18 | 🟡 partly done | 🔥 |
-| N10 | 🏛️ ICML writing: the four stages in 8 pages | all | all | ⬜ | ⬜ | ✅ | Jan 10 to 22 | Jan 10 | 🔴 | 🔥 |
+| N8 | ✍️ Human-Centric rewrites, abstract first, with the M1 paragraph and the N3 results | 🔬 | judges | ⬜ | ✅ | ⬜ | ~1 day | by Dec 18 | ✅ Dec 3: abstract and new section 5, Diagnosis by Scene Type (scene table, M1, two density axes, T1, T3); Figure 3 cut and Figure 2 at full width (owner picks); 4 pages | 🔥 |
+| N10 | 🏛️ ICML writing: the four stages in 8 pages | all | all | ⬜ | ⬜ | ✅ | Jan 10 to 22 | Jan 10 | 🟡 skeleton done Dec 3 ([draft](v6_ICML_2027/draft/0_main.tex), official ICML 2027 template, main text 6 of 8 pages, 14 marked slots); full text from Jan 10 | 🔥 |
 | N4 | ✍️ Positioning against video world-model suites, each checked on its official page | 🧪 | 9 | 🟡 one sentence | ✅ | ✅ gate | ~2 h | Dec 3 | ✅ Dec 3: [15 suites](v6_ICML_2027/notes/positioning_suites.md), 4 differences that hold for every row | 🟢 |
 | N5 | 📊 M2 shrinkage test on the saved per-clip results, predictions written first (CPU) | 📐 | 5, 6 | ⬜ | 🟡 | ✅ math | ~1 h | Dec 3 | ✅ Dec 3: fails as preregistered (P1 contradicted, P2 mixed); owner pick Dec 3: restate M2 as feature contraction with a new preregistration (running) | 🟢 |
 | N15 | 📊 M1 at 115k and 2B: raw effects clustered by source video (CPU, closes T2) | 📐 | 1, 7 | ⬜ | 🟡 | ✅ | ~1 h | Dec 3 | ✅ Dec 3: 2B and 115k effects with video intervals; seed term not estimable at one seed ([2B](v4_AAAI_workshop/common/results/m1_one_seed_2B10k.json), [115k](v4_AAAI_workshop/common/results/m1_one_seed_1B115k.json)) | 🟢 |
@@ -123,6 +123,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 | N30 | 🐛 The video id read from a clip key splits 3 chunked source videos into 845 ids; 115k clustering should use the manifest's base video id | 🧪 | 7 | ⬜ | 🟡 | ✅ | ~1 h | Dec 4 | ✅ Dec 3: ids now match the manifest's 714 source videos; every existing split regenerates unchanged; 115k intervals now group 141 videos | 🟢 |
 | N22 | 💾 Keep the city split and the H1 sample (data/ is not in git) | 🧪 | gate | ⬜ | ✅ | ✅ | ~10 min | Dec 3 | ✅ Dec 3: copied to [release folder](v6_ICML_2027/release/) (owner pick) | 🟢 |
 | N23 | 👤 Answer the datasheet's 12 open questions (IRB, takedown contact, host, code license and others) | 🧪 | gate | ⬜ | ⬜ | ✅ gate | ~30 min | before Jan 10 | 👤 owner | 🟢 |
+| N33 | 👤 ICML title: the working title echoes the Continual workshop title, which can break double-blind review | 🏛️ | none | ⬜ | ⬜ | ✅ | 5 min | before Jan 14 | 👤 owner | 🟢 |
 | N24 | 🛠️ Finalize-only resume guard in m09e and m09f, the bug G5 fixed in m09d (m09f trains G3) | 🎯 | none | ⬜ | ⬜ | ✅ | ~1 h | Dec 3 | ✅ Dec 3: guard in m09e and m09f, 7 of 7 tests | 🟢 |
 | N9 | 📈 Horizon curve, per-Δt errors | 🔬 | 6 | ⬜ | ✅ | ✅ | GPU eval pass | Dec 7 | ➡️ G6 (owner pick Dec 3); eval outputs first (N27) | 🟢 |
 | N11 | 🎓 Camera-ready for accepted workshops (Cog2Soc Thu Dec 10, Data2AgentEx Sun Dec 13) | none | none | ⬜ | ⬜ | ⬜ | 1 h each | on decision | ⚪ waiting | 🟢 |
@@ -138,7 +139,7 @@ Owner order Thu Dec 3 2026, ~7:40 PM PST: every non-GPU task queued by RoI, then
 
 | # | 🧩 Fix | 📄 Paper | ⏱️ Cost | 💰 RoI |
 |---|---|---|---|---|
-| T1 | 📏 Effect sizes, not interval widths (Cog2Soc done; Continual done Dec 3) | 🔁 🚗 🏛️ | ~30 min | 🟢 |
+| T1 | 📏 Effect sizes, not interval widths (Cog2Soc done; Continual and Human-Centric done Dec 3) | 🔁 🚗 🏛️ | ~30 min | 🟢 |
 | T2 | 📏 115k raw effects, clustered by source video (done Dec 3 in Continual and Human-Centric, 141 source videos; ICML next) | 🔁 🚗 🏛️ | ~2 h | 🟢 |
 | T3 | 🖥️ Compute line: GPU type and hours per run (1B measured 2.2 to 5.1 h, in Continual Dec 3; 2B unknown) | 🔁 🚗 🏛️ | ~20 min | 🟡 |
 | T4 | 🧾 Norm layers in the method, one clause (👤 owner call) | 🔁 🚗 🏛️ | ~10 min | 🟡 |

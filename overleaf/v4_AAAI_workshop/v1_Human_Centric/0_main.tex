@@ -38,21 +38,23 @@
 
 \maketitle
 
+% Abstract and introduction rewritten for N8 (owner decision Thu Dec 3 2026 ~8:45 PM PST, "Yes, now, with crops"):
+% the diagnosis by scene type leads, with the M1 seed finding; no "validated benchmark" claim (overleaf/TODOs.md header).
 \begin{abstract}
-A mobility agent in a crowded city must anticipate what pedestrians, two-wheelers, auto-rickshaws, and animals do next, often while partly hidden, yet traffic world models are trained mostly on sparse, lane-structured traffic. We release DENSEWORLD-115k, \nClips{} street clips from Indian cities, and adapt the V-JEPA 2.1 world model with FactorJEPA, a curriculum that trains on the street layout, then the road users, then their interactions. We find that the staged training drives the prediction gains over seven adaptation methods. The layout, agent, and interaction clips keep prediction steadier as more of the scene is hidden, flattening the decline by \nLadderMaskTwoB{} for the larger model against the same stages on raw clips. The rivals keep an edge on temporal coherence over longer rollouts, so a benchmark for mobility agents should score robustness to hidden road users and coherence over time as separate skills. The next step is testing whether these predictions help an agent plan its way through dense traffic.
+We diagnose, scene by scene, what adapting a video world model to crowded South Asian streets gains and costs a mobility agent. We release DENSEWORLD-115k, \nClips{} street clips from Indian cities with denser and more mixed road users than BDD100K and nuScenes, and adapt V-JEPA 2.1 with FactorJEPA, a curriculum that trains on the street layout, then the road users, then their interactions. Against seven adaptation methods, the staged training drives the prediction gains. On videos never seen in training, the curriculum's clips cost forward prediction and motion structure in every city, scene type, crowd level and road-user mix tested, against the same stages on raw clips. Their gain, prediction that degrades more slowly as more of the scene is hidden, is largest in markets and dense crowds, yet it changes sign with the training seed, and a variance split shows that about \nMOneSeeds{} seeds would be needed to settle it. A world model for mobility agents should therefore be judged by scene type and across seeds, not by one run's average.
 \end{abstract}
 
 \input{../common/links}
 
 \section{Introduction}
 
-Agentic mobility services, from driver assistants to delivery robots and fleet dispatchers, act among road users whose next move they must predict. World models of traffic scenes supply that prediction. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn it without labels by predicting masked or future video content as embeddings rather than pixels. A traffic scene has layers that matter differently to such an agent: the road layout, the individual road users, and the interactions between them, and they are hardest to predict where all three are tightly coupled.\footnote{\disclosure}
+Agentic mobility services, from driver assistants to delivery robots and fleet dispatchers, act among road users whose next move they must predict. World models of traffic scenes supply that prediction. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn it without labels by predicting masked or future video content as embeddings rather than pixels. A traffic scene has layers that matter differently to such an agent: the road layout, the individual road users, and the interactions between them, and crowded mixed traffic couples all three tightly.\footnote{\disclosure}
 
-South Asian streets are such a regime. Road edges are negotiated rather than painted, pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and who goes first is settled by local norms more than by lane rules. Driving benchmarks such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely. We adapt V-JEPA 2.1 to it layer by layer and contribute:
+South Asian streets are such a regime. Road edges are negotiated rather than painted, pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and who goes first is settled by local norms more than by lane rules. Driving benchmarks such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely. We adapt V-JEPA 2.1 to it layer by layer and ask, scene by scene, what the adaptation gains and costs. We contribute:
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
     \item \textbf{FactorJEPA}, a three-stage curriculum that adapts V-JEPA 2.1 on layout, agent, and interaction clips derived automatically from the video, with no extra inputs at inference.
-    \item A controlled comparison with seven adaptation methods at two model and two data scales on all 13 diagnostics, wins and losses alike, and an ablation that separates the staged adaptation from the curriculum's clips.
+    \item \textbf{A diagnosis by scene type}: seven adaptation methods and an ablation on 13 diagnostics, then gains and costs on unseen videos by city, viewpoint, scene, crowd and road-user type, with the seed's share of the variance.
 \end{itemize}
 
 \input{../common/fig_teaser}
@@ -63,11 +65,24 @@ South Asian streets are such a regime. Road edges are negotiated rather than pai
 
 \input{../common/sec_eval}
 
-\section{What This Offers Mobility Agents}
+% Section 5 (N8): the diagnosis by scene type (N3, with N32 encoder-only Motion cosine), the M1 paragraph and the
+% mobility-agent reading; the scope paragraph that common/sec_scope.tex gave Human-Centric as Section 6 now ends it.
+\section{Diagnosis by Scene Type}
+\label{sec:scene}
 
-A vehicle or robot moving among pedestrians and mixed traffic has to anticipate road users it can only partly see. Our results support that use in part. One-step prediction of crowded scenes improves at every scale and data size tested, and the layout, agent, and interaction clips make the model degrade more slowly as more of the scene is masked, a controlled proxy for occluded road users. The rivals lead on temporal coherence over longer rollouts, which planning several seconds ahead needs next; Section~4 shows that the frozen backbone holds most of that lead. At inference the model needs only monocular video, with no detector, HD map, or LiDAR, which matters in the many cities where such maps do not exist and road users rarely follow lanes. DENSEWORLD-115k also gives a benchmark for this regime that is not tied to driving metrics, which we hope the workshop community will extend with interaction-level labels.
+\input{../common/tab_scene}
 
-\input{../common/sec_scope}
+A mobility agent crosses markets, highways and crowds in one trip, and a test-set average can hide where it is served worse. We split FactorJEPA minus RAW on unseen videos (1B, 10k) by ten scene properties, from city and viewpoint to crowd density, occlusion and road-user type, keeping the \nSceneBins{} bins with at least \nSceneMinVideos{} source videos (Table~\ref{tab:scene}).
+
+\paragraph{The costs are uniform.} In every bin and seed, Forward L1 is higher than RAW's (its interval over seeds excludes zero in each bin) and Motion cosine is lower.
+
+\paragraph{The gain concentrates in crowds and depends on the seed.} In seed 1 the Mask-ratio gain is largest in markets and dense crowds, more than twice its size over all clips, larger where pedestrians dominate than where cars do, smallest from the drive-through viewpoint and absent on highways; scene types, crowd levels, road-user types and viewpoints differ beyond chance (Holm correction over \nSceneTests{} tests), unlike the four cities with enough unseen videos. Seeds 2 and 3 keep markets and dense crowds ahead of highways and sparse crowds, but seed 2 is worse than RAW in every bin, so no bin's interval over seeds excludes zero.
+
+\paragraph{Why one seed misleads.} A one-seed interval resamples test videos only. A two-way random-effects split of the gap into seed, source video and clip shows that the Mask-ratio gap's spread across seeds is \nMOneRatio{} times one seed's test-video error, so about \nMOneSeeds{} seeds would settle its sign. The \nPairCountWord{} seeds already separate Future-frame and Forward L1, both higher for FactorJEPA; Motion cosine is lower in all three but needs about \nMOneSeedsMot{} seeds.
+
+\paragraph{What this offers mobility agents.} One-step prediction of crowded scenes improves at every scale and data size tested (Table~\ref{tab:headline}), from monocular video alone, with no detector, HD map, or LiDAR at inference. Robustness to masking, a controlled proxy for occluded road users, is largest in crowds but needs more seeds before an agent can rely on it; the rivals, the frozen backbone above all, lead on the temporal coherence that planning seconds ahead needs. DENSEWORLD-115k serves as an evaluation set beyond driving metrics, read by scene type and over seeds.
+
+\paragraph{Scope and next steps.} The diagnostics are representation-level, interaction clips are rule-based candidates (\nHumanPrec{} confirmed, Table~\ref{tab:human}), and held-out videos, not cities, test generalization; trajectory forecasting, a larger human label check and a city held-out retrain come next.
 
 \clearpage  % references start on page 5: all four venues exclude them from the 4-page limit (owner TODO, Nov 27)
 {\small
