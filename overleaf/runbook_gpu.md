@@ -42,7 +42,9 @@ bash scripts/heldout_video_eval.sh 22 anonymousML123/factorjepa-outputs outputs/
 
 ```bash
 # Step 3: results to HF (no-delete upload). WHERE: GPU box, after step 2 prints "all arms done".
-# The session then builds the paired comparison on the devbox CPU (src/utils/paired_ladder.py, 8 arms).
+# The session then builds the paired comparison on the devbox CPU (src/utils/paired_ladder.py, 8 arms), after it
+# rescores Motion cosine on encoder features (src/utils/motion_cos_encoder_only.py, eval set western): m12b still saves
+# encoder plus motion-head columns, and the papers report the encoder columns only (N32).
 set -o pipefail
 python -u src/utils/hf_outputs.py upload-additive outputs/western_ref 2>&1 | tee logs/upload_western_ref_g1_$(date +%Y%m%d_%H%M%S).log
 ```
