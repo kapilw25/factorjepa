@@ -5,7 +5,7 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
 
 | Key | FactorJEPA value |
 |---|---|
-| Inventory: status | `overleaf/TODOs.md` table "GPU tasks" (open G rows, status column) and `overleaf/v4_AAAI_workshop/TODOs.md` table "Done and closed" (done and result columns) |
+| Inventory: status | `overleaf/TODOs.md` table "GPU (run in this order" (G rows, status column) and `overleaf/v4_AAAI_workshop/TODOs.md` table "Done and closed" (done and result columns) |
 | Inventory: per-draft plan | `overleaf/v4_AAAI_workshop/TODOs.md`, table "GPU results per submission" (✅ in the draft, ❌ left out; the Note column is the reason) |
 | Inventory: results | `overleaf/v4_AAAI_workshop/common/results/*.json` (a file present = finished) |
 | Inventory: registry | `configs/arm_registry.yaml`, block `arms:` (every trained or merged arm) |
@@ -23,7 +23,7 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
   ],
   "inventory": {
     "todo_tables": [
-      {"file": "overleaf/TODOs.md", "heading": "GPU tasks", "name_col": 1, "status_cols": [9],
+      {"file": "overleaf/TODOs.md", "heading": "GPU (run in this order", "name_col": 1, "status_cols": [2],
        "check_unmapped": true, "ignore": []},
       {"file": "overleaf/v4_AAAI_workshop/TODOs.md", "heading": "Done and closed", "name_col": 0, "status_cols": [2, 3],
        "check_unmapped": false}
