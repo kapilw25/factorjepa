@@ -78,7 +78,7 @@ M1 and M2 go into a paper only if they hold on the data.
 | 🧪 Benchmark baselines (G9) | not estimated | 🟢 |
 | 🏛️ Optional (G5) | ~6 | 🟡 |
 
-The 115k run of July cost about 313 GPU-h (~$456): mask prep ~125, training 77 (measured), test eval ~111 (planned). Every GPU point the reviewers raised fits in about half of that at 10k scale (cost review, Fri Dec 4 2026).
+The 115k run of July cost about 313 GPU-h (~$456): mask prep ~125, training 77 (measured), test eval ~111 (planned). The GPU points the reviewers raised, plus G4 and G8, come to about 162 GPU-h at 10k scale: about half of the whole 115k bill, or 2.1× its 115k-only training. Against LoRA, 115k is where the three prediction gains clear seed noise: at 10k, 3 seeds leave them within noise (4, 5 and 37 seeds would be needed), while at 115k they stay clear after the seed spread measured at 10k is added (a projection from one seed; m1_one_seed_1B115k.json). Cost review, Fri Dec 4 2026.
 
 ## ❓ Reviewer concerns
 
