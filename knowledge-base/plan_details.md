@@ -1,6 +1,6 @@
 # 📚 FactorJEPA plan details
 
-Companion to [TODOs.md](TODOs.md), which keeps only the three task tables (GPU, Non-GPU, Human labels).
+Companion to [TODOs.md](../overleaf/TODOs.md), which keeps only the three task tables (GPU, Non-GPU, Human labels).
 
 ## ⏰ Papers and deadlines
 
@@ -30,7 +30,7 @@ ELI5: find what an update teaches the model and what it costs, explain the patte
 |---|---|---|
 | 🎬 Video held-out test | 1,702 clips from 136 videos unused in training; the 1B ladder keeps its signs | 🧪 |
 | 🌱 Seeds, FactorJEPA minus RAW | Mask-ratio slope −0.0013 [−0.0016, −0.0010] in seed 1, +0.0011 and −0.0051 in seeds 2 and 3; mean −0.0018 [−0.0095, +0.0060], within noise | 📐 |
-| 🧮 M1 variance split (N2) | Mask-ratio slope: the SD of the gap across seeds (0.0031) is 23× one seed's video-clustered error, so seeds hold 99.5% of the variance and ~15 seeds would be needed to separate it; Future-frame L1 and Forward L1 separate with 3 seeds; Motion cosine on encoder features is negative in all 3 seeds but its interval (−0.0074 to +0.0008) needs about 4 ([encoder-only rerun](v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout_motion_enc.json), [M1 result](v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json)) | 📐 |
+| 🧮 M1 variance split (N2) | Mask-ratio slope: the SD of the gap across seeds (0.0031) is 23× one seed's video-clustered error, so seeds hold 99.5% of the variance and ~15 seeds would be needed to separate it; Future-frame L1 and Forward L1 separate with 3 seeds; Motion cosine on encoder features is negative in all 3 seeds but its interval (−0.0074 to +0.0008) needs about 4 ([encoder-only rerun](results/m1_variance_split_1B10k_heldout_motion_enc.json), [M1 result](results/m1_variance_split_1B10k_heldout.json)) | 📐 |
 | 🎲 Random-view control | random views with the same mask statistics do not flatten the slope | 🎯 |
 | 🧩 Stage checkpoints | Mask-ratio slope 0.0579 → 0.0568 → 0.0555 → 0.0511 across the stages of one run | 🎯 |
 | 🔀 Background swap, 327 pairs | whole-clip error stays within its interval; road-user error rises 0.022 to 0.024 in all four models; FactorJEPA minus RAW −0.0003 | 🎯 |
@@ -62,7 +62,7 @@ M1 and M2 go into a paper only if they hold on the data.
 | ✅ | Condition |
 |---|---|
 | ✅ | M1 (N2) splits the FactorJEPA minus RAW variance into seed, source video and clip, and explains why seed 1's interval (−0.0016 to −0.0010) excludes zero while the 3-seed interval (−0.0095 to +0.0060) does not: a one-seed interval resamples test videos only, and the seed term it leaves out is 99.8% of the variance (seed SD 0.0031 vs video error 0.00014); G2 at 5 seeds gives ±0.0038, zero is excluded only at ~15 |
-| 🟡 | M2 restated (owner pick Dec 3): adapted encoders contract their features and lose motion-class structure. Preregistered at 8:26 PM PST before the Western data was opened; on Western it survives (contraction 4 of 4 pairs, motion structure 3 of 4, none against). LoRA contracts but gains structure, so the claim covers the staged updates, not LoRA. Still needs G2 seeds 4 and 5 or G4 ([preregistration](v4_AAAI_workshop/common/results/m2v2_preregistration.json), [Western](v4_AAAI_workshop/common/results/m2v2_western.json)) |
+| 🟡 | M2 restated (owner pick Dec 3): adapted encoders contract their features and lose motion-class structure. Preregistered at 8:26 PM PST before the Western data was opened; on Western it survives (contraction 4 of 4 pairs, motion structure 3 of 4, none against). LoRA contracts but gains structure, so the claim covers the staged updates, not LoRA. Still needs G2 seeds 4 and 5 or G4 ([preregistration](results/m2v2_preregistration.json), [Western](results/m2v2_western.json)) |
 
 ## 💰 GPU budget
 
@@ -82,7 +82,7 @@ The 115k run of July cost about 313 GPU-h (~$456): mask prep ~125, training 77 (
 
 ## ❓ Reviewer concerns
 
-From the [main track](official_review/v1_AAAI27_main.md) and [student abstract](official_review/v3_AAAI27_student_abstract.md) reviews: 1 RAW does about as well (G2) · 2 evidence only in the latent space (road-user probe done) · 3 density on 2 of 5 axes (N14, N28, N35) · 4 no failure analysis by scene type (N3) · 5 no full fine-tuning at 115k (G3 or G8) · 6 rivals win the temporal rows (G6) · 7 audit set and clip-level split (G4, H1, H2) · 9 positioning against evaluation suites (N4).
+From the [main track](../overleaf/official_review/v1_AAAI27_main.md) and [student abstract](../overleaf/official_review/v3_AAAI27_student_abstract.md) reviews: 1 RAW does about as well (G2) · 2 evidence only in the latent space (road-user probe done) · 3 density on 2 of 5 axes (N14, N28, N35) · 4 no failure analysis by scene type (N3) · 5 no full fine-tuning at 115k (G3 or G8) · 6 rivals win the temporal rows (G6) · 7 audit set and clip-level split (G4, H1, H2) · 9 positioning against evaluation suites (N4).
 
 ## 🧰 Closed engineering and text tasks
 
@@ -90,9 +90,9 @@ From the [main track](official_review/v1_AAAI27_main.md) and [student abstract](
 |---|---|---|
 | N9 | 📈 Horizon curve, per-Δt errors | ➡️ runs as G6 (owner pick Dec 3) |
 | N18 | 🧑‍⚖️ H1 stratified 300-clip sample | ✅ Dec 3: all 22 cities, density 99 low, 99 medium, 102 high |
-| N19 | 🧯 CaSSLe and EWC code with CPU tests | ✅ Dec 3: 8 fixes, 16 of 16 tests ([status](v6_ICML_2027/notes/g5_contssl_status.md)) |
+| N19 | 🧯 CaSSLe and EWC code with CPU tests | ✅ Dec 3: 8 fixes, 16 of 16 tests ([status](../overleaf/v6_ICML_2027/notes/g5_contssl_status.md)) |
 | N20 | 🧑‍⚖️ H1 render mode in the human-label kit | ✅ Dec 3: 300 of 300 usable, every stratum at quota |
-| N22 | 💾 Keep the city split and the H1 sample | ✅ Dec 3: in the [release folder](v6_ICML_2027/release/) |
+| N22 | 💾 Keep the city split and the H1 sample | ✅ Dec 3: in the [release folder](../overleaf/v6_ICML_2027/release/) |
 | N24 | 🛠️ Finalize-only resume guard in m09e and m09f | ✅ Dec 3: 7 of 7 tests |
 | N25 | ⚡ MFU logging in m09d, m09e, m09f | ✅ Dec 3: 6 of 6 tests |
 | N26 | 🐢 CaSSLe shared forward pass, off by default | ✅ Dec 3: off path bit-identical, 9 of 9 tests |
@@ -103,4 +103,4 @@ From the [main track](official_review/v1_AAAI27_main.md) and [student abstract](
 | T2 | 📏 115k effects clustered by source video | ✅ Continual and Human-Centric (Dec 3); the ICML skeleton uses video intervals |
 | Fig 3 | 🟡 Temporal-order label 0.98, not 1.0 (Continual) | ✅ Dec 4 (owner pick) |
 
-Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](official_review/v1_AAAI27_main.md), [student abstract](official_review/v3_AAAI27_student_abstract.md)), the ICML kit ([kit.json](v6_ICML_2027/feedback/input/kit.json)) and [venues.md](v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [workshop TODOs](v4_AAAI_workshop/TODOs.md).
+Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](../overleaf/official_review/v1_AAAI27_main.md), [student abstract](../overleaf/official_review/v3_AAAI27_student_abstract.md)), the ICML kit ([kit.json](../overleaf/v6_ICML_2027/feedback/input/kit.json)) and [venues.md](../overleaf/v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [workshop TODOs](../overleaf/v4_AAAI_workshop/TODOs.md).

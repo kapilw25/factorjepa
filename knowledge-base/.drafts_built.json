@@ -1,0 +1,29 @@
+{
+ "Continual": {
+  "overleaf/v4_AAAI_workshop/common/tab_swap.tex": "4e53c12c09205270a434662bb2cac2a756e439065837c48c112578455c605a17",
+  "overleaf/v4_AAAI_workshop/common/figs/denseworld_teaser_allreal.png": "c964797328f0d795a03af3ed59c0c746d3c0890692763851a0287dde265ce15f",
+  "overleaf/v4_AAAI_workshop/common/tab_stages.tex": "0112f431a48830174287108ec6f026d3453d9c2aad65fe64e5f150023cea95f6",
+  "overleaf/v4_AAAI_workshop/common/figs/denseworld_vs_west_density_bold.pdf": "dfeab07f318e9d0ccaa543b1893cf332d83a2d2881e60f4a27354803ce2b40d8",
+  "overleaf/v4_AAAI_workshop/common/numbers.tex": "8dff53ac4a012182525df4d5fa175e3396070715be23ba2d11375d4e1d194772",
+  "overleaf/v4_AAAI_workshop/common/figs/forest_115k_col_enc.png": "348cfc2e1cd2397eaad4db1441373593c274869e1b8918d6faa7deef866af00d"
+ },
+ "Human-Centric": {
+  "overleaf/v4_AAAI_workshop/common/tab_scene.tex": "96e087595811b50b14ad114ff7ef7eec376d0a0678937ed2324b6dde13a7c5fa",
+  "overleaf/v4_AAAI_workshop/common/figs/denseworld_teaser_allreal.png": "c964797328f0d795a03af3ed59c0c746d3c0890692763851a0287dde265ce15f",
+  "overleaf/v4_AAAI_workshop/common/figs/denseworld_vs_west_density_bold.pdf": "dfeab07f318e9d0ccaa543b1893cf332d83a2d2881e60f4a27354803ce2b40d8",
+  "overleaf/v4_AAAI_workshop/common/numbers.tex": "8dff53ac4a012182525df4d5fa175e3396070715be23ba2d11375d4e1d194772"
+ },
+ "ICML 2027": {
+  "overleaf/v4_AAAI_workshop/common/tab_cities.tex": "b8fee17f64743d7e720e264e36b95c526324e1fc849ef82e53619fc9eca54f43",
+  "overleaf/v6_ICML_2027/draft/numbers_icml.tex": "dacff34e3c5f393ada026fe937dcb7eb44917ee540b95ef63f6acaac42cf4e75",
+  "overleaf/v4_AAAI_workshop/common/figs/denseworld_teaser_allreal.png": "c964797328f0d795a03af3ed59c0c746d3c0890692763851a0287dde265ce15f",
+  "overleaf/v4_AAAI_workshop/common/tab_stages.tex": "0112f431a48830174287108ec6f026d3453d9c2aad65fe64e5f150023cea95f6",
+  "overleaf/v4_AAAI_workshop/common/tab_composition.tex": "cde4e90dabf12dc559c95acde9ed80591e4b68370bceea0121a645fe79c0c366",
+  "overleaf/v4_AAAI_workshop/common/figs/denseworld_vs_west_density_bold.pdf": "dfeab07f318e9d0ccaa543b1893cf332d83a2d2881e60f4a27354803ce2b40d8",
+  "overleaf/v6_ICML_2027/draft/tab_positioning.tex": "5a99a3267653139f4051a370a58306c1b65a2aad31f073771261eb099fec7263",
+  "overleaf/v6_ICML_2027/draft/tab_ladder.tex": "726cd7f6b49011f7a78786480df419cdaa0967c51899e12a5e3f2d5c2a60baf0",
+  "overleaf/v4_AAAI_workshop/common/numbers.tex": "8dff53ac4a012182525df4d5fa175e3396070715be23ba2d11375d4e1d194772",
+  "overleaf/v4_AAAI_workshop/common/tab_swap.tex": "4e53c12c09205270a434662bb2cac2a756e439065837c48c112578455c605a17",
+  "overleaf/v6_ICML_2027/draft/tab_diagnosis.tex": "e6daf58fc361cfa4ba3f48afc1119267b3f81eac1de4f4ee1b21957f1a2655cb"
+ }
+}

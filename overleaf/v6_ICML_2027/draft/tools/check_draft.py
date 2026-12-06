@@ -5,7 +5,7 @@
 
 Rows: build (no LaTeX error, no undefined citation or reference), pages (main text ends by page 8: the Impact
 Statement heading, which the call excludes from the limit, starts on page 9 at the latest), pdf text (no '??', no em
-dash glyph), claim words ("validated benchmark" never, until every Benchmark-gate row of overleaf/plan_details.md is met),
+dash glyph), claim words ("validated benchmark" never, until every Benchmark-gate row of knowledge-base/plan_details.md is met),
 anonymity (no identifying string in the sources or the PDF, no dates or author in the PDF metadata), typed numbers
 (a measured number typed in 0_main.tex instead of a macro), AI signatures (.claude/skills/audit-ai-signatures), and
 the open slots (information: the draft is never submitted with one). Exit 1 if any gate fails.
@@ -92,6 +92,10 @@ def main():
     w = max(len(r[0]) for r in rows)
     for name, ok, detail in rows:
         print(f"{name:<{w}} | {'PASS' if ok else 'FAIL'} | {detail}")
+    # knowledge-base lists after a build (owner pick Sat Dec 5 2026, "Every 15 min + builds"); information only, never fails the gates
+    for script in ("kb_tracker.py", "kb_lists.py"):
+        rc, out = run([sys.executable, "-I", str(ROOT / "knowledge-base" / script)])
+        print(f"knowledge base: {(out.strip().splitlines() or ['no output'])[-1]}")
     sys.exit(0 if all(ok for _, ok, _ in rows) else 1)
 
 

@@ -57,3 +57,7 @@ Append-only. Each row is one file `VM<n>.md`. The PreToolUse hook `surface-visua
 | VM45 | raster-text-resize | centred tick labels enlarged 7.5 to 8.7 pt on a symlog axis: "-100"/"-10" gap fell 43 to 23 px; after any tick font increase measure every neighbour gap against a word space (0.42 em) |
 | VM46 | raster-frame | white bar outlines painted over the frame's innermost column (two 1 px nicks) after only the top notch was fixed; check every frame line row by row and column by column |
 | VM47 | plot-authoring | value label rounded onto a colour threshold ("1.0" from 0.98) drawn in the below-threshold colour (amber); assert the printed label parses back into the raw value's colour bin or add decimals |
+| VM48 | plot-authoring | duplicate chart titled 'second copies' counts every twin-group member (436 vs a real surplus of 230); title and axis must name one counting unit |
+| VM49 | plot-authoring | blue meant 'figures' in panel A and 'open drafts' folder' in panel B; one colour-to-meaning map per figure |
+| VM50 | plot-authoring | title idiom 'almost every second copy' (reads as half) for 432 of 436 (99%); titles state the count |
+| VM51 | plot-authoring | row 'workshop common/' implied ICML reads only its own folder (its log reads 7 of 9 common files); label shared things by every reader |

@@ -143,6 +143,15 @@ def title(d: Path) -> str:
     return m.group(1) if m else ""
 
 
+def kb_refresh():
+    """Refresh the knowledge-base lists after a build (owner pick Sat Dec 5 2026, "Every 15 min + builds"); information only: a list
+    problem never fails the build, its line is printed."""
+    kb = HERE.parents[1] / "knowledge-base"
+    for script in ("kb_tracker.py", "kb_lists.py"):
+        rc, out = run([sys.executable, "-I", str(kb / script)], cwd=kb.parent)
+        print(f"knowledge base: {(out.strip().splitlines() or ['no output'])[-1]}", flush=True)
+
+
 def main():
     drafts = sorted(d for d in HERE.glob("v*_*") if (d / "0_main.tex").exists())
     rows, failed, titles = [], 0, {}
@@ -170,6 +179,7 @@ def main():
     w = [max(len(str(r[i])) for r in rows + [("draft", "result", "detail")]) for i in range(3)]
     for r in [("draft", "result", "detail")] + rows:
         print(" | ".join(str(x).ljust(w[i]) for i, x in enumerate(r)))
+    kb_refresh()
     if failed or dup:
         sys.exit(f"{failed} unfrozen draft(s) failed{', titles repeat' if dup else ''}")
 

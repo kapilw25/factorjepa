@@ -55,10 +55,10 @@ pdflatex -interaction=nonstopmode 0_main && bibtex 0_main && pdflatex -interacti
 | File | Role |
 |---|---|
 | [paper](0_main.tex) | the paper; measured numbers only through macros |
-| [ICML numbers](numbers_icml.tex) | generated: ICML-only macros (`\nIc...`), each with a source comment naming the JSON and field |
-| [diagnosis table](tab_diagnosis.tex), [ladder table](tab_ladder.tex) | generated tables (do not edit by hand) |
-| [positioning table](tab_positioning.tex) | Appendix B, from the [N4 notes](../notes/positioning_suites.md) |
-| [diagnosis values](data/diag13_eval_metrics.json) | the 12 non-Motion diagnosis rows, copied from the eval metrics files on the outputs repository |
+| [ICML numbers](../../../knowledge-base/tables/numbers_icml.tex) | generated: ICML-only macros (`\nIc...`), each with a source comment naming the JSON and field |
+| [diagnosis table](../../../knowledge-base/tables/tab_diagnosis.tex), [ladder table](../../../knowledge-base/tables/tab_ladder.tex) | generated tables (do not edit by hand) |
+| [positioning table](../../../knowledge-base/tables/tab_positioning.tex) | Appendix B, from the [N4 notes](../notes/positioning_suites.md) |
+| [diagnosis values](../../../knowledge-base/results/diag13_eval_metrics.json) | the 12 non-Motion diagnosis rows, copied from the eval metrics files on the outputs repository |
 | [extra bib](icml_extra.bib) | references added to the [shared bib](../../v4_AAAI_workshop/common/factorjepa.bib) |
 | [tools](tools/) | number generator and gate script |
 | [kit example](icml2027_kit/example_paper.tex) | the kit's example, reference only |
@@ -72,5 +72,5 @@ Shared and read only: `../../v4_AAAI_workshop/common/numbers.tex`, `fig_teaser.t
 | 1 | Working title starts like the Continual Causality title; pick an ICML title before Jan 14 (double-blind: a near-identical title points to the workshop version). |
 | 2 | Shared `numbers.tex` rounds two 115k percentages from rounded means (`\nFutPct` 2.7%, `\nMaskPct` 19%); the JSON gives 2.8% and 17.8%, which this draft uses. `\nPairFwd` is +.0036 from rounded pairs; the JSON mean is +0.0037. |
 | 3 | Shared Motion macros still hold the head-included values (N32 drafts pending); this draft uses only `\nIc` encoder-only Motion macros. |
-| 4 | M1's Motion cosine row in the [M1 result](../../v4_AAAI_workshop/common/results/m1_variance_split_1B10k_heldout.json) is on the old features; on encoder features the seed interval is −0.0074 to +0.0008 (all three pairs negative). A CPU rerun of the [M1 script](../../../src/utils/variance_split.py) on encoder features would give its full split. |
+| 4 | M1's Motion cosine row in the [M1 result](../../../knowledge-base/results/m1_variance_split_1B10k_heldout.json) is on the old features; on encoder features the seed interval is −0.0074 to +0.0008 (all three pairs negative). A CPU rerun of the [M1 script](../../../src/utils/variance_split.py) on encoder features would give its full split. |
 | 5 | Whether the PDF names the non-archival AAAI-27 workshop versions (ICML allows them; never name the arXiv preprint). |

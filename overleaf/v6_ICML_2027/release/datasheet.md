@@ -2,7 +2,7 @@
 
 Draft written Thu Dec 3 2026 from repository facts only, following the seven sections of Gebru et al., "Datasheets for Datasets" (CACM 2021). Every answer the repository cannot support is marked **Owner to confirm**; the open items are collected in the last section.
 
-Sources used: the release card and files in [src/hf_denseworld_115k](../../../src/hf_denseworld_115k/README.md), the data section and tables of the workshop drafts ([sec_data.tex](../../v4_AAAI_workshop/common/sec_data.tex), [tab_cities.tex](../../v4_AAAI_workshop/common/tab_cities.tex), [tab_composition.tex](../../v4_AAAI_workshop/common/tab_composition.tex), [numbers.tex](../../v4_AAAI_workshop/common/numbers.tex)), the tag file and m10 segment summary on the outputs repository, the v0 human check result ([json](../../v4_AAAI_workshop/common/results/human_label_check_yesno.json)), and the release list next to this file ([clip_timestamps.csv](clip_timestamps.csv)).
+Sources used: the release card and files in [src/hf_denseworld_115k](../../../src/hf_denseworld_115k/README.md), the data section and tables of the workshop drafts ([sec_data.tex](../../v4_AAAI_workshop/common/sec_data.tex), [tab_cities.tex](../../../knowledge-base/tables/tab_cities.tex), [tab_composition.tex](../../../knowledge-base/tables/tab_composition.tex), [numbers.tex](../../../knowledge-base/tables/numbers.tex)), the tag file and m10 segment summary on the outputs repository, the v0 human check result ([json](../../../knowledge-base/results/human_label_check_yesno.json)), and the release list next to this file ([clip_timestamps.csv](clip_timestamps.csv)).
 
 ## 1. Motivation
 

@@ -1,0 +1,243 @@
+% common/numbers.tex: every measured number that a venue part (title, abstract, introduction, venue discussion)
+% states. Venue files never type a measured number; build_all.py refuses one. Shared sections in common/ state
+% their numbers once, so a change there reaches every draft.
+% Sources:
+%   dataset counts: dataset card src/hf_denseworld_115k/README.md and sources.json (714 videos, 22 cities);
+%   separations at 1B, 115k clips: Figure 3 (common/figs/forest_115k_col.png, src/m13_eval_plot.py on outputs/full);
+%   ladder: common/results/*.json (src/utils/paired_ladder.py, outputs/workshop/attribution_10k).
+\newcommand{\nClips}{115,687}
+\newcommand{\nHours}{276}
+\newcommand{\nVideos}{714}
+\newcommand{\nCities}{22}
+\newcommand{\nAnnotated}{86,831}
+\newcommand{\nSepLo}{13.9}
+\newcommand{\nSepHi}{43.3}
+\newcommand{\nFutPct}{2.7\%}
+\newcommand{\nMaskPct}{19\%}
+\newcommand{\nRawFutTwoB}{0.036}
+\newcommand{\nRawFutOneB}{0.020}
+\newcommand{\nLadderMaskTwoB}{6.0\%}  % Ours vs RAW Mask-ratio slope, exact 5.97% (common/results, means.maskratio)
+\newcommand{\nLadderMaskOneB}{2.4\%}  % exact 2.41%; was rounded to 2% before the Nov 27 judges' round
+% Table 2 (common/sec_eval.tex) prints the Mask-ratio slope with 5 decimals (owner pick Sun Nov 29 ~7:50 PM PST) so the
+% percentages above recompute from the printed cells: 0.05646 -> 0.05309 = 6.0%, 0.05279 -> 0.05152 = 2.4%,
+% random views 0.05373 vs Ours 0.05099 = 5.1%, random views vs RAW 0.05231 = 2.7%
+\newcommand{\nTestVideos}{127}
+\newcommand{\nHeldoutClips}{1,702}  % video-disjoint check, 1B 10k models (common/results/heldout_video_1B10k_paired.json)
+\newcommand{\nHeldoutVideos}{136}   % source videos with no training or validation clip
+% density split of the held-out set (common/results/density_split_1B10k_heldout.json, crowd_density tag, Ours minus RAW
+% Mask-ratio slope as % of RAW: low -1.74, high -4.73; within-video high-minus-low excludes zero on 50 videos)
+\newcommand{\nDensLowPct}{1.7\%}
+\newcommand{\nDensHighPct}{4.7\%}
+\newcommand{\nDensWithinVideos}{50}
+% Seed-matched pairs, all three since RAW seed 2 landed (eval_raw23e EXIT 0, 10:44 UTC Mon Nov 30): seed 2 pair Fut +.0034 Fwd +.0044
+% Mask +.0011 (FactorJEPA 2.0% steeper) Mot -.0172; RAW seed 2 0.5850 0.6089 0.0539 0.0662. Earlier note (owner pick Mon Nov 30 ~12:25 AM PST): FactorJEPA minus RAW on the video-disjoint set, each pair
+% sharing data seed and code (seed 1: June code; seeds 2, 3: November code). Per pair: seed 1 Fut +.0026 Fwd +.0031
+% Mask -.0013 (2.5%) Mot -.0122; seed 3 Fut +.0030 Fwd +.0034 Mask -.0051 (8.9%) Mot -.0123. RAW seed 2 lands ~2:45 AM:
+% then add seed 2's pair (FactorJEPA seed 2: 0.5884, 0.6133, 0.0550, 0.0490) and update these means and the list.
+\newcommand{\nPairSeeds}{1, 2 and 3}
+\newcommand{\nPairBoth}{two of three}      % 'all three' once RAW seed 2's pair is added
+\newcommand{\nPairCountWord}{three}
+% human check, common/results/human_label_check_yesno.json (precision.plain, agreement.interact.fleiss_kappa)
+\newcommand{\nHumanPairs}{100}
+\newcommand{\nHumanPrec}{70\%}
+\newcommand{\nHumanPrecCI}{[58, 80]}
+\newcommand{\nHumanKappa}{0.79}
+\newcommand{\nPairFut}{$+$.0030}
+\newcommand{\nPairFwd}{$+$.0036}
+\newcommand{\nPairMask}{$-$.0018}
+\newcommand{\nPairMot}{$-$.0139}  % Mot values in this block's notes include the motion head; Data2AgentEx and Cog2Soc only. Encoder only: \nMotPair (pairs -.0043, -.0041, -.0014)
+\newcommand{\nPairMaskPcts}{2.5 and 8.9\%; 2.0\% steeper in the third}
+\newcommand{\nDensDiffPP}{3.0}  % high minus low gain, percentage points of RAW (density_split json: -2.99 [-3.75, -2.25])
+\newcommand{\nDensDiffCI}{2.2 to 3.8}
+\newcommand{\nDensSceneShare}{60\%}  % scene-type control: per-level step -0.63e-3 vs -1.01e-3 unadjusted (density_scene_1B10k_heldout.json)
+% random-view control on the held-out set (common/results/randview_heldout_1B10k_paired.json, pairs.maskratio):
+% Ours vs random-view, relative_pct of random-view -5.092; random-view vs RAW, relative_pct of RAW +2.717
+\newcommand{\nRandMaskVsOursPct}{5.1\%}
+\newcommand{\nRandMaskVsRawPct}{2.7\%}
+% Western reference set (common/results/western_1B10k_paired.json; 1,555 clips, 60 videos in comparison.*.western;
+% 10 cities from the clip metadata data/western_ref, commit 81bda958). Mask-ratio slope, Ours vs RAW -2.598%, vs LoRA -5.716%
+\newcommand{\nWestClips}{1,555}
+\newcommand{\nWestVideos}{60}
+\newcommand{\nWestCities}{10}
+\newcommand{\nWestMaskVsRawPct}{2.6\%}
+\newcommand{\nWestMaskVsLoraPct}{5.7\%}
+% data-seed rows of Table 2 (1B 10k, video-disjoint set; seed means read on the box with seed_means.py, quoted in the
+% Sun Nov 29 ~9 PM PST brief). FactorJEPA seeds 1-3: mean (SD) Fut 0.5885 (0.0011), Fwd 0.6134 (0.0013),
+% Mask 0.0528 (0.0020), Mot 0.0528 (0.0035); seeds 2 and 3 ran on newer code than seed 1.
+\newcommand{\nOursSeeds}{3}
+% RAW seeds 1 and 3 (seed_means.py on the box, Mon Nov 30 05:55 UTC): seed 1 Fut 0.5849, Fwd 0.6091, Mask 0.0523,
+% Mot 0.0656; seed 3 Fut 0.5867, Fwd 0.6114, Mask 0.0575, Mot 0.0682. Mean of 2, sample SD. RAW seed 2 is training;
+% when it lands: \nRawSeeds 3 and the 3-seed means and SDs. Table 2 prints the "RAW, SD" row only when \nRawSeeds > 1.
+\newcommand{\nRawSeeds}{3}
+\newcommand{\nRawSeedMeanFut}{0.586}
+\newcommand{\nRawSeedMeanFwd}{0.610}
+\newcommand{\nRawSeedMeanMask}{0.0546}
+\newcommand{\nRawSeedMeanMot}{0.067}  % head-inclusive, Data2AgentEx and Cog2Soc only; encoder only \nMotRawSeedMean (seeds 0.0382, 0.0361, 0.0366)
+% LoRA 3-seed means on the 1,702 unseen-video clips (peft_lora_encoder, _seed2, _seed3; outputs/heldout_video per-clip
+% .npy means, box Mon Nov 30 2026 ~8:55 PM PST): 0.594503 0.616527 0.053438 0.072468, SD .0017 .0010 .0006 .0019
+\newcommand{\nLoraSeedMeanFut}{0.595}
+\newcommand{\nLoraSeedMeanFwd}{0.617}
+\newcommand{\nLoraSeedMeanMask}{0.0534}
+\newcommand{\nLoraSeedMeanMot}{0.072}  % head-inclusive, Data2AgentEx and Cog2Soc only; encoder only \nMotLoraSeedMean (0.04271, SD .0014)
+% Background swap, road-user region (common/results/background_swap_1B10k_heldout.json arms.*.agent_change.mean:
+% plain 0.0216, FactorJEPA 0.0239, LoRA 0.0240, RAW 0.0241; every interval excludes zero)
+\newcommand{\nSwapAgentRise}{0.022 to 0.024}
+% Western clips, FactorJEPA minus plain continued pretraining (common/results/western_1B10k_paired.json
+% comparison.*.pretrain_encoder:surgical_3stage_DI_diheavy_encoder.western; video intervals all exclude zero)
+\newcommand{\nWestOursPlainFutPct}{2.3\%}
+\newcommand{\nWestOursPlainMaskPct}{11.9\%}
+% Motion cosine, Continual only: encoder features only (N32, owner pick Thu Dec 3 2026 ~8:20 PM PST), from
+% common/results/motion_cos_encoder_only.json pairs[western, pretrain_encoder -> surgical_3stage_DI_diheavy_encoder].new:
+% relative_pct -16.504, video_clustered [-0.003967, -0.002472] (excludes zero); was 9.6% with the motion head appended
+\newcommand{\nWestOursPlainMotPct}{16.5\%}
+% Data card (src/hf_denseworld_115k/clips.csv; 115k training log clip_splits line: 115687 - val 909 - test 27947)
+\newcommand{\nValClips}{909}
+\newcommand{\nTestClips}{27,947}
+\newcommand{\nRawSeedSDFut}{.0010}   % placeholders, not printed while \nRawSeeds is 1
+\newcommand{\nRawSeedSDFwd}{.0014}
+\newcommand{\nRawSeedSDMask}{.0027}
+\newcommand{\nRawSeedSDMot}{.0011}  % encoder only (motion_cos_encoder_only.json seed_families.RAW.new.sd 0.0010841; was .0014)
+\newcommand{\rawsdrow}{\ifnum\nRawSeeds>1 & RAW, SD & \nRawSeedSDFut & \nRawSeedSDFwd & \nRawSeedSDMask & \nRawSeedSDMot \\\fi}
+
+% stage checkpoints of one FactorJEPA run (train_stages + eval_stages2 EXIT 0, Tue Dec 1 2026 03:43 UTC; seed_means.py on the
+% box, video-disjoint 1,702 clips): Mask-ratio slope at the start (plain continued pretraining) and after each stage.
+\newcommand{\nStageMaskStart}{0.0579}
+\newcommand{\nStageMaskLayout}{0.0568}
+\newcommand{\nStageMaskAgent}{0.0555}
+\newcommand{\nStageMaskInter}{0.0511}
+% background swap test (eval_swap EXIT 0, Dec 1 01:50 UTC; common/results/background_swap_1B10k_heldout.json): largest
+% Future-frame L1 change over FactorJEPA, RAW, LoRA and plain continued pretraining; every interval includes zero.
+\newcommand{\nSwapMaxChange}{0.0013}
+\newcommand{\nSwapPairs}{327}
+% background swap, road-user tokens, FactorJEPA minus RAW and minus plain continued pretraining (judge C.4, Tue Dec 1
+% 2026 ~12:45 AM PST; background_swap_1B10k_heldout.json between.*.agent_change, video-clustered 95%; full table:
+% common/tab_swap.tex from figs/edits/swap_table.py)
+\newcommand{\nSwapOursRaw}{$-$0.0003}
+\newcommand{\nSwapOursPlain}{0.0023}
+\newcommand{\nSwapOursPlainCI}{0.0014 to 0.0032}
+% Seed-wise FactorJEPA minus RAW Mask-ratio slope on the 1,702 unseen-video clips (judge round Tue Dec 1 2026 ~8:40 PM PST):
+% seed 1 from heldout_video_1B10k_paired.json (video-clustered CI); seeds 2 and 3 from the per-pair notes above; mean of the
+% three and a t interval with 2 df (t 4.303, SD 0.00313 over seed pairs).
+\newcommand{\nSeedMaskA}{$-$0.0013}
+\newcommand{\nSeedMaskACI}{$-$0.0016 to $-$0.0010}
+\newcommand{\nSeedMaskB}{+0.0011}
+\newcommand{\nSeedMaskC}{$-$0.0051}
+\newcommand{\nSeedMaskMean}{$-$0.0018}
+\newcommand{\nSeedMaskMeanCI}{$-$0.0095 to +0.0060}
+% M1 variance split (src/utils/variance_split.py, Thu Dec 3 2026; common/results/m1_variance_split_1B10k_heldout.json,
+% metrics.maskratio.pairs."RAW:FactorJEPA"): one_seed_view.seed_sd_of_delta 0.0031094, seed_sd_over_video_se 22.88,
+% seeds_needed_to_exclude_zero 15. Continual (owner pick Thu Dec 3 ~6:30 PM PST) and Human-Centric (N8, Dec 3 ~8:45 PM PST).
+\newcommand{\nMOneRatio}{23}
+% T3 compute line, Continual (owner pick Thu Dec 3 ~7:55 PM PST) and Human-Centric (N8): measured wall time of the 1B 10k training runs,
+% one GPU per arm, from iter/iter19_train_115kclips/plan.md (v5_1B POC train logs: FactorJEPA 3:16, LoRA 3:14,
+% surgery family 3:05 to 4:06, FT baselines 2:14 to 5:03). Training only; evaluation not included.
+\newcommand{\nRunHoursLo}{2.2}
+\newcommand{\nRunHoursHi}{5.1}
+\newcommand{\nMOneSeeds}{15}
+% N32 Motion cosine on encoder features only (owner pick Thu Dec 3 2026 ~8:20 PM PST): the first model.embed_dim columns
+% of each model's mean-pooled test features, the motion-aux head's outputs dropped, so every model (the frozen backbone
+% has no head) is scored on the same features. Source: common/results/motion_cos_encoder_only.json (built Thu Dec 03 2026
+% 20:45 PST), density rows motion_cos_encoder_only_density_1B10k_heldout.json, row map motion_cos_encoder_only_map.md.
+% Printed only in Continual and Human-Centric (\opencell in common/sec_eval.tex); Data2AgentEx (submitted) and Cog2Soc
+% (frozen) keep their printed head-inclusive values (\nPairMot, \nRawSeedMeanMot, \nLoraSeedMeanMot and typed cells).
+% Table 1, rivals.<set>.new: 2B10k ours_mean 0.1067083, best rival full_ft 0.2331518; 1B10k 0.0299508, full_ft
+% 0.0570957; 1B115k 0.0714709, peft_lora 0.0773863 (leader_changed: LoRA now leads)
+\newcommand{\nMotOursTwoB}{0.107}
+\newcommand{\nMotFtTwoB}{0.233}
+\newcommand{\nMotOursOneB}{0.030}
+\newcommand{\nMotFtOneB}{0.057}
+\newcommand{\nMotOursFull}{0.071}
+\newcommand{\nMotLoraFull}{0.077}
+% Table 2, sets.<set>.arms.<arm>.encoder_only.mean: 2B10k pretrain 0.1416089, surgery_raw 0.1231634 (Ours as above);
+% 1B10k pretrain 0.0348668, surgery_raw 0.0338948; heldout surgery_raw 0.0381622, Ours 0.033824, randview 0.0328572
+\newcommand{\nMotPlainTwoB}{0.142}
+\newcommand{\nMotRawTwoB}{0.123}
+\newcommand{\nMotPlainOneB}{0.035}
+\newcommand{\nMotRawOneB}{0.034}
+\newcommand{\nMotRawHeld}{0.038}
+\newcommand{\nMotOursHeld}{0.034}
+\newcommand{\nMotRandHeld}{0.033}
+% 3-seed means, seed_families.{RAW,Ours,LoRA}.new.mean 0.0369543, 0.0336673, 0.0427075 (SD 0.0010841, 0.0016705,
+% 0.0014499); Ours minus RAW over the matched pairs, seed_pairs.Ours_minus_RAW.new.mean -0.0032867 (pairs -0.004338,
+% -0.004141, -0.001381, one sign)
+\newcommand{\nMotRawSeedMean}{0.037}
+\newcommand{\nMotOursSeedMean}{0.034}
+\newcommand{\nMotLoraSeedMean}{0.043}
+\newcommand{\nMotPair}{$-$.0033}
+% density rows, motion_cos_encoder_only_density_1B10k_heldout.json fields.crowd_density.pairs.motion_cos.
+% "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": per_bin.{low,med,high}.cluster_bca.mean -0.004785, -0.003479,
+% -0.003599 (each excludes zero); did_high_minus_low 0.001186 [0.000358, 0.002029] (excludes zero, so no circle)
+\newcommand{\nMotDensLow}{$-$.0048}
+\newcommand{\nMotDensMed}{$-$.0035}
+\newcommand{\nMotDensHigh}{$-$.0036}
+\newcommand{\nMotDensDiff}{+.0012}
+% Western block: sets.western encoder_only.mean RAW 0.0189298, Ours 0.0162497, LoRA 0.0212511; pairs[].new.delta_mean
+% (B minus A), heldout (*) and western (dagger): Ours-RAW -0.004338, -0.00268; Ours-LoRA -0.010412, -0.005001; RAW-plain
+% -0.00238, -0.000532 (western video_clustered [-0.001418, 0.000417] includes zero: circle); Ours-plain western
+% -0.003212 (Continual's row). Every other video interval excludes zero.
+\newcommand{\nMotRawWest}{0.019}
+\newcommand{\nMotOursWest}{0.016}
+\newcommand{\nMotLoraWest}{0.021}
+\newcommand{\nMotOursRawIn}{$-$.0043}
+\newcommand{\nMotOursRawWest}{$-$.0027}
+\newcommand{\nMotOursLoraIn}{$-$.0104}
+\newcommand{\nMotOursLoraWest}{$-$.0050}
+\newcommand{\nMotRawPlainIn}{$-$.0024}
+\newcommand{\nMotRawPlainWest}{$-$.0005}
+\newcommand{\nMotOursPlainWest}{$-$.0032}
+% 115k comparisons with intervals over source videos (owner pick Thu Dec 3 2026 ~9:05 PM PST, Continual and Human-Centric):
+% common/results/m1_one_seed_1B115k.json metrics.<m>.pairs."LoRA:FactorJEPA" (FactorJEPA minus LoRA), interval
+% video_clustered_source_id.ci over the manifest's base video ids (n_videos 141): future delta -0.0164361, relative_pct
+% -2.789, ci [-0.018773, -0.014104]; maskratio -0.010268, -17.775, [-0.010855, -0.009667]. Motion cosine (encoder only)
+% from motion_cos_encoder_only.json pairs[1B115k, peft_lora_encoder -> surgical_3stage_DI_diheavy_encoder].new:
+% -0.005915, -7.643, video_clustered [-0.006997, -0.004715], n_videos 141. Printed as magnitudes in % of LoRA's mean,
+% as relative_pct is (interval / arm_means.LoRA: future 0.5892417, maskratio 0.0577655, motion encoder_only 0.0773863):
+% future 2.39 to 3.19, maskratio 16.73 to 18.79, motion 6.09 to 9.04.
+\newcommand{\nFullVideos}{141}
+\newcommand{\nFullFutPct}{2.8\%}
+\newcommand{\nFullFutCI}{2.4 to 3.2\%}
+\newcommand{\nFullMaskPct}{17.8\%}
+\newcommand{\nFullMaskCI}{16.7 to 18.8\%}
+\newcommand{\nFullMotPct}{7.6\%}
+\newcommand{\nFullMotCI}{6.1 to 9.0\%}
+% ---- Human-Centric only (N8 rewrite, owner decision Thu Dec 3 2026 ~8:45 PM PST; written ~9:35 PM PST) ----
+% N3 diagnosis by scene type: FactorJEPA minus RAW on the 1,702 unseen-video clips (1B, 10k), pair "RAW:FactorJEPA" of
+% common/results/scene_breakdown_1B10k_heldout_motion_enc.json (src/utils/scene_breakdown.py rerun Thu Dec 3 2026 ~9:28 PM
+% PST with Motion cosine read from the N32 encoder-only per-clip arrays; its future, forward and maskratio entries equal
+% scene_breakdown_1B10k_heldout.json, whose motion_cos column is the old head-inclusive one and is not quoted; only the
+% Holm-adjusted p values move). Row macros: splits.<split>.bins.<bin>.n_videos & forward per_bin.<bin>.seed1.mean &
+% motion_cos per_bin.<bin>.seed1.mean & maskratio per_bin.<bin>.seeds.per_seed_means (seed pairs 1, 2, 3), rounded to 4
+% decimals. Read from the same file: forward is above zero in every seed and its t_interval_over_seeds excludes zero in
+% all 43 eligible bins; motion_cos is below zero in every seed (sign_agreement 3) in all 43, every seed-1 video interval
+% excludes zero, no 3-seed t interval does; maskratio seed 2 is above zero in all 43 bins, seed 3 below zero in all 43,
+% no 3-seed t interval excludes zero; maskratio heterogeneity_seed1 p_holm_all_tests: scene_type 3.3e-12, crowd_density
+% 2.9e-10, road_user_type 7.4e-05, capture_mode 7.3e-05, city 1.0 (unadjusted 0.092).
+\newcommand{\nSceneBins}{43}        % bins with n_videos >= min_videos_per_bin over the 10 splits, the 'all' row excluded
+\newcommand{\nSceneMinVideos}{10}   % min_videos_per_bin
+\newcommand{\nSceneTests}{120}      % n_heterogeneity_tests (Holm family)
+\newcommand{\nScAll}{136 & +.0031 & $-$.0043 & $-$.0013 & +.0011 & $-$.0051}      % all.all
+\newcommand{\nScMarket}{60 & +.0034 & $-$.0037 & $-$.0030 & +.0008 & $-$.0076}    % scene_type.market
+\newcommand{\nScHighway}{44 & +.0025 & $-$.0049 & +.0001 & +.0015 & $-$.0030}    % scene_type.highway
+\newcommand{\nScDense}{61 & +.0035 & $-$.0036 & $-$.0030 & +.0009 & $-$.0074}     % crowd_density.high
+\newcommand{\nScSparse}{124 & +.0032 & $-$.0048 & $-$.0008 & +.0011 & $-$.0044}   % crowd_density.low
+\newcommand{\nScPed}{77 & +.0033 & $-$.0042 & $-$.0024 & +.0008 & $-$.0064}       % road_user_type.person
+\newcommand{\nScCar}{115 & +.0030 & $-$.0043 & $-$.0010 & +.0012 & $-$.0048}      % road_user_type.car
+\newcommand{\nScWalk}{43 & +.0028 & $-$.0040 & $-$.0018 & +.0011 & $-$.0060}      % capture_mode.walking
+\newcommand{\nScDrive}{37 & +.0025 & $-$.0042 & $-$.0004 & +.0015 & $-$.0042}     % capture_mode.drive
+% M1 for encoder-only Motion cosine: common/results/m1_variance_split_1B10k_heldout_motion_enc.json
+% metrics.motion_cos_encoder.pairs."RAW:FactorJEPA" (per-seed deltas -0.0043, -0.0041, -0.0014; seed-level t_ci
+% [-0.0074, +0.0008]), seeds_needed_to_exclude_zero 4. Future-frame and Forward L1 need 3 (m1_variance_split_1B10k_heldout
+% .json metrics.{future,forward}.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero), the three seeds there are.
+\newcommand{\nMOneSeedsMot}{4}
+% N14 density axes, common/results/density_axes_denseworld115k.json comparison_published (dup_iou 0.7; Thu Dec 3 2026):
+% heterogeneity.denseworld_pooled_group_entropy_bits.all_clips.value 1.932 [1.904, 1.957] vs bdd100k_detection
+% .entropy_bits 0.861 and nuscenes.entropy_bits 1.549 (same formula, six shared groups; note: BDD100K labels no animal or
+% rickshaw, nuScenes no rickshaw; DENSEWORLD boxes are detector boxes); truncation.denseworld_pooled_agent_share.all_clips
+% .value 0.173 [0.169, 0.177] vs bdd100k_detection_share 0.069 (same_definition: close). The _upper_dup0.9 and
+% _lower_dup0.5 variants give 1.94 and 1.92 bits, 0.21 and 0.17. Occlusion (not the same quantity, needs a human check)
+% and interaction pressure (no published comparison) are not printed.
+\newcommand{\nHetDW}{1.93}
+\newcommand{\nHetBDD}{0.86}
+\newcommand{\nHetNus}{1.55}
+\newcommand{\nTruncDW}{17\%}
+\newcommand{\nTruncBDD}{7\%}

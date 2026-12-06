@@ -42,13 +42,13 @@
 | N13 | 🛑 Stop the box, rotate the HF token | 👤 after Dec 25, 3 approvals | 🟡 |
 | N1 | 🔬 Continual reframed as a diagnosis: abstract, intro, title, discussion | ✅ Dec 3 | 🔥 |
 | N2 | 📐 M1 variance split by seed, source video and clip ([script](../src/utils/variance_split.py)) | ✅ Dec 3: seeds hold 99.5% of the Mask-ratio variance; math gate M1 met | 🔥 |
-| N3 | 🔬 Breakdown by scene type: city, capture mode, density, occlusion, road-user type | ✅ Dec 3: vs RAW, worse on Forward L1 and Motion cosine in all 43 bins ([result](v4_AAAI_workshop/common/results/scene_breakdown_1B10k_heldout.json)) | 🔥 |
-| N14 | 🧪 Density axes 3 to 5 from the 115k masks, against BDD100K and nuScenes | ✅ Dec 3: heterogeneity 1.93 bits vs 0.86 and 1.55; truncation 0.17 vs 0.07 ([result](v4_AAAI_workshop/common/results/density_axes_denseworld115k.json)) | 🔥 |
+| N3 | 🔬 Breakdown by scene type: city, capture mode, density, occlusion, road-user type | ✅ Dec 3: vs RAW, worse on Forward L1 and Motion cosine in all 43 bins ([result](../knowledge-base/results/scene_breakdown_1B10k_heldout.json)) | 🔥 |
+| N14 | 🧪 Density axes 3 to 5 from the 115k masks, against BDD100K and nuScenes | ✅ Dec 3: heterogeneity 1.93 bits vs 0.86 and 1.55; truncation 0.17 vs 0.07 ([result](../knowledge-base/results/density_axes_denseworld115k.json)) | 🔥 |
 | N32 | 🔬 Motion cosine on encoder features only (the motion head had been appended) | ✅ Dec 3: in Continual and Human-Centric; LoRA leads Motion cosine at 115k | 🔥 |
 | N8 | 🚗 Human-Centric rewrite around the diagnosis by scene type | ✅ Dec 3: 4 pages | 🔥 |
 | N4 | 🧪 Positioning against video world-model suites, each checked on its official page | ✅ Dec 3: [15 suites](v6_ICML_2027/notes/positioning_suites.md), 4 differences hold for every row | 🟢 |
 | N5 | 📐 M2 tests, predictions written first | ✅ Dec 3: median shrinkage fails; restated M2 (feature contraction) preregistered and passing on Western, needs G2 or G4 | 🟢 |
-| N15 | 📐 M1 at 115k and 2B, effects clustered by source video | ✅ Dec 3 ([2B](v4_AAAI_workshop/common/results/m1_one_seed_2B10k.json), [115k](v4_AAAI_workshop/common/results/m1_one_seed_1B115k.json)) | 🟢 |
+| N15 | 📐 M1 at 115k and 2B, effects clustered by source video | ✅ Dec 3 ([2B](../knowledge-base/results/m1_one_seed_2B10k.json), [115k](../knowledge-base/results/m1_one_seed_1B115k.json)) | 🟢 |
 | N16 | 🧪 City-disjoint split for G4 | ✅ Dec 3: Hyderabad, Indore, Lucknow, Mysuru, Pune held out (16,460 clips, 14.2%) | 🟢 |
 | N17 | 🧪 Datasheet and release list of video IDs and timestamps | ✅ Dec 3: [datasheet](v6_ICML_2027/release/datasheet.md); 12 owner questions in N23 | 🟢 |
 
@@ -60,4 +60,4 @@
 | N28 | 🧪 Occlusion check by people: most overlap pairs at IoU ≥ 0.5 looked like one object boxed twice or a group box (🏛️, benchmark gate) | 🔴 add the question to the H1 page | 🟢 |
 | H2 | 🧪 Labels to ~1,000 with agreement: the first benchmark-gate condition (🏛️) | 🔴 raters and dates not set (planned start Dec 14) | 🟢 |
 
-Details (deadlines, done results, benchmark and math gates, GPU budget, reviewer concerns, closed tasks): [plan details](plan_details.md).
+Details (deadlines, done results, benchmark and math gates, GPU budget, reviewer concerns, closed tasks): [plan details](../knowledge-base/plan_details.md).
