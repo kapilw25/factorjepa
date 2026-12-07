@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 6:46 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 7:00 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -38,6 +38,8 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Trajectory forecasting on human tracks (G12) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | Independent world-model family (G13) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | After-ICML runs: 2B seeds, sequential updates, powered view study (G14) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
+| A fix for the cost: dispersion-preserving update (G15) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
+| Forecasting head against persistence (G16) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 
 🧒 ELI5: 18 ablations are finished; 18 of them appear in Continual, 18 of them appear in Human-Centric, 18 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
