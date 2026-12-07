@@ -132,7 +132,7 @@ VENUE BOX: ICML 2027   (applies when the JUDGE line says "ICML 2027")
 - Review mode: not stated in the repo sources: read it from the call
 - Call facts: ICML 2027 is in Riocentro, Rio de Janeiro, Brazil, Jul 31 to Aug 6, 2027; abstract Jan 14 and full paper Jan 22, 2027, both 11:59 PM AoE (official call and dates pages); first-stage rejections Feb 23 and final decisions May 3, 2027 (time zone not stated); 8 pages of main text; the call has no separate datasets track, only the contribution type Datasets, Evaluations and Benchmarks inside the main track; work shown at a workshop without published proceedings does not break the dual-submission rule. Dual submissions: the ICML 2026 call barred papers identical or substantially similar to papers submitted in parallel to other conferences or journals; the 2027 wording is in the call's dual-submission section (read it on the call page before submitting). The owner plans the same FactorJEPA paper for ACL 2027 (ARR, Jan 5), so it would be under ARR review during ICML reviewing.
 - Official links: ICML 2027 https://icml.cc/Conferences/2027/CallForPapers, dates https://icml.cc/Conferences/2027/Dates
-- Draft PDF: https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/draft/0_main.pdf (skeleton: main text 6 of 8 pages, 14 marked slots that later runs fill)
+- Draft PDF: https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/draft/0_main.pdf (skeleton: main text 7 of 8 pages, 14 marked slots that later runs fill)
 - Save your answers as: overleaf/feedback/output/icml2027/by_<model>/step1.md to step5.md (<model> = chatgpt, claude, gemini)
 ```
 
