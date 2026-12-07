@@ -22,7 +22,7 @@ DECIDE = re.compile("|".join([
     r"\b(?:say|tell me|let me know)\s+(?:if|whether|which)\b", r"\bdo\s+you\s+want\b", r"\bwould\s+you\s+like\b",
     r"\bshould\s+I\b[^.\n]{0,80}\?", r"\bwhich\s+(?:one|option|do you)\b",
     r"\bnothing\s+(?:runs|starts|happens|is launched)\s+until\s+you\b", r"\buntil\s+you\s+(?:reply|answer|pick|choose|decide)\b",
-    r"\bReply\s+(?:e\.g\.|with\s|\"?\d)", r"\bor\s+neither\b", r"\bpick\s+(?:one|between)\b", r"\bawaiting\s+your\b",
+    r"(?-i:\bReply)\s+(?:e\.g\.|\"?\d)", r"\bor\s+neither\b", r"\bpick\s+(?:one|between)\b", r"\bawaiting\s+your\b",
     r"\bwaits?\s+(?:on|for)\s+your?\s+(?:answer|go|pick|decision|reply)\b"]), re.I)
 REPORTED = re.compile(r"\byou\s+(?:picked|chose|chosen|decided|answered|said|asked)\b|\bas\s+you\s+(?:picked|chose)\b|\bowner\s+pick\b", re.I)
 
@@ -44,7 +44,7 @@ def turn(path):
     for line in open(path, errors="replace"):
         try: e = json.loads(line)
         except ValueError: continue
-        if e.get("isSidechain"): continue
+        if e.get("isSidechain") or e.get("isMeta"): continue   # skill loads and hook feedback are meta, not the owner (7:55 PM false refusal)
         c = (e.get("message") or {}).get("content")
         if e.get("type") == "user" and not e.get("toolUseResult"):
             t = c if isinstance(c, str) else " ".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text") if isinstance(c, list) else ""
@@ -89,7 +89,9 @@ def selftest():
         ("a report of a past pick passes: 'I stopped nothing, as you picked.'", refusal(["I stopped nothing, as you picked."], []), ""),
         ("'You picked HOLD for G3/G8 and Add G9.' passes", refusal(["You picked HOLD for G3/G8 and Add G9."], []), ""),
         ("the quiet-mode confirmation passes", refusal(["Quiet mode is on: replies stay to 1 or 2 lines, with no tables, until you say \"quiet mode off\"."], []), ""),
-        ("a plain status passes", refusal(["Pushed as 952d71c6; the Deadlines page is version 1796613746-f983."], ["Bash"]), "")]
+        ("a plain status passes", refusal(["Pushed as 952d71c6; the Deadlines page is version 1796613746-f983."], ["Bash"]), ""),
+        ("Dec 6 7:55 PM false hit: 'a check that refuses any reply with a decision in text' passes",
+         refusal(["I've installed `/quiet-mode` (on now: replies are 1 line) and a check that refuses any reply with a decision in text but no buttons, both live in FactorJEPA."], ["Bash"]), "")]
     ok = sum(g == w for _, g, w in cases)
     for n, g, w in cases: print(f"{'ok  ' if g == w else 'FAIL'} {n}")
     print(f"selftest {ok}/{len(cases)}"); return ok == len(cases)
