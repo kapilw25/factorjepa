@@ -1,0 +1,46 @@
+{
+ "model": "V-JEPA 2.1 2B (vitG), 10k test set; FactorJEPA = surgical_3stage_DI_diheavy_encoder",
+ "motion_class": {
+  "frozen_mean": 0.44274,
+  "ours_mean": 0.500274,
+  "ours_minus_frozen": 0.057534,
+  "ci_lo": 0.030485,
+  "ci_hi": 0.083243,
+  "excludes_zero": true,
+  "n_clips": 1825,
+  "n_videos": 127,
+  "interval": "BCa over source videos, 10000 resamples, level 0.95, seed 42"
+ },
+ "arrow_of_time": {
+  "frozen_mean": 0.964658,
+  "ours_mean": 0.935068,
+  "ours_minus_frozen": -0.029589,
+  "ci_lo": -0.041558,
+  "ci_hi": -0.019715,
+  "excludes_zero": true,
+  "n_clips": 1825,
+  "n_videos": 127,
+  "interval": "BCa over source videos, 10000 resamples, level 0.95, seed 42"
+ },
+ "gain_clip": {
+  "key": "tier1/bangalore/drive/f-52ntfv_Ns/f-52ntfv_Ns-134.mp4",
+  "class": "fast__upward",
+  "flow_quadrant_printed": "UP-RIGHT",
+  "frozen_correct": 0.0,
+  "ours_correct": 1.0,
+  "frozen_aot": 1.0,
+  "ours_aot": 1.0
+ },
+ "cost_clip": {
+  "key": "tier2/thiruvananthapuram/drive/tlX3GGV9dPg/tlX3GGV9dPg-068.mp4",
+  "class": "fast__downward",
+  "frozen_aot": 1.0,
+  "ours_aot": 0.0,
+  "frozen_correct": 0.0,
+  "ours_correct": 0.0
+ },
+ "candidates": {
+  "gain": 274,
+  "cost": 10
+ }
+}

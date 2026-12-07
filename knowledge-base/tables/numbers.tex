@@ -248,3 +248,20 @@
 \newcommand{\nEntryLo}{0.81}
 \newcommand{\nEntryHi}{0.83}
 \newcommand{\nEntryLabel}{0.66}
+% Page-1 hook (owner pick Mon Dec 7 2026 ~5:05 AM PST: gains-vs-costs hook for ICML and Human-Centric), from
+% common/results/hook_gain_cost_2B10k.json written by common/figs/edits/hook_gain_cost.py (2B, 10k test set, frozen vs
+% FactorJEPA, BCa over source videos): motion_class frozen_mean 0.44274, ours_mean 0.500274, ours_minus_frozen 0.057534
+% [0.030485, 0.083243]; arrow_of_time frozen_mean 0.964658, ours_mean 0.935068, ours_minus_frozen -0.029589
+% [-0.041558, -0.019715]; n_clips 1825, n_videos 127; candidates gain 274 (frozen wrong, FactorJEPA right), cost 10.
+\newcommand{\nHookClips}{1,825}
+\newcommand{\nHookVideos}{127}
+\newcommand{\nHookActFrozen}{44.3\%}
+\newcommand{\nHookActOurs}{50.0\%}
+\newcommand{\nHookActDiff}{5.8}
+\newcommand{\nHookActCI}{3.0 to 8.3}
+\newcommand{\nHookAotFrozen}{96.5\%}
+\newcommand{\nHookAotOurs}{93.5\%}
+\newcommand{\nHookAotDiff}{3.0}
+\newcommand{\nHookAotCI}{$-$4.2 to $-$2.0}
+\newcommand{\nHookGainCands}{274}
+\newcommand{\nHookCostCands}{10}

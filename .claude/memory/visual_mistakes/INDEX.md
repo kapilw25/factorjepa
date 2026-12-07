@@ -64,3 +64,6 @@ Append-only. Each row is one file `VM<n>.md`. The PreToolUse hook `surface-visua
 | VM52 | plot-authoring | unknown-end span drawn as a closed box at the axis edge claims an end date; clip it open, no end stroke |
 | VM53 | plot-authoring | marker in the bar's colour on its start edge moved the visible start ~2 days; the bar edge is the date |
 | VM54 | plot-authoring | PST dates one day off the official AoE pages with no time zone shown; state the zone once |
+| VM55 | plot-authoring | check and cross U+2713/U+2717 render light in DejaVu Sans Bold; use heavy U+2714/U+2718 |
+| VM56 | plot-authoring | Pillow saves RGB to PDF as JPEG, PDF differs from PNG; write the PDF via matplotlib, check pdfimages |
+| VM57 | data-truth | motion-class direction words rotated 45 degrees (bins start at -pi); trace bins to names before printing |

@@ -97,7 +97,9 @@ Video world models are kept current by continued pretraining, yet what an update
 \section{Introduction}
 \label{sec:intro}
 
-Self-supervised video world models such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content in an embedding space, and they are kept current by continued pretraining on new video \cite{gururangan2020dont}. An update can make a model better at the new data and worse at what it did well before \cite{kirkpatrick2017overcoming}, and a single score per method hides which. Street video from Indian cities is a sharp case of shift: road users of very different speeds share one right of way, hide one another, and leave the frame far more often than in lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes}.
+\input{../../v4_AAAI_workshop/common/fig_hook}
+
+Self-supervised video world models such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content in an embedding space, and they are kept current by continued pretraining on new video \cite{gururangan2020dont}. An update can make a model better at the new data and worse at what it did well before \cite{kirkpatrick2017overcoming}, and a single score per method hides which (\cref{fig:hook}). Street video from Indian cities is a sharp case of shift: road users of very different speeds share one right of way, hide one another, and leave the frame far more often than in lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes}.
 
 We ask which skills a continual update of a video world model gains and which it costs, and we answer in four steps. We release an evaluation set whose test splits are disjoint by source video and by city (\cref{sec:benchmark}). We diagnose seven adaptation methods on 13 diagnostics, overall, by scene type and on unseen videos (\cref{sec:diagnosis}). We characterize the comparisons mathematically: how much of a gap between two methods is seed, source video or clip (M1), and why predictive gains cost motion structure (M2, \cref{sec:math}). Finally, we change one training choice at a time in one staged update (\cref{sec:interventions}). Our contributions:
 \begin{itemize}
@@ -107,7 +109,7 @@ We ask which skills a continual update of a video world model gains and which it
   \item \textbf{Controlled interventions} that separate the update's schedule, training views, stages, seeds and scene background.
 \end{itemize}
 
-\slot{N10, Jan 10}{Introduction text: lead with the two findings (staging carries the predictive gain; the view effect is a seed effect, M1), close with the implication for how continual updates should be evaluated. Teaser figure choice: keep the shared real-frame figure or replace it with a gains-and-costs overview.}
+\slot{N10, Jan 10}{Introduction text: lead with the two findings (staging carries the predictive gain; the view effect is a seed effect, M1), close with the implication for how continual updates should be evaluated.}
 
 % ============================================================ 2. Related work (budget 0.5 page)
 \section{Related Work}
