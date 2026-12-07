@@ -55,7 +55,9 @@ GAIN_TAG, COST_TAG = (22, 130, 60), (190, 40, 40)   # tag fills; the word on the
 # angle arctan2(dy, dx) into 8 bins over (-pi, pi), image y pointing down; src/utils/action_labels.py groups bins
 # [0,1] [2,3] [4,5] [6,7] and names them rightward, upward, leftward, downward. Bins 2 and 3 span -pi/2 to 0, i.e. flow
 # to the right and up, so each word names the quadrant below (visual audit, Mon Dec 7 2026). The figure prints the quadrant.
-FLOW_QUADRANT = {"rightward": "UP-LEFT", "upward": "UP-RIGHT", "leftward": "DOWN-RIGHT", "downward": "DOWN-LEFT"}
+# The code now uses the quadrant names (owner pick, same day); label files written before keep the old words.
+FLOW_QUADRANT = {"rightward": "UP-LEFT", "upward": "UP-RIGHT", "leftward": "DOWN-RIGHT", "downward": "DOWN-LEFT",
+                 "up_left": "UP-LEFT", "up_right": "UP-RIGHT", "down_right": "DOWN-RIGHT", "down_left": "DOWN-LEFT"}
 
 
 class ArrayOnly(pickle.Unpickler):

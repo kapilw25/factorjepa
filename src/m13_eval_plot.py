@@ -343,7 +343,7 @@ def _emit_bar(out_path: Path, sorted_enc, sorted_vals, sorted_errs, na_set,
 _CATALOG = [
     ("action_top1",  "HEAD", "probe_action_acc_compare", "higher", "Top-1 accuracy (%)",
      "AttentiveClassifier → K-class motion-flow accuracy (magnitude × direction).",
-     "from the clip's features alone, can a simple classifier tell 'fast leftward motion' from 'slow upward motion'?"),
+     "from the clip's features alone, can a simple classifier tell 'fast flow to the lower right' from 'slow flow to the upper right'?"),
     ("motion_cos",   "HEAD", "probe_motion_cos_compare", "higher", "Intra − Inter cosine",
      "Same-class minus different-class cosine separation (>0 ⇒ motion-semantic clustering).",
      "do two clips of the SAME motion sit closer in feature space than two clips of DIFFERENT motions?"),

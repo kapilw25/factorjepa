@@ -48,11 +48,16 @@ _MIN_KEY_PARTS = 3       # clip_key = <section>/<video_id>/<file> minimum depth
 MOTION_MAGNITUDE_BINS: list = ["fast", "medium", "slow", "still"]
 
 # Motion-direction bins: 4 grouped buckets over the FG 8-bin angle histogram
-# (vec[15:23] from m04d, post-Phase-0). Bins 0,1 → rightward; 2,3 → upward;
-# 4,5 → leftward; 6,7 → downward. Index ordering (0..3) is FIXED and matches
-# np.argmax order; the public name list below is sorted for class_id stability.
-MOTION_DIRECTION_BINS: list = ["downward", "leftward", "rightward", "upward"]
-_DIRECTION_BIN_ORDER: list = ["rightward", "upward", "leftward", "downward"]   # argmax index → name
+# (vec[15:23] from m04d, post-Phase-0). m04d bins arctan2(dy, dx) over (-pi, pi) with image y pointing DOWN, so
+# bins 0,1 (-pi..-pi/2) = flow up-left; 2,3 (-pi/2..0) = up-right; 4,5 (0..pi/2) = down-right; 6,7 (pi/2..pi) =
+# down-left. Until Mon Dec 7 2026 these four were named rightward / upward / leftward / downward, a 45-degree
+# misnaming found by the visual audit of the page-1 hook (VM57; owner pick: rename to quadrants). The groups are
+# unchanged, and the sorted name order maps old to new one for one (downward->down_left, leftward->down_right,
+# rightward->up_left, upward->up_right), so every class_id and every Action top-1 number stays the same.
+# Index ordering (0..3) is FIXED and matches np.argmax order; the public name list below is sorted for class_id
+# stability.
+MOTION_DIRECTION_BINS: list = ["down_left", "down_right", "up_left", "up_right"]
+_DIRECTION_BIN_ORDER: list = ["up_left", "up_right", "down_right", "down_left"]   # argmax index → name
 
 MOTION_SEPARATOR: str = "__"
 # iter17 (2026-05-27): single-sourced from pipeline.yaml probe.* (was literal 34/5
@@ -102,7 +107,7 @@ def compute_magnitude_quartiles(flow_features_array: np.ndarray) -> list:
 
 def parse_optical_flow_class(clip_key, flow_features_by_key, magnitude_quartiles):
     """Pure-motion class string = `<magnitude_bin>__<direction_bin>`,
-    e.g. 'fast__rightward', 'still__downward', 'medium__upward'.
+    e.g. 'fast__up_left', 'still__down_left', 'medium__up_right'.
 
     Args:
         clip_key:               full clip key e.g. 'tier1/mumbai/walking/<vid>/<vid>-007.mp4'
@@ -126,12 +131,12 @@ def parse_optical_flow_class(clip_key, flow_features_by_key, magnitude_quartiles
     no longer dominates class assignments.
 
     Magnitude bins (4): still / slow / medium / fast — three quartile cut-points.
-    Direction bins (4): rightward / upward / leftward / downward — argmax over
+    Direction bins (4): flow quadrant in image coordinates (y down) — argmax over
     the 4 grouped FG angle buckets:
-        [0,1] → rightward;  [2,3] → upward;  [4,5] → leftward;  [6,7] → downward.
+        [0,1] → up_left;  [2,3] → up_right;  [4,5] → down_right;  [6,7] → down_left.
 
     Returns:
-        Class name string (e.g. 'fast__rightward') or None if the clip has no
+        Class name string (e.g. 'fast__up_left') or None if the clip has no
         motion-features record (caller filters None).
     """
     vec = flow_features_by_key.get(clip_key)
@@ -151,10 +156,10 @@ def parse_optical_flow_class(clip_key, flow_features_by_key, magnitude_quartiles
 
     fg_dir_hist = vec[15:23]
     grouped = np.array([
-        fg_dir_hist[0] + fg_dir_hist[1],   # rightward
-        fg_dir_hist[2] + fg_dir_hist[3],   # upward
-        fg_dir_hist[4] + fg_dir_hist[5],   # leftward
-        fg_dir_hist[6] + fg_dir_hist[7],   # downward
+        fg_dir_hist[0] + fg_dir_hist[1],   # up_left    (-pi .. -pi/2)
+        fg_dir_hist[2] + fg_dir_hist[3],   # up_right   (-pi/2 .. 0)
+        fg_dir_hist[4] + fg_dir_hist[5],   # down_right (0 .. pi/2)
+        fg_dir_hist[6] + fg_dir_hist[7],   # down_left  (pi/2 .. pi)
     ], dtype=np.float64)
     dir_bin = _DIRECTION_BIN_ORDER[int(np.argmax(grouped))]
 
