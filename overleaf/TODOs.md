@@ -6,7 +6,7 @@
 
 🔴 open · ⏳ queued · 🏃 running · ✅ done · ⛔ blocked · ⚪ waiting · 👤 owner · stage 🔬 diagnose, 📐 math, 🧪 benchmark, 🎯 interventions · 💰 🔥 high, 🟢 medium, 🟡 optional, 🔵 deferred
 
-**Judge merge Mon Dec 7 2026 (ChatGPT v2 [TODOs](TODOs_by_chatgpt_v2.md), Claude v2 [TODOs](TODOs_by_claude_v2.md) and v3 [TODOs](TODOs_by_claude_v3.md), all on the ICML v2 PDF):** ➕ new row · ✏️ changed row · ⚖️ the judges differ, owner pick pending (owner: "later, just sync"); a 💰 cell `a/b` is ChatGPT/Claude. Rows run highest ICML ROI first; cost S, M or L as the judges sized it.
+**Judge merge Mon Dec 7 2026 (ChatGPT v2 [TODOs](TODOs_by_chatgpt_v2.md), Claude v2 [TODOs](https://github.com/kapilw25/factorjepa/blob/626b1f13/overleaf/TODOs_by_claude_v2.md) and v3 [TODOs](TODOs_by_claude_v3.md), all on the ICML v2 PDF):** ➕ new row · ✏️ changed row · ⚖️ the judges differ, owner pick pending (owner: "later, just sync"); a 💰 cell `a/b` is ChatGPT/Claude. Rows run highest ICML ROI first; cost S, M or L as the judges sized it.
 
 **Claude v3, score path to 4.5 of 6 (ICML scale 1 to 6; v2 sits at 2):** the v2 tasks reach about 3.3; plus the narrowed story (L7, N33), the flip-rate finding (L2, N39) and a working fix (L1, G15) about 4.3; plus a forecasting head that beats persistence (L3, G16) and the benchmark package (L4: G9 leaderboard, H2, N35, N40) about 4.7; a robust 4.5 needs generality or seeds at scale (L5, L6: G13, G14) after ICML. If the fix fails or G9's gains vanish under the skill score, submit the honest diagnostic version and aim the 4.5 version at the next deadline (N41). v3 assumes the owner adopts L7; if not, G1 and G5 keep their v2 wording.
 
