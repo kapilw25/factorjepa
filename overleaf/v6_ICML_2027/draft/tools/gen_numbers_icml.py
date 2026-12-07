@@ -6,7 +6,8 @@ Outputs (next to 0_main.tex; never edit them by hand):
   numbers_icml.tex   one \\newcommand per number the ICML draft states that common/numbers.tex does not, each with a
                      source comment naming the JSON file and field
   tab_diagnosis.tex  13 diagnostics, FactorJEPA against its strongest rival at 2B 10k, 1B 10k and 1B 115k
-  tab_ladder.tex     plain continued pretraining, RAW and FactorJEPA (the controlled ladder) with seed means
+  tab_ladder.tex     plain continued pretraining, RAW and FactorJEPA (the controlled ladder) with seed means, Ours minus
+                     RAW by crowd density and the four models on the Western reference clips
 
 Inputs: overleaf/v4_AAAI_workshop/common/results/*.json (shared with the workshop drafts, read only),
 overleaf/v6_ICML_2027/release/ (city split, H1 sample) and data/diag13_eval_metrics.json (the 12 non-Motion rows of
@@ -199,6 +200,37 @@ for fam, lab, w in (("RAW", "RAW, mean", "RawMean"), ("FactorJEPA", "Ours, mean"
 for col, key, nd in (("Fut", "future", 4), ("Fwd", "forward", 4), ("Mask", "maskratio", 4)):
     pr = M1["metrics"][key]["pairs"]["RAW:FactorJEPA"]["seed_level"]
     mac(f"nIcPair{col}", num(pr["mean"], nd, True), f"{M1F} metrics.{key}.pairs.\"RAW:FactorJEPA\".seed_level.mean")
+
+# Ours minus RAW by tagged crowd density on the unseen-video clips, seed 1 (owner ask Mon Dec 7 2026: the ICML draft
+# carries every finished ablation as a table; the workshop ladder has the same four rows). Video-clustered BCa per bin;
+# Motion cosine on encoder features only (N32). A circle marks an interval that includes zero.
+DS = load(RES / "density_split_1B10k_heldout.json")
+DSF = f"{RES_REL}/density_split_1B10k_heldout.json"
+DM = load(RES / "motion_cos_encoder_only_density_1B10k_heldout.json")
+DMF = f"{RES_REL}/motion_cos_encoder_only_density_1B10k_heldout.json"
+DPAIR = f"{RAW}:{OURS}"
+density_rows = []  # (label, word)
+for b, label, word in (("low", "crowd low$^{\\S}$", "Low"), ("med", "\\quad medium", "Med"),
+                       ("high", "\\quad high", "High"), ("did", "\\quad high$-$low", "Diff")):
+    density_rows.append((label, word))
+    for col, key, J, jf in (("Fut", "future", DS, DSF), ("Fwd", "forward", DS, DSF), ("Mask", "maskratio", DS, DSF),
+                            ("Mot", "motion_cos", DM, DMF)):
+        pr = J["fields"]["crowd_density"]["pairs"][key][DPAIR]
+        cell, path = ((pr["did_high_minus_low"], "did_high_minus_low") if b == "did"
+                      else (pr["per_bin"][b]["cluster_bca"], f"per_bin.{b}.cluster_bca"))
+        circ = "" if cell["excludes_zero"] else "$^{\\circ}$"
+        mac(f"nIcDens{word}{col}", num(cell["mean"], 4, True) + circ,
+            f'{jf} fields.crowd_density.pairs.{key}."{DPAIR}".{path}.mean (excludes_zero {cell["excludes_zero"]})')
+
+# Western reference clips, the four 1B models scored there (seed 1)
+WP = load(RES / "western_1B10k_paired.json")
+WPF = f"{RES_REL}/western_1B10k_paired.json"
+for arm, lab, w in ((PLAIN, "plain", "PlainWest"), (RAW, "RAW", "RawWest"), (OURS, "Ours", "OursWest"),
+                    (LORA, "LoRA", "LoraWest")):
+    lad("1B+", lab, w, WP["means"]["western"]["future"][arm], WP["means"]["western"]["forward"][arm],
+        WP["means"]["western"]["maskratio"][arm], E["sets"]["western"]["arms"][arm]["encoder_only"]["mean"],
+        [f"{WPF} means.western.future.{arm}", f"{WPF} means.western.forward.{arm}",
+         f"{WPF} means.western.maskratio.{arm}", f"{EF} sets.western.arms.{arm}.encoder_only.mean"])
 
 # ---------------------------------------------------------------- M1 variance split (1B 10k, unseen videos, 3 seeds)
 mk = M1["metrics"]["maskratio"]["pairs"]["RAW:FactorJEPA"]
@@ -440,9 +472,12 @@ def write_ladder():
            "staged schedule on raw clips only. Ours: the same schedule on the curriculum's clips. 2B and 1B: \\nIcTenKTestClips{} "
            "test clips of the 10k set (seed 1). 1B$^{\\ast}$: \\nHeldoutClips{} clips from \\nHeldoutVideos{} unseen "
            "videos; means over \\nOursSeeds{} seeds; $\\Delta$: Ours minus RAW, mean of the seed-matched pairs. "
+           "$^{\\S}$Ours minus RAW by tagged crowd density on the unseen-video clips (seed 1, video-clustered intervals); "
+           "$^{\\circ}$: interval includes zero. 1B$^{\\dagger}$: \\nWestClips{} Western reference clips from "
+           "\\nWestVideos{} videos in \\nWestCities{} cities (seed 1). "
            "Motion cosine on encoder features only. Bold: best of each block.}",
            "\\label{tab:ladder}",
-           "\\centering\\small\\setlength{\\tabcolsep}{3pt}",
+           "\\centering\\small\\setlength{\\tabcolsep}{2pt}",
            "\\begin{tabular}{llrrrr}", "\\toprule",
            " & Method & Fut.\\ L1$\\downarrow$ & Fwd.\\ L1$\\downarrow$ & Mask$\\downarrow$ & Motion$\\uparrow$ \\\\",
            "\\midrule"]
@@ -469,7 +504,12 @@ def write_ladder():
             body.append(f"{tag} & {label} & " + " & ".join(cells) + " \\\\")
         if blk == "1B*" and is_mean:
             body.append(" & $\\Delta$ & \\nIcPairFut & \\nIcPairFwd & \\nIcPairMask & \\nIcPairMot \\\\")
+            body.append("\\cmidrule(l){2-6}")
+            for label, word in density_rows:
+                body.append(f" & {label} & " + " & ".join(f"\\nIcDens{word}{c}" for c in ("Fut", "Fwd", "Mask", "Mot"))
+                            + " \\\\")
     body = [b.replace("1B* &", "1B$^{\\ast}$ &", 1) if b.startswith("1B*") else b for b in body]
+    body = [b.replace("1B+ &", "1B$^{\\dagger}$ &", 1) if b.startswith("1B+") else b for b in body]
     tail = ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     (DRAFT / "tab_ladder.tex").write_text("\n".join(hdr + body + tail) + "\n")
 

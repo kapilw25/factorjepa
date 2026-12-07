@@ -151,6 +151,38 @@
 \newcommand{\nIcPairFut}{+0.0030}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.pairs."RAW:FactorJEPA".seed_level.mean
 \newcommand{\nIcPairFwd}{+0.0037}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.pairs."RAW:FactorJEPA".seed_level.mean
 \newcommand{\nIcPairMask}{$-$0.0018}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".seed_level.mean
+\newcommand{\nIcDensLowFut}{+0.0031}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.future."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensLowFwd}{+0.0032}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.forward."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensLowMask}{$-$0.0008}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.maskratio."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensLowMot}{$-$0.0048}  % common/results/motion_cos_encoder_only_density_1B10k_heldout.json fields.crowd_density.pairs.motion_cos."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensMedFut}{+0.0013$^{\circ}$}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.future."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.med.cluster_bca.mean (excludes_zero False)
+\newcommand{\nIcDensMedFwd}{+0.0028}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.forward."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.med.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensMedMask}{$-$0.0016}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.maskratio."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.med.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensMedMot}{$-$0.0035}  % common/results/motion_cos_encoder_only_density_1B10k_heldout.json fields.crowd_density.pairs.motion_cos."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.med.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensHighFut}{+0.0024}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.future."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.high.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensHighFwd}{+0.0035}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.forward."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.high.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensHighMask}{$-$0.0030}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.maskratio."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.high.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensHighMot}{$-$0.0036}  % common/results/motion_cos_encoder_only_density_1B10k_heldout.json fields.crowd_density.pairs.motion_cos."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.high.cluster_bca.mean (excludes_zero True)
+\newcommand{\nIcDensDiffFut}{$-$0.0007$^{\circ}$}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.future."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".did_high_minus_low.mean (excludes_zero False)
+\newcommand{\nIcDensDiffFwd}{+0.0003$^{\circ}$}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.forward."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".did_high_minus_low.mean (excludes_zero False)
+\newcommand{\nIcDensDiffMask}{$-$0.0021}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.maskratio."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".did_high_minus_low.mean (excludes_zero True)
+\newcommand{\nIcDensDiffMot}{+0.0012}  % common/results/motion_cos_encoder_only_density_1B10k_heldout.json fields.crowd_density.pairs.motion_cos."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".did_high_minus_low.mean (excludes_zero True)
+\newcommand{\nIcLadPlainWestFut}{0.615}  % common/results/western_1B10k_paired.json means.western.future.pretrain_encoder
+\newcommand{\nIcLadPlainWestFwd}{0.626}  % common/results/western_1B10k_paired.json means.western.forward.pretrain_encoder
+\newcommand{\nIcLadPlainWestMask}{0.05492}  % common/results/western_1B10k_paired.json means.western.maskratio.pretrain_encoder
+\newcommand{\nIcLadPlainWestMot}{0.019}  % common/results/motion_cos_encoder_only.json sets.western.arms.pretrain_encoder.encoder_only.mean
+\newcommand{\nIcLadRawWestFut}{0.597}  % common/results/western_1B10k_paired.json means.western.future.surgery_raw_encoder
+\newcommand{\nIcLadRawWestFwd}{0.609}  % common/results/western_1B10k_paired.json means.western.forward.surgery_raw_encoder
+\newcommand{\nIcLadRawWestMask}{0.04969}  % common/results/western_1B10k_paired.json means.western.maskratio.surgery_raw_encoder
+\newcommand{\nIcLadRawWestMot}{0.019}  % common/results/motion_cos_encoder_only.json sets.western.arms.surgery_raw_encoder.encoder_only.mean
+\newcommand{\nIcLadOursWestFut}{0.601}  % common/results/western_1B10k_paired.json means.western.future.surgical_3stage_DI_diheavy_encoder
+\newcommand{\nIcLadOursWestFwd}{0.614}  % common/results/western_1B10k_paired.json means.western.forward.surgical_3stage_DI_diheavy_encoder
+\newcommand{\nIcLadOursWestMask}{0.04840}  % common/results/western_1B10k_paired.json means.western.maskratio.surgical_3stage_DI_diheavy_encoder
+\newcommand{\nIcLadOursWestMot}{0.016}  % common/results/motion_cos_encoder_only.json sets.western.arms.surgical_3stage_DI_diheavy_encoder.encoder_only.mean
+\newcommand{\nIcLadLoraWestFut}{0.602}  % common/results/western_1B10k_paired.json means.western.future.peft_lora_encoder
+\newcommand{\nIcLadLoraWestFwd}{0.614}  % common/results/western_1B10k_paired.json means.western.forward.peft_lora_encoder
+\newcommand{\nIcLadLoraWestMask}{0.05133}  % common/results/western_1B10k_paired.json means.western.maskratio.peft_lora_encoder
+\newcommand{\nIcLadLoraWestMot}{0.021}  % common/results/motion_cos_encoder_only.json sets.western.arms.peft_lora_encoder.encoder_only.mean
 \newcommand{\nIcMOneSeedSD}{0.0031}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_of_delta
 \newcommand{\nIcMOneVideoSE}{0.00014}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.video_se_one_seed
 \newcommand{\nIcMOneSeedShare}{99.5\%}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".anova.shares_of_var_grand_mean.seed
