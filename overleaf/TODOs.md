@@ -14,10 +14,10 @@
 | G7 | 🧪 Cut the 300 H1 clips on the box (CPU job on the GPU box; H1 waits for it) | 🔴 sample ready (N18, N20); no runbook block yet (N34) | 🔥 |
 | G2 | 📐 Seeds 4 and 5 for FactorJEPA, RAW and LoRA: a bound on the gap (~15 seeds to exclude zero) and the second data set M2 needs (🏛️, 🚗 optional; 6 runs, ~30 GPU-h estimate) | ⏳ after G1 (owner pick Dec 3); no runbook block yet (N34) | 🟢 |
 | G6 | 🔬 📐 Horizon curve (was N9) and M2 outputs, eval only (🚗 🏛️, ~3 GPU-h estimate) | ⛔ after G2; code done (N27), [runbook](runbook_gpu.md) block ready | 🟢 |
-| G3 | 🎯 Full fine-tuning, 1B·115k: answers "no full fine-tuning at 115k" (🏛️, ~31 GPU-h) | ⛔ owner's go; no runbook block yet (N34) | 🟢 |
-| G8 | 🎯 Data-size curve: 2.5k and 5k for FactorJEPA, RAW, LoRA and full fine-tuning (the 10k points exist); answers the same concern as G3, with all rivals (🏛️, ~20 GPU-h estimate) | 🔴 owner picks G3, G8 or both | 🟢 |
+| G3 | 🎯 Full fine-tuning, 1B·115k: answers "no full fine-tuning at 115k" (🏛️, ~31 GPU-h) | ⏸️ on hold (owner Sun Dec 6): ROI re-assessed with the [judge prompt](prompt.md) first | 🟢 |
+| G8 | 🎯 Data-size curve: 2.5k and 5k for FactorJEPA, RAW, LoRA and full fine-tuning (the 10k points exist); answers the same concern as G3, with all rivals (🏛️, ~20 GPU-h estimate) | ⏸️ on hold (owner Sun Dec 6): ROI of G3 and G8 re-assessed with the [judge prompt](prompt.md) first | 🟢 |
 | G4 | 🧪 City held-out retrain, 5 cities (🚗 🏛️, 35 to 90 GPU-h) | ⛔ owner's go; city split ready (N16); no runbook block yet (N34) | 🟢 |
-| G9 | 🧪 Benchmark baselines: existing frozen encoders scored on the video-disjoint test, and on the city split after G4 (🏛️, eval only) | 🔴 no ICML slot yet; cost not estimated; owner decides | 🟢 |
+| G9 | 🧪 Benchmark baselines: existing frozen encoders scored on the video-disjoint test, and on the city split after G4 (🏛️, eval only) | 🔴 owner pick Sun Dec 6: add; encoder list and runbook block next (N34); hours: 0.55 h per 1B arm on the 1,702-clip test (measured, [run_times.json](run_times.json)); no ICML slot yet | 🟢 |
 | G5 | 🎯 CaSSLe and EWC rivals (🏛️ optional, ~6 GPU-h) | ⛔ GPU SANITY first, owner's go; CPU code done (N19), [runbook](runbook_gpu.md) block ready | 🟡 |
 | N31 | 🎯 Stage checkpoints' Motion cosine with the right encoder (the Dec 1 fix never reached HF) (🏛️, eval only) | 🔴 later; the stage table shows no Motion cosine | 🔵 |
 
