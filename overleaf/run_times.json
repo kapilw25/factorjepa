@@ -1,0 +1,49 @@
+{
+ "what": "measured GPU hours per run type (written by overleaf/measure_run_times.py)",
+ "source": "logs/box_fj_sync (GPU box job logs, RTX PRO 6000 Blackwell 96 GB, Nov 28 to 29 2026)",
+ "run_types": [
+  {
+   "run_type": "Training, 1B (V-JEPA 2.1 ViT-g) staged schedule, 10k set, 1 seed (FactorJEPA, RAW or random views)",
+   "where": "train_*.log, run_train.sh start to exit=0",
+   "median_h": 4.39,
+   "q1_h": 4.38,
+   "q3_h": 4.39,
+   "n": 3,
+   "values_h": [
+    4.38,
+    4.39,
+    4.39
+   ]
+  },
+  {
+   "run_type": "Held-out evaluation, 1 trained 1B arm, 1,702 clips from 136 unseen videos",
+   "where": "eval_*.log, arm start to arm done",
+   "median_h": 0.55,
+   "q1_h": 0.55,
+   "q3_h": 0.62,
+   "n": 7,
+   "values_h": [
+    0.55,
+    0.55,
+    0.55,
+    0.55,
+    0.61,
+    0.62,
+    0.79
+   ]
+  },
+  {
+   "run_type": "Training at 115k, 1B, the July run set (FactorJEPA and LoRA)",
+   "median_h": 77.4,
+   "q1_h": null,
+   "q3_h": null,
+   "n": 1,
+   "where": "cost review Fri Dec 4 2026 (knowledge-base/plan_details.md, GPU budget), from the July job logs"
+  }
+ ],
+ "concurrency": {
+  "mean_jobs_alive_while_busy": 1.0,
+  "finished_jobs": 10,
+  "busy_hours": 17.4
+ }
+}

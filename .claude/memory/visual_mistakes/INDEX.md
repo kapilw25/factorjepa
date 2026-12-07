@@ -61,3 +61,6 @@ Append-only. Each row is one file `VM<n>.md`. The PreToolUse hook `surface-visua
 | VM49 | plot-authoring | blue meant 'figures' in panel A and 'open drafts' folder' in panel B; one colour-to-meaning map per figure |
 | VM50 | plot-authoring | title idiom 'almost every second copy' (reads as half) for 432 of 436 (99%); titles state the count |
 | VM51 | plot-authoring | row 'workshop common/' implied ICML reads only its own folder (its log reads 7 of 9 common files); label shared things by every reader |
+| VM52 | plot-authoring | unknown-end span drawn as a closed box at the axis edge claims an end date; clip it open, no end stroke |
+| VM53 | plot-authoring | marker in the bar's colour on its start edge moved the visible start ~2 days; the bar edge is the date |
+| VM54 | plot-authoring | PST dates one day off the official AoE pages with no time zone shown; state the zone once |
