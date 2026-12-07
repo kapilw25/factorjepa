@@ -89,25 +89,9 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/usr/bin/python3 -I /root/.claude/skills/quiet-mode/quiet_mode.py --prompt",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "/usr/bin/python3 -I /root/.claude/skills/quiet-mode/quiet_mode.py --stop",
-            "timeout": 10
-          },
           {
             "type": "command",
             "command": "/usr/bin/python3 -I .claude/hooks/buried_decision_gate.py",

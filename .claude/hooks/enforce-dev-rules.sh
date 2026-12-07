@@ -26,11 +26,20 @@ if echo "$COMMAND" | grep -qiE '(^|\s)(pip|uv\s+pip)\s+install'; then
   exit 2
 fi
 
-# Rule 2: Block git commit, push, add, reset
+# Rule 2: Block git commit, push, add, reset (also the `git -C <dir> push` form)
 # Enforcement of: "Git: provide commit message text only. NEVER run git commands."
-if echo "$COMMAND" | grep -qiE '(^|\s)git\s+(commit|push|add|reset|rebase|cherry-pick|merge|tag)(\s|$)'; then
-  echo "BLOCKED: Git state-change commands not allowed. Provide commit message text only — user runs git manually via git_push.sh"
-  exit 2
+# One exception (owner Sun Dec 6 2026 ~8:05 PM PST: "modify the hook so that you have rights to push it"): add, commit and push
+# written as `git -C /workspace/research-skills <add|commit|push>`, for the research-skills plugin repo only. Every other repo
+# still pushes through its own git_push.sh.
+GIT_STATE='(^|[[:space:];&|(])git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?(commit|push|add|reset|rebase|cherry-pick|merge|tag)([[:space:]]|$)'
+if echo "$COMMAND" | grep -qiE "$GIT_STATE"; then
+  OTHER=$(echo "$COMMAND" | grep -oiE "$GIT_STATE" | sed -E 's/^[[:space:];&|(]+//; s/[[:space:]]+$//' \
+          | grep -vE '^git[[:space:]]+-C[[:space:]]+/workspace/research-skills/?[[:space:]]+(add|commit|push)$')
+  if [ -n "$OTHER" ]; then
+    echo "BLOCKED: Git state-change commands not allowed. Provide commit message text only — user runs git manually via git_push.sh"
+    echo "(only exception: git -C /workspace/research-skills add|commit|push)"
+    exit 2
+  fi
 fi
 
 # Rule 3: Block bare python3 without venv activation

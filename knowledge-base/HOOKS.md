@@ -1,6 +1,6 @@
 # Hooks that can stop or refuse work
 
-From `.claude/settings.json`: 11 hooks, 6 of them can block (refuse a tool call, refuse to stop, or refuse a prompt). Written by kb_lists.py, Sat Dec 5 2026, 8:50 PM PST.
+From `.claude/settings.json`: 14 hooks, 8 of them can block (refuse a tool call, refuse to stop, or refuse a prompt). Written by kb_lists.py, Sun Dec 6 2026, 7:45 PM PST.
 
 **Legend:** 🛑 can block · ⚪ reports only
 
@@ -8,6 +8,8 @@ From `.claude/settings.json`: 11 hooks, 6 of them can block (refuse a tool call,
 |---|---|---|
 | PostToolUse | 0 | 3 |
 | PreToolUse | 6 | 2 |
+| Stop | 1 | 1 |
+| UserPromptSubmit | 1 | 0 |
 
 🧒 ELI5: these are the guards at the doors; a 🛑 guard can say no.
 
@@ -27,3 +29,12 @@ From `.claude/settings.json`: 11 hooks, 6 of them can block (refuse a tool call,
 - 🛑 [.claude/hooks/fail-hard-research.sh](https://github.com/kapilw25/factorjepa/blob/main/.claude/hooks/fail-hard-research.sh) · tools: Write · PreToolUse hook: Block silent error swallowing in pipeline scripts.
 - 🛑 [.claude/hooks/protect-checkpoints.sh](https://github.com/kapilw25/factorjepa/blob/main/.claude/hooks/protect-checkpoints.sh) · tools: Write · PreToolUse hook: Block deletion of GPU training outputs without safeguards.
 - ⚪ [.claude/hooks/surface-visual-mistakes.sh](https://github.com/kapilw25/factorjepa/blob/main/.claude/hooks/surface-visual-mistakes.sh) · tools: Write · 
+
+## Stop
+
+- 🛑 `/root/.claude/skills/quiet-mode/quiet_mode.py` · tools: all · quiet_mode.py: the owner's quiet-mode switch, held in code (owner Sun Dec 6 2026 ~7:40 PM PST: "create and install SKILL for following
+- ⚪ [.claude/hooks/buried_decision_gate.py](https://github.com/kapilw25/factorjepa/blob/main/.claude/hooks/buried_decision_gate.py) · tools: all · buried_decision_gate.py: Stop hook. A decision for the owner written in reply text, in a turn with no AskUserQuestion call, is refused.
+
+## UserPromptSubmit
+
+- 🛑 `/root/.claude/skills/quiet-mode/quiet_mode.py` · tools: all · quiet_mode.py: the owner's quiet-mode switch, held in code (owner Sun Dec 6 2026 ~7:40 PM PST: "create and install SKILL for following
