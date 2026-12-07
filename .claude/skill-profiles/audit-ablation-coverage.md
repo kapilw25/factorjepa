@@ -104,7 +104,7 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
     {"id": "horizon_g6", "name": "G6 horizon curve and M2 outputs (eval only)", "todo": "Horizon curve (\\(was N9\\) )?and M2 outputs",
      "keywords": ["horizon curve", "per-step error"]},
     {"id": "forecast_probe", "name": "Road-user forecasting probe", "todo": "Road-user forecasting", "plan": "Road-user forecasting",
-     "results": ["road_user_forecast_"], "keywords": ["forecasting probe", "road-user forecasting", "enters the camera.s path", "entry AUROC"]},
+     "results": ["road_user_forecast_"], "keywords": ["forecasting probe", "road-user forecasting", "enter(s|ing) the camera.s path", "entry AUROC"]},
     {"id": "city_heldout", "name": "City held-out retrain", "todo": "City held-out", "plan": "City held-out",
      "keywords": ["no city is held out", "city[- ]held[- ]out", "held-out cit(y|ies)", "city-level splits"]},
     {"id": "full_ft_115k", "name": "Full fine-tuning, 115k", "todo": "Full fine-tuning", "plan": "Full fine-tuning",

@@ -241,3 +241,10 @@
 \newcommand{\nHetNus}{1.55}
 \newcommand{\nTruncDW}{17\%}
 \newcommand{\nTruncBDD}{7\%}
+% Road-user entry probe on unseen videos (1B, 10k), common/results/road_user_forecast_1B10k_heldout.json, horizon 1 s:
+% arms.*.entry[horizon_s=1].auroc_video.value min 0.812995 (FactorJEPA) and max 0.834043 (frozen) over 5 models;
+% reference.entry[horizon_s=1].label_probe_auroc.value 0.655545 [0.599, 0.711]. Human-Centric only (owner pick Mon Dec 7
+% 2026 ~5:05 AM PST: add the probe back in one sentence; the ICML draft states the same values as \nIcEntry*).
+\newcommand{\nEntryLo}{0.81}
+\newcommand{\nEntryHi}{0.83}
+\newcommand{\nEntryLabel}{0.66}

@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (65 files: 13 pictures, 20 tables and number files with their PDFs, 32 result files). Written by kb_lists.py, Mon Dec 7 2026, 5:00 AM PST.
+Folder: `knowledge-base/` (65 files: 13 pictures, 20 tables and number files with their PDFs, 32 result files). Written by kb_lists.py, Mon Dec 7 2026, 5:10 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -31,7 +31,7 @@ Folder: `knowledge-base/` (65 files: 13 pictures, 20 tables and number files wit
 ## 📊 Tables and number files (tables/)
 
 - 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 128 KB · picture of numbers.tex
-- 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 18 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
+- 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 19 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
 - 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 107 KB · picture of numbers_icml.tex
 - 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 36 KB · ICML 2027
 - 📊 [tables/tab_cities.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.pdf) · 97 KB · picture of tab_cities.tex
@@ -79,7 +79,7 @@ Folder: `knowledge-base/` (65 files: 13 pictures, 20 tables and number files wit
 - 📝 [results/motion_cos_encoder_only_density_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_density_1B10k_heldout.json) · 33 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/motion_cos_encoder_only_map.md](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_map.md) · 15 KB · named by numbers.tex
 - 📝 [results/randview_heldout_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/randview_heldout_1B10k_paired.json) · 5 KB · named by numbers.tex, named by numbers_icml.tex
-- 📝 [results/road_user_forecast_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/road_user_forecast_1B10k_heldout.json) · 35 KB · named by numbers_icml.tex
+- 📝 [results/road_user_forecast_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/road_user_forecast_1B10k_heldout.json) · 35 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/scene_breakdown_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/scene_breakdown_1B10k_heldout.json) · 711 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/scene_breakdown_1B10k_heldout_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/scene_breakdown_1B10k_heldout_motion_enc.json) · 711 KB · named by numbers.tex, named by tab_scene.tex
 - 📝 [results/vjepa_2_1_vitG_2B.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/vjepa_2_1_vitG_2B.json) · 9 KB · named by numbers_icml.tex

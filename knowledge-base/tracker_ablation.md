@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 5:01 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 5:12 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -28,17 +28,11 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | M2 tests (shrinkage failed; restated as feature contraction) | ✅ done | ⚪ left out | ⚪ left out | ✅ text |
 | N32 Motion cosine on encoder features only | ✅ done | ⚪ left out | ⚪ left out | ✅ table |
 | G6 horizon curve and M2 outputs (eval only) | ⛔ blocked | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
-| Road-user forecasting probe | ✅ done | ⚪ left out | ❌ missing | ✅ text |
+| Road-user forecasting probe | ✅ done | ⚪ left out | ✅ text | ✅ text |
 | City held-out retrain | ⛔ blocked | ⚪ left out | 🟡 early (text) | 🟡 early (text) |
 | Full fine-tuning, 115k | ⏳ planned | ⚪ left out | ⚪ left out | ⏳ not yet |
 | CaSSLe and EWC baselines | ⛔ blocked | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
 | Benchmark baselines (frozen encoders, G9) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 
-🧒 ELI5: 18 ablations are finished; 12 of them appear in Continual, 12 of them appear in Human-Centric, 18 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
-
-## ❌ Finished but missing (1)
-
-| 🧪 Ablation | 📄 Draft |
-|---|---|
-| Road-user forecasting probe | Human-Centric |
+🧒 ELI5: 18 ablations are finished; 12 of them appear in Continual, 13 of them appear in Human-Centric, 18 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
