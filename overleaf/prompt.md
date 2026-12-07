@@ -6,10 +6,10 @@ Copied from the HospitalBench and SwiPO judge prompts ([dataset-bench-lab prompt
 
 | Paper | Last deadline (PST) | Pages and track | Draft PDF |
 |---|---|---|---|
-| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
-| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
+| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/6cb162a0/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
+| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/6cb162a0/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
 | ACL 2027 | Tue Jan 5 2027, 3:59 AM PST | long 8 p or short 4 p, via ACL Rolling Review (call, ARR) | none yet (the ACL folder holds only its judge kit) |
-| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/draft/0_main.pdf) (skeleton with 14 marked slots; full text from Jan 10) |
+| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/6cb162a0/overleaf/v6_ICML_2027/draft/0_main.pdf) (skeleton with 14 marked slots; full text from Jan 10) |
 
 A paper drops out of this file after its last deadline. The AAAI-27 main track (rejected) and student abstract (not accepted) are closed; Cog2Soc (submitted Nov 30, results Thu Dec 10) and Data2AgentEx (submitted Dec 1, results Sun Dec 13) are submitted and are not listed.
 
@@ -96,7 +96,7 @@ VENUE BOX: Continual Causality   (applies when the JUDGE line says "Continual Ca
 - Review mode: double-blind, non-archival; "works must be original"
 - Call facts: "how learning systems can continually build and maintain accurate causal world models when the world is non-stationary and only partially observed." Suggested topics include continual learning in non-stationary environments; causal structure for continual and non-stationary RL and world models; agents in dynamic, confounded and partially observable worlds; shortcut learning and confounding in non-stationary data; foundation models at the intersection of causal and continual learning (including continual pretraining); datasets, benchmarks and applications. Earlier editions were published in PMLR volumes 208 (2023) and 268 (2024). Bridge Feb 17 2027, Montreal.
 - Official links: Continual Causality https://www.continualcausality.com/cfp/, OpenReview https://openreview.net/group?id=AAAI.org/2027/Bridge/Continual_Causality_Novel
-- Draft PDF: https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf
+- Draft PDF: https://github.com/kapilw25/factorjepa/blob/6cb162a0/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf
 - Save your answers as: overleaf/feedback/output/continual/by_<model>/step1.md to step5.md (<model> = chatgpt, claude, gemini)
 
 VENUE BOX: Human-Centric AgMS   (applies when the JUDGE line says "Human-Centric AgMS")
@@ -108,7 +108,7 @@ VENUE BOX: Human-Centric AgMS   (applies when the JUDGE line says "Human-Centric
 - Review mode: double-blind, non-archival, concurrent work allowed
 - Call facts: Human-Centric Agentic Mobility Services (W4), a one-day AAAI-27 workshop arguing that agentic AI for vehicles, fleets and traveller assistants needs human-centred design to be reliable and accountable; "agency" is read broadly (goal interpretation, social interaction, tool use, ethical reasoning). Theme A names world models of traffic scenes and grounding plans in perception; Theme D asks for benchmarks beyond driving metrics. Research, position, benchmark, dataset or systems papers; at most 4 pages excluding references, AAAI-27 kit; double-blind on OpenReview, at least 2 reviews; non-archival; work submitted elsewhere at the same time is allowed; at least one author attends in person. Early-stage work, benchmark proposals and negative results are welcome.
 - Official links: Human-Centric AgMS https://agentic-mobility-workshop.github.io/cfp.html, OpenReview https://openreview.net/group?id=AAAI.org/2027/Workshop/Human-Centric_AgMS
-- Draft PDF: https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf
+- Draft PDF: https://github.com/kapilw25/factorjepa/blob/6cb162a0/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf
 - Save your answers as: overleaf/feedback/output/human_centric/by_<model>/step1.md to step5.md (<model> = chatgpt, claude, gemini)
 
 VENUE BOX: ACL 2027   (applies when the JUDGE line says "ACL 2027")
@@ -132,7 +132,7 @@ VENUE BOX: ICML 2027   (applies when the JUDGE line says "ICML 2027")
 - Review mode: not stated in the repo sources: read it from the call
 - Call facts: ICML 2027 is in Riocentro, Rio de Janeiro, Brazil, Jul 31 to Aug 6, 2027; abstract Jan 14 and full paper Jan 22, 2027, both 11:59 PM AoE (official call and dates pages); first-stage rejections Feb 23 and final decisions May 3, 2027 (time zone not stated); 8 pages of main text; the call has no separate datasets track, only the contribution type Datasets, Evaluations and Benchmarks inside the main track; work shown at a workshop without published proceedings does not break the dual-submission rule. Dual submissions: the ICML 2026 call barred papers identical or substantially similar to papers submitted in parallel to other conferences or journals; the 2027 wording is in the call's dual-submission section (read it on the call page before submitting). The owner plans the same FactorJEPA paper for ACL 2027 (ARR, Jan 5), so it would be under ARR review during ICML reviewing.
 - Official links: ICML 2027 https://icml.cc/Conferences/2027/CallForPapers, dates https://icml.cc/Conferences/2027/Dates
-- Draft PDF: https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/draft/0_main.pdf (skeleton: main text 7 of 8 pages, 14 marked slots that later runs fill)
+- Draft PDF: https://github.com/kapilw25/factorjepa/blob/6cb162a0/overleaf/v6_ICML_2027/draft/0_main.pdf (skeleton: main text 7 of 8 pages, 14 marked slots that later runs fill)
 - Save your answers as: overleaf/feedback/output/icml2027/by_<model>/step1.md to step5.md (<model> = chatgpt, claude, gemini)
 ```
 
