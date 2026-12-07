@@ -6,10 +6,10 @@ Copied from the HospitalBench and SwiPO judge prompts ([dataset-bench-lab prompt
 
 | Paper | Last deadline (PST) | Pages and track | Draft PDF |
 |---|---|---|---|
-| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf |
-| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf |
-| ACL 2027 | Tue Jan 5 2027, 3:59 AM PST | long 8 p or short 4 p, via ACL Rolling Review (call, ARR) | none yet (the v5_ACL_2027 folder holds only its judge kit) |
-| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/draft/0_main.pdf (skeleton with 14 marked slots; full text from Jan 10) |
+| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
+| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
+| ACL 2027 | Tue Jan 5 2027, 3:59 AM PST | long 8 p or short 4 p, via ACL Rolling Review (call, ARR) | none yet (the ACL folder holds only its judge kit) |
+| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/draft/0_main.pdf) (skeleton with 14 marked slots; full text from Jan 10) |
 
 A paper drops out of this file after its last deadline. The AAAI-27 main track (rejected) and student abstract (not accepted) are closed; Cog2Soc (submitted Nov 30, results Thu Dec 10) and Data2AgentEx (submitted Dec 1, results Sun Dec 13) are submitted and are not listed.
 
@@ -33,15 +33,17 @@ Send each step as its own message and wait for each answer. Step 4 goes only AFT
 | 1 | the JUDGE line, then the Step 1 text | the two official-review files below |
 | 2 | the Step 2 text (it holds every venue box) | nothing |
 | 3 | the Step 3 text | the draft PDF named in the venue box of your JUDGE paper |
-| 4 | the Step 4 text, after the Step 3 verdict, with the NOW line filled in (it prices TODOs.md for both ACL 2027 and ICML 2027, whichever JUDGE paper the chat started with) | [TODOs.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/TODOs.md) |
-| 5 (optional, lowest priority) | the Step 5 text | Continual Causality or Human-Centric AgMS: `aaai_ws_00_combined_5papers_4page_1.pdf` and `_2.pdf` (Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, FactorJEPA card); ACL 2027: `v5_ACL_2027/feedback/input/prev_acceptances/pdf/acl_00_combined_5main.pdf`; ICML 2027: `v6_ICML_2027/feedback/input/prev_acceptances/pdf/icml_00_combined_5main.pdf` (both local only: papers by other authors stay out of this public repo) |
+| 4 | the Step 4 text, after the Step 3 verdict (it re-orders TODOs.md by the fixes Step 3 ranked, and returns TODOs_by_<model>.md) | [TODOs.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/TODOs.md) |
+| 5 (optional, lowest priority) | the Step 5 text | the calibration PDFs of your JUDGE paper (file names below): for Continual Causality and Human-Centric AgMS, the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, FactorJEPA card; for ACL 2027 and ICML 2027, local only (papers by other authors stay out of this public repo) |
+
+Step 5 files: workshops `aaai_ws_00_combined_5papers_4page_1.pdf` and `aaai_ws_00_combined_5papers_4page_2.pdf`; ACL 2027 `v5_ACL_2027/feedback/input/prev_acceptances/pdf/acl_00_combined_5main.pdf`; ICML 2027 `v6_ICML_2027/feedback/input/prev_acceptances/pdf/icml_00_combined_5main.pdf`.
 
 Official reviews of earlier versions (attach in Step 1):
 
-| Venue | Decision | File |
-|---|---|---|
-| AAAI-27 main track, submission 43837 (several reviewers and an AI reviewer) | Reject (Phase 1), Thu Sep 24 2026 | [v1_AAAI27_main.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md) |
-| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [v3_AAAI27_student_abstract.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md) |
+| Venue | Decision | Official review | Submission |
+|---|---|---|---|
+| AAAI-27 main track, submission 43837 (several reviewers and an AI reviewer) | Reject (Phase 1), Thu Sep 24 2026 | [AAAI reviews](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md) | [AAAI paper](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v1_AAAI27_main_draft/legacy/SUBMIT_main_paper.pdf) |
+| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [abstract reviews](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md) | [abstract paper](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v3_AAAI27_student_abstract/0_main_AAAI.pdf) |
 
 Each venue box names where to save the answers (step1.md to step5.md).
 
@@ -87,7 +89,6 @@ Continual Causality and Human-Centric AgMS drafts open. The workshop drafts carr
 
 VENUE BOX: Continual Causality   (applies when the JUDGE line says "Continual Causality")
 - Deadline as listed (all times PST): Tue Dec 8, 3:59 AM (Dec 7 AoE, extended from Dec 2; the OpenReview form closes 4:59 AM, read Sun Dec 6 2026)
-- Deadline used in Step 4 (PST): Tue Dec 8 2026, 3:59 AM PST
 - Pages and track or contribution type: novel-work track, short paper, 4 pages excluding references and optional appendices
 - Fit: world models under distribution shift (weak fit as built: "Causal L1" is only a metric name; the draft is framed as a diagnosis of what a continual update gains and costs)
 - Results out: Fri Dec 11 (may slip after the extension)
@@ -100,7 +101,6 @@ VENUE BOX: Continual Causality   (applies when the JUDGE line says "Continual Ca
 
 VENUE BOX: Human-Centric AgMS   (applies when the JUDGE line says "Human-Centric AgMS")
 - Deadline as listed (all times PST): Fri Dec 25, 8:59 PM
-- Deadline used in Step 4 (PST): Fri Dec 25 2026, 8:59 PM PST
 - Pages and track or contribution type: workshop paper, at most 4 pages excluding references
 - Fit: best fit of the workshops: the call names "world models of traffic scenes" and asks for benchmarks; the draft is the diagnosis by scene type
 - Results out: Sat Jan 2, 2027
@@ -113,7 +113,6 @@ VENUE BOX: Human-Centric AgMS   (applies when the JUDGE line says "Human-Centric
 
 VENUE BOX: ACL 2027   (applies when the JUDGE line says "ACL 2027")
 - Deadline as listed (all times PST): ARR Tue Jan 5, 3:59 AM (Jan 4 AoE); commitment TBA
-- Deadline used in Step 4 (PST): Tue Jan 5 2027, 3:59 AM PST
 - Pages and track or contribution type: long 8 p or short 4 p, via ACL Rolling Review (call, ARR)
 - Fit: weak: the study has no language component (ACL kit, Nov 30); it fits only through a language-grounded angle (for example scene descriptions, multimodal evaluation or language agents), which no finished result covers yet
 - Results out: TBA (commitment and notification TBD)
@@ -126,7 +125,6 @@ VENUE BOX: ACL 2027   (applies when the JUDGE line says "ACL 2027")
 
 VENUE BOX: ICML 2027   (applies when the JUDGE line says "ICML 2027")
 - Deadline as listed (all times PST): abstract Fri Jan 15, 3:59 AM; full paper Sat Jan 23, 3:59 AM (Jan 14 and Jan 22 AoE, strict, no extensions)
-- Deadline used in Step 4 (PST): Sat Jan 23 2027, 3:59 AM PST   [abstract: Fri Jan 15 2027, 3:59 AM PST]
 - Pages and track or contribution type: main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates)
 - Fit: the target venue of the research direction (owner pick Dec 2 2026): diagnosis, M1 and M2, a validated benchmark and controlled interventions in one paper; results freeze Sun Jan 10, math gate Sun Dec 20
 - Results out: Mon May 3, 2027 (first-stage rejections Tue Feb 23)
@@ -250,53 +248,20 @@ PART 7. Plan
 
 ```text
 [explain answers with colorful emojis (though not official)]
-NOW: <the owner types the current California date and time here, for example Sun Dec 6 2026, 9:00 PM PST>
+Keep your Step 3 verdict as it is. Attached is TODOs.md, the open work for FactorJEPA.
 
-This is a separate task, sent after your Step 3 verdict. Your Step 3 verdict and scores stay exactly as they are; do not revise them.
-Attached is TODOs.md, the one list of open work for FactorJEPA. One FactorJEPA paper, covering all ablations, will be submitted to BOTH ACL 2027 and ICML 2027 (owner decision, no split), whichever paper is on the JUDGE line of this chat. Price every open row of TODOs.md for both venues and rank the rows by return: acceptance points gained per hour.
+1. Take the changes you ranked in Step 3 Part 7A and the experiments in Part 7B. They decide the return on
+   investment (ROI) of every task; judge each task's cost as small, medium or large from its text.
+2. In each bucket (GPU, non-GPU, human labels):
+   - DELETE a task that serves none of them (say why)
+   - MODIFY a task that only half serves one (say how)
+   - ORDER the rest, highest ROI first
+3. ADD a task only if a high-ROI Part 7A or 7B item has no task in TODOs.md yet (ids NEW1, NEW2, ...).
+4. Order the three buckets: the bucket that holds the highest-ROI task goes first.
 
-The paper follows the research direction at the top of TODOs.md (diagnostic evaluation, mathematical characterization, validated DENSEWORLD-115k evaluation benchmark, controlled training interventions) and ICML's contribution type Datasets, Evaluations and Benchmarks. The study has no language component: say what the ACL version would need that no TODO row covers yet, and which reviewer concern from Step 1 matters more at ACL than at ICML.
-
-Open papers and the deadline each is judged against (PST):
-- Continual Causality: Tue Dec 8 2026, 3:59 AM PST
-- Human-Centric AgMS: Fri Dec 25 2026, 8:59 PM PST
-- ACL 2027: Tue Jan 5 2027, 3:59 AM PST
-- ICML 2027: Sat Jan 23 2027, 3:59 AM PST   (abstract Fri Jan 15 2027, 3:59 AM PST; results freeze Sun Jan 10 2027)
-
-Measured run times. This is the ONLY source for hours. If a row's run type is not in the table, hours are "no measurement": do not guess, do not borrow a nearby number.
-
-| Run type | Hours per unit: median (middle half) | n | Where measured |
-|---|---|---|---|
-| Training, 1B (V-JEPA 2.1 ViT-g) staged schedule, 10k set, 1 seed (FactorJEPA, RAW or random views) | 4.39 (4.38 to 4.39) | 3 | GPU box job logs, run_train.sh start to exit 0 |
-| Held-out evaluation, 1 trained 1B arm, 1,702 clips from 136 unseen videos | 0.55 (0.55 to 0.62) | 7 | GPU box job logs, arm start to arm done |
-| Training at 115k, 1B, the July run set (FactorJEPA and LoRA together) | 77.4 (one run set) | 1 | July job logs, cost review Fri Dec 4 2026 |
-| GPU box: measured jobs running at once while busy | 1.0 | 10 finished jobs | GPU box job logs, Nov 28 to 29 2026 (17.4 busy hours) |
-
-The 10k hours were measured on the RTX PRO 6000 box with one job at a time.
-
-Run types with no measurement (write "no measurement" for hours and finish time; never guess):
-- Training of LoRA, DoRA, full fine-tuning, CaSSLe or EWC rivals (no finished run of these is in the synced box logs)
-- Any 2B training or evaluation run, and evaluation at 115k (the 115k test was planned, not timed)
-- Retention and horizon evaluations (G1, G6) and the H1 clip cutting on the box (G7)
-- City held-out retrain (G4) and the data-size curve (G8): their TODO rows give estimates, not measurements
-- CPU re-analysis of saved results (new tables, bootstrap intervals, variance splits)
-- Writing, literature and release tasks (paper sections, datasheet, licence, positioning)
-- Human rating time (the rating page has no timed session yet)
-
-Rows to price: every row of TODOs.md whose status is not fully done (partly done counts for its open part; a blocked row counts and is flagged blocked; a row that waits for the owner counts and is flagged as such). One output row each, with these columns:
-  # (the TODO id) | type (GPU run, CPU re-analysis, human rating or writing) | papers it helps (ACL, ICML, Continual Causality, Human-Centric AgMS; the JUDGE paper first) |
-  expected gain in acceptance points, ACL and ICML separately (the change in YOUR acceptance probability at each venue, in percentage points, if the result comes out as the paper needs it; one clause naming the weakness it addresses; 0 for a venue it does not help) |
-  hours (runs or questions the row names x measured hours per unit from the table, divided by the box concurrency for GPU runs; show the arithmetic; "no count in the row" or "no measurement" when either is missing) |
-  finish time (see lanes below) and "fits" or "late" against ACL (Tue Jan 5 2027, 3:59 AM PST) and ICML (abstract Fri Jan 15, paper Sat Jan 23 2027, 3:59 AM PST; results freeze Sun Jan 10), and against Continual Causality or Human-Centric AgMS if it helps that draft |
-  gain per hour (ACL gain plus ICML gain, divided by hours; "n/a" when hours are not measured) |
-  at risk / unverified (one reason: late, blocked, waits for the owner, no measurement, no run count, or gain under 0.5 point; and the one step that keeps the task from slipping)
-
-Lanes for finish times: GPU runs share one box and run one task after another in the order of your ranking, so a GPU task finishes at NOW plus the hours of every higher-ranked GPU task plus its own. Human rating runs in its own lane, in parallel with the GPU. CPU and writing tasks with no measurement have finish time "unknown".
-
-Then give:
-1. The top 5 rows overall, ranked by gain per hour (ACL gain plus ICML gain) among rows that fit before the ACL deadline or the ICML results freeze and have measured hours; break ties by the larger gain. For each: the first action to take now, and whether it lands before ACL (Jan 5), before the ICML freeze (Jan 10), or only before the ICML paper deadline (Jan 23).
-2. "At risk / unverified": every row that is not in the top 5, one line each with its reason and the owner step that keeps it from slipping silently.
-3. One line naming any row where your gain estimate depends on a result you cannot know (so the owner treats it as unverified).
+Rank by the Step 3 fixes for your JUDGE paper. Tasks that serve only another paper stay as they are, marked
+"other paper". Keep the columns and ids of TODOs.md.
+Output: one file, TODOs_by_<your model: chatgpt, claude or gemini>.md
 ```
 
 ## STEP 5 (optional, lowest priority: attach the calibration PDFs of your JUDGE paper)
