@@ -30,10 +30,10 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🌱 FactorJEPA seeds 2, 3 | ✅ revision | ✅ | ✅ | ✅ | done, mean 0.0528 |
 | 🌱 RAW seeds 2, 3 | ✅ | ✅ | ✅ | ✅ | done, FJ flatter 2 of 3 |
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, LoRA mean 0.0534 |
-| 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ❌ | done, mask falls each stage |
-| 🔀 Background swap test | ❌ | ❌ | ✅ | ❌ | done, no model moves |
+| 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ✅ | done, mask falls each stage |
+| 🔀 Background swap test | ❌ | ❌ | ✅ | ✅ | done, no model moves |
 | 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
-| 🚗 Road-user forecasting probe | ❌ | ❌ | ❌ | ✅ | done, in v1 preview |
+| 🚗 Road-user forecasting probe | ❌ | ❌ | ✅ | ✅ | done, in v1 preview |
 | 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 (G4) |
 | 🏋️ Full fine-tuning, 115k | ❌ | ❌ | ❌ | ❌ | not for workshops (ICML G3) |
 

@@ -85,4 +85,21 @@ The update gains on prediction, and staging carries most of it: on raw clips, st
 \section{Background Swap}
 \input{../common/tab_swap}
 
+% Every finished ablation in every open draft (owner Mon Dec 7 2026 ~6:40 AM PST); tables from figs/edits/appendix_tables.py
+% and the shared scene table, all outside the 4-page limit.
+\section{Scene Types, Density Axes and Road-User Probes}
+Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Table~\ref{tab:densityaxes} sets DENSEWORLD-115k's density axes against published statistics, and Table~\ref{tab:forecast} gives the road-user probes, which do not separate the models.
+\input{../common/tab_scene}
+\input{../common/tab_density_axes}
+\input{../common/tab_forecast}
+
+\section{Seeds, Source Videos and Scale}
+Table~\ref{tab:mone} splits the variance of each gap into seed, source video and clip; Table~\ref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
+\input{../common/tab_m1}
+\input{../common/tab_oneseed}
+
+\section{What Adaptation Costs}
+Table~\ref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
+\input{../common/tab_m2}
+
 \end{document}
