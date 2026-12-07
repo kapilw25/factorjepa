@@ -57,7 +57,7 @@ paths are relative to the repo root (the folder that holds `.claude/`). Every Fa
     {"id": "lora_seeds", "name": "LoRA seeds 2, 3", "todo": "LoRA seeds", "plan": "LoRA seeds",
      "arms": ["peft_lora_seed2_encoder", "peft_lora_seed3_encoder"], "keywords": ["LoRA,? (mean|SD)", "LoRA seeds?"]},
     {"id": "stage_ckpts", "name": "Stage checkpoints", "todo": "Stage checkpoints", "plan": "Stage checkpoints",
-     "arms": ["surgery_3stage_DI_diheavy_stages_encoder"], "keywords": ["after stage \\d", "per-stage", "stage-wise", "after-stage", "after (the )?(layout|agent|interaction) stage",
+     "arms": ["surgery_3stage_DI_diheavy_stages_encoder"], "keywords": ["after stage \\d", "after every stage", "per-stage", "stage-wise", "after-stage", "after (the )?(layout|agent|interaction) stage",
                   "One FactorJEPA run"]},
     {"id": "bg_swap", "name": "Background swap test", "todo": "Background swap", "plan": "Background swap",
      "results": ["background_swap_"],

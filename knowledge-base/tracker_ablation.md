@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 5:53 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 5:56 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -15,7 +15,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | FactorJEPA seeds 2, 3 | ✅ done | ✅ table | ✅ table | ✅ table |
 | RAW seeds 2, 3 | ✅ done | ✅ table | ✅ table | ✅ table |
 | LoRA seeds 2, 3 | ✅ done | ✅ table | ✅ table | ✅ table |
-| Stage checkpoints | ⏳ planned | 🟡 early (table) | ⏳ not yet | 🟡 early (text) |
+| Stage checkpoints | ⏳ planned | 🟡 early (table) | 🟡 early (text) | 🟡 early (text) |
 | Background swap test | ✅ done | ✅ table | ✅ text | ✅ table |
 | Human check of interaction pairs | ✅ done | ✅ table | ✅ table | ✅ table |
 | General video retention | ❓ no status | ❓ unverified | ❓ unverified | ❓ unverified |
