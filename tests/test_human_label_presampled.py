@@ -198,7 +198,7 @@ def write_world(root: Path, sample: dict) -> dict:
 
 def plan_world(root: Path, sample: dict) -> tuple:
     w = write_world(root, sample)
-    scans = kit.scan_sample_clips(sample, w["masks"], MCFG, NEAR_FACTOR, workers=2)
+    scans = kit.scan_sample_clips(sample, w["masks"], MCFG, NEAR_FACTOR, workers=2, no_video=set())
     return scans, kit.plan_from_sample(sample, scans, w["shards"], w["clips_csv"], w["dc"], w["strata_csv"],
                                        MIN_WIDTH)
 
@@ -216,7 +216,7 @@ def _raises(exc, fn, *args, **kwargs) -> bool:
 def test_scan_strata_on_synthetic_masks():
     with tempfile.TemporaryDirectory() as tmp:
         w = write_world(Path(tmp), make_sample())
-        scans = kit.scan_sample_clips(make_sample(), w["masks"], MCFG, NEAR_FACTOR, workers=2)
+        scans = kit.scan_sample_clips(make_sample(), w["masks"], MCFG, NEAR_FACTOR, workers=2, no_video=set())
     assert set(scans) == set(CLIPS)
     want = {"cand1": {"candidate": 1}, "cand3": {"candidate": 3}, "near1": {"near_negative": 1},
             "far1": {"far_negative": 1}}
@@ -242,6 +242,18 @@ def test_reserve_rule():
     # without one item per source video, h104 may take the other VA4 clip and h102 its first reserve
     choice2, _, dropped2 = hp.select_final(s["items"], s["reserves"], scans, MIN_WIDTH, False)
     assert dropped2 == [] and choice2["h104"]["slot"] == 1 and choice2["h102"]["slot"] == 1
+
+
+def test_reserve_rule_skips_clip_without_video():
+    """G7, Dec 7 2026: a planned clip with masks but no mp4 or json in the corpus shards gives way to its reserve."""
+    with tempfile.TemporaryDirectory() as tmp:
+        scans, _ = plan_world(Path(tmp), make_sample())
+    s = make_sample()
+    gone = _key("VA1", 0)
+    scans = {k: {**v, "no_video": k == gone} for k, v in scans.items()}
+    choice, rejected, _ = hp.select_final(s["items"], s["reserves"], scans, MIN_WIDTH, True)
+    assert rejected["h101"][0] == {"slot": 0, "clip_key": gone, "reason": hp.NO_VIDEO}
+    assert "h101" not in choice or choice["h101"]["clip_key"] != gone
 
 
 def test_reserve_rule_fails_loud_on_shared_planned_video():

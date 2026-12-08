@@ -78,6 +78,7 @@ clips_to_fetch_v1.json, strata_counts_v1.csv} (data/ is not in git: plan row N22
         --density-count overleaf/v4_AAAI_workshop/common/results/density_count_1B10k_heldout.json \\
         --config configs/human_label_check.yaml --mining-config configs/train/surgery_base.yaml \\
         --masks-dir /dev/shm/fj_hc1/masks --shards-dir /dev/shm/fj_hc1/clips_local/m00d_download_subset \\
+        --shards-manifest /dev/shm/fj_hc1/clips_local/manifest.json \\
         --out-dir /dev/shm/fj_hc1/kit --workers 4 \\
         2>&1 | tee logs/human_label_kit_v1_$(date +%Y%m%d_%H%M%S).log
     # 4. one file to copy off the box (manifest_private.json holds the strata: never publish it)
@@ -514,9 +515,15 @@ def cmd_build(args) -> None:
           f"{sum(sizes) / 1e6:.1f} MB (max {max(sizes) / 1e3:.0f} KB)")
 
 
-def scan_sample_clips(sample: dict, masks: Path, mcfg: dict, near_factor: float, workers: int) -> dict:
+def scan_sample_clips(sample: dict, masks: Path, mcfg: dict, near_factor: float, workers: int,
+                      no_video: set) -> dict:
     """v0 scan (scan_clip) of every planned and reserve clip of a drawn sample, with v0's check that every mined
-    pair is a co-visible pair (the eligibility rule matches mine_interactions)."""
+    pair is a co-visible pair (the eligibility rule matches mine_interactions). Each scan carries no_video: the clip
+    has masks but no mp4 or json in the corpus shards (the cut's manifest 'missing' list), so the reserve rule skips
+    it (presampled.NO_VIDEO)."""
+    unknown = set(no_video) - set(presampled.candidate_keys(sample))
+    if unknown:
+        raise RuntimeError(f"scan: no-video keys outside the sample: {sorted(unknown)[:3]}")
     jobs = []
     for k in presampled.candidate_keys(sample):
         pth = masks / (k.replace("/", "__") + ".npz")
@@ -526,7 +533,7 @@ def scan_sample_clips(sample: dict, masks: Path, mcfg: dict, near_factor: float,
     scans = {}
     with Pool(workers) as pool:
         for r in tqdm(pool.imap_unordered(scan_clip, jobs, chunksize=16), total=len(jobs), desc="scan masks"):
-            scans[r["clip_key"]] = r
+            scans[r["clip_key"]] = {**r, "no_video": r["clip_key"] in no_video}
     n_mined_pairs = sum(r["n_mined_pairs"] for r in scans.values())
     n_cand = sum(1 for r in scans.values() for p in r["pairs"] if p["stratum"] == "candidate")
     if n_cand != n_mined_pairs:
@@ -565,8 +572,10 @@ def cmd_build_from_sample(args) -> None:
     (out / "sheets").mkdir(parents=True, exist_ok=True)
     masks = Path(args.masks_dir)
     t_start = time.time()
-    scans = scan_sample_clips(sample, masks, mcfg, scfg["near_factor"], args.workers)
-    print(f"scan: {len(scans)} planned + reserve clips in {time.time() - t_start:.0f}s")
+    no_video = set(json.loads(Path(args.shards_manifest).read_text())["missing"])
+    scans = scan_sample_clips(sample, masks, mcfg, scfg["near_factor"], args.workers, no_video)
+    print(f"scan: {len(scans)} planned + reserve clips in {time.time() - t_start:.0f}s; {len(no_video)} without video "
+          f"in the corpus shards: {sorted(no_video)}")
     items, side, rejected, dropped = plan_from_sample(
         sample, scans, Path(args.shards_dir), Path(args.clips_csv), Path(args.density_count),
         Path(args.strata_counts), rcfg["width"])
@@ -603,7 +612,8 @@ def cmd_dry_run_sample(args) -> None:
     mcfg = yaml.safe_load(Path(args.mining_config).read_text())["interaction_mining"]
     sample = json.loads(Path(args.sample).read_text())
     hc = sample["config"]["human_check_v1"]
-    scans = scan_sample_clips(sample, Path(args.masks_dir), mcfg, cfg["sampling"]["near_factor"], args.workers)
+    # The dry run reads masks only (no shards on the devbox), so no clip is known to lack its video here.
+    scans = scan_sample_clips(sample, Path(args.masks_dir), mcfg, cfg["sampling"]["near_factor"], args.workers, set())
     choice, rejected, dropped = presampled.select_final(sample["items"], sample["reserves"], scans,
                                                         cfg["render"]["width"], hc["one_item_per_source_video"])
     rep = {"created": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "sample": str(args.sample),
@@ -641,6 +651,9 @@ def main() -> None:
     s.add_argument("--mining-config", required=True)
     s.add_argument("--masks-dir", required=True)
     s.add_argument("--shards-dir", required=True)
+    s.add_argument("--shards-manifest", required=True,
+                   help="manifest.json hf_shard_subset.py wrote with the shards; its 'missing' list (clips with masks "
+                        "but no mp4 or json in the corpus shards) gives way to the reserves")
     s.add_argument("--out-dir", required=True)
     s.add_argument("--workers", type=int, required=True)
     r = sub.add_parser("dry-run-sample")

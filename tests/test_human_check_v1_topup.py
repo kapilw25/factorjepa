@@ -180,7 +180,7 @@ def test_pair_rate_table_and_threshold():
 
 def test_dry_run_report_schema():
     ctx, sample = make_world()
-    scans = {k: {"width": 854, "n_mined_pairs": 0, "pairs": [{"stratum": "near_negative"}]}
+    scans = {k: {"width": 854, "n_mined_pairs": 0, "pairs": [{"stratum": "near_negative"}], "no_video": False}
              for k in [it["clip_key"] for it in sample["items"]] + [r["clip_key"] for rs in sample["reserves"].values()
                                                                     for r in rs]}
     choice, rejected, dropped = hp.select_final(sample["items"], sample["reserves"], scans, 320, True)

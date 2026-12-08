@@ -48,6 +48,14 @@ def main():
     p.add_argument("--subset", type=Path, required=True)
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--workers", type=int, required=True, help="parallel HF streams (network-bound)")
+    # G7, Mon Dec 7 2026: 3 of the 1,306 H1 clips have no mp4 or json in the HF corpus shards. Both flags are opt-in;
+    # without them every wanted clip must be found, as before.
+    p.add_argument("--allow-missing", nargs="+", metavar="CLIP_KEY",
+                   help="clip keys known to be absent from the shards; any OTHER missing clip still stops the run, "
+                        "and the absent ones are listed in manifest.json under 'missing'")
+    p.add_argument("--reuse-written", action="store_true",
+                   help="count the members of the subset-NNNNN.tar files a finished earlier run wrote into "
+                        "--output-dir instead of streaming the HF shards again (stops if a needed file is absent)")
     a = p.parse_args()
 
     keys = json.loads(a.corpus.read_text())["clip_keys"]
@@ -81,8 +89,25 @@ def main():
     out_dir = shards_dir(a.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    def reuse_block(b: int) -> tuple:
+        """Count the members of the subset-<shard>.tar an earlier finished run wrote. Returns (shard name, counts)."""
+        name = f"subset-{b:05d}.tar"
+        path = out_dir / name
+        if not path.exists():
+            raise FileNotFoundError(f"--reuse-written: {path} was not written by the earlier run")
+        kept = {}
+        with tarfile.open(path, "r") as t:
+            for m in t.getmembers():
+                idx = int(m.name.split(".")[0])
+                kept[idx] = kept.get(idx, 0) + 1
+        print(f"block {b}: reused {sum(1 for i in by_shard[b] if kept.get(i, 0) == 2)}/{len(by_shard[b])} clips",
+              flush=True)
+        return name, kept
+
     def cut_block(b: int) -> tuple:
         """Stream source shard b; write its wanted clips to subset-<shard>.tar. Returns (shard name, counts)."""
+        if a.reuse_written:
+            return reuse_block(b)
         need = by_shard[b]
         got, kept, name = set(), {}, f"subset-{b:05d}.tar"
         with urllib.request.urlopen(urls[b], timeout=600) as resp, \
@@ -112,13 +137,19 @@ def main():
         for name, k in ex.map(cut_block, blocks):
             shards.append(name)
             kept.update(k)
-    short = [i for i in want if kept.get(i, 0) != 2]
-    if short:
-        sys.exit(f"FATAL: {len(short)} wanted clips missing an mp4 or json, e.g. {[keys[i] for i in short[:3]]}")
-    manifest = {"shards": sorted(shards), "n_clips": len(want), "subset": str(a.subset), "method": "hf_shard_subset",
-                "source_repo": a.repo, "source_prefix": a.shard_prefix}
+    short = sorted(keys[i] for i in want if kept.get(i, 0) != 2)
+    allowed = set(a.allow_missing or [])
+    unknown_allowed = allowed - set(want_keys)
+    if unknown_allowed:
+        sys.exit(f"FATAL: --allow-missing names keys outside the subset: {sorted(unknown_allowed)[:3]}")
+    unexpected = [k for k in short if k not in allowed]
+    if unexpected:
+        sys.exit(f"FATAL: {len(unexpected)} wanted clips missing an mp4 or json, e.g. {unexpected[:3]}")
+    manifest = {"shards": sorted(shards), "n_clips": len(want) - len(short), "subset": str(a.subset),
+                "method": "hf_shard_subset", "source_repo": a.repo, "source_prefix": a.shard_prefix, "missing": short}
     (a.output_dir / artifact("manifest")).write_text(json.dumps(manifest, indent=2))
-    print(f"wrote {len(want)} clips in {len(shards)} shards to {out_dir}")
+    print(f"wrote {len(want) - len(short)} clips in {len(shards)} shards to {out_dir}; missing from the HF shards "
+          f"(allowed): {len(short)} {short}")
 
 
 if __name__ == "__main__":

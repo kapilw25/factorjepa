@@ -42,6 +42,7 @@ from utils.human_check_v1_sample import count_bin
 PLANNED = "planned"
 NARROW = "narrower_than_render_width"
 NO_PAIR = "no_pair_of_planned_stratum"
+NO_VIDEO = "no_mp4_or_json_in_corpus_shards"   # G7, Dec 7 2026: 3 sample clips have masks but no video on HF
 VIDEO_TAKEN = "source_video_carries_a_final_item"
 
 
@@ -61,6 +62,8 @@ def candidate_keys(sample: dict) -> list:
 
 def clip_problem(scan: dict, stratum: str, min_width: int):
     """Why a clip cannot serve an item of `stratum`, or None when it can."""
+    if scan["no_video"]:
+        return NO_VIDEO
     if scan["width"] < min_width:
         return NARROW
     if not any(p["stratum"] == stratum for p in scan["pairs"]):
