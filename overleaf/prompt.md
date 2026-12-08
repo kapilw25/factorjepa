@@ -6,14 +6,23 @@ Copied from the HospitalBench and SwiPO judge prompts ([dataset-bench-lab prompt
 
 | Paper | Last deadline (PST) | Pages and track | Draft PDF |
 |---|---|---|---|
-| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/076db8a5/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
-| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/076db8a5/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
+| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/d51fbb32/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
+| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/d51fbb32/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
 | ACL 2027 | Tue Jan 5 2027, 3:59 AM PST | long 8 p or short 4 p, via ACL Rolling Review (call, ARR) | none yet (the ACL folder holds only its judge kit) |
-| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/076db8a5/overleaf/v6_ICML_2027/draft/0_main.pdf) (skeleton with 14 marked slots; full text from Jan 10) |
+| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/d51fbb32/overleaf/v6_ICML_2027/draft/0_main.pdf) (13 marked slots; full text from Jan 10) |
 
-A paper drops out of this file after its last deadline. The AAAI-27 main track (rejected) and student abstract (not accepted) are closed; Cog2Soc (submitted Nov 30, results Thu Dec 10) and Data2AgentEx (submitted Dec 1, results Sun Dec 13) are submitted and are not listed.
+A paper moves from Open papers to Submitted papers after its last deadline. The AAAI-27 main track (rejected) and the AAAI-27 student abstract (not accepted) are closed.
 
 **Owner decision (Sun Dec 6 2026): one FactorJEPA paper, covering all ablations, is submitted to both ACL 2027 and ICML 2027, with no split; open work is ranked by its return in acceptance points.** Venue rules on record: ARR does not consider a paper under review at another conference or journal and forbids submitting it elsewhere during the ARR review period ([ARR policies](https://aclrollingreview.org/about/policies)); ICML bars parallel submission of identical or substantially similar papers (2026 call; the 2027 wording is in the dual-submission section of the [call](https://icml.cc/Conferences/2027/CallForPapers)); the ARR January cycle and ICML reviewing overlap (ARR review dates not posted yet; ICML decides May 3 2027). ACL fit is weak for this study (it has no language component; ACL kit, Nov 30). Step 4 prices every TODO for both venues.
+
+## Submitted papers
+
+AAAI-27 bridge papers of FactorJEPA, all non-archival. Each PDF is the submitted file, pinned to the commit that last built it; the Cog2Soc folder holds a FROZEN note and is never rebuilt.
+
+| Paper | Submitted (PST) | Where | Draft PDF | Decision |
+|---|---|---|---|---|
+| Cog2Soc, 4 p | Sun Nov 29 2026 | [OpenReview](https://openreview.net/group?id=AAAI.org/2027/Bridge/Cog2Soc) | [PDF](https://github.com/kapilw25/factorjepa/blob/82805c96/overleaf/v4_AAAI_workshop/v3_Cog2Soc_fixes/0_main.pdf) | results Thu Dec 10 |
+| Data2AgentEx, 4 p | Tue Dec 1 2026 | [OpenReview](https://openreview.net/group?id=AAAI.org/2027/Bridge/Data2AgentEx) | [PDF](https://github.com/kapilw25/factorjepa/blob/ee2f5608/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf) | results Sun Dec 13 |
 
 ## How to run
 
