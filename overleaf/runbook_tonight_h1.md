@@ -48,6 +48,7 @@ MASKS=$OUT/masks
 nice -n 19 $PY -I -u src/utils/hf_shard_subset.py --repo anonymousML123/factorjepa-outputs \
     --shard-prefix data/full_local/m00d_download_subset/ --corpus data/full_local/full_local.json \
     --subset $REL/clips_to_fetch_v1.json --output-dir $OUT/clips_local --workers 16 \
+    --allow-missing tier2/varanasi/walking/XRU9omrRV64/XRU9omrRV64-135.mp4 tier2/varanasi/walking/XRU9omrRV64/XRU9omrRV64-174.mp4 tier2/varanasi/walking/_NQtEHy_AHE/_NQtEHy_AHE-027.mp4 \
     2>&1 | tee logs/g7_hf_shard_subset_$(date +%Y%m%d_%H%M%S).log
 # Pass: "wrote 1306 masks". Resumable: a re-run fetches only the masks still missing.
 nice -n 19 $PY -I -u src/utils/hf_mask_subset.py --repo anonymousML123/factorjepa-outputs \
@@ -70,7 +71,7 @@ nice -n 19 $PY -I -u src/utils/human_label_kit.py build-from-sample \
     --clips-csv src/hf_denseworld_115k/clips.csv \
     --density-count knowledge-base/results/density_count_1B10k_heldout.json \
     --config configs/human_label_check.yaml --mining-config configs/train/surgery_base.yaml \
-    --masks-dir $MASKS --shards-dir $SHARDS --out-dir $OUT/kit --workers 4 \
+    --masks-dir $MASKS --shards-dir $SHARDS --shards-manifest $OUT/clips_local/manifest.json --out-dir $OUT/kit --workers 4 \
     2>&1 | tee logs/g7_human_label_kit_v1_$(date +%Y%m%d_%H%M%S).log
 ```
 
@@ -94,7 +95,7 @@ $PY -I -u src/utils/human_check_v1_verify.py blind --kit-dir $OUT/kit --config c
 # 0 v0 clips, 54 items share a v0 source video; page ids ['c001', 'c300']". The 54 are allowed: the sample has
 # exclude_v0_source_videos false; pool v0 and v1 only with intervals clustered by source video.
 $PY -I -u src/utils/human_check_v1_verify.py verify --kit-dir $OUT/kit --sample $REL/sample_v1.json \
-    --dry-run $REL/dry_run_v1.json --strata-counts $REL/strata_counts_v1.json --v0-list $REL/v0_clips.json \
+    --dry-run $REL/dry_run_v1.json --shards-manifest $OUT/clips_local/manifest.json --strata-counts $REL/strata_counts_v1.json --v0-list $REL/v0_clips.json \
     --config configs/human_label_check.yaml --page-dir $OUT/page --key $OUT/blind_key_private.json \
     --blinded-manifest $OUT/manifest_private_blinded.json --report $OUT/verify_v1.json \
     2>&1 | tee logs/g7_verify_$(date +%Y%m%d_%H%M%S).log
@@ -135,7 +136,7 @@ tar -C data/human_check_v1_local -xzf data/h1_kit_v1.tgz 2>&1 | tee logs/g7_devb
 R=overleaf/v6_ICML_2027/release/human_check_v1
 O=data/human_check_v1_local
 /root/hfvenv/bin/python -I -u src/utils/human_check_v1_verify.py verify --kit-dir $O/kit --sample $R/sample_v1.json \
-    --dry-run $R/dry_run_v1.json --strata-counts $R/strata_counts_v1.json --v0-list $R/v0_clips.json \
+    --dry-run $R/dry_run_v1.json --shards-manifest $O/clips_local/manifest.json --strata-counts $R/strata_counts_v1.json --v0-list $R/v0_clips.json \
     --config configs/human_label_check.yaml --page-dir $O/page --key $O/blind_key_private.json \
     --blinded-manifest $O/manifest_private_blinded.json --report $O/verify_v1_devbox.json \
     2>&1 | tee logs/g7_devbox_verify_$(date +%Y%m%d_%H%M%S).log

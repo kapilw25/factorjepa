@@ -231,7 +231,11 @@ def verify_kit(a, cfg: dict, bad: list) -> dict:
     check(man["selection"]["items_dropped"] == dry["summary"]["items_dropped"],
           f"ids: dropped {man['selection']['items_dropped']} != dry run {dry['summary']['items_dropped']}")
 
-    # membership
+    # membership. G7, Dec 7 2026: a dry-run choice whose clip has masks but no video in the corpus shards (the cut's
+    # manifest 'missing' list) gives way to the next reserve on the box; only such items may differ from the dry run,
+    # and the expected level counts move with them.
+    no_video = set(load(a.shards_manifest)["missing"])
+    expect_levels = Counter(dry["summary"]["final_by_level"])
     for h in sorted(set(by_id) & set(s_items)):
         it, planned, sel = by_id[h], s_items[h], by_id[h]["selection"]
         slot, res = sel["slot"], sample["reserves"][h]
@@ -242,8 +246,15 @@ def verify_kit(a, cfg: dict, bad: list) -> dict:
         check(it["clip_key"] == want, f"membership: {h} clip {it['clip_key']} is not its slot-{slot} clip {want}")
         check(sel["planned_clip_key"] == planned["clip_key"], f"membership: {h} planned clip differs from the sample")
         dc = dry["choice"].get(h)
-        check(dc is not None and (dc["slot"], dc["level"], dc["clip_key"]) == (slot, sel["level"], it["clip_key"]),
-              f"membership: {h} chose slot {slot} {it['clip_key']}, the dry run chose {dc}")
+        if dc is not None and dc["clip_key"] in no_video:
+            check(slot > dc["slot"] and it["clip_key"] not in no_video,
+                  f"membership: {h} dry-run clip {dc['clip_key']} has no video, but the kit chose slot {slot} "
+                  f"{it['clip_key']} (must be a later slot with video)")
+            expect_levels[dc["level"]] -= 1
+            expect_levels[sel["level"]] += 1
+        else:
+            check(dc is not None and (dc["slot"], dc["level"], dc["clip_key"]) == (slot, sel["level"], it["clip_key"]),
+                  f"membership: {h} chose slot {slot} {it['clip_key']}, the dry run chose {dc}")
         check(it["clip_key"].split("/")[-2] == it["video_id"],
               f"membership: {h} video {it['video_id']} is not the source dir of {it['clip_key']}")
         for f in ("stratum", "density", "city_unit"):
@@ -252,8 +263,9 @@ def verify_kit(a, cfg: dict, bad: list) -> dict:
         check(it["n_stratum_pairs_in_clip"] >= 1, f"membership: {h} has no pair of its stratum")
         check(it["weight"] == it["clip_weight"] * it["n_stratum_pairs_in_clip"], f"membership: {h} weight mismatch")
     by_level = dict(sorted(Counter(it["selection"]["level"] for it in items).items()))
-    check(by_level == dry["summary"]["final_by_level"], f"membership: levels {by_level} != dry run "
-                                                        f"{dry['summary']['final_by_level']}")
+    expect = dict(sorted((k, v) for k, v in expect_levels.items() if v))
+    check(by_level == expect, f"membership: levels {by_level} != dry run {dry['summary']['final_by_level']} "
+                              f"moved by the no-video swaps {expect}")
 
     # strata
     sd = Counter((it["stratum"], it["density"]) for it in items)
@@ -390,6 +402,8 @@ def main() -> None:
         p.add_argument("--blinded-manifest", type=Path, required=True, help="private manifest keyed by page id")
     c.add_argument("--sample", type=Path, required=True, help="sample_v1.json")
     c.add_argument("--dry-run", type=Path, required=True, help="dry_run_v1.json of the same sample")
+    c.add_argument("--shards-manifest", type=Path, required=True,
+                   help="manifest.json of hf_shard_subset.py; its 'missing' clips may give way to later reserves")
     c.add_argument("--strata-counts", type=Path, required=True, help="strata_counts_v1.json of the same sample")
     c.add_argument("--v0-list", type=Path, required=True, help="v0-list output")
     c.add_argument("--report", type=Path, required=True, help="verify report json")

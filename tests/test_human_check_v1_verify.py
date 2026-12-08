@@ -83,9 +83,13 @@ def build_kit(root: Path) -> Path:
 
 
 def ns(root: Path, kit: Path) -> argparse.Namespace:
+    shards_manifest = root / "shards_manifest.json"
+    if not shards_manifest.exists():
+        shards_manifest.write_text(json.dumps({"missing": []}))
     return argparse.Namespace(kit_dir=kit, config=CONFIG, page_dir=root / "page", key=root / "key.json",
                               blinded_manifest=root / "blinded.json", sample=REL / "sample_v1.json",
-                              dry_run=REL / "dry_run_v1.json", strata_counts=REL / "strata_counts_v1.json",
+                              dry_run=REL / "dry_run_v1.json", shards_manifest=shards_manifest,
+                              strata_counts=REL / "strata_counts_v1.json",
                               v0_list=REL / "v0_clips.json", report=root / "verify.json")
 
 
