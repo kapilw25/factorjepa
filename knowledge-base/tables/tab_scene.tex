@@ -9,20 +9,20 @@
 \toprule
  & & & & \multicolumn{3}{c}{Mask slope, seed} \\
 \cmidrule(l){5-7}
-Unseen clips & Vid. & Fwd.\ L1 & Motion & 1 & 2 & 3 \\
+Unseen clips & Vid. $\uparrow$ & Fwd.\ L1 $\downarrow$ & Motion $\uparrow$ & 1 $\downarrow$ & 2 $\downarrow$ & 3 $\downarrow$ \\
 \midrule
-All & \nScAll \\
+All & 136 & +.0031 & $-$.0043 & $-$.0013 & +.0011 & $-$.0051 \\
 \midrule
-Market & \nScMarket \\
-Highway & \nScHighway \\
-Dense crowd & \nScDense \\
-Sparse crowd & \nScSparse \\
-Mostly pedestrians & \nScPed \\
-Mostly cars & \nScCar \\
-Walk-through & \nScWalk \\
-Drive-through & \nScDrive \\
+Market & 60 & +.0034 & $-$.0037 & \textbf{$-$.0030} & \textbf{+.0008} & \textbf{$-$.0076} \\
+Highway & 44 & \textbf{+.0025} & $-$.0049 & +.0001 & +.0015 & $-$.0030 \\
+Dense crowd & 61 & +.0035 & \textbf{$-$.0036} & \textbf{$-$.0030} & +.0009 & $-$.0074 \\
+Sparse crowd & \textbf{124} & +.0032 & $-$.0048 & $-$.0008 & +.0011 & $-$.0044 \\
+Mostly pedestrians & 77 & +.0033 & $-$.0042 & $-$.0024 & \textbf{+.0008} & $-$.0064 \\
+Mostly cars & 115 & +.0030 & $-$.0043 & $-$.0010 & +.0012 & $-$.0048 \\
+Walk-through & 43 & +.0028 & $-$.0040 & $-$.0018 & +.0011 & $-$.0060 \\
+Drive-through & 37 & \textbf{+.0025} & $-$.0042 & $-$.0004 & +.0015 & $-$.0042 \\
 \bottomrule
 \end{tabular}
-\caption{FactorJEPA minus RAW on unseen videos by scene (1B, 10k; paired bins of the \nSceneBins{} with at least \nSceneMinVideos{} source videos, Vid.). Costs: positive Forward L1 and negative Motion cosine on encoder features only (seed 1; same sign in every seed and bin). Gain: negative Mask-ratio slope, per seed pair.}
+\caption{FactorJEPA minus RAW on unseen videos by scene (1B, 10k; paired bins of the \nSceneBins{} with at least \nSceneMinVideos{} source videos, Vid.). Costs: positive Forward L1 and negative Motion cosine on encoder features only (seed 1; same sign in every seed and bin). Gain: negative Mask-ratio slope, per seed pair. Bold: the best scene in each column (the all row excluded).}
 \label{tab:scene}
 \end{table}
