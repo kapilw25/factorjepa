@@ -1,6 +1,6 @@
 # Knowledge-base tracker: redundant and outdated
 
-Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 5:02 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
+Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 5:15 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
 
 **Legend:** 🔁 redundant · ⏳ outdated · ❌ broken · ⚪ shown only · ✅ none · 🔧 to fix
 
@@ -11,11 +11,11 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 | 🔁 same bytes | 0 | ✅ none |
 | 🔁 picture outside | 2 | 🔧 to fix |
 | ⏳ source newer | 0 | ✅ none |
-| ⏳ picture stale | 8 | 🔧 to fix |
+| ⏳ picture stale | 0 | ✅ none |
 | ❌ missing file | 0 | ✅ none |
 | ⚪ unused by open drafts | 1 | ⚪ shown |
 
-🧒 ELI5: 10 things to tidy; each row below says what and where.
+🧒 ELI5: 2 things to tidy; each row below says what and where.
 
 ## 🔁 picture outside (2)
 
@@ -25,21 +25,6 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 | overleaf/v4_AAAI_workshop/v5_Continual_Causality/2_upload_main_plus_supplement.pdf | a regular file, not a link into knowledge-base/ |
 
 🧒 ELI5: a picture was saved next to a paper instead of into the drawer; move it into knowledge-base/figures and leave a link.
-
-## ⏳ picture stale (8)
-
-| 🖼️ PDF | ⏳ Why |
-|---|---|
-| tab_cities.pdf | older than its inputs |
-| tab_density_axes.pdf | older than its inputs |
-| tab_forecast.pdf | older than its inputs |
-| tab_m1.pdf | older than its inputs |
-| tab_m2.pdf | older than its inputs |
-| tab_oneseed.pdf | older than its inputs |
-| tab_retention.pdf | older than its inputs |
-| tab_western8.pdf | older than its inputs |
-
-🧒 ELI5: the picture of the table is older than the table.
 
 ## ⚪ unused by open drafts (1)
 

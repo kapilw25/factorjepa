@@ -286,11 +286,11 @@
    "bytes": 1288
   },
   "tables/tab_density_axes.pdf": {
-   "sha256": "188d3d8f2a9b0f944a5fc268dda20011fb4b509c11343955d6d57f0da247e180",
-   "bytes": 78177
+   "sha256": "24b35f1dce2c2856f362c42df29060f9c331e5a2e16dbceade6d39c295f010cf",
+   "bytes": 78009
   },
   "tables/tab_density_axes.tex": {
-   "sha256": "c12f8e553d5dd0119327469ad37003dd270016b16d084b9938f13f3f7b555b68",
+   "sha256": "1bd845ebc3f409f2f104b5154d59278d4e238021a276871b77fcf762487485e1",
    "bytes": 1116
   },
   "tables/tab_diagnosis.pdf": {
@@ -322,7 +322,7 @@
    "bytes": 87157
   },
   "tables/tab_m1.tex": {
-   "sha256": "a3e01c25ea2fce264fb6c71b690c89f3e9e20ed6eef5933c20ef875d8f705b1d",
+   "sha256": "dabf0f1ac4af4b82e16f9dd69307ed2292fabc5db98f4a7f530b5a8f506c78a1",
    "bytes": 1262
   },
   "tables/tab_m2.pdf": {
@@ -338,7 +338,7 @@
    "bytes": 82678
   },
   "tables/tab_oneseed.tex": {
-   "sha256": "e78e5409a611f8c96a8b5f286f0e9a459546fd9d235aa8b59be472b7bedfc347",
+   "sha256": "6ebc3691d8f16d0addefe83f6644fec419211dc2454f8a5c37683dcbb5ab10fe",
    "bytes": 1263
   },
   "tables/tab_positioning.pdf": {
@@ -350,12 +350,12 @@
    "bytes": 3354
   },
   "tables/tab_retention.pdf": {
-   "sha256": "ed778812482b207b75c94691e99bf0e0ddb84a4f028970e134c288524d0477c3",
-   "bytes": 88373
+   "sha256": "f717e350eefa1634bc5f2cb975e8ed2bc2cd894d6b404d7c485520ebbb22f8e6",
+   "bytes": 88330
   },
   "tables/tab_retention.tex": {
-   "sha256": "105b58fbfadfb5e4b4982ebd1f68081f3c75d6cee43f326bf4a1e863a941addc",
-   "bytes": 2866
+   "sha256": "caa966f6ecb452e2d32214aba660c6fc4924b9240a48914d86efb342c5a421a2",
+   "bytes": 2812
   },
   "tables/tab_scene.pdf": {
    "sha256": "98525e664a84c62c651eeaa5bd74cb7fcc6d4639c5e714e79747ba37dd0d1d97",
@@ -382,12 +382,12 @@
    "bytes": 1465
   },
   "tables/tab_western8.pdf": {
-   "sha256": "d04473d471b98915b55632246831847366e36b768e37eafb53bb2973017c0538",
-   "bytes": 86059
+   "sha256": "99b42385b9d089df1146a5a0b8b1e5361fbdca07adaf9a55363003462cb11b4e",
+   "bytes": 86065
   },
   "tables/tab_western8.tex": {
-   "sha256": "ca7fd27e7c690f6fc2307745ea573cd87e3a061b569ca2eb7cf392b51fda0946",
-   "bytes": 1866
+   "sha256": "cdc194df6c3062ded7995b92aef1512755e587cdfc960425606417ad32d61e7e",
+   "bytes": 1873
   }
  }
 }
