@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 2:01 AM PST.
+Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 2:15 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -58,7 +58,7 @@ Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files wit
 - 📝 [tables/tab_oneseed.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_oneseed.tex) · 1 KB · Continual, ICML 2027
 - 📊 [tables/tab_positioning.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.pdf) · 74 KB · picture of tab_positioning.tex
 - 📝 [tables/tab_positioning.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.tex) · 3 KB · ICML 2027
-- 📊 [tables/tab_retention.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.pdf) · 83 KB · picture of tab_retention.tex
+- 📊 [tables/tab_retention.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.pdf) · 84 KB · picture of tab_retention.tex
 - 📝 [tables/tab_retention.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.tex) · 3 KB · Continual, ICML 2027
 - 📊 [tables/tab_scene.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_scene.pdf) · 78 KB · picture of tab_scene.tex
 - 📝 [tables/tab_scene.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_scene.tex) · 1 KB · Continual, Human-Centric, ICML 2027

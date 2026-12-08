@@ -58,12 +58,12 @@
    "bytes": 183267
   },
   "figures/g6_horizon.pdf": {
-   "sha256": "a6f10f4a689c361acbf58ec152c471e407d9aa9802f82ce3a1ae0eb05a1e80bb",
-   "bytes": 28114
+   "sha256": "7488f4b5bda1e30650772c1a88922aca5d2abe69749becd23e967c2f55289460",
+   "bytes": 28352
   },
   "figures/g6_horizon.png": {
-   "sha256": "f982b3134c0483ccb2c64b7b824bc57f918b71aaea6114c2d576c114d39c0649",
-   "bytes": 239680
+   "sha256": "4e2ea351f8b615e4c62bff20921300b375095b9dbe76094e9403fd5092a7d01b",
+   "bytes": 182618
   },
   "figures/hook_gain_cost.pdf": {
    "sha256": "7cdd797afb2d77219e5694ae8e74357b1eda2f832c72e6dc25701c2ee4ef1623",
@@ -206,16 +206,16 @@
    "bytes": 5254
   },
   "results/retention_kinetics_1B10k_paired.json": {
-   "sha256": "aadf4c57d2169438cddc22eeed565c3531c18eaa808ffb5150fa2136b92b5531",
-   "bytes": 11743
+   "sha256": "002e4c648fa6c27708edcc45cf4b31016af074577b5383b5ec7f635af60baa94",
+   "bytes": 18262
   },
   "results/retention_kinetics_m2_skill.json": {
-   "sha256": "c4320e136ae598e4fe3184acc63d11e42522c34e48713eaf32a10753f16a7f81",
-   "bytes": 75585
+   "sha256": "148c2e0a07d4ec73b0b5658750fb3c4e2bd99991428bac101a35749a658d3a69",
+   "bytes": 103778
   },
   "results/retention_kinetics_motion_cos.json": {
-   "sha256": "f53443ac88360b3daab722e1eefb33739cb1ea902d7ff412b9817c8ca3918e7f",
-   "bytes": 28414
+   "sha256": "626d572181f48101ee485a1af8267477ec37b65d9968c922af997458d4354618",
+   "bytes": 36450
   },
   "results/road_user_forecast_1B10k_heldout.json": {
    "sha256": "51bf5d2332ec664378f5ac99d3e862f325003f4e64c2f1a2a1100f3517f134be",
@@ -250,12 +250,12 @@
    "bytes": 34373
   },
   "tables/numbers.pdf": {
-   "sha256": "317c218bbe187e80af9b21d5c6e032ddc9a82c4d93b18606889877af8e2f9d9c",
-   "bytes": 132151
+   "sha256": "8c78f52b7c04ec383f0cca1a100622c4d1cd29713fc0de7e2c766155ecda4db2",
+   "bytes": 131750
   },
   "tables/numbers.tex": {
-   "sha256": "ea45db3cc25b542eb41162519423331ac6c70e71718d52b5c84313835dd52274",
-   "bytes": 22681
+   "sha256": "886298cec33ae959b8f97bac4ac36005de948ea0df35ee442f3b343c866a2419",
+   "bytes": 22733
   },
   "tables/numbers_icml.pdf": {
    "sha256": "ffa0633a8a99e8e5e77df9d48c9ed8704e2944e68a8b4813e4fe1fd88e77d1dc",
@@ -346,12 +346,12 @@
    "bytes": 3354
   },
   "tables/tab_retention.pdf": {
-   "sha256": "57e50a00e63fc3856d10f461c3d3fd0d00f45a0191b88ec9d5e4cabc9153fd9e",
-   "bytes": 84627
+   "sha256": "f3c532dc8025a35a0a1dc928e3f35e5c002863a73769d3da5cbc5da3dbcdd057",
+   "bytes": 85689
   },
   "tables/tab_retention.tex": {
-   "sha256": "f7c0677f41c7c764e65ff9d20631a347b3f49a0e77e0e00b2495f0c2c6bb0a2e",
-   "bytes": 1975
+   "sha256": "a7960e6ed899db6f8f5ae2633bee4f8b334b933a19e788e5e0e12ca014816791",
+   "bytes": 2674
   },
   "tables/tab_scene.pdf": {
    "sha256": "cd59ea398dcd8f590e9da45ecab50f5dc71203a573e4aba7b1a35779307c8dcc",

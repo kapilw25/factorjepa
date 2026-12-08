@@ -69,6 +69,8 @@ Continued pretraining keeps video world models current, yet what an update gains
 
 The update gains on prediction, and staging carries most of it: on raw clips, staging lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Scene-structured views add a flatter Mask-ratio slope than RAW's; random views with the same mask statistics do not. The gains arrive at different times: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), while Future-frame L1 rises after the agent stage and then recovers. The cost is temporal skill: predictive gains come with lower Motion cosine and long-horizon coherence (Table~\ref{tab:headline}), and the gain over plain shrinks as the prediction gap grows (Figure~\ref{fig:horizon}). The views leave the use of scene context unchanged: in a background swap (\nSwapPairs{} pairs) whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each, FactorJEPA's as much as RAW's (Table~\ref{tab:swap}). On the external Western set, FactorJEPA has \nWestOursPlainFutPct{} lower Future-frame L1 and an \nWestOursPlainMaskPct{} flatter Mask-ratio slope than plain continued pretraining but \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}); there, full fine-tuning, LP-FT and Auto-RGN predict worse than plain and DoRA matches FactorJEPA (Table~\ref{tab:western8}). On \nRetClips{} Kinetics-700 clips from V-JEPA 2.1's own pretraining data (Table~\ref{tab:retention}), most updates lower Future-frame L1 (by up to \nRetFutHi{}; full fine-tuning raises it) but contract their targets; against a per-clip token-median prediction, all six unstaged methods lose skill, while RAW and FactorJEPA keep the frozen backbone's.
 
+The appendix gives every ablation as a table: the gaps by scene type (Table~\ref{tab:scene}) and density axis (Table~\ref{tab:densityaxes}), their split by seed, source video and clip (Tables~\ref{tab:mone} and~\ref{tab:oneseed}), the preregistered contraction tests (Table~\ref{tab:mtwo}) and the road-user probes (Table~\ref{tab:forecast}).
+
 \input{../common/sec_scope}
 
 \clearpage  % references start on page 5: all four venues exclude them from the 4-page limit (owner TODO, Nov 27)
@@ -79,46 +81,57 @@ The update gains on prediction, and staging carries most of it: on raw clips, st
 % Background swap per model (owner order Tue Dec 1 2026 ~12:35 AM PST, ChatGPT judge C.4): after the references,
 % outside the 4-page limit (call: "excluding references and optional appendices"). Table from figs/edits/swap_table.py.
 \clearpage
+\onecolumn  % one-column appendix, one short paragraph per table (owner Tue Dec 8 2026 ~2:30 AM PST)
 \appendix
+\FloatBarrier
+\section{Where the Gain Comes From}
+Table~\ref{tab:ladder} is the attribution ladder: plain continued pretraining, the same stages on raw clips (RAW), FactorJEPA and random views at 2B and 1B, with seeds 1 to 3 at 1B, the crowd-density split and the Western clips.
+\input{../common/tab_ladder_float}
+
+\FloatBarrier
 \section{Background Swap}
+Table~\ref{tab:swap} pastes each clip's road users on another clip's background and reports whole-clip and road-user error per model.
 \input{../common/tab_swap}
 
 % Every finished ablation in every open draft (owner Mon Dec 7 2026 ~6:40 AM PST); tables from figs/edits/appendix_tables.py
 % and the shared scene table, all outside the 4-page limit.
+\FloatBarrier
 \section{Scene Types, Density Axes and Road-User Probes}
 Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Table~\ref{tab:densityaxes} sets DENSEWORLD-115k's density axes against published statistics, and Table~\ref{tab:forecast} gives the road-user probes, which do not separate the models.
 \input{../common/tab_scene}
 \input{../common/tab_density_axes}
 \input{../common/tab_forecast}
 
+\FloatBarrier
 \section{Horizon Curve}
 Figure~\ref{fig:horizon} gives latent L1 per prediction step on a video-stratified subset of the unseen-video test (\nGsixClips{} clips, at most five from each of the \nGsixVideos{} videos). Every update predicts better than the frozen backbone at every step, but its gain over plain continued pretraining shrinks as the gap grows, in each of the three seeds: from \nGsixOursPlainOne{} at one step to \nGsixOursPlainFour{} at four for FactorJEPA, from \nGsixRawPlainOne{} to \nGsixRawPlainFour{} for RAW and from \nGsixLoraPlainOne{} to \nGsixLoraPlainFour{} for LoRA. Measured against predicting each clip's token median, plain continued pretraining gains no skill over the frozen backbone (difference within its interval), so its lower error tracks contracted targets, while RAW, FactorJEPA and LoRA gain skill over plain.
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\columnwidth]{g6_horizon.pdf}
-\caption{Latent L1 per prediction step on \nGsixClips{} unseen-video clips (1B, 10k). (a) Forward L1 for each future slot after the first half of the clip; (b) L1 against the prediction gap $\Delta t$ from the first step. RAW, FactorJEPA and LoRA pool seeds 1 to 3; bands are 95\% intervals over seeds and source videos (one seed: source videos only).}
-\label{fig:horizon}
-\end{figure}
+\input{../common/fig_horizon}
 
+\FloatBarrier
 \section{Stage Checkpoints}
 Table~\ref{tab:stages} scores the checkpoints of one FactorJEPA run after each stage.
 \input{../common/tab_stages}
 
+\FloatBarrier
 \section{Seeds, Source Videos and Scale}
 Table~\ref{tab:mone} splits the variance of each gap into seed, source video and clip; Table~\ref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
 \input{../common/tab_m1}
 \input{../common/tab_oneseed}
 
+\FloatBarrier
 \section{What Adaptation Costs}
 Table~\ref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
 \input{../common/tab_m2}
 
+\FloatBarrier
 \section{Transfer to Western Clips, All Methods}
 Table~\ref{tab:western8} adds full fine-tuning, LP-FT, DoRA and Auto-RGN to the Western comparison of Table~\ref{tab:ladder}.
 \input{../common/tab_western8}
 
+\FloatBarrier
 \section{Retention on the Pretraining Distribution}
 Table~\ref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
 \input{../common/tab_retention}
 
+\FloatBarrier
 \end{document}

@@ -92,53 +92,6 @@ Rival superscript: L LoRA, D DoRA, F full fine-tuning, C continual self-supervis
  & RAW$-$plain$^{\ast}$ & $-$.0208 & $-$.0181 & $-$.0056 & \opencell{\nMotRawPlainIn}{+.0034} \\
  & RAW$-$plain$^{\dagger}$ & $-$.0184 & $-$.0168 & $-$.0052 & \opencell{\nMotRawPlainWest$^{\circ}$}{+.0046} \\}
 
-\begin{table}[!t]
-\centering
-\small
-\setlength{\tabcolsep}{3pt}
-\ifvenueData\newcommand{\ladderwest}{}\else\newcommand{\ladderwest}{\midrule\westrows}\fi
-% Continual only (owner pick Mon Nov 30 ~11:05 PM PST): FactorJEPA minus plain on Western clips as a stand-in retention
-% row, western_1B10k_paired.json comparison.*.pretrain_encoder:surgical_3stage_DI_diheavy_encoder.western.delta_mean
-\ifvenueCausal\newcommand{\ladderwestret}{ & Ours$-$plain$^{\dagger}$ & $-$.0144 & $-$.0126 & $-$.0065 & \nMotOursPlainWest \\}\else\newcommand{\ladderwestret}{}\fi
-% LoRA 3-seed mean row (owner pick Mon Nov 30 ~8:50 PM PST, coverage audit gap), open drafts only; Cog2Soc is submitted
-\ifvenueCog\newcommand{\ladderlora}{}\else\newcommand{\ladderlora}{ & LoRA, mean & \nLoraSeedMeanFut & \nLoraSeedMeanFwd & \nLoraSeedMeanMask & \opencell{\nMotLoraSeedMean}{\nLoraSeedMeanMot} \\}\fi
-\begin{tabular}{llrrrr}
-\toprule
- & Adaptation & Fut.\ L1$\downarrow$ & Fwd.\ L1$\downarrow$ & Mask$\downarrow$ & Motion$\uparrow$ \\
-\midrule
-2B & plain & 0.533 & 0.558 & 0.06251 & \textbf{\opencell{\nMotPlainTwoB}{0.151}} \\
- & RAW & 0.497 & \textbf{0.528} & 0.05646 & \opencell{\nMotRawTwoB}{0.133} \\
- & Ours & \textbf{0.496} & 0.529 & \textbf{0.05309} & \opencell{\nMotOursTwoB}{0.116} \\
-\midrule
-1B & plain & 0.607 & 0.628 & 0.05860 & \opencell{\textbf{\nMotPlainOneB}}{0.054} \\
- & RAW & \textbf{0.587} & \textbf{0.611} & 0.05279 & \opencell{\nMotRawOneB}{\textbf{0.060}} \\
- & Ours & 0.590 & 0.614 & \textbf{0.05152} & \opencell{\nMotOursOneB}{0.048} \\
-\midrule
-1B$^{\ast}$ & RAW & \textbf{0.585} & \textbf{0.609} & 0.05231 & \textbf{\opencell{\nMotRawHeld}{0.066}} \\
- & Ours & 0.587 & 0.612 & \textbf{0.05099} & \opencell{\nMotOursHeld}{0.053} \\
- & random views & 0.587 & 0.612 & 0.05373 & \opencell{\nMotRandHeld}{0.055} \\
-\cmidrule(l){2-6}
- & RAW, mean & \nRawSeedMeanFut & \nRawSeedMeanFwd & \nRawSeedMeanMask & \opencell{\nMotRawSeedMean}{\nRawSeedMeanMot} \\
- & Ours, mean & 0.589 & 0.613 & 0.0528 & \opencell{\nMotOursSeedMean}{0.053} \\
-\ladderlora
- & Ours$-$RAW$^{\ddagger}$ & \nPairFut & \nPairFwd & \nPairMask & \opencell{\nMotPair}{\nPairMot} \\
-% density rows (owner pick Mon Nov 30 ~12:55 AM PST, reviewer Improvement 3): Ours minus RAW by tagged crowd density,
-% from density_split_1B10k_heldout.json per_bin cluster_bca / did_high_minus_low, ° = video interval includes zero;
-% Motion column in the open drafts: encoder only, \nMotDens* in numbers.tex. Human-Centric drops them (N8, Thu Dec 3
-% 2026 ~8:45 PM PST): its scene table (common/tab_scene.tex) carries the same crowd bins with every seed.
-\ifvenueAgms\else
-\cmidrule(l){2-6}
- & Ours$-$RAW, low$^{\S}$ & +.0031 & +.0032 & $-$.0008 & \opencell{\nMotDensLow}{$-$.0125} \\
- & \quad medium & +.0013$^{\circ}$ & +.0028 & $-$.0016 & \opencell{\nMotDensMed}{$-$.0120} \\
- & \quad high & +.0024 & +.0035 & $-$.0030 & \opencell{\nMotDensHigh}{$-$.0112} \\
- & \quad high$-$low & $-$.0007$^{\circ}$ & +.0003$^{\circ}$ & $-$.0021 & \opencell{\nMotDensDiff}{+.0012$^{\circ}$} \\
-\fi
-\ladderwest
-\ladderwestret
-\bottomrule
-\end{tabular}
-\caption{Where the gain comes from\ifvenueCog, 10k clips, 1,825 test clips\else{} (10k; 1,825 test clips)\fi. Plain: \ifvenueCog plain continued pretraining (C in Table~\ref{tab:headline})\else continued pretraining\fi{}, \ifvenueCog the \fi start of both. RAW: the same staged adaptation as Ours on raw clips only. Ours: the same on the curriculum's clips. \ifvenueCog All RAW-minus-plain and Ours-minus-RAW differences exclude zero (95\%, clip and video resampling) except Ours-minus-RAW Future-frame L1 at 2B.\else All RAW$-$plain and Ours$-$RAW differences exclude zero (95\%, clip and video resampling) except Ours$-$RAW Future-frame L1 at 2B.\fi{} \ifvenueCog 1B$^{\ast}$: the video-disjoint evaluation, \nHeldoutClips{} clips from \nHeldoutVideos{} unseen videos; seed 1 except means (\nOursSeeds{} seeds each) and $^{\ddagger}$, the mean of the seed- and code-matched pairs, one sign except Mask in seed 2\else 1B$^{\ast}$: \nHeldoutClips{} clips from \nHeldoutVideos{} unseen videos, seed 1 except means (\nOursSeeds{} seeds each) and $^{\ddagger}$: mean of the seed- and code-matched pairs, one sign except Mask in seed 2\fi{}\ifvenueCog. Random\else; random\fi{} views: \ifvenueCog built from \fi another clip's masks\ifvenueCog. $^{\S}$By crowd-density tag; high minus low: \nDensDiffPP{} points of RAW's slope (95\% CI \nDensDiffCI{}). $^{\circ}$: interval includes zero.\else\ifvenueAgms\else; $^{\S}$By crowd-density tag: the Mask gap grows \nDensDiffPP{} points of RAW's slope (95\% CI \nDensDiffCI{})\ifvenueCausal\else, also within \nDensWithinVideos{} videos, scene types (\nDensSceneShare{}) and with road users' pixel share; RAW$-$plain shows no trend\fi\fi; $^{\circ}$: interval includes zero.\fi{}\ifvenueData\else{} 1B$^{\dagger}$: \nWestClips{} Western clips, \nWestVideos{} videos, \nWestCities{} cities. Last rows: paired differences, Indian ($^{\ast}$), Western ($^{\dagger}$).\fi}
-\label{tab:ladder}
-\end{table}
+\ifvenueCausal\else\input{../common/tab_ladder_float}\fi
 
 \paragraph{\ifvenueCog Disentangling staged adaptation and structured experience.\else Where the gain comes from.\fi} \ifvenueCog The ablation identifies distinct roles for staged adaptation and behavioural structure (Table~\ref{tab:ladder}). Staged adaptation accounts for most predictive improvement, while structured views reduce masking sensitivity by \nLadderMaskTwoB{} at 2B and \nLadderMaskOneB{} at 1B relative to RAW. Video-disjoint 1B evaluation shows reductions of 2.5\% and 8.9\% in two matched-seed comparisons and a 2.0\% steeper slope in the third, leaving generalization across seeds unresolved. Staged adaptation on raw video reduces Future-frame L1 relative to plain continued pretraining by 0.036 at 2B and 0.020 at 1B, and achieves lower Future-frame and Forward L1 than LoRA at both model scales.\else The ablation separates two roles (Table~\ref{tab:ladder}). \ifvenueData The staged adaptation package\else Staged adaptation\fi{} accounts for most predictive improvement: on raw clips alone it lowers Future-frame L1 by 0.036 (2B) and 0.020 (1B) below plain continued pretraining and already beats LoRA on Future-frame and Forward L1 at both scales. Structured views add a distinct skill: masking sensitivity falls by \nLadderMaskTwoB{} at 2B and \nLadderMaskOneB{} at 1B relative to RAW. \ifvenueData On unseen 1B videos the three matched-seed differences are \nSeedMaskA{} (2.5\%; video interval \nSeedMaskACI{}), \nSeedMaskC{} (8.9\%) and \nSeedMaskB{} (2.0\% steeper); their mean, \nSeedMaskMean{}, has a seed-level $t$ interval of \nSeedMaskMeanCI{}. The matched-seed comparisons identify a promising, seed-dependent masking-robustness benefit.\else On unseen 1B videos it falls by 2.5\% and 8.9\% in two matched-seed comparisons and rises by 2.0\% in the third\ifvenueCausal; its spread across seeds is \nMOneRatio{} times one seed's test-video error, so about \nMOneSeeds{} seeds would be needed to settle its sign\else, promising but not yet consistent across seeds\fi.\fi\fi{} \ifvenueCog Controlled masking evaluates sensitivity to incomplete visual evidence as a proxy for occlusion, and direct robustness to naturally occurring road-user occlusion remains untested.\else Masking isolates sensitivity to missing evidence; natural occlusion is a separate test.\fi{} \ifvenueCog The structured-view curriculum trades masking robustness against other representation properties: Motion cosine decreases at both scales, Forward L1 increases by 0.001 at 2B, and Future-frame and Forward L1 increase by about 0.003 at 1B.\else The views trade this against Motion cosine, lower at both scales, and Forward L1, 0.001 higher at 2B, with Future-frame and Forward L1 about 0.003 higher at 1B.\fi{} \ifvenueCog On unseen videos (1B$^{\ast}$) the 1B rows keep every sign and the lead over LoRA holds except on Motion cosine (video-level intervals).\else On unseen videos (1B$^{\ast}$, video-level intervals) every 1B sign repeats; FactorJEPA leads LoRA on the three prediction diagnostics, LoRA leads on Motion cosine.\fi{} \ifvenueCog Random views preserve mask statistics while disrupting semantic correspondence. Their L1 values match FactorJEPA to the displayed precision, whereas FactorJEPA achieves a \nRandMaskVsOursPct{} flatter Mask-ratio slope (interval excludes zero), which supports a contribution from semantically structured views.\else Random views keep the mask statistics but not their meaning; they match FactorJEPA on both L1 diagnostics to three decimals, while FactorJEPA's Mask-ratio slope is \nRandMaskVsOursPct{} flatter (interval excludes zero)\ifvenueData; this supports an incremental masking-robustness benefit from scene-aligned views over the tested random-view control\else, so the robustness comes from meaningful views\fi.\fi{}\ifvenueCog\else{} The Mask-ratio gain over RAW grows with crowd density (\ifvenueAgms Table~\ref{tab:scene}\else Table~\ref{tab:ladder}\fi\ifvenueData, Figure~\ref{fig:density_effects}\fi; dense clips are mostly markets\ifvenueAgms; seeds 1 and 3\fi).\fi{} \ifvenueCog On Western clips (1B$^{\dagger}$) the staged-adaptation and structured-view contrasts keep their direction, and the Forward L1 gap to LoRA has a 95\% interval including zero.\else On Western clips (1B$^{\dagger}$\ifvenueData, Table~\ref{tab:west}\fi) every ladder sign holds; \ifopenDraft Forward L1 to LoRA and RAW$-$plain Motion cosine are within their intervals\else the Forward L1 gap to LoRA is within its interval\fi.\fi
