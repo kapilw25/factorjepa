@@ -495,6 +495,7 @@ plots:
       - {name: RAW,        color: "#e69f00", marker: "^", linestyle: "-"}
       - {name: FactorJEPA, color: "#1f4e9c", marker: "o", linestyle: "-"}
       - {name: LoRA,       color: "#cc79a7", marker: "D", linestyle: "-."}
+      - {name: random views, color: "#009e73", marker: "v", linestyle: "--"}   # random-view control, seed 1 (G6, Dec 8 2026)
 
 # -- m11 D_A tube-extraction recipe (iter18 W7: were inline literals ×2 code paths) --
 m11_factors:
