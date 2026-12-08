@@ -183,6 +183,19 @@ def tab_density_axes(res: Path) -> str:
         "tab:densityaxes", cap, "@{}lccc@{}", r"Axis & DENSEWORLD & BDD100K & nuScenes", rows)
 
 
+def bold_best(rows_cells: list, values: list, dirs: list) -> list:
+    """Bold the best cell of each column (dirs: 'min' or 'max'); ties are all bolded (check-table-yesno bold rule,
+    owner Tue Dec 8 2026 ~4:32 AM PST)."""
+    out = [list(r) for r in rows_cells]
+    for j, d in enumerate(dirs):
+        col = [v[j] for v in values]
+        best = min(col) if d == "min" else max(col)
+        for i, v in enumerate(col):
+            if round(v, 6) == round(best, 6):
+                out[i][j] = "\\textbf{" + out[i][j] + "}"
+    return out
+
+
 def tab_retention(res: Path) -> str:
     """G17 (owner Mon Dec 7 2026 ~7:15 PM PST, GPU tonight): the saved 1B 10k models on Kinetics-700 validation clips,
     a source of V-JEPA 2.1's own pretraining mix; changes against the frozen backbone."""
@@ -210,11 +223,17 @@ def tab_retention(res: Path) -> str:
 
     rows = [f"frozen & {P['means']['future'][FROZEN]:.3f} & {P['means']['maskratio'][FROZEN]:.4f} & "
             f"{mc_frozen['encoder_only']['mean'] * 1e3:.1f} & {skill('frozen')} & {spread('frozen')} \\\\", r"\midrule"]
+    cells, vals = [], []
     for arm, name in names.items():
         m = mc_pairs[(FROZEN, arm)]
-        rows.append(f"{name} & {pct('future', arm)} & {pct('maskratio', arm)} & "
-                    f"{f(m['delta_mean'] * 1e3, 1, True)} {ci(m['video_clustered'][0], m['video_clustered'][1], 1, 1e3)} & "
-                    f"{skill(fam[arm])} & {spread(fam[arm])} \\\\")
+        cells.append([pct('future', arm), pct('maskratio', arm),
+                      f"{f(m['delta_mean'] * 1e3, 1, True)} {ci(m['video_clustered'][0], m['video_clustered'][1], 1, 1e3)}",
+                      skill(fam[arm]), spread(fam[arm])])
+        vals.append([P["pairs"]["future"][f"{FROZEN}:{arm}"]["delta_mean"], P["pairs"]["maskratio"][f"{FROZEN}:{arm}"]["delta_mean"],
+                     m["delta_mean"], SK["skill_vs_token_median"]["methods"][fam[arm]]["mean"],
+                     SK["m2_spread"]["target_spread"]["methods"][fam[arm]]["mean"]])
+    for name, c in zip(names.values(), bold_best(cells, vals, ["min", "min", "max", "max", "max"])):
+        rows.append(f"{name} & " + " & ".join(c) + " \\\\")
     sk_pairs = SK["skill_vs_token_median"]["pairs"]
     n_clips, n_vid = P["pairs"]["future"][f"{FROZEN}:{OURS}"]["clip_bca"]["n"], \
         P["pairs"]["future"][f"{FROZEN}:{OURS}"]["video_clustered"]["n_videos"]
@@ -225,12 +244,13 @@ def tab_retention(res: Path) -> str:
            "cosine on encoder features only, units of $10^{-3}$. Skill: one minus L1 over the L1 of predicting each "
            "clip's token median on the same masks, units of $10^{-3}$, mean over seeds (count in brackets) with a "
            "seed and source-video interval; it separates predictive skill from the part of the L1 drop that contracted targets explain. Target "
-           "spread: spread of the target tokens of the masked positions. Skill minus frozen: "
+           "spread: spread of the target tokens of the masked positions. Bold: the best of the eight methods in each column. "
+           "Skill minus frozen: "
            + "; ".join(f"{k.split(':')[1]} {f(v['mean'] * 1e3, 1, True)} {ci(v['ci'][0], v['ci'][1], 1, 1e3)}"
                        for k, v in sk_pairs.items() if k.startswith("frozen:")) + ".")
     return HEADER.format(name="tab_retention.tex", src="retention_kinetics_*.json") + table(
         "tab:retention", cap, "@{}lrrrrr@{}",
-        r"Model & Future-frame L1 & Mask-ratio slope & Motion cos. & Skill & Target spread", rows)
+        r"Model & Future-frame L1 $\downarrow$ & Mask-ratio slope $\downarrow$ & Motion cos. $\uparrow$ & Skill $\uparrow$ & Target spread $\uparrow$", rows)
 
 
 def tab_western8(res: Path) -> str:
@@ -247,23 +267,28 @@ def tab_western8(res: Path) -> str:
         v = p["video_clustered"]
         return f"{f(p['relative_pct'], 1, True)}\\% {ci(100 * v['ci_lo'] / base, 100 * v['ci_hi'] / base, 1)}"
 
-    rows = []
+    cells, vals, ns = [], [], []
     for arm, name in arms:
         m = mc_pairs[(PLAIN, arm)]
-        n = P["pairs"]["future"][f"{PLAIN}:{arm}"]["clip_bca"]["n"]
-        rows.append(f"{name} & {pct('future', arm)} & {pct('forward', arm)} & {pct('maskratio', arm)} & "
-                    f"{f(m['delta_mean'] * 1e3, 1, True)} {ci(m['video_clustered'][0], m['video_clustered'][1], 1, 1e3)} & "
-                    f"{n:,} \\\\")
+        ns.append((name, P["pairs"]["future"][f"{PLAIN}:{arm}"]["clip_bca"]["n"]))
+        cells.append([pct('future', arm), pct('forward', arm), pct('maskratio', arm),
+                      f"{f(m['delta_mean'] * 1e3, 1, True)} {ci(m['video_clustered'][0], m['video_clustered'][1], 1, 1e3)}"])
+        vals.append([P["pairs"][k][f"{PLAIN}:{arm}"]["relative_pct"] for k in ("future", "forward", "maskratio")] + [m["delta_mean"]])
+    rows = [f"{name} & " + " & ".join(c) + " \\\\" for (name, _), c in zip(ns, bold_best(cells, vals, ["min", "min", "min", "max"]))]
+    by_n = {}
+    for name, n in ns:
+        by_n.setdefault(n, []).append(name)
+    clips_note = "; ".join(f"{', '.join(v)}: {k:,} clips" for k, v in by_n.items())
     n_vid = P["pairs"]["future"][f"{PLAIN}:{OURS}"]["video_clustered"]["n_videos"]
     cap = (f"Transfer to the Western reference clips ({n_vid} source videos), every 1B method adapted on the 10k Indian "
-           "set, as the change from plain continued pretraining on the clips both models were scored on (last column; "
-           "the four other methods were scored on a video-stratified subset of at most 10 clips per video), 95\\% "
+           "set, as the change from plain continued pretraining on the clips both models were scored on (" + clips_note + "; "
+           "the subset holds at most 10 clips per video), 95\\% "
            "interval over source videos, seed 1. Future-frame L1, Forward L1 and Mask-ratio slope in \\% of plain's "
            "value (negative = lower error, a flatter slope); Motion cosine on encoder features only, units of $10^{-3}$ "
-           "(positive = more motion structure).")
+           "(positive = more motion structure). Bold: the best method in each column.")
     return HEADER.format(name="tab_western8.tex", src="western_1B10k_paired_8arms.json, western_motion_cos_8arms.json") \
-        + table("tab:western8", cap, "@{}lrrrrr@{}",
-                r"Method & Future-frame L1 & Forward L1 & Mask-ratio slope & Motion cos. & Clips", rows)
+        + table("tab:western8", cap, "@{}lrrrr@{}",
+                r"Method & Future-frame L1 $\downarrow$ & Forward L1 $\downarrow$ & Mask-ratio slope $\downarrow$ & Motion cos. $\uparrow$", rows)
 
 
 def main():
