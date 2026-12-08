@@ -184,7 +184,8 @@ setup_base() {
             NEED_APT_UPDATE=true
         fi
 
-        for pkg in jq htop tmux wget curl; do
+        # ffmpeg: human_label_kit.render_item, demo_frames.py and demo_video.py call the ffmpeg binary (G7, Dec 7 2026)
+        for pkg in jq htop tmux wget curl ffmpeg; do
             if ! command -v "$pkg" &> /dev/null; then
                 APT_PACKAGES="$APT_PACKAGES $pkg"
                 NEED_APT_UPDATE=true

@@ -469,26 +469,32 @@ plots:
   g6_horizon:                    # src/utils/g6_horizon_plot.py: G6 paper figure, error vs prediction step, one column
     width_in: 3.25               # printed column width; the figure is authored at print size (no tight bbox)
     panel_height_in: 1.45        # axes height of each panel; panels stack vertically
-    margins_in: {left: 0.62, right: 0.1, top: 0.48, gap: 0.5, bottom: 0.52, legend_row: 0.2}   # top = 1 legend row + first title; each extra legend row adds legend_row
+    margins_in: {left_pad: 0.04, right: 0.1, top: 0.48, gap: 0.46, bottom: 0.62, legend_row: 0.2}   # left = measured y labels + left_pad; top = 1 legend row + first title, each extra legend row adds legend_row; bottom holds x label + band note
     font_pt: 9                   # every text element (paper rule: >= 9 pt at column width)
-    line_width: 1.4
+    line_width: 1.1
     marker_size: 4
-    band_alpha: 0.18             # opacity of the interval bands
-    legend: {ncol: 4, handlelength: 1.2, columnspacing: 0.7, handletextpad: 0.3}   # one row for 4 methods
-    title_pad_pt: 3
+    dodge_steps: 0.04            # x shift between neighbouring methods (in step units) so markers do not hide each other
+    band_alpha: 0.12             # fill opacity of the interval bands
+    band_edge_width: 0.5         # band edges drawn in the method colour so overlapping bands stay attributable
+    band_note: "Bands: 95% CI; 1 seed: {one_seed}"   # {one_seed}: the one-seed methods drawn (their band has no seed term)
+    band_note_all_seeded: "Bands: 95% CI over seeds and videos"   # used when every drawn method has 2+ seeds
+    legend: {max_ncol: 4, handlelength: 1.6, columnspacing: 0.7, handletextpad: 0.3}   # more methods than max_ncol: 2 balanced rows
+    title_pad_pt: 6
     tick_length_pt: 3
+    y_tick_steps: [1, 2, 5]      # MaxNLocator steps: same tick spacing family whatever the data range
+    y_max_ticks: 6               # MaxNLocator nbins
     grid: {color: "#dddddd", line_width: 0.5}
-    xlabel: "Steps ahead (1 step = {tubelet} frames)"   # {tubelet}: tubelet_size of --model-config
+    xlabel: "Steps ahead Δt (1 step = {tubelet} frames)"   # {tubelet}: tubelet_size of --model-config
     ylabel: "Latent L1"
     panels:                      # one panel per entry, top to bottom; metric = a key of the report's "horizon"
       - {metric: causal, title: "Forward L1, context: first half"}   # the plot stops if a text runs off the figure
-      - {metric: tdist,  title: "L1 vs Δt, context: first step"}
+      - {metric: tdist,  title: "L1-vs-Δt, context: first step"}
     methods:                     # line order and style; a method the report does not hold (e.g. frozen) is not drawn
-      - {name: frozen,     color: "#000000", marker: "x"}
-      - {name: plain,      color: "#7a7a7a", marker: "s"}
-      - {name: RAW,        color: "#e69f00", marker: "^"}
-      - {name: FactorJEPA, color: "#1f4e9c", marker: "o"}
-      - {name: LoRA,       color: "#cc79a7", marker: "D"}
+      - {name: frozen,     color: "#000000", marker: "x", linestyle: ":"}
+      - {name: plain,      color: "#7a7a7a", marker: "s", linestyle: "--"}
+      - {name: RAW,        color: "#e69f00", marker: "^", linestyle: "-"}
+      - {name: FactorJEPA, color: "#1f4e9c", marker: "o", linestyle: "-"}
+      - {name: LoRA,       color: "#cc79a7", marker: "D", linestyle: "-."}
 
 # -- m11 D_A tube-extraction recipe (iter18 W7: were inline literals ×2 code paths) --
 m11_factors:

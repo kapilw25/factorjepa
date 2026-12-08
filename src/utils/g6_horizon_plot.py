@@ -3,7 +3,9 @@
 Built Mon Dec 7 2026 for plan row G6 (overleaf/TODOs.md). Reads the JSON of src/utils/g6_horizon_report.py and draws
 one panel per entry of configs/pipeline.yaml plots.g6_horizon.panels (a metric of the report's "horizon"), panels
 stacked vertically. Each method of the report (seeds pooled) is one line with its band = the report's "ci" (crossed
-seed x source-video BCa; one-seed methods: source videos only). Line order, colours and markers come from
+seed x source-video BCa; one-seed methods: source videos only, named in a one-line band note under the x label).
+Points are dodged sideways by plots.g6_horizon.dodge_steps so markers do not hide each other; band edges are drawn
+in the method colour and each legend key shows band and line. Line order, colours, markers and line styles come from
 plots.g6_horizon.methods; a method listed there but absent from the report (frozen, unless it was evaluated) is not
 drawn, and a report method with no style stops the run. Authored at print width (plots.g6_horizon.width_in), every
 text at plots.g6_horizon.font_pt, TrueType fonts in the PDF; the run stops if any text runs off the figure.
@@ -23,18 +25,49 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.legend_handler import HandlerTuple  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from utils.config import get_model_config, get_pipeline_config  # noqa: E402
 
 
-def check_layout(fig, legend, axes: list) -> None:
-    """Stop when any visible text leaves the figure canvas (the figure is authored at print size) or the legend
-    touches a panel or a panel title."""
+def drawn_ticklabels(ax, which: str) -> list:
+    """Tick labels matplotlib actually draws: ticks inside the view limits (Tick objects outside them keep stale
+    text positions but are not drawn)."""
+    axis, lim = (ax.xaxis, ax.get_xlim()) if which == "x" else (ax.yaxis, ax.get_ylim())
+    lo, hi = sorted(lim)
+    eps = (hi - lo) * 1e-9
+    return [t.label1 for t in axis.get_major_ticks() if lo - eps <= t.get_loc() <= hi + eps and t.label1.get_text()]
+
+
+def fit_left(fig, axes: list, pad_in: float, right_in: float, w: float) -> float:
+    """Move every panel's left edge so the widest y tick labels plus the y label end pad_in inside the canvas;
+    returns the left margin in inches. Tick label width depends on the data (0.6 vs 0.625), so it is measured."""
+    fig.align_ylabels(axes)
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    need = 0.0
+    for ax in axes:
+        texts = [ax.yaxis.label] + drawn_ticklabels(ax, "y")
+        need = max(need, ax.get_window_extent(r).x0 - min(t.get_window_extent(r).x0 for t in texts))
+    left = need / fig.dpi + pad_in
+    for ax in axes:
+        pos = ax.get_position()
+        ax.set_position([left / w, pos.y0, (w - left - right_in) / w, pos.height])
+    return left
+
+
+def check_layout(fig, legend, axes: list, note) -> None:
+    """Stop when any visible text leaves the figure canvas (the figure is authored at print size), the legend
+    touches a panel or a panel title, or the band note touches the x label, the x tick labels or a panel."""
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
     fb = fig.bbox
-    for t in fig.findobj(matplotlib.text.Text):
+    texts = [note] + legend.get_texts()
+    for ax in axes:
+        texts += [ax.title, ax.xaxis.label, ax.yaxis.label] + drawn_ticklabels(ax, "x") + drawn_ticklabels(ax, "y")
+    for t in texts:
         if not t.get_visible() or not t.get_text().strip():
             continue
         bb = t.get_window_extent(r)
@@ -47,6 +80,13 @@ def check_layout(fig, legend, axes: list) -> None:
             if lb.overlaps(other):
                 raise RuntimeError(f"legend {lb} overlaps a panel or its title {other}; raise "
                                    f"plots.g6_horizon.margins_in.top or legend_row")
+    nb = note.get_window_extent(r)
+    for ax in axes:
+        for other in [ax.get_window_extent(r), ax.xaxis.label.get_window_extent(r)] + \
+                [t.get_window_extent(r) for t in drawn_ticklabels(ax, "x")]:
+            if nb.overlaps(other):
+                raise RuntimeError(f"band note {nb} overlaps the x label, a tick label or a panel {other}; raise "
+                                   f"plots.g6_horizon.margins_in.bottom")
 
 
 def main():
@@ -87,27 +127,33 @@ def main():
                          "legend.fontsize": fs, "axes.unicode_minus": True, "axes.linewidth": 0.9})
     mg, lg = st["margins_in"], st["legend"]
     w, ph, n = st["width_in"], st["panel_height_in"], len(panels)
-    top = mg["top"] + (-(-len(drawn) // lg["ncol"]) - 1) * mg["legend_row"]
+    ncol = len(drawn) if len(drawn) <= lg["max_ncol"] else -(-len(drawn) // 2)
+    rows = -(-len(drawn) // ncol)
+    top = mg["top"] + (rows - 1) * mg["legend_row"]
     h = top + n * ph + (n - 1) * mg["gap"] + mg["bottom"]
     fig = plt.figure(figsize=(w, h))
     handles, axes = [], []
     for i, p in enumerate(panels):
         y0 = h - top - (i + 1) * ph - i * mg["gap"]
-        ax = fig.add_axes([mg["left"] / w, y0 / h, (w - mg["left"] - mg["right"]) / w, ph / h])
+        ax = fig.add_axes([0.0, y0 / h, (w - mg["right"]) / w, ph / h])   # left edge set by fit_left below
         axes.append(ax)
         hz = rep["horizon"][p["metric"]]
         x = hz["axis"]["values"]
-        for m in drawn:
+        for j, m in enumerate(drawn):
             r, sty = hz["methods"][m], styles[m]
             if len(r["mean"]) != len(x) or len(r["ci"]) != len(x):
                 raise RuntimeError(f"{p['metric']}/{m}: {len(r['mean'])} means, {len(r['ci'])} intervals, {len(x)} steps")
-            ax.fill_between(x, [c[0] for c in r["ci"]], [c[1] for c in r["ci"]], color=sty["color"],
-                            alpha=st["band_alpha"], lw=0)
-            ln, = ax.plot(x, r["mean"], color=sty["color"], marker=sty["marker"], ms=st["marker_size"],
-                          lw=st["line_width"], label=m)
+            xd = [v + (j - (len(drawn) - 1) / 2) * st["dodge_steps"] for v in x]   # dodge: markers stay visible
+            lo, hi = [c[0] for c in r["ci"]], [c[1] for c in r["ci"]]
+            band = ax.fill_between(xd, lo, hi, color=sty["color"], alpha=st["band_alpha"], lw=0)
+            for edge in (lo, hi):
+                ax.plot(xd, edge, color=sty["color"], lw=st["band_edge_width"])
+            ln, = ax.plot(xd, r["mean"], color=sty["color"], marker=sty["marker"], ms=st["marker_size"],
+                          lw=st["line_width"], ls=sty["linestyle"], label=m)
             if i == 0:
-                handles.append(ln)
+                handles.append(((band, ln), m))
         ax.set_xticks(x)
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=st["y_max_ticks"], steps=st["y_tick_steps"]))
         ax.set_title(f"({chr(ord('a') + i)}) {p['title']}", loc="left", pad=st["title_pad_pt"])
         ax.set_ylabel(st["ylabel"])
         if i == n - 1:
@@ -117,14 +163,22 @@ def main():
         ax.tick_params(axis="both", length=st["tick_length_pt"])
         for tl in ax.get_xticklabels() + ax.get_yticklabels():
             tl.set_fontweight("bold")
-    legend = fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=lg["ncol"],
-                        frameon=False, handlelength=lg["handlelength"], columnspacing=lg["columnspacing"],
+    left = fit_left(fig, axes, mg["left_pad"], mg["right"], w)
+    # matplotlib fills legend columns first; this order makes each legend row read in the method order
+    handles = [handles[i * ncol + j] for j in range(ncol) for i in range(rows) if i * ncol + j < len(handles)]
+    legend = fig.legend(handles=[hd for hd, _ in handles], labels=[lb for _, lb in handles],
+                        handler_map={tuple: HandlerTuple(ndivide=1)}, loc="upper center", bbox_to_anchor=(0.5, 1.0),
+                        ncol=ncol, frameon=False, handlelength=lg["handlelength"], columnspacing=lg["columnspacing"],
                         handletextpad=lg["handletextpad"], borderaxespad=0)
-    check_layout(fig, legend, axes)
+    one_seed = [m for m in drawn if rep["horizon"][panels[0]["metric"]]["methods"][m]["n_seeds"] == 1]
+    note = st["band_note"].format(one_seed=", ".join(one_seed)) if one_seed else st["band_note_all_seeded"]
+    note_t = fig.text(0.5, mg["left_pad"] / h, note, ha="center", va="bottom")   # figure centre: widest room
+    check_layout(fig, legend, axes, note_t)
     a.out_stem.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out_stem.with_suffix(".pdf"))
     fig.savefig(a.out_stem.with_suffix(".png"), dpi=pc["dpi"])
-    print(f"[g6-plot] wrote {a.out_stem.with_suffix('.png')} and .pdf ({w:.2f} x {h:.2f} in, {n} panels)")
+    print(f"[g6-plot] wrote {a.out_stem.with_suffix('.png')} and .pdf ({w:.2f} x {h:.2f} in, {n} panels, "
+          f"left margin {left:.2f} in)")
 
 
 if __name__ == "__main__":
