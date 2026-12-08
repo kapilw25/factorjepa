@@ -1,0 +1,8 @@
+# 2026-12-08 run-variance seed 5 of the FactorJEPA arm (TODOs G2, owner Tue Dec 8 2026 ~1:50 AM PST: "QUEUE all GPU jobs").
+# Identical recipe to surgery_3stage_DI_diheavy_encoder (seed 1 = data.seed 42; seeds 2 and 3 = 43 and 44); only the training seed differs.
+# The train pool's seed is read from base_optimization.yaml by run_train.sh, so the clips are the same.
+extends: surgery_3stage_DI_diheavy_encoder.yaml
+data:
+  seed: 46
+  adapted_encoder: vjepa_2_1_surgical_3stage_DI_diheavy_seed5_encoder
+  output_dir: outputs/full/m09c_surgery_3stage_DI_diheavy_seed5_encoder    # auto-overridden by run_train.sh

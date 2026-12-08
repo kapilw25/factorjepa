@@ -964,6 +964,10 @@ arm_train_configs:
   surgery_raw_seed3_encoder: "configs/train/surgery_raw_seed3_encoder.yaml"   # 2026-11-29 RAW seed 3
   surgery_3stage_DI_randview_seed2_encoder: "configs/train/surgery_3stage_DI_randview_seed2_encoder.yaml"   # 2026-12-07 random views seed 2 (G11)
   surgery_3stage_DI_randview_seed3_encoder: "configs/train/surgery_3stage_DI_randview_seed3_encoder.yaml"   # 2026-12-07 random views seed 3 (G11)
+  surgery_3stage_DI_diheavy_seed4_encoder: "configs/train/surgery_3stage_DI_diheavy_seed4_encoder.yaml"   # 2026-12-08 FactorJEPA seed 4 (G2)
+  surgery_3stage_DI_diheavy_seed5_encoder: "configs/train/surgery_3stage_DI_diheavy_seed5_encoder.yaml"   # 2026-12-08 FactorJEPA seed 5 (G2)
+  surgery_raw_seed4_encoder: "configs/train/surgery_raw_seed4_encoder.yaml"   # 2026-12-08 RAW seed 4 (G2)
+  surgery_raw_seed5_encoder: "configs/train/surgery_raw_seed5_encoder.yaml"   # 2026-12-08 RAW seed 5 (G2)
   surgery_3stage_DI_diheavy_stages_encoder: "configs/train/surgery_3stage_DI_diheavy_stages_encoder.yaml"   # 2026-11-29 per-stage snapshots
   surgery_3stage_DI_tccaux_encoder: "configs/train/surgery_3stage_DI_tccaux_encoder.yaml"       # lever #4 (FAIL-LOUD stub)
   surgery_3stage_DI_intervene_encoder: "configs/train/surgery_3stage_DI_intervene_encoder.yaml" # lever #5 (FAIL-LOUD stub)
