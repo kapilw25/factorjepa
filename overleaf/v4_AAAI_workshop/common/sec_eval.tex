@@ -1,8 +1,7 @@
 % Owner decisions Thu Dec 3 2026 for the drafts still open, Continual and Human-Centric: Motion cosine on encoder features
 % only (~8:20 PM PST, N32) and 115k intervals over source videos (~9:05 PM PST). Data2AgentEx (submitted) and Cog2Soc
 % (frozen) keep their printed text: \opencell{open drafts}{Data2AgentEx and Cog2Soc}, one table cell or phrase at a time.
-\newif\ifopenDraft \ifvenueCausal\openDrafttrue\fi \ifvenueAgms\openDrafttrue\fi
-\newcommand{\opencell}[2]{\ifopenDraft#1\else#2\fi}
+\input{../common/ladder_defs}
 \section{Evaluation}
 
 \paragraph{Protocol.}
@@ -58,7 +57,10 @@ Rival superscript: L LoRA, D DoRA, F full fine-tuning, C continual self-supervis
 \else
 % Human-Centric drops this interval-width figure (N8 with T1, owner decision Thu Dec 3 2026 ~8:45 PM PST): its 115k rows
 % stay in the headline table (tab:headline) and in the Findings effect sizes; the freed space carries the diagnosis by scene type (common/tab_scene.tex).
-\ifvenueAgms\else
+\ifvenueAgms\else\ifvenueCausal
+% Continual (owner Tue Dec 8 2026 ~3:58 AM PST): the horizon figure replaces the separation chart, whose numbers are in Table 2.
+\input{../common/fig_horizon}
+\else
 \begin{figure}[!tb]
 \centering
 % Motion cosine on encoder features only (N32): forest_115k_col_enc.png, redrawn Thu Dec 3 2026 ~9:10 PM PST (motion-cos
@@ -67,30 +69,14 @@ Rival superscript: L LoRA, D DoRA, F full fine-tuning, C continual self-supervis
 \caption{Separation of the fixed FactorJEPA model from the strongest rival at 1B on the full training split: the paired difference in widths of its \opencell{clip-level }{}95\% BCa interval, not a standardized effect size (bar labels; symmetric-log axis; dashed: one width). Green: FactorJEPA ahead by at least one width; orange: ahead within the interval; red: rival ahead.}
 \label{fig:forest}
 \end{figure}
-\fi
+\fi\fi
 \fi
 
 \paragraph{Findings.}
-\ifvenueCog At 10k clips (Table~\ref{tab:headline}), FactorJEPA shows separated improvements over the best observed comparator on Future-frame L1 and Forward L1 at both model scales, and on Mask-ratio slope at 1B. Full fine-tuning achieves higher Motion cosine.\else With limited data (Table~\ref{tab:headline}), FactorJEPA separates from the best rival on Future-frame L1 and Forward L1 at both scales and on Mask-ratio slope at 1B, while Motion cosine favors full fine-tuning.\fi{} \ifvenueCog At 115k clips, FactorJEPA improves all four predictive-structure diagnostics relative to the two available comparators, LoRA and the frozen backbone, including Motion cosine, with every 95\% interval excluding zero. Relative to LoRA, Future-frame L1 decreases by 2.7\% and Mask-ratio slope by 19\%.\else\ifopenDraft On the full split, FactorJEPA leads both available comparators on the three prediction diagnostics (against LoRA: Future-frame L1 \nFullFutPct{} lower, 95\% CI \nFullFutCI{}; Mask-ratio slope \nFullMaskPct{} flatter, \nFullMaskCI{}); LoRA leads on Motion cosine (FactorJEPA \nFullMotPct{} lower, \nFullMotCI{}).\else Trained on the full split, FactorJEPA separates from both available comparators on all four diagnostics, Motion cosine included: a 2.7\% lower Future-frame L1 and a 19\% flatter Mask-ratio slope than LoRA (Table~\ref{tab:headline}).\fi\fi{} \ifopenDraft\else\ifvenueCog\else Full fine-tuning, the Motion cosine leader at 10k, is untested at 115k.\fi{} \fi\ifvenueCog Method rankings agree between 2B and 1B (Spearman $\rho \geq 0.895$).\else Method rankings on the four diagnostics replicate from 2B to 1B (Spearman $\rho \geq 0.895$).\fi{} \ifvenueCog The full-data evaluation identifies a predictive--temporal trade-off: the best observed comparator remains stronger on six coherence and semantic diagnostics, every interval excluding zero.\else The full-data evaluation shows the complementary trade-off: below the rule, the strongest rival keeps the lead on six diagnostics\ifvenueData.\else\ifvenueAgms, each with a clip-level 95\% interval excluding zero.\else{} (Figure~\ref{fig:forest}).\fi\fi\fi{}
+\ifvenueCog At 10k clips (Table~\ref{tab:headline}), FactorJEPA shows separated improvements over the best observed comparator on Future-frame L1 and Forward L1 at both model scales, and on Mask-ratio slope at 1B. Full fine-tuning achieves higher Motion cosine.\else With limited data (Table~\ref{tab:headline}), FactorJEPA separates from the best rival on Future-frame L1 and Forward L1 at both scales and on Mask-ratio slope at 1B, while Motion cosine favors full fine-tuning.\fi{} \ifvenueCog At 115k clips, FactorJEPA improves all four predictive-structure diagnostics relative to the two available comparators, LoRA and the frozen backbone, including Motion cosine, with every 95\% interval excluding zero. Relative to LoRA, Future-frame L1 decreases by 2.7\% and Mask-ratio slope by 19\%.\else\ifopenDraft On the full split, FactorJEPA leads both available comparators on the three prediction diagnostics (against LoRA: Future-frame L1 \nFullFutPct{} lower, 95\% CI \nFullFutCI{}; Mask-ratio slope \nFullMaskPct{} flatter, \nFullMaskCI{}); LoRA leads on Motion cosine (FactorJEPA \nFullMotPct{} lower, \nFullMotCI{}).\else Trained on the full split, FactorJEPA separates from both available comparators on all four diagnostics, Motion cosine included: a 2.7\% lower Future-frame L1 and a 19\% flatter Mask-ratio slope than LoRA (Table~\ref{tab:headline}).\fi\fi{} \ifopenDraft\else\ifvenueCog\else Full fine-tuning, the Motion cosine leader at 10k, is untested at 115k.\fi{} \fi\ifvenueCog Method rankings agree between 2B and 1B (Spearman $\rho \geq 0.895$).\else Method rankings on the four diagnostics replicate from 2B to 1B (Spearman $\rho \geq 0.895$).\fi{} \ifvenueCog The full-data evaluation identifies a predictive--temporal trade-off: the best observed comparator remains stronger on six coherence and semantic diagnostics, every interval excluding zero.\else The full-data evaluation shows the complementary trade-off: below the rule, the strongest rival keeps the lead on six diagnostics\ifvenueData.\else\ifvenueAgms, each with a clip-level 95\% interval excluding zero.\else\ifvenueCausal{} (Table~\ref{tab:headline}).\else{} (Figure~\ref{fig:forest}).\fi\fi\fi\fi{}
 
 \paragraph{\ifvenueCog Predictive adaptation and temporal coherence.\else Temporal cues from general video.\fi} \ifvenueCog The coherence diagnostics probe temporal cues for which the general-video pretrained backbone shows substantial strengths: of the 23 temporal and semantic comparisons favouring another method, 13 favour the frozen backbone and 5 plain continued pretraining, the shared starting point. Adaptation changes this temporal structure: at 2B on 10k, arrow-of-time accuracy falls from 0.965 (frozen) to 0.952 (plain continued pretraining) and 0.935 (RAW) and exposure bias rises from 0.038 to 0.045, while behaviour-structured views partially restore TCC alignment (Kendall $\tau$ 0.252 to 0.274) as exposure bias rises to 0.048; the reported 95\% intervals before and after each step are non-overlapping. At 1B, exposure bias follows a different pattern (plain 0.037, RAW 0.035, FactorJEPA 0.034).\else The coherence diagnostics reward temporal cues learned from general video: of the 23 lower-row cells of Table~\ref{tab:headline} that a rival wins, 13 go to the frozen backbone and 5 to plain continued pretraining. Adaptation trades some of these cues for prediction (2B, 10k: arrow-of-time 0.965 frozen, 0.952 plain, 0.935 RAW; exposure bias 0.038 plain, 0.045 RAW, 0.048 Ours), and the curriculum's clips restore part of the TCC alignment (Kendall $\tau$ 0.252 to 0.274), each step with non-overlapping 95\% intervals. At 1B the staged schedule shows no such cost.\fi{}
 
-% Western rows (common/results/western_1B10k_paired.json, means.western): one source for this table and the
-% Data2AgentEx appendix table (owner pick Mon Nov 30 2026 ~11:05 PM PST, judge Claude transfer +3; inside its main
-% table they would push the draft past 4 pages). Defined before the float so the appendix can reuse it.
-\newcommand{\westrows}{1B$^{\dagger}$ & RAW & \textbf{0.597} & \textbf{0.609} & 0.04969 & \opencell{\nMotRawWest}{0.033} \\
- & Ours & 0.601 & 0.614 & \textbf{0.04840} & \opencell{\nMotOursWest}{0.026} \\
- & LoRA & 0.602 & 0.614 & 0.05133 & \textbf{\opencell{\nMotLoraWest}{0.036}} \\
-% Western vs Indian paired differences (owner ask Sun Nov 29 ~9:40 PM PST: preview Table 6 carried into Table 2);
-% values from western_1B10k_paired.json comparison.*.{indian_heldout,western}.delta_mean, ° = video interval has zero;
-% Motion column in the open drafts: encoder only, \nMot*West and \nMot*In in numbers.tex
-\cmidrule(l){2-6}
- & Ours$-$RAW$^{\ast}$ & +.0026 & +.0031 & $-$.0013 & \opencell{\nMotOursRawIn}{$-$.0122} \\
- & Ours$-$RAW$^{\dagger}$ & +.0041 & +.0041 & $-$.0013 & \opencell{\nMotOursRawWest}{$-$.0074} \\
- & Ours$-$LoRA$^{\ast}$ & $-$.0070 & $-$.0041 & $-$.0024 & \opencell{\nMotOursLoraIn}{$-$.0212} \\
- & Ours$-$LoRA$^{\dagger}$ & $-$.0016 & $-$.0000$^{\circ}$ & $-$.0029 & \opencell{\nMotOursLoraWest}{$-$.0099} \\
- & RAW$-$plain$^{\ast}$ & $-$.0208 & $-$.0181 & $-$.0056 & \opencell{\nMotRawPlainIn}{+.0034} \\
- & RAW$-$plain$^{\dagger}$ & $-$.0184 & $-$.0168 & $-$.0052 & \opencell{\nMotRawPlainWest$^{\circ}$}{+.0046} \\}
 
 \ifvenueCausal\else\input{../common/tab_ladder_float}\fi
 

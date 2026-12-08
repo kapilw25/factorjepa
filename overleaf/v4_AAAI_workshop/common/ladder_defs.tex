@@ -1,0 +1,20 @@
+% Macros shared by sec_eval.tex and the Continual supplement (owner Tue Dec 8 2026 ~4:00 AM PST: appendix tables in a
+% separate suppl.pdf), moved here verbatim from sec_eval.tex so both read one copy.
+\newif\ifopenDraft \ifvenueCausal\openDrafttrue\fi \ifvenueAgms\openDrafttrue\fi
+\newcommand{\opencell}[2]{\ifopenDraft#1\else#2\fi}
+% Western rows (common/results/western_1B10k_paired.json, means.western): one source for this table and the
+% Data2AgentEx appendix table (owner pick Mon Nov 30 2026 ~11:05 PM PST, judge Claude transfer +3; inside its main
+% table they would push the draft past 4 pages). Defined before the float so the appendix can reuse it.
+\newcommand{\westrows}{1B$^{\dagger}$ & RAW & \textbf{0.597} & \textbf{0.609} & 0.04969 & \opencell{\nMotRawWest}{0.033} \\
+ & Ours & 0.601 & 0.614 & \textbf{0.04840} & \opencell{\nMotOursWest}{0.026} \\
+ & LoRA & 0.602 & 0.614 & 0.05133 & \textbf{\opencell{\nMotLoraWest}{0.036}} \\
+% Western vs Indian paired differences (owner ask Sun Nov 29 ~9:40 PM PST: preview Table 6 carried into Table 2);
+% values from western_1B10k_paired.json comparison.*.{indian_heldout,western}.delta_mean, ° = video interval has zero;
+% Motion column in the open drafts: encoder only, \nMot*West and \nMot*In in numbers.tex
+\cmidrule(l){2-6}
+ & Ours$-$RAW$^{\ast}$ & +.0026 & +.0031 & $-$.0013 & \opencell{\nMotOursRawIn}{$-$.0122} \\
+ & Ours$-$RAW$^{\dagger}$ & +.0041 & +.0041 & $-$.0013 & \opencell{\nMotOursRawWest}{$-$.0074} \\
+ & Ours$-$LoRA$^{\ast}$ & $-$.0070 & $-$.0041 & $-$.0024 & \opencell{\nMotOursLoraIn}{$-$.0212} \\
+ & Ours$-$LoRA$^{\dagger}$ & $-$.0016 & $-$.0000$^{\circ}$ & $-$.0029 & \opencell{\nMotOursLoraWest}{$-$.0099} \\
+ & RAW$-$plain$^{\ast}$ & $-$.0208 & $-$.0181 & $-$.0056 & \opencell{\nMotRawPlainIn}{+.0034} \\
+ & RAW$-$plain$^{\dagger}$ & $-$.0184 & $-$.0168 & $-$.0052 & \opencell{\nMotRawPlainWest$^{\circ}$}{+.0046} \\}

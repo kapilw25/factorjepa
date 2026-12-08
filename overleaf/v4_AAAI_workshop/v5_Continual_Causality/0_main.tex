@@ -11,6 +11,8 @@
 \frenchspacing  % DO NOT CHANGE THIS
 \input{../common/preamble}
 \input{venue}
+\usepackage{xr}  % tables S1, S2, ... of the supplement (1_suppl.tex, compiled first)
+\externaldocument{1_suppl}
 \pdfinfo{
 /TemplateVersion (2027.1)
 }
@@ -81,58 +83,4 @@ The update gains on prediction, and staging carries most of it: on raw clips, st
 
 % Background swap per model (owner order Tue Dec 1 2026 ~12:35 AM PST, ChatGPT judge C.4): after the references,
 % outside the 4-page limit (call: "excluding references and optional appendices"). Table from figs/edits/swap_table.py.
-\clearpage
-\onecolumn  % one-column appendix, one short paragraph per table (owner Tue Dec 8 2026 ~2:30 AM PST)
-\appendix
-\FloatBarrier
-\section{Where the Gain Comes From}
-Table~\ref{tab:ladder} gives the controlled comparisons: plain continued pretraining, the same stages on raw clips (RAW), FactorJEPA and random views at 2B and 1B, with seeds 1 to 3 at 1B, the crowd-density split and the Western clips.
-\input{../common/tab_ladder_float}
-
-\FloatBarrier
-\section{Background Swap}
-Table~\ref{tab:swap} pastes each clip's road users on another clip's background and reports whole-clip and road-user error per model.
-\input{../common/tab_swap}
-
-% Every finished ablation in every open draft (owner Mon Dec 7 2026 ~6:40 AM PST); tables from figs/edits/appendix_tables.py
-% and the shared scene table, all outside the 4-page limit.
-\FloatBarrier
-\section{Scene Types, Density Axes and Road-User Probes}
-Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Table~\ref{tab:densityaxes} sets DENSEWORLD-115k's density axes against published statistics, and Table~\ref{tab:forecast} shows that road-user entry is about as readable from every model, frozen backbone included (AUROC \nEntryLo{} to \nEntryHi{}), so adaptation neither adds nor removes it.
-\input{../common/tab_scene}
-\input{../common/tab_density_axes}
-\input{../common/tab_forecast}
-
-\FloatBarrier
-\section{Horizon Curve}
-Figure~\ref{fig:horizon} gives latent L1 per prediction step on a video-stratified subset of the unseen-video test (\nGsixClips{} clips, at most five from each of the \nGsixVideos{} videos). Every update predicts better than the frozen backbone at every step, but its gain over plain continued pretraining shrinks as the gap grows, in each of the three seeds: from \nGsixOursPlainOne{} at one step to \nGsixOursPlainFour{} at four for FactorJEPA, from \nGsixRawPlainOne{} to \nGsixRawPlainFour{} for RAW and from \nGsixLoraPlainOne{} to \nGsixLoraPlainFour{} for LoRA. Measured against predicting each clip's token median, plain continued pretraining shows no established skill gain over the frozen backbone (its interval includes zero), so its lower error tracks contracted targets, while RAW, FactorJEPA and LoRA gain skill over plain.
-\input{../common/fig_horizon}
-
-\FloatBarrier
-\section{Stage Checkpoints}
-Table~\ref{tab:stages} scores the checkpoints of one FactorJEPA run after each stage.
-\input{../common/tab_stages}
-
-\FloatBarrier
-\section{Seeds, Source Videos and Scale}
-Table~\ref{tab:mone} splits the variance of each gap into seed, source video and clip; Table~\ref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
-\input{../common/tab_m1}
-\input{../common/tab_oneseed}
-
-\FloatBarrier
-\section{Feature Contraction and Motion Structure}
-Table~\ref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
-\input{../common/tab_m2}
-
-\FloatBarrier
-\section{Transfer to Western Clips, All Methods}
-Table~\ref{tab:western8} adds full fine-tuning, LP-FT, DoRA and Auto-RGN to the Western comparison of Table~\ref{tab:ladder}.
-\input{../common/tab_western8}
-
-\FloatBarrier
-\section{Retention on Kinetics-700 Validation Clips}
-Table~\ref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
-\input{../common/tab_retention}
-
-\FloatBarrier
 \end{document}
