@@ -229,6 +229,39 @@ def tab_retention(res: Path) -> str:
         r"Model & Future-frame L1 & Mask-ratio slope & Motion cos. & Skill & Target spread", rows)
 
 
+def tab_western8(res: Path) -> str:
+    """G1 (owner Mon Dec 7 2026, GPU tonight): every 1B 10k method on the Western reference clips, against plain."""
+    P = load(res / "western_1B10k_paired_8arms.json")
+    MC = load(res / "western_motion_cos_8arms.json")
+    mc_pairs = {(p["a"], p["b"]): p["new"] for p in MC["pairs"] if p["set"] == "western"}
+    arms = ((RAW, "RAW"), (OURS, "FactorJEPA"), (LORA, "LoRA"), ("full_ft_encoder", "full FT"), ("lpft_encoder", "LP-FT"),
+            ("peft_dora_encoder", "DoRA"), ("surgical_autorgn_encoder", "Auto-RGN"))
+
+    def pct(metric: str, arm: str) -> str:
+        p = P["pairs"][metric][f"{PLAIN}:{arm}"]
+        base = p["delta_mean"] / (p["relative_pct"] / 100)
+        v = p["video_clustered"]
+        return f"{f(p['relative_pct'], 1, True)}\\% {ci(100 * v['ci_lo'] / base, 100 * v['ci_hi'] / base, 1)}"
+
+    rows = []
+    for arm, name in arms:
+        m = mc_pairs[(PLAIN, arm)]
+        n = P["pairs"]["future"][f"{PLAIN}:{arm}"]["clip_bca"]["n"]
+        rows.append(f"{name} & {pct('future', arm)} & {pct('forward', arm)} & {pct('maskratio', arm)} & "
+                    f"{f(m['delta_mean'] * 1e3, 1, True)} {ci(m['video_clustered'][0], m['video_clustered'][1], 1, 1e3)} & "
+                    f"{n:,} \\\\")
+    n_vid = P["pairs"]["future"][f"{PLAIN}:{OURS}"]["video_clustered"]["n_videos"]
+    cap = (f"Transfer to the Western reference clips ({n_vid} source videos), every 1B method adapted on the 10k Indian "
+           "set, as the change from plain continued pretraining on the clips both models were scored on (last column; "
+           "the four rivals were scored tonight on a video-stratified subset of at most 10 clips per video), 95\\% "
+           "interval over source videos, seed 1. Future-frame L1, Forward L1 and Mask-ratio slope in \\% of plain's "
+           "value (negative = lower error, a flatter slope); Motion cosine on encoder features only, units of $10^{-3}$ "
+           "(positive = more motion structure).")
+    return HEADER.format(name="tab_western8.tex", src="western_1B10k_paired_8arms.json, western_motion_cos_8arms.json") \
+        + table("tab:western8", cap, "@{}lrrrrr@{}",
+                r"Method & Future-frame L1 & Forward L1 & Mask-ratio slope & Motion cos. & Clips", rows)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--results", type=Path, required=True)
@@ -236,7 +269,7 @@ def main():
     a = ap.parse_args()
     for name, fn in (("tab_m1.tex", tab_m1), ("tab_oneseed.tex", tab_oneseed), ("tab_m2.tex", tab_m2),
                      ("tab_forecast.tex", tab_forecast), ("tab_density_axes.tex", tab_density_axes),
-                     ("tab_retention.tex", tab_retention)):
+                     ("tab_retention.tex", tab_retention), ("tab_western8.tex", tab_western8)):
         (a.out_dir / name).write_text(fn(a.results))
         print("wrote", a.out_dir / name)
 

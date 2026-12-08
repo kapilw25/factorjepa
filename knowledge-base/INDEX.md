@@ -1,14 +1,14 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (82 files: 15 pictures, 31 tables and number files with their PDFs, 36 result files). Written by kb_lists.py, Mon Dec 7 2026, 10:34 PM PST.
+Folder: `knowledge-base/` (86 files: 15 pictures, 33 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 10:56 PM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
 | 🧩 Kind | 🔢 Files |
 |---|---|
 | 🖼️ pictures | 15 |
-| 📊 tables, numbers (with PDFs) | 31 |
-| 📦 results | 36 |
+| 📊 tables, numbers (with PDFs) | 33 |
+| 📦 results | 38 |
 
 🧒 ELI5: this is the drawer's label: one line per thing inside, with a link to look at it.
 
@@ -32,7 +32,7 @@ Folder: `knowledge-base/` (82 files: 15 pictures, 31 tables and number files wit
 
 ## 📊 Tables and number files (tables/)
 
-- 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 128 KB · picture of numbers.tex
+- 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 129 KB · picture of numbers.tex
 - 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 21 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
 - 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 107 KB · picture of numbers_icml.tex
 - 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 36 KB · ICML 2027
@@ -56,6 +56,7 @@ Folder: `knowledge-base/` (82 files: 15 pictures, 31 tables and number files wit
 - 📝 [tables/tab_oneseed.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_oneseed.tex) · 1 KB · Continual, ICML 2027
 - 📊 [tables/tab_positioning.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.pdf) · 74 KB · picture of tab_positioning.tex
 - 📝 [tables/tab_positioning.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.tex) · 3 KB · ICML 2027
+- 📊 [tables/tab_retention.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.pdf) · 83 KB · picture of tab_retention.tex
 - 📝 [tables/tab_retention.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.tex) · 2 KB · Continual
 - 📊 [tables/tab_scene.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_scene.pdf) · 78 KB · picture of tab_scene.tex
 - 📝 [tables/tab_scene.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_scene.tex) · 1 KB · Continual, Human-Centric, ICML 2027
@@ -63,6 +64,7 @@ Folder: `knowledge-base/` (82 files: 15 pictures, 31 tables and number files wit
 - 📝 [tables/tab_stages.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_stages.tex) · 0 KB · Continual, ICML 2027
 - 📊 [tables/tab_swap.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_swap.pdf) · 79 KB · picture of tab_swap.tex
 - 📝 [tables/tab_swap.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_swap.tex) · 1 KB · Continual, ICML 2027
+- 📝 [tables/tab_western8.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_western8.tex) · 2 KB · Continual
 
 ## 📦 Results (results/)
 
@@ -102,3 +104,5 @@ Folder: `knowledge-base/` (82 files: 15 pictures, 31 tables and number files wit
 - 📝 [results/vjepa_2_1_vitG_2B.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/vjepa_2_1_vitG_2B.json) · 9 KB · named by numbers_icml.tex
 - 📝 [results/vjepa_2_1_vitg_1B.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/vjepa_2_1_vitg_1B.json) · 9 KB · named by numbers_icml.tex
 - 📝 [results/western_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/western_1B10k_paired.json) · 19 KB · named by numbers.tex, named by numbers_icml.tex
+- 📝 [results/western_1B10k_paired_8arms.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/western_1B10k_paired_8arms.json) · 18 KB · named by tab_western8.tex
+- 📝 [results/western_motion_cos_8arms.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/western_motion_cos_8arms.json) · 34 KB · named by tab_western8.tex
