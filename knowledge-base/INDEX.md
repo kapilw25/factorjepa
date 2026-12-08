@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 2:15 AM PST.
+Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 2:45 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -30,7 +30,7 @@ Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files wit
 - ⚪ [figures/g6_horizon.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/g6_horizon.pdf) · 28 KB · Continual
 - ⚪ [figures/g6_horizon.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/g6_horizon.png) · 178 KB · read by no draft
 - ⚪ [figures/hook_gain_cost.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/hook_gain_cost.pdf) · 1487 KB · read by no draft
-- 📝 [figures/hook_gain_cost.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/hook_gain_cost.png) · 1486 KB · Human-Centric, ICML 2027
+- 📝 [figures/hook_gain_cost.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/hook_gain_cost.png) · 1486 KB · Continual, Human-Centric, ICML 2027
 
 ## 📊 Tables and number files (tables/)
 

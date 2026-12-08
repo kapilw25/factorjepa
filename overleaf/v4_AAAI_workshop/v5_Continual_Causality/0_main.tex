@@ -45,10 +45,11 @@ Continued pretraining keeps video world models current, yet what an update gains
 \input{../common/links}
 
 \section{Introduction}
+\input{../common/fig_hook}
 
 \paragraph{Shift and partial observability.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. This shift is a setting for structured continual adaptation under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
 
-\paragraph{Our diagnosis.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. We ask which skills of such a model a continual update improves and which it costs. We contribute:
+\paragraph{Our diagnosis.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. We ask which skills of such a model a continual update improves and which it costs (Figure~\ref{fig:hook}). We contribute:
 \begin{itemize}
     \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
     \item \textbf{A diagnostic comparison}: seven adaptation methods at two model and two data scales on 13 diagnostics of predictive and temporal skill.
