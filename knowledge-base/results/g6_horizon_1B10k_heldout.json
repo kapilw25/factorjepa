@@ -27,7 +27,7 @@
    "peft_lora_seed2_encoder",
    "peft_lora_seed3_encoder"
   ],
-  "randview": [
+  "random views": [
    "surgical_3stage_DI_randview_encoder"
   ]
  },
@@ -38,7 +38,7 @@
   "plain:LoRA",
   "RAW:FactorJEPA",
   "frozen:FactorJEPA",
-  "randview:FactorJEPA"
+  "random views:FactorJEPA"
  ],
  "n_resamples": 10000,
  "ci_level": 0.95,
@@ -762,7 +762,7 @@
       ]
      ]
     },
-    "randview": {
+    "random views": {
      "arms": [
       "surgical_3stage_DI_randview_encoder"
      ],
@@ -1273,7 +1273,7 @@
       "B lower"
      ]
     },
-    "randview:FactorJEPA": {
+    "random views:FactorJEPA": {
      "n_seeds": 3,
      "interval_method": "BCa",
      "mean": [
@@ -1346,8 +1346,8 @@
        0.0042148
       ]
      ],
-     "delta": "FactorJEPA minus randview",
-     "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+     "delta": "FactorJEPA minus random views",
+     "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
      "verdict": [
       "B higher",
       "B higher",
@@ -2026,7 +2026,7 @@
       ]
      ]
     },
-    "randview": {
+    "random views": {
      "arms": [
       "surgical_3stage_DI_randview_encoder"
      ],
@@ -2537,7 +2537,7 @@
       "B lower"
      ]
     },
-    "randview:FactorJEPA": {
+    "random views:FactorJEPA": {
      "n_seeds": 3,
      "interval_method": "BCa",
      "mean": [
@@ -2610,8 +2610,8 @@
        0.0052154
       ]
      ],
-     "delta": "FactorJEPA minus randview",
-     "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+     "delta": "FactorJEPA minus random views",
+     "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
      "verdict": [
       "B higher",
       "B higher",
@@ -3174,7 +3174,7 @@
       ]
      ]
     },
-    "randview": {
+    "random views": {
      "arms": [
       "surgical_3stage_DI_randview_encoder"
      ],
@@ -3589,7 +3589,7 @@
       "B lower"
      ]
     },
-    "randview:FactorJEPA": {
+    "random views:FactorJEPA": {
      "n_seeds": 3,
      "interval_method": "BCa",
      "mean": [
@@ -3647,8 +3647,8 @@
        0.005789
       ]
      ],
-     "delta": "FactorJEPA minus randview",
-     "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+     "delta": "FactorJEPA minus random views",
+     "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
      "verdict": [
       "B higher",
       "not separable",
@@ -3893,7 +3893,7 @@
      0.0165771
     ]
    },
-   "randview": {
+   "random views": {
     "arms": [
      "surgical_3stage_DI_randview_encoder"
     ],
@@ -4036,7 +4036,7 @@
     "verdict": "B higher",
     "verdict_seed_t": "B higher"
    },
-   "randview:FactorJEPA": {
+   "random views:FactorJEPA": {
     "n_seeds": 3,
     "interval_method": "BCa",
     "mean": -0.0016028,
@@ -4054,8 +4054,8 @@
      -0.0057372,
      0.0025316
     ],
-    "delta": "FactorJEPA minus randview",
-    "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+    "delta": "FactorJEPA minus random views",
+    "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
     "verdict": "not separable",
     "verdict_seed_t": "not separable"
    }
@@ -4289,7 +4289,7 @@
       0.7573702
      ]
     },
-    "randview": {
+    "random views": {
      "arms": [
       "surgical_3stage_DI_randview_encoder"
      ],
@@ -4432,7 +4432,7 @@
      "verdict": "B lower",
      "verdict_seed_t": "B lower"
     },
-    "randview:FactorJEPA": {
+    "random views:FactorJEPA": {
      "n_seeds": 3,
      "interval_method": "BCa",
      "mean": 0.0014451,
@@ -4450,8 +4450,8 @@
       -0.0012828,
       0.004173
      ],
-     "delta": "FactorJEPA minus randview",
-     "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+     "delta": "FactorJEPA minus random views",
+     "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
      "verdict": "B higher",
      "verdict_seed_t": "not separable"
     }
@@ -4679,7 +4679,7 @@
       0.2186057
      ]
     },
-    "randview": {
+    "random views": {
      "arms": [
       "surgical_3stage_DI_randview_encoder"
      ],
@@ -4822,7 +4822,7 @@
      "verdict": "B higher",
      "verdict_seed_t": "B higher"
     },
-    "randview:FactorJEPA": {
+    "random views:FactorJEPA": {
      "n_seeds": 3,
      "interval_method": "BCa",
      "mean": -0.0026806,
@@ -4840,8 +4840,8 @@
       -0.0088799,
       0.0035188
      ],
-     "delta": "FactorJEPA minus randview",
-     "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+     "delta": "FactorJEPA minus random views",
+     "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
      "verdict": "not separable",
      "verdict_seed_t": "not separable"
     }
@@ -5069,7 +5069,7 @@
       0.2902692
      ]
     },
-    "randview": {
+    "random views": {
      "arms": [
       "surgical_3stage_DI_randview_encoder"
      ],
@@ -5212,7 +5212,7 @@
      "verdict": "B higher",
      "verdict_seed_t": "B higher"
     },
-    "randview:FactorJEPA": {
+    "random views:FactorJEPA": {
      "n_seeds": 3,
      "interval_method": "BCa",
      "mean": -0.0040932,
@@ -5230,8 +5230,8 @@
       -0.0130471,
       0.0048607
      ],
-     "delta": "FactorJEPA minus randview",
-     "seed_pairing": "randview has one seed, held fixed against each seed of FactorJEPA",
+     "delta": "FactorJEPA minus random views",
+     "seed_pairing": "random views has one seed, held fixed against each seed of FactorJEPA",
      "verdict": "not separable",
      "verdict_seed_t": "not separable"
     }

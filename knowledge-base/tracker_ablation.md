@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Mon Dec 7 2026 11:52 PM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Tue Dec 8 2026 1:32 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -27,7 +27,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | N15 115k and 2B effects clustered by video (T2) | ✅ done | ✅ table | ✅ text | ✅ table |
 | M2 tests (shrinkage failed; restated as feature contraction) | ✅ done | ✅ table | ✅ text | ✅ table |
 | N32 Motion cosine on encoder features only | ✅ done | ✅ table | ✅ table | ✅ table |
-| G6 horizon curve and M2 outputs (eval only) | ⏳ planned | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
+| G6 horizon curve and M2 outputs (eval only) | ⏳ planned | 🟡 early (text) | ⏳ not yet | 🟡 early (text) |
 | Road-user forecasting probe | ✅ done | ✅ table | ✅ text | ✅ table |
 | City held-out retrain | ⛔ blocked | ⏳ not yet | 🟡 early (text) | 🟡 early (text) |
 | Full fine-tuning, 115k | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |

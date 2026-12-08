@@ -1,14 +1,14 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 11:52 PM PST.
+Folder: `knowledge-base/` (90 files: 17 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 1:32 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
 | 🧩 Kind | 🔢 Files |
 |---|---|
-| 🖼️ pictures | 15 |
+| 🖼️ pictures | 17 |
 | 📊 tables, numbers (with PDFs) | 34 |
-| 📦 results | 38 |
+| 📦 results | 39 |
 
 🧒 ELI5: this is the drawer's label: one line per thing inside, with a link to look at it.
 
@@ -27,13 +27,15 @@ Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files wit
 - ⚪ [figures/forest_115k_col.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/forest_115k_col.png) · 128 KB · read by no draft
 - ⚪ [figures/forest_115k_col_enc.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/forest_115k_col_enc.pdf) · 28 KB · read by no draft
 - 📝 [figures/forest_115k_col_enc.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/forest_115k_col_enc.png) · 179 KB · Continual
+- ⚪ [figures/g6_horizon.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/g6_horizon.pdf) · 27 KB · Continual
+- ⚪ [figures/g6_horizon.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/g6_horizon.png) · 234 KB · read by no draft
 - ⚪ [figures/hook_gain_cost.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/hook_gain_cost.pdf) · 1487 KB · read by no draft
 - 📝 [figures/hook_gain_cost.png](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/figures/hook_gain_cost.png) · 1486 KB · Human-Centric, ICML 2027
 
 ## 📊 Tables and number files (tables/)
 
 - 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 129 KB · picture of numbers.tex
-- 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 21 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
+- 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 22 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
 - 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 107 KB · picture of numbers_icml.tex
 - 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 36 KB · ICML 2027
 - 📊 [tables/tab_cities.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.pdf) · 97 KB · picture of tab_cities.tex
@@ -79,6 +81,7 @@ Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files wit
 - ⚪ [results/density_scene_1B10k_heldout_min15.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/density_scene_1B10k_heldout_min15.json) · 37 KB · read by no draft
 - 📝 [results/density_split_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/density_split_1B10k_heldout.json) · 119 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/diag13_eval_metrics.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/diag13_eval_metrics.json) · 7 KB · named by numbers_icml.tex
+- 📝 [results/g6_horizon_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g6_horizon_1B10k_heldout.json) · 96 KB · named by numbers.tex
 - 📝 [results/heldout_video_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/heldout_video_1B10k_paired.json) · 9 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/hook_gain_cost_2B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/hook_gain_cost_2B10k.json) · 1 KB · named by numbers.tex
 - 📝 [results/human_label_check_yesno.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/human_label_check_yesno.json) · 2 KB · named by numbers.tex, named by numbers_icml.tex

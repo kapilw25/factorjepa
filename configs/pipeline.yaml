@@ -476,7 +476,7 @@ plots:
     dodge_steps: 0.04            # x shift between neighbouring methods (in step units) so markers do not hide each other
     band_alpha: 0.12             # fill opacity of the interval bands
     band_edge_width: 0.5         # band edges drawn in the method colour so overlapping bands stay attributable
-    band_note: "Bands: 95% CI; 1 seed: {one_seed}"   # {one_seed}: the one-seed methods drawn (their band has no seed term)
+    band_note: "One seed: {one_seed}"   # {one_seed}: the one-seed methods drawn (their band has no seed term)
     band_note_all_seeded: "Bands: 95% CI over seeds and videos"   # used when every drawn method has 2+ seeds
     legend: {max_ncol: 4, handlelength: 1.6, columnspacing: 0.7, handletextpad: 0.3}   # more methods than max_ncol: 2 balanced rows
     title_pad_pt: 6

@@ -288,3 +288,17 @@
 \newcommand{\nRetFutHi}{4.6\%}
 \newcommand{\nRetSkillPlain}{$-$14.6}
 \newcommand{\nRetSkillLora}{$-$10.4}
+% G6 horizon curve (owner Mon Dec 7 2026: GPU tonight, stratified subsets): knowledge-base/results/g6_horizon_1B10k_heldout.json,
+% 651 unseen-video clips (at most 5 from each of 136 videos), crossed seed x source-video BCa. horizon.tdist.pairs
+% "plain:FactorJEPA".mean [-0.0139872, -0.0127022, -0.0111157] at delta t 1, 2, 4 slots (shrinks in each of the 3 seeds);
+% "plain:RAW" [-0.01772, ..., -0.0144117]; "plain:LoRA" [-0.008798, ..., -0.005548]. skill_vs_token_median.pairs
+% "frozen:plain" -1.6e-3 [-5.7, 1.8] (not separable), "plain:FactorJEPA" +24.6e-3 [21.7, 28.0], "plain:RAW" +23.9e-3,
+% "plain:LoRA" +16.0e-3 [13.3, 19.3]. Figure: knowledge-base/figures/g6_horizon.{png,pdf}.
+\newcommand{\nGsixClips}{651}
+\newcommand{\nGsixVideos}{136}
+\newcommand{\nGsixOursPlainOne}{0.0140}
+\newcommand{\nGsixOursPlainFour}{0.0111}
+\newcommand{\nGsixRawPlainOne}{0.0177}
+\newcommand{\nGsixRawPlainFour}{0.0144}
+\newcommand{\nGsixLoraPlainOne}{0.0088}
+\newcommand{\nGsixLoraPlainFour}{0.0055}
