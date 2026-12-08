@@ -39,7 +39,7 @@
 \maketitle
 
 \begin{abstract}
-Continued pretraining keeps video world models current, yet what an update gains and what it costs are rarely measured apart. We diagnose continual adaptation of V-JEPA 2.1 to DENSEWORLD-115k, \nClips{} street clips from Indian cities with dense scenes, unfamiliar road users and partial visibility. Seven adaptation methods, plain continued pretraining among them, are scored on 13 diagnostics of prediction and temporal coherence, and one staged update (layout, road users, interactions) is varied under control: its views, stages, seeds, background and test domain. Staging carries most of the predictive gain. Scene-structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips; on unseen videos the smaller model shows this in \nPairBoth{} seed pairs. Predictive gains cost temporal coherence, where the frozen backbone and plain continued pretraining keep the lead. On clips from the backbone's own pretraining data, every unstaged update loses predictive skill against a constant per-clip prediction; only the staged updates keep it.
+We release DENSEWORLD-115k, \nClips{} street clips from Indian cities with dense scenes, unfamiliar road users and partial visibility, and use it to measure separately what continued pretraining gains and what it costs in V-JEPA 2.1. Seven adaptation methods, plain continued pretraining among them, are scored on 13 diagnostics of prediction and temporal coherence, and one staged update (layout, road users, interactions) is varied under control: its views, stages, seeds, background and test domain. The staged recipe carries most of the predictive gain. Scene-structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips (one seed); on unseen videos the smaller model shows this in \nPairBoth{} seed pairs. The predictive gains come with lower temporal coherence, where the frozen backbone and plain continued pretraining keep the lead. On clips from the backbone's own pretraining data, every unstaged update loses predictive skill against a constant per-clip prediction, while neither staged update shows an established loss.
 \end{abstract}
 
 \input{../common/links}
@@ -47,7 +47,7 @@ Continued pretraining keeps video world models current, yet what an update gains
 \section{Introduction}
 \input{../common/fig_hook}
 
-\paragraph{Shift and partial observability.} Large models are kept current by continued pretraining as their world changes, and traffic is a sharp case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. This shift is a setting for structured continual adaptation under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
+\paragraph{Shift and partial observability.} Large models are kept current by continued pretraining as their world changes, and dense mixed traffic is a demanding case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. This shift is a setting for structured continual adaptation under partial observability: absorbing a new distribution while predicting partly visible road users.\footnote{\disclosure}
 
 \paragraph{Our diagnosis.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. We ask which skills of such a model a continual update improves and which it costs (Figure~\ref{fig:hook}). We contribute:
 \begin{itemize}
@@ -68,9 +68,9 @@ Continued pretraining keeps video world models current, yet what an update gains
 
 \section{What the Update Gains and Costs}
 
-The update gains on prediction, and staging carries most of it: on raw clips, staging lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Scene-structured views add a flatter Mask-ratio slope than RAW's; random views with the same mask statistics do not. The gains arrive at different times: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), while Future-frame L1 rises after the agent stage and then recovers. The cost is temporal skill: predictive gains come with lower Motion cosine and long-horizon coherence (Table~\ref{tab:headline}), and the gain over plain shrinks as the prediction gap grows (Figure~\ref{fig:horizon}). The views leave the use of scene context unchanged: in a background swap (\nSwapPairs{} pairs) whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each, FactorJEPA's as much as RAW's (Table~\ref{tab:swap}). On the external Western set, FactorJEPA has \nWestOursPlainFutPct{} lower Future-frame L1 and an \nWestOursPlainMaskPct{} flatter Mask-ratio slope than plain continued pretraining but \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}); there, full fine-tuning, LP-FT and Auto-RGN predict worse than plain and DoRA matches FactorJEPA (Table~\ref{tab:western8}). On \nRetClips{} Kinetics-700 clips from V-JEPA 2.1's own pretraining data (Table~\ref{tab:retention}), most updates lower Future-frame L1 (by up to \nRetFutHi{}; full fine-tuning raises it) but contract their targets; against a per-clip token-median prediction, all six unstaged methods lose skill, while RAW and FactorJEPA keep the frozen backbone's.
+The update gains on prediction, and staging carries most of it: on raw clips, staging lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Scene-structured views add a flatter Mask-ratio slope than RAW's; random views with the same mask statistics do not. The gains arrive at different times: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), while Future-frame L1 rises after the agent stage and then recovers. The cost is temporal skill: predictive gains come with lower Motion cosine and long-horizon coherence (Table~\ref{tab:headline}), and the gain over plain shrinks as the prediction gap grows (Figure~\ref{fig:horizon}). A background swap does not separate the views from RAW in their use of scene context: in \nSwapPairs{} pairs whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each, FactorJEPA's as much as RAW's (Table~\ref{tab:swap}). On the external Western set, FactorJEPA has \nWestOursPlainFutPct{} lower Future-frame L1 and an \nWestOursPlainMaskPct{} flatter Mask-ratio slope than plain continued pretraining but \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}); there, full fine-tuning, LP-FT and Auto-RGN predict worse than plain and DoRA's errors lie within FactorJEPA's intervals (Table~\ref{tab:western8}). On \nRetClips{} Kinetics-700 clips from V-JEPA 2.1's own pretraining data (Table~\ref{tab:retention}), most updates lower Future-frame L1 (by up to \nRetFutHi{}; full fine-tuning raises it) but contract their targets; against a per-clip token-median prediction, all six unstaged methods lose skill, while RAW and FactorJEPA keep the frozen backbone's.
 
-\paragraph{Every ablation in one number.} The seed-to-seed spread of the Mask-ratio gap between FactorJEPA and RAW is \nMOneRatio{} times its source-video standard error, so about \nMOneSeeds{} seeds would settle it (Tables~\ref{tab:mone} and~\ref{tab:oneseed}). FactorJEPA's Forward L1 is worse than RAW's in all \nSceneBins{} scene bins (Table~\ref{tab:scene}). DENSEWORLD-115k's road-user mix carries \nHetDW{} bits against \nHetBDD{} for BDD100K and \nHetNus{} for nuScenes (Table~\ref{tab:densityaxes}). A road-user entry probe reaches an AUROC of \nEntryLo{} to \nEntryHi{} for every model and \nEntryLabel{} from the road-user grid alone (Table~\ref{tab:forecast}). Adapted encoders contract their features in \nMTwoCOne{} of \nMTwoCore{} preregistered core pairs (Table~\ref{tab:mtwo}). FactorJEPA's gain over plain falls from \nGsixOursPlainOne{} at one step to \nGsixOursPlainFour{} at four (Figure~\ref{fig:horizon}), and its Mask-ratio slope from \nStageMaskStart{} to \nStageMaskInter{} over the stages (Table~\ref{tab:stages}).
+\paragraph{Key results at a glance.} The seed-to-seed spread of the Mask-ratio gap between FactorJEPA and RAW is \nMOneRatio{} times its source-video standard error, so about \nMOneSeeds{} seeds are projected to settle its sign (Tables~\ref{tab:mone} and~\ref{tab:oneseed}). RAW keeps a lower Forward L1 than FactorJEPA in all \nSceneBins{} scene bins (Table~\ref{tab:scene}). DENSEWORLD-115k's road-user mix carries \nHetDW{} bits against \nHetBDD{} for BDD100K and \nHetNus{} for nuScenes (Table~\ref{tab:densityaxes}). A road-user entry probe reaches an AUROC of \nEntryLo{} to \nEntryHi{} for every model and \nEntryLabel{} from the road-user grid alone (Table~\ref{tab:forecast}). Adapted encoders contract their features in \nMTwoCOne{} of \nMTwoCore{} preregistered core pairs (Table~\ref{tab:mtwo}). FactorJEPA's gain over plain falls from \nGsixOursPlainOne{} at one step to \nGsixOursPlainFour{} at four (Figure~\ref{fig:horizon}), and its Mask-ratio slope from \nStageMaskStart{} to \nStageMaskInter{} over the stages (Table~\ref{tab:stages}).
 
 \input{../common/sec_scope}
 
@@ -86,7 +86,7 @@ The update gains on prediction, and staging carries most of it: on raw clips, st
 \appendix
 \FloatBarrier
 \section{Where the Gain Comes From}
-Table~\ref{tab:ladder} is the attribution ladder: plain continued pretraining, the same stages on raw clips (RAW), FactorJEPA and random views at 2B and 1B, with seeds 1 to 3 at 1B, the crowd-density split and the Western clips.
+Table~\ref{tab:ladder} gives the controlled comparisons: plain continued pretraining, the same stages on raw clips (RAW), FactorJEPA and random views at 2B and 1B, with seeds 1 to 3 at 1B, the crowd-density split and the Western clips.
 \input{../common/tab_ladder_float}
 
 \FloatBarrier
@@ -98,14 +98,14 @@ Table~\ref{tab:swap} pastes each clip's road users on another clip's background 
 % and the shared scene table, all outside the 4-page limit.
 \FloatBarrier
 \section{Scene Types, Density Axes and Road-User Probes}
-Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Table~\ref{tab:densityaxes} sets DENSEWORLD-115k's density axes against published statistics, and Table~\ref{tab:forecast} gives the road-user probes, which do not separate the models.
+Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Table~\ref{tab:densityaxes} sets DENSEWORLD-115k's density axes against published statistics, and Table~\ref{tab:forecast} shows that road-user entry is about as readable from every model, frozen backbone included (AUROC \nEntryLo{} to \nEntryHi{}), so adaptation neither adds nor removes it.
 \input{../common/tab_scene}
 \input{../common/tab_density_axes}
 \input{../common/tab_forecast}
 
 \FloatBarrier
 \section{Horizon Curve}
-Figure~\ref{fig:horizon} gives latent L1 per prediction step on a video-stratified subset of the unseen-video test (\nGsixClips{} clips, at most five from each of the \nGsixVideos{} videos). Every update predicts better than the frozen backbone at every step, but its gain over plain continued pretraining shrinks as the gap grows, in each of the three seeds: from \nGsixOursPlainOne{} at one step to \nGsixOursPlainFour{} at four for FactorJEPA, from \nGsixRawPlainOne{} to \nGsixRawPlainFour{} for RAW and from \nGsixLoraPlainOne{} to \nGsixLoraPlainFour{} for LoRA. Measured against predicting each clip's token median, plain continued pretraining gains no skill over the frozen backbone (difference within its interval), so its lower error tracks contracted targets, while RAW, FactorJEPA and LoRA gain skill over plain.
+Figure~\ref{fig:horizon} gives latent L1 per prediction step on a video-stratified subset of the unseen-video test (\nGsixClips{} clips, at most five from each of the \nGsixVideos{} videos). Every update predicts better than the frozen backbone at every step, but its gain over plain continued pretraining shrinks as the gap grows, in each of the three seeds: from \nGsixOursPlainOne{} at one step to \nGsixOursPlainFour{} at four for FactorJEPA, from \nGsixRawPlainOne{} to \nGsixRawPlainFour{} for RAW and from \nGsixLoraPlainOne{} to \nGsixLoraPlainFour{} for LoRA. Measured against predicting each clip's token median, plain continued pretraining shows no established skill gain over the frozen backbone (its interval includes zero), so its lower error tracks contracted targets, while RAW, FactorJEPA and LoRA gain skill over plain.
 \input{../common/fig_horizon}
 
 \FloatBarrier
@@ -120,7 +120,7 @@ Table~\ref{tab:mone} splits the variance of each gap into seed, source video and
 \input{../common/tab_oneseed}
 
 \FloatBarrier
-\section{What Adaptation Costs}
+\section{Feature Contraction and Motion Structure}
 Table~\ref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
 \input{../common/tab_m2}
 
@@ -130,7 +130,7 @@ Table~\ref{tab:western8} adds full fine-tuning, LP-FT, DoRA and Auto-RGN to the 
 \input{../common/tab_western8}
 
 \FloatBarrier
-\section{Retention on the Pretraining Distribution}
+\section{Retention on Kinetics-700 Validation Clips}
 Table~\ref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
 \input{../common/tab_retention}
 

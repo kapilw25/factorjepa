@@ -132,7 +132,7 @@ def tab_m2(res: Path) -> str:
            "cosine on encoder features only. Units of $10^{-3}$, 95\\% interval over source videos; $^{\\circ}$: not "
            "separated; $^{\\ddagger}$: context, not one of the tests. Rows are B minus A for each preregistered pair. "
            f"C1 holds in {c1} of {ncore} core pairs, C2 in {c2} of {ncore}. The first preregistered account "
-           f"(median shrinkage of L1 errors) failed its gate: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
+           f"(median shrinkage of L1 errors) was not supported by its gate: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
            f"{held_p34} of {n_p34}.")
     return HEADER.format(name="tab_m2.tex", src="m2v2_western.json and m2_shrinkage_*.json") + table(
         "tab:mtwo", cap, "@{}lrr@{}", r"Pair & C1 contraction & C2 Motion cosine", rows)
@@ -221,7 +221,7 @@ def tab_retention(res: Path) -> str:
            "frame L1 and Mask-ratio slope in \\% of the frozen value (negative = lower error, a flatter slope); Motion "
            "cosine on encoder features only, units of $10^{-3}$. Skill: one minus L1 over the L1 of predicting each "
            "clip's token median on the same masks, units of $10^{-3}$, mean over seeds (count in brackets) with a "
-           "seed and source-video interval; it removes the part of the L1 drop that contracted targets explain. Target "
+           "seed and source-video interval; it separates predictive skill from the part of the L1 drop that contracted targets explain. Target "
            "spread: spread of the target tokens of the masked positions. Skill minus frozen: "
            + "; ".join(f"{k.split(':')[1]} {f(v['mean'] * 1e3, 1, True)} {ci(v['ci'][0], v['ci'][1], 1, 1e3)}"
                        for k, v in sk_pairs.items() if k.startswith("frozen:")) + ".")
@@ -254,7 +254,7 @@ def tab_western8(res: Path) -> str:
     n_vid = P["pairs"]["future"][f"{PLAIN}:{OURS}"]["video_clustered"]["n_videos"]
     cap = (f"Transfer to the Western reference clips ({n_vid} source videos), every 1B method adapted on the 10k Indian "
            "set, as the change from plain continued pretraining on the clips both models were scored on (last column; "
-           "the four rivals were scored tonight on a video-stratified subset of at most 10 clips per video), 95\\% "
+           "the four other methods were scored on a video-stratified subset of at most 10 clips per video), 95\\% "
            "interval over source videos, seed 1. Future-frame L1, Forward L1 and Mask-ratio slope in \\% of plain's "
            "value (negative = lower error, a flatter slope); Motion cosine on encoder features only, units of $10^{-3}$ "
            "(positive = more motion structure).")
