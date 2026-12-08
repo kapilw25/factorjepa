@@ -6,10 +6,10 @@ Copied from the HospitalBench and SwiPO judge prompts ([dataset-bench-lab prompt
 
 | Paper | Last deadline (PST) | Pages and track | Draft PDF |
 |---|---|---|---|
-| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/3fdd9ffb/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
-| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/d41c244c/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
+| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
+| Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
 | ACL 2027 | Tue Jan 5 2027, 3:59 AM PST | long 8 p or short 4 p, via ACL Rolling Review (call, ARR) | none yet (the ACL folder holds only its judge kit) |
-| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/d41c244c/overleaf/v6_ICML_2027/draft/0_main.pdf) (13 marked slots; full text from Jan 10) |
+| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v6_ICML_2027/draft/0_main.pdf) (13 marked slots; full text from Jan 10) |
 
 A paper moves from Open papers to Submitted papers after its last deadline. The AAAI-27 main track (rejected) and the AAAI-27 student abstract (not accepted) are closed.
 
