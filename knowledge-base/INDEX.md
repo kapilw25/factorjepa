@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (91 files: 18 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 4:00 AM PST.
+Folder: `knowledge-base/` (91 files: 18 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 4:27 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -54,7 +54,7 @@ Folder: `knowledge-base/` (91 files: 18 pictures, 34 tables and number files wit
 - 📊 [tables/tab_m1.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_m1.pdf) · 84 KB · picture of tab_m1.tex
 - 📝 [tables/tab_m1.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_m1.tex) · 1 KB · ICML 2027
 - 📊 [tables/tab_m2.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_m2.pdf) · 79 KB · picture of tab_m2.tex
-- 📝 [tables/tab_m2.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_m2.tex) · 1 KB · ICML 2027
+- 📝 [tables/tab_m2.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_m2.tex) · 2 KB · ICML 2027
 - 📊 [tables/tab_oneseed.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_oneseed.pdf) · 77 KB · picture of tab_oneseed.tex
 - 📝 [tables/tab_oneseed.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_oneseed.tex) · 1 KB · ICML 2027
 - 📊 [tables/tab_positioning.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.pdf) · 74 KB · picture of tab_positioning.tex

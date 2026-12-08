@@ -101,18 +101,21 @@ def tab_m2(res: Path) -> str:
     W = load(res / "m2v2_western.json")
     stat = {(s["pair"], s["test"]): s for s in W["statistics"]}
     names = {"plain": "plain", "RAW": "RAW", "FactorJEPA": "Ours", "LoRA": "LoRA"}
+    # /check-table-yesno (owner Tue Dec 8 2026 ~4:25 AM PST): one yes/no question per pair and test; the answer follows
+    # from the 95% interval over source videos (Yes when it lies wholly below zero), the evidence keeps every number.
     rows = []
-    for pair in list(W["claim"]["C1"]["core_pairs"]) + ["plain:LoRA"]:
-        a, b = pair.split(":")
-        cells = []
-        for t in ("C1", "C2"):
+    q = {"C1": "Does {b} contract its features against {a}?", "C2": "Does {b} lose Motion cosine against {a}?"}
+    kind = {"held": "preregistered", "not separable": "preregistered", "context": "context"}
+    for t in ("C1", "C2"):
+        for pair in list(W["claim"]["C1"]["core_pairs"]) + ["plain:LoRA"]:
+            a, b = pair.split(":")
             s = stat[(pair, t)]
-            marks = {"held": "", "not separable": "$^{\\circ}$", "context": "$^{\\ddagger}$"}
-            if s["verdict"] not in marks:
-                raise RuntimeError(f"M2 {pair} {t}: verdict {s['verdict']!r} has no table mark; add one and say it in the caption")
-            mark = marks[s["verdict"]]
-            cells.append(f"{f(s['value'] * 1e3, 1, True)} {ci(*s['video_clustered'], 1, 1e3)}{mark}")
-        rows.append(f"{names[b]}$-${names[a]} & " + " & ".join(cells) + " \\\\")
+            if s["verdict"] not in kind:
+                raise RuntimeError(f"M2 {pair} {t}: verdict {s['verdict']!r} has no row kind; add one and say it in the caption")
+            lo, hi = s["video_clustered"]
+            ans = "Yes" if hi < 0 else "No"
+            rows.append(f"{q[t].format(a=names[a], b=names[b])} & {ans} & {t}: {f(s['value'] * 1e3, 1, True)} "
+                        f"{ci(lo, hi, 1, 1e3)}, {kind[s['verdict']]} \\\\")
     held_p1 = n_p1 = held_p34 = n_p34 = 0
     for fn in ("m2_shrinkage_1B10k_heldout.json", "m2_shrinkage_2B10k.json", "m2_shrinkage_1B115k.json"):
         for s in load(res / fn)["summary"]:
@@ -128,14 +131,14 @@ def tab_m2(res: Path) -> str:
     c2 = sum(v == "held" for v in W["claim"]["C2"]["core_pairs"].values())
     ncore = len(W["claim"]["C1"]["core_pairs"])
     cap = (f"M2 on the Western clips ({W['n_clips']:,} clips, {W['n_videos']} videos), preregistered before the data "
-           "were opened. C1: change in the dispersion of encoder features (negative: contraction). C2: change in Motion "
-           "cosine on encoder features only. Units of $10^{-3}$, 95\\% interval over source videos; $^{\\circ}$: not "
-           "separated; $^{\\ddagger}$: context, not one of the tests. Rows are B minus A for each preregistered pair. "
+           "were opened, each a yes/no question, its answer and the evidence. C1: change in the dispersion of encoder "
+           "features (negative: contraction). C2: change in Motion cosine on encoder features only. Units of $10^{-3}$, "
+           "95\\% interval over source videos; Yes when the interval lies below zero; context: not one of the tests. "
            f"C1 holds in {c1} of {ncore} core pairs, C2 in {c2} of {ncore}. The first preregistered account "
            f"(median shrinkage of L1 errors) was not supported by its gate: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
            f"{held_p34} of {n_p34}.")
     return HEADER.format(name="tab_m2.tex", src="m2v2_western.json and m2_shrinkage_*.json") + table(
-        "tab:mtwo", cap, "@{}lrr@{}", r"Pair & C1 contraction & C2 Motion cosine", rows)
+        "tab:mtwo", cap, "@{}lcl@{}", r"Check & Answer & Evidence", rows)
 
 
 def tab_forecast(res: Path) -> str:
@@ -215,7 +218,7 @@ def tab_retention(res: Path) -> str:
     sk_pairs = SK["skill_vs_token_median"]["pairs"]
     n_clips, n_vid = P["pairs"]["future"][f"{FROZEN}:{OURS}"]["clip_bca"]["n"], \
         P["pairs"]["future"][f"{FROZEN}:{OURS}"]["video_clustered"]["n_videos"]
-    cap = (f"Retention on the pretraining distribution: {n_clips} Kinetics-700 validation clips from {n_vid} source "
+    cap = (f"Retention on Kinetics-700, one of V-JEPA 2.1's pretraining sources: {n_clips} validation clips from {n_vid} source "
            "videos (Kinetics is one of V-JEPA 2.1's pretraining sources), 1B models adapted on the 10k Indian set. Frozen "
            "row: values; other rows: change from the frozen backbone, 95\\% interval over source videos (seed 1). Future-"
            "frame L1 and Mask-ratio slope in \\% of the frozen value (negative = lower error, a flatter slope); Motion "
