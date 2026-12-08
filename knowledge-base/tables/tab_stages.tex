@@ -4,14 +4,14 @@
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-One FactorJEPA run, 1B & Fut.\ L1 & Fwd.\ L1 & Mask sl. \\
+One FactorJEPA run, 1B & Fut.\ L1 $\downarrow$ & Fwd.\ L1 $\downarrow$ & Mask sl. $\downarrow$ \\
 \midrule
 Start (plain cont.\ pretr.) & 0.6056 & 0.6271 & 0.0579 \\
-After layout stage & 0.5859 & 0.6096 & 0.0568 \\
+After layout stage & 0.5859 & \textbf{0.6096} & 0.0568 \\
 After agent stage & 0.5938 & 0.6169 & 0.0555 \\
-After interaction stage & 0.5852 & 0.6101 & 0.0511 \\
+After interaction stage & \textbf{0.5852} & 0.6101 & \textbf{0.0511} \\
 \bottomrule
 \end{tabular}
-\caption{One run after each stage (1,702 unseen-video clips).}
+\caption{One run after each stage (1,702 unseen-video clips). Bold: the lowest value in each column.}
 \label{tab:stages}
 \end{table}

@@ -1,6 +1,6 @@
 # Knowledge-base tracker: redundant and outdated
 
-Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 4:31 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
+Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 4:37 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
 
 **Legend:** 🔁 redundant · ⏳ outdated · ❌ broken · ⚪ shown only · ✅ none · 🔧 to fix
 
@@ -11,11 +11,11 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 | 🔁 same bytes | 0 | ✅ none |
 | 🔁 picture outside | 2 | 🔧 to fix |
 | ⏳ source newer | 0 | ✅ none |
-| ⏳ picture stale | 7 | 🔧 to fix |
+| ⏳ picture stale | 8 | 🔧 to fix |
 | ❌ missing file | 0 | ✅ none |
 | ⚪ unused by open drafts | 1 | ⚪ shown |
 
-🧒 ELI5: 9 things to tidy; each row below says what and where.
+🧒 ELI5: 10 things to tidy; each row below says what and where.
 
 ## 🔁 picture outside (2)
 
@@ -26,7 +26,7 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 
 🧒 ELI5: a picture was saved next to a paper instead of into the drawer; move it into knowledge-base/figures and leave a link.
 
-## ⏳ picture stale (7)
+## ⏳ picture stale (8)
 
 | 🖼️ PDF | ⏳ Why |
 |---|---|
@@ -36,6 +36,7 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 | tab_m2.pdf | older than its inputs |
 | tab_oneseed.pdf | older than its inputs |
 | tab_retention.pdf | older than its inputs |
+| tab_stages.pdf | older than its inputs |
 | tab_western8.pdf | older than its inputs |
 
 🧒 ELI5: the picture of the table is older than the table.
