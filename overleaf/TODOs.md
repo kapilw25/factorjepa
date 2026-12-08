@@ -10,6 +10,22 @@
 
 **Claude v3, score path to 4.5 of 6 (ICML scale 1 to 6; v2 sits at 2):** the v2 tasks reach about 3.3; plus the narrowed story (L7, N33), the flip-rate finding (L2, N39) and a working fix (L1, G15) about 4.3; plus a forecasting head that beats persistence (L3, G16) and the benchmark package (L4: G9 leaderboard, H2, N35, N40) about 4.7; a robust 4.5 needs generality or seeds at scale (L5, L6: G13, G14) after ICML. If the fix fails or G9's gains vanish under the skill score, submit the honest diagnostic version and aim the 4.5 version at the next deadline (N41). v3 assumes the owner adopts L7; if not, G1 and G5 keep their v2 wording.
 
+## 🌙 Tonight for 🔁 Continual (owner Mon Dec 7 2026 ~7:15 PM PST: "GPU NOW", bold, until 3:45 AM; box: 1× RTX PRO 6000 96 GB, vast #64696565, $1.35/hr)
+
+ETAs are PST, estimated at 8:00 PM from the measured run times (0.55 h per 1B eval arm on 1,702 clips, 4.39 h per 1B training run) and tonight's box (54 MB/s download). A task that misses its ETA by 1 h is dropped from Continual and kept for 🚗 Human-Centric and 🏛️ ICML.
+
+| # | 🧩 Task tonight | ⏱️ ETA | 🔁 In Continual? |
+|---|---|---|---|
+| G17 | ➕ 🔬 Retention on V-JEPA 2.1's own pretraining data: Kinetics-700 validation clips (Kinetics is in V-JEPA 2.1's video mix), frozen, plain, RAW, FactorJEPA, LoRA; answers the abstract's "retention remains unmeasured" | 🏃 ✅ 407 clips from 363 videos packed 7:58 PM; motion labels 8:30 PM; eval 9:45 PM; table and sentence 10:45 PM | ✅ yes |
+| G6 | 🔬 Horizon curve, video-stratified subset (all 136 unseen videos, at most 5 clips each), 10 arms plus frozen and random views | 🏃 starts 8:15 PM; eval 11:15 PM; figure and appendix 12:15 AM | ✅ yes |
+| G11 | 🎯 Random views seed 2 (seed 3 after G6) | 🏃 train 8:40 PM to ~1:30 AM, eval 2:15 AM, sentence 2:45 AM | ⚠️ if on time |
+| G1 | 🔬 Western rows for full FT, LP-FT, DoRA and Auto-RGN (video-stratified subset) | ⏳ clips 10:00 PM; eval 12:30 AM; table 1:00 AM | ✅ likely |
+| N31 | 🎯 Stage checkpoints' Motion cosine with the right encoder | ⏳ after G6, 12:30 AM | ✅ likely |
+| G7 | 🧪 Cut the 300 H1 clips (CPU, 167 GB streamed) | ⏳ 10:30 PM to ~1:30 AM | ❌ for H1 (🚗 🏛️) |
+| N42 | ➕ ✍️ Build, gates, before/after images, push, commit-pinned links | ⏳ 2:45 to 3:15 AM | ✅ |
+| N7 | 👤 Tell the Continual chairs about the preprint | 👤 before 3:59 AM (Dec 7 AoE) | ✅ |
+| T7 | ➕ 👤 Upload the final PDF on OpenReview | 👤 3:15 to 3:45 AM | ✅ |
+
 ## 🖥️ GPU (run in this order; the owner launches each)
 
 **Capacity rule (Claude v3, one GPU):** G9, G15, G11 and G6 come first; if the queue cannot fit by Jan 10, drop G10 first (fall back to "the staged recipe" wording), then G4 (reword the city claim), then G16. Never drop G9 or G15.
