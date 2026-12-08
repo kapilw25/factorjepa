@@ -16,10 +16,10 @@ ETAs are PST, estimated at 8:00 PM from the measured run times (0.55 h per 1B ev
 
 | # | 🧩 Task tonight | ⏱️ ETA | 🔁 In Continual? |
 |---|---|---|---|
-| G17 | ➕ 🔬 Retention on V-JEPA 2.1's own pretraining data: Kinetics-700 validation clips (Kinetics is in V-JEPA 2.1's video mix), frozen, plain, RAW, FactorJEPA, LoRA; answers the abstract's "retention remains unmeasured" | 🏃 ✅ 407 clips from 363 videos packed 7:58 PM; motion labels 8:30 PM; eval 9:45 PM; table and sentence 10:45 PM | ✅ yes |
-| G6 | 🔬 Horizon curve, video-stratified subset (all 136 unseen videos, at most 5 clips each), 10 arms plus frozen and random views | 🏃 starts 8:15 PM; eval 11:15 PM; figure and appendix 12:15 AM | ✅ yes |
-| G11 | 🎯 Random views seed 2 (seed 3 after G6) | 🏃 train 8:40 PM to ~1:30 AM, eval 2:15 AM, sentence 2:45 AM | ⚠️ if on time |
-| G1 | 🔬 Western rows for full FT, LP-FT, DoRA and Auto-RGN (video-stratified subset) | ⏳ clips 10:00 PM; eval 12:30 AM; table 1:00 AM | ✅ likely |
+| G17 | ➕ 🔬 Retention on V-JEPA 2.1's own pretraining data: Kinetics-700 validation clips (Kinetics is in V-JEPA 2.1's video mix), frozen, plain, RAW, FactorJEPA, LoRA; answers the abstract's "retention remains unmeasured" | 🏃 402 labelled clips from 363 videos; frozen scored 8:54 PM, 4 arms left, eval ~10:45 PM; table and sentence ~11:30 PM | ✅ yes |
+| G6 | 🔬 Horizon curve, video-stratified subset (all 136 unseen videos, at most 5 clips each), 10 arms plus frozen and random views | 🏃 651 clips over 136 videos; wave 1 of 6 from 8:07 PM; eval ~12:15 AM; figure and appendix ~1:00 AM | ✅ yes |
+| G11 | 🎯 Random views seed 2 (seed 3 after G6) | ⏸️ paused 9:00 PM at stage 0 (30 of 43 steps): four jobs on one GPU ran it at 80 s per step (28 s alone), so it could not land by 3:45 AM; restarts after the evals (~12:30 AM), lands ~5 AM | ❌ 🚗 🏛️ |
+| G1 | 🔬 Western rows for full FT, LP-FT, DoRA and Auto-RGN (video-stratified subset) | 🏃 clips ready 8:26 PM; eval from 8:41 PM on 600 clips (10 per video), ~12:00 AM; table ~12:45 AM | ✅ likely |
 | N31 | 🎯 Stage checkpoints' Motion cosine with the right encoder | ⏳ after G6, 12:30 AM | ✅ likely |
 | G7 | 🧪 Cut the 300 H1 clips (CPU, 167 GB streamed) | ⏳ 10:30 PM to ~1:30 AM | ❌ for H1 (🚗 🏛️) |
 | N42 | ➕ ✍️ Build, gates, before/after images, push, commit-pinned links | ⏳ 2:45 to 3:15 AM | ✅ |
