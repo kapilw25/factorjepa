@@ -14,6 +14,6 @@ DoRA & $-$2.1\% [$-$2.4, $-$1.8] & $-$2.0\% [$-$2.2, $-$1.8] & $-$8.6\% [$-$9.4,
 Auto-RGN & +0.7\% [0.4, 0.9] & +0.8\% [0.6, 0.9] & +4.3\% [3.2, 5.4] & +8.0 [6.5, 9.7] \\
 \bottomrule
 \end{tabular}
-\caption{Transfer to the Western reference clips (60 source videos), every 1B method adapted on the 10k Indian set, as the change from plain continued pretraining on the clips both models were scored on (RAW, FactorJEPA, LoRA: 1,555 clips; full FT, LP-FT, DoRA, Auto-RGN: 600 clips; the subset holds at most 10 clips per video), 95\% interval over source videos, seed 1. Future-frame L1, Forward L1 and Mask-ratio slope in \% of plain's value (negative = lower error, a flatter slope); Motion cosine on encoder features only, units of $10^{-3}$ (positive = more motion structure). Bold: the best method in each column.}
+\caption{Transfer to the Western reference clips (60 source videos), every 1B method adapted on the 10k Indian set, as the change from plain continued pretraining on the clips both models were scored on (1,555 clips for RAW, FactorJEPA, LoRA, and 600 clips for full FT, LP-FT, DoRA, Auto-RGN, at most 10 clips per video in the subset), 95\% interval over source videos, seed 1. Future-frame L1, Forward L1 and Mask-ratio slope in \% of plain's value (negative = lower error, a flatter slope). Motion cosine on encoder features only, units of $10^{-3}$ (positive = more motion structure). Bold: the best method in each column.}
 \label{tab:western8}
 \end{table*}

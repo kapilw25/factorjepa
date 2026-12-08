@@ -66,7 +66,7 @@ def main() -> None:
     n_videos = len({r["base_video_id"] for r in rows})
     lines += [r"\midrule", f"All & & & & & {fmt(len(rows))} & {n_videos} \\\\", r"\bottomrule", r"\end{tabular}",
               r"\caption{DENSEWORLD-115k clips per city and capture mode (clip list of the release), by Indian city "
-              r"tier. $^{a}$Three monument sites. Road users are found on the \nAnnotated{} training clips; the "
+              r"tier. $^{a}$Three monument sites. Road users are found on the \nAnnotated{} training clips. The "
               r"\nValClips{} validation and \nTestClips{} test clips are held out. The 10k sets draw clips evenly over "
               r"the source videos.}",
               r"\label{tab:cities}", r"\end{table}"]

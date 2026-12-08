@@ -1,6 +1,6 @@
 # Hooks that can stop or refuse work
 
-From `.claude/settings.json`: 12 hooks, 6 of them can block (refuse a tool call, refuse to stop, or refuse a prompt). Written by kb_lists.py, Sun Dec 6 2026, 8:00 PM PST.
+From `.claude/settings.json`: 12 hooks, 6 of them can block (refuse a tool call, refuse to stop, or refuse a prompt). Written by kb_lists.py, Tue Dec 8 2026, 5:02 AM PST.
 
 **Legend:** 🛑 can block · ⚪ reports only
 

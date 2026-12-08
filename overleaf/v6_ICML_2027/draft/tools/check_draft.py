@@ -18,6 +18,7 @@ from pathlib import Path
 DRAFT = Path(__file__).resolve().parents[1]
 ROOT = DRAFT.parents[2]
 AI_SIG = ROOT / ".claude/skills/audit-ai-signatures/check_ai_signatures.py"
+PLUGIN_CACHE = Path.home() / ".claude/plugins/cache/research-skills/research-skills"
 PAGE_LIMIT = 8  # kit.json: 8 pages main text; references, impact and AI use statements, appendices unlimited
 # as build_all.py, except a size factor in front of \columnwidth, \linewidth or \textwidth
 TYPED = re.compile(r"(?<![\w.\\-])(\d+\.\d+|\d{1,3}(?:,\d{3})+|\d{3,})(?![\w.])(?!\\(?:column|line|text)width)")
@@ -84,6 +85,13 @@ def main():
 
     rc, out = run([sys.executable, str(AI_SIG), str(DRAFT / "0_main.tex")])
     rows.append(("ai-signatures", rc == 0, out.strip().splitlines()[-1] if out.strip() else "no output"))
+    # hardcoded list shipped by the research-skills plugin (owner Tue Dec 8 2026 ~4:55 AM PST: fails open drafts)
+    gate = sorted(PLUGIN_CACHE.glob("*/hooks/ai_signature_gate.py"),
+                  key=lambda p: [int(x) for x in p.relative_to(PLUGIN_CACHE).parts[0].split(".")])
+    if not gate:
+        raise FileNotFoundError(f"research-skills plugin not installed: no {PLUGIN_CACHE}/*/hooks/ai_signature_gate.py")
+    rc, out = run([sys.executable, "-I", str(gate[-1]), str(DRAFT / "0_main.tex")])
+    rows.append(("ai-sig-hardcoded", rc == 0, out.strip().splitlines()[-1] if out.strip() else "no output"))
 
     slots = sum(ln.count("\\slot{") + ln.count("\\pend{") for ln in live(DRAFT / "0_main.tex"))
     slots -= 2  # the two \newcommand definitions

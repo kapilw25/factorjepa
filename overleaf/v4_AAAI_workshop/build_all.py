@@ -16,6 +16,18 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 COMMON = HERE / "common"
 AI_SIG = ROOT / ".claude/skills/audit-ai-signatures/check_ai_signatures.py"
+PLUGIN_CACHE = Path.home() / ".claude/plugins/cache/research-skills/research-skills"
+
+
+def plugin_file(rel: str) -> Path:
+    """Newest installed research-skills copy of rel: the hardcoded AI-signature gate ships with the plugin so every repo gets
+    it (owner Tue Dec 8 2026 ~5:00 AM PST). No copy installed is a crash, never a skipped gate."""
+    found = sorted(PLUGIN_CACHE.glob("*/" + rel), key=lambda p: [int(x) for x in p.relative_to(PLUGIN_CACHE).parts[0].split(".")])
+    if not found:
+        raise FileNotFoundError(f"research-skills plugin not installed: no {PLUGIN_CACHE}/*/{rel}")
+    return found[-1]
+
+
 TEMPLATE_FILES = {"aaai2027.sty", "aaai2027.bst", "0_main.tex", "venue.tex", "FROZEN", "TODOs.md"}
 MIN_WORDS = 40  # a venue paragraph this long, identical to one in common/, was pasted instead of \input
 # a measured number typed in a venue file instead of a common/numbers.tex macro: decimals, thousands, 3+ digit integers
@@ -135,6 +147,9 @@ def gates(d: Path, info: dict) -> list:
     R.append(("drift", not dr, "; ".join(dr) or "no stale copy, pasted paragraph or typed number"))
     rc, out = run([sys.executable, str(AI_SIG), str(tex)])
     R.append(("ai-signatures", rc == 0, out.strip().splitlines()[-1] if out.strip() else "no output"))
+    # hardcoded list (owner Tue Dec 8 2026 ~4:50 AM PST: semicolons, '--' and more); owner pick ~4:55 AM: it fails open drafts
+    rc, out = run([sys.executable, "-I", str(plugin_file("hooks/ai_signature_gate.py")), str(tex)])
+    R.append(("ai-sig-hardcoded", rc == 0, out.strip().splitlines()[-1] if out.strip() else "no output"))
     return R
 
 

@@ -6,7 +6,6 @@ Copied from the HospitalBench and SwiPO judge prompts ([dataset-bench-lab prompt
 
 | Paper | Last deadline (PST) | Pages and track | Draft PDF |
 |---|---|---|---|
-| Continual Causality | Tue Dec 8 2026, 3:59 AM PST | novel-work track, short 4 p | [PDF](https://github.com/kapilw25/factorjepa/blob/21f37bc2/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
 | Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
 | ACL 2027 | Tue Jan 5 2027, 3:59 AM PST | long 8 p or short 4 p, via ACL Rolling Review (call, ARR) | none yet (the ACL folder holds only its judge kit) |
 | ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v6_ICML_2027/draft/0_main.pdf) (13 marked slots; full text from Jan 10) |
@@ -17,12 +16,13 @@ A paper moves from Open papers to Submitted papers after its last deadline. The 
 
 ## Submitted papers
 
-AAAI-27 bridge papers of FactorJEPA, all non-archival. Each PDF is the submitted file, pinned to the commit that last built it; the Cog2Soc folder holds a FROZEN note and is never rebuilt.
+AAAI-27 bridge papers of FactorJEPA, all non-archival. Each PDF is the submitted file, pinned to the commit that last built it. The Cog2Soc, Data2AgentEx and Continual folders hold a FROZEN note and are never rebuilt.
 
 | Paper | Submitted (PST) | Where | Draft PDF | Decision |
 |---|---|---|---|---|
 | Cog2Soc, 4 p | Sun Nov 29 2026 | [OpenReview](https://openreview.net/group?id=AAAI.org/2027/Bridge/Cog2Soc) | [PDF](https://github.com/kapilw25/factorjepa/blob/82805c96/overleaf/v4_AAAI_workshop/v3_Cog2Soc_fixes/0_main.pdf) | results Thu Dec 10 |
 | Data2AgentEx, 4 p | Tue Dec 1 2026 | [OpenReview](https://openreview.net/group?id=AAAI.org/2027/Bridge/Data2AgentEx) | [PDF](https://github.com/kapilw25/factorjepa/blob/ee2f5608/overleaf/v4_AAAI_workshop/v4_Data2AgentEx/0_main.pdf) | results Sun Dec 13 |
+| Continual Causality, Novel track, 4 p plus appendix | Tue Dec 8 2026 (submission 13) | [OpenReview](https://openreview.net/group?id=AAAI.org/2027/Bridge/Continual_Causality_Novel) | [PDF](https://github.com/kapilw25/factorjepa/blob/354f0526/overleaf/v4_AAAI_workshop/v5_Continual_Causality/2_upload_main_plus_supplement.pdf) | results Sun Dec 13 |
 
 ## How to run
 

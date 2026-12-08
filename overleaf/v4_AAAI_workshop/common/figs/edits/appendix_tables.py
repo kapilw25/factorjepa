@@ -40,9 +40,10 @@ def ci(lo: float, hi: float, nd: int, scale: float = 1.0) -> str:
     return f"[{f(lo * scale, nd)}, {f(hi * scale, nd)}]"
 
 
-def table(label: str, caption: str, colspec: str, head: str, rows: list) -> str:
-    """Two-column-wide float: these tables sit in appendices (outside every page limit) and are wider than one column."""
-    return "\n".join([r"\begin{table*}[!ht]", r"\centering\small\setlength{\tabcolsep}{5pt}",
+def table(label: str, caption: str, colspec: str, head: str, rows: list, pre: tuple = ()) -> str:
+    """Two-column-wide float: these tables sit in appendices (outside every page limit) and are wider than one column.
+    pre: comment lines put above the tabular (check-table-yesno: '% direction: none' with its '% why:')."""
+    return "\n".join([r"\begin{table*}[!ht]", r"\centering\small\setlength{\tabcolsep}{5pt}", *pre,
                       rf"\begin{{tabular}}{{{colspec}}}", r"\toprule", head + r" \\", r"\midrule",
                       *rows, r"\bottomrule", r"\end{tabular}", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
                       r"\end{table*}"]) + "\n"
@@ -51,7 +52,7 @@ def table(label: str, caption: str, colspec: str, head: str, rows: list) -> str:
 def tab_m1(res: Path) -> str:
     M = load(res / "m1_variance_split_1B10k_heldout.json")
     ME = load(res / "m1_variance_split_1B10k_heldout_motion_enc.json")
-    rows = []
+    names, cells, vals = [], [], []
     for name, q in (("Future-frame L1", M["metrics"]["future"]["pairs"]["RAW:FactorJEPA"]),
                     ("Forward L1", M["metrics"]["forward"]["pairs"]["RAW:FactorJEPA"]),
                     ("Mask-ratio slope", M["metrics"]["maskratio"]["pairs"]["RAW:FactorJEPA"]),
@@ -59,15 +60,21 @@ def tab_m1(res: Path) -> str:
         sl, osv = q["seed_level"], q["one_seed_view"]
         need = q["seeds_needed_to_exclude_zero"]
         need_s = str(need) if need is not None else f"$>${q['max_seeds_searched']}"
-        rows.append(f"{name} & {f(sl['mean'], 4, True)} & {ci(*sl['t_ci'], 4)} & {osv['seed_sd_over_video_se']:.1f} & "
-                    f"{100 * q['anova']['shares_of_var_grand_mean']['seed']:.1f}\\% & {need_s} \\\\")
+        share = 100 * q['anova']['shares_of_var_grand_mean']['seed']
+        names.append(name)
+        cells.append([f(sl['mean'], 4, True), ci(*sl['t_ci'], 4), f"{osv['seed_sd_over_video_se']:.1f}", f"{share:.1f}\\%", need_s])
+        vals.append([sl['mean'], sl['mean'], round(osv['seed_sd_over_video_se'], 1), round(share, 1),
+                     need if need is not None else float("inf")])
+    rows = [f"{n} & " + " & ".join(c) + " \\\\" for n, c in zip(names, bold_best(cells, vals, ["max"] * 5))]
     n_seeds = len(M["metrics"]["maskratio"]["pairs"]["RAW:FactorJEPA"]["per_seed"])
     cap = (f"M1 variance split of FactorJEPA minus RAW on unseen videos (1B, 10k, {n_seeds} seeds). Gap: mean over seeds, "
            f"95\\% interval over seeds ($t$, {n_seeds - 1} df). Ratio: seed-to-seed SD over one seed's test-video error. "
            "Seed share: the seed's share of the variance of the mean gap (two-way random effects over seeds and source "
-           "videos). Seeds: how many would make the interval exclude zero. Motion cosine on encoder features only.")
+           "videos). Seeds: how many would make the interval exclude zero. Motion cosine on encoder features only. "
+           "Bold: the largest value in each column.")
     return HEADER.format(name="tab_m1.tex", src="m1_variance_split_1B10k_heldout{,_motion_enc}.json") + table(
-        "tab:mone", cap, "@{}lrrrrr@{}", r"Diagnostic & Gap & 95\% (seeds) & Ratio & Seed share & Seeds", rows)
+        "tab:mone", cap, "@{}lrrrrr@{}", r"Diagnostic & Gap & 95\% (seeds) & Ratio & Seed share & Seeds", rows,
+        pre=("% direction: none", "% why: a variance split describes where a gap's spread comes from, no value is better or worse"))
 
 
 def tab_oneseed(res: Path) -> str:
@@ -85,16 +92,20 @@ def tab_oneseed(res: Path) -> str:
             proj_s = ci(*proj, 4) if proj else "n/a"
             tag = f"{scale}, {who}" if first else ""
             first = False
-            rows.append(f"{tag} & {mname} & {f(p['delta_mean'], 4, True)} & {ci(*vid, 4)} & {proj_s} \\\\")
+            rows.append([tag, mname, f(p['delta_mean'], 4, True), ci(*vid, 4), proj_s, p['delta_mean']])
         if scale == "2B, 10k":
-            rows.append(r"\midrule")
+            rows.append(None)
     n2 = S2["metrics"]["future"]["pairs"]["RAW:FactorJEPA"]["n_videos"]
     nf = SF["metrics"]["future"]["pairs"]["LoRA:FactorJEPA"]["video_clustered_source_id"]["n_videos"]
+    data = [r for r in rows if r is not None]
+    bolded = iter(bold_best([r[2:5] for r in data], [[r[5]] * 3 for r in data], ["min"] * 3))
+    rows = [r"\midrule" if r is None else f"{r[0]} & {r[1]} & " + " & ".join(next(bolded)) + " \\\\" for r in rows]
     cap = ("One seed per method at 2B and at 115k: the gap with a 95\\% BCa interval clustered by source video "
            f"({n2} videos at 2B, {nf} at 115k), and the same interval widened by the seed-to-seed variance measured at 1B "
-           "(a projection, not a measurement at that scale).")
+           "(a projection, not a measurement at that scale). Bold: the gap most in Ours' favour in each column.")
     return HEADER.format(name="tab_oneseed.tex", src="m1_one_seed_{2B10k,1B115k}.json") + table(
-        "tab:oneseed", cap, "@{}llrrr@{}", r" & & Gap & 95\% (videos) & With seed term", rows)
+        "tab:oneseed", cap, "@{}llrrr@{}", r" & & Gap & 95\% (videos) & With seed term", rows,
+        pre=("% direction: none", "% why: signed gaps of Ours minus a rival, negative favours Ours on every row"))
 
 
 def tab_m2(res: Path) -> str:
@@ -133,7 +144,7 @@ def tab_m2(res: Path) -> str:
     cap = (f"M2 on the Western clips ({W['n_clips']:,} clips, {W['n_videos']} videos), preregistered before the data "
            "were opened, each a yes/no question, its answer and the evidence. C1: change in the dispersion of encoder "
            "features (negative: contraction). C2: change in Motion cosine on encoder features only. Units of $10^{-3}$, "
-           "95\\% interval over source videos; Yes (bold) when the interval lies below zero; context: not one of the tests. "
+           "95\\% interval over source videos. Yes (bold) when the interval lies below zero. Context: not one of the tests. "
            f"C1 holds in {c1} of {ncore} core pairs, C2 in {c2} of {ncore}. The first preregistered account "
            f"(median shrinkage of L1 errors) was not supported by its gate: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
            f"{held_p34} of {n_p34}.")
@@ -159,11 +170,11 @@ def tab_forecast(res: Path) -> str:
                 f"{ci(ref[1.0]['label_probe_auroc']['ci_lo'], ref[1.0]['label_probe_auroc']['ci_hi'], 3)} & "
                 f"{ref[2.0]['label_probe_auroc']['value']:.3f} & n/a \\\\")
     st = R["stats"]
-    cap = (f"Road-user probes on unseen videos (1B, 10k; {st['n_clips']:,} clips, {st['n_videos']} videos). Entry: AUROC of "
+    cap = (f"Road-user probes on unseen videos (1B, 10k, {st['n_clips']:,} clips, {st['n_videos']} videos). Entry: AUROC of "
            "a linear probe on the embedding of a clip's first half for a road user entering the camera's path within 1 s "
-           f"or 2 s ({st['n_entry_eligible'][0]:,} eligible clips), 95\\% interval over videos; grid alone: the same probe "
+           f"or 2 s ({st['n_entry_eligible'][0]:,} eligible clips), 95\\% interval over videos. Grid alone: the same probe "
            "on the last observed road-user grid. Grid: future road-user occupancy error minus that of persistence "
-           "(repeat the last grid), units of $10^{-3}$; positive means worse than persistence. Bold: the best model in each "
+           "(repeat the last grid), units of $10^{-3}$. Positive means worse than persistence. Bold: the best model in each "
            "column (grid alone is a reference).")
     return HEADER.format(name="tab_forecast.tex", src="road_user_forecast_1B10k_heldout.json") + table(
         "tab:forecast", cap, "@{}lrrr@{}", r"Model & Entry 1 s $\uparrow$ & 2 s $\uparrow$ & Grid vs persistence $\downarrow$", rows)
@@ -182,8 +193,8 @@ def tab_density_axes(res: Path) -> str:
     cap = ("Density axes of DENSEWORLD-115k against published statistics. Heterogeneity: entropy of the road-user group "
            "mix, all boxes pooled. Truncation: share of road users whose box touches the frame edge. BDD100K: detection "
            "and MOT sets. Close pairs: road-user pairs per frame whose box centres lie within a fifth of the frame width "
-           "(the spatial part of the candidate-interaction rule); neither BDD100K nor nuScenes publishes a pair statistic. "
-           "Bold: the largest value in each row; arrows: higher means a denser, more occluded scene.")
+           "(the spatial part of the candidate-interaction rule). Neither BDD100K nor nuScenes publishes a pair statistic. "
+           "Bold: the largest value in each row. Arrows: higher means a denser, more occluded scene.")
     return HEADER.format(name="tab_density_axes.tex", src="density_axes_denseworld115k.json") + table(
         "tab:densityaxes", cap, "@{}lccc@{}", r"Axis & DENSEWORLD & BDD100K & nuScenes", rows)
 
@@ -243,15 +254,15 @@ def tab_retention(res: Path) -> str:
     n_clips, n_vid = P["pairs"]["future"][f"{FROZEN}:{OURS}"]["clip_bca"]["n"], \
         P["pairs"]["future"][f"{FROZEN}:{OURS}"]["video_clustered"]["n_videos"]
     cap = (f"Retention on Kinetics-700, one of V-JEPA 2.1's pretraining sources: {n_clips} validation clips from {n_vid} source "
-           "videos (Kinetics is one of V-JEPA 2.1's pretraining sources), 1B models adapted on the 10k Indian set. Frozen "
-           "row: values; other rows: change from the frozen backbone, 95\\% interval over source videos (seed 1). Future-"
-           "frame L1 and Mask-ratio slope in \\% of the frozen value (negative = lower error, a flatter slope); Motion "
+           "videos, 1B models adapted on the 10k Indian set. Frozen "
+           "row: values. Other rows: change from the frozen backbone, 95\\% interval over source videos (seed 1). Future-"
+           "frame L1 and Mask-ratio slope in \\% of the frozen value (negative = lower error, a flatter slope). Motion "
            "cosine on encoder features only, units of $10^{-3}$. Skill: one minus L1 over the L1 of predicting each "
            "clip's token median on the same masks, units of $10^{-3}$, mean over seeds (count in brackets) with a "
-           "seed and source-video interval; it separates predictive skill from the part of the L1 drop that contracted targets explain. Target "
+           "seed and source-video interval. It separates predictive skill from the part of the L1 drop that contracted targets explain. Target "
            "spread: spread of the target tokens of the masked positions. Bold: the best of the eight methods in each column. "
            "Skill minus frozen: "
-           + "; ".join(f"{k.split(':')[1]} {f(v['mean'] * 1e3, 1, True)} {ci(v['ci'][0], v['ci'][1], 1, 1e3)}"
+           + ", ".join(f"{k.split(':')[1]} {f(v['mean'] * 1e3, 1, True)} {ci(v['ci'][0], v['ci'][1], 1, 1e3)}"
                        for k, v in sk_pairs.items() if k.startswith("frozen:")) + ".")
     return HEADER.format(name="tab_retention.tex", src="retention_kinetics_*.json") + table(
         "tab:retention", cap, "@{}lrrrrr@{}",
@@ -283,13 +294,13 @@ def tab_western8(res: Path) -> str:
     by_n = {}
     for name, n in ns:
         by_n.setdefault(n, []).append(name)
-    clips_note = "; ".join(f"{', '.join(v)}: {k:,} clips" for k, v in by_n.items())
+    clips_note = ", and ".join(f"{k:,} clips for {', '.join(v)}" for k, v in by_n.items())
     n_vid = P["pairs"]["future"][f"{PLAIN}:{OURS}"]["video_clustered"]["n_videos"]
     cap = (f"Transfer to the Western reference clips ({n_vid} source videos), every 1B method adapted on the 10k Indian "
-           "set, as the change from plain continued pretraining on the clips both models were scored on (" + clips_note + "; "
-           "the subset holds at most 10 clips per video), 95\\% "
+           "set, as the change from plain continued pretraining on the clips both models were scored on (" + clips_note + ", "
+           "at most 10 clips per video in the subset), 95\\% "
            "interval over source videos, seed 1. Future-frame L1, Forward L1 and Mask-ratio slope in \\% of plain's "
-           "value (negative = lower error, a flatter slope); Motion cosine on encoder features only, units of $10^{-3}$ "
+           "value (negative = lower error, a flatter slope). Motion cosine on encoder features only, units of $10^{-3}$ "
            "(positive = more motion structure). Bold: the best method in each column.")
     return HEADER.format(name="tab_western8.tex", src="western_1B10k_paired_8arms.json, western_motion_cos_8arms.json") \
         + table("tab:western8", cap, "@{}lrrrr@{}",
