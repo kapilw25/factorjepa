@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 11:00 PM PST.
+Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 11:51 PM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -97,7 +97,7 @@ Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files wit
 - 📝 [results/motion_cos_encoder_only_map.md](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_map.md) · 15 KB · named by numbers.tex
 - 📝 [results/randview_heldout_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/randview_heldout_1B10k_paired.json) · 5 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/retention_kinetics_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/retention_kinetics_1B10k_paired.json) · 11 KB · named by numbers.tex
-- 📝 [results/retention_kinetics_m2_skill.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/retention_kinetics_m2_skill.json) · 41 KB · named by numbers.tex
+- 📝 [results/retention_kinetics_m2_skill.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/retention_kinetics_m2_skill.json) · 74 KB · named by numbers.tex
 - ⚪ [results/retention_kinetics_motion_cos.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/retention_kinetics_motion_cos.json) · 28 KB · read by no draft
 - 📝 [results/road_user_forecast_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/road_user_forecast_1B10k_heldout.json) · 35 KB · named by numbers.tex, named by numbers_icml.tex, named by tab_forecast.tex
 - 📝 [results/scene_breakdown_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/scene_breakdown_1B10k_heldout.json) · 711 KB · named by numbers.tex, named by numbers_icml.tex
