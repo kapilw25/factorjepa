@@ -8,7 +8,9 @@ src/m02_scene_detect.py); this file only adds what they lack for a new city list
   discover  yt-dlp search per (city, mode) from configs/western_ref.yaml, title / duration / channel filters, one
             contiguous window per video; writes <out> in the YT_videos_raw.json schema m01 and m02 read
             ({"western": {city: {mode: [{id, url, title, window, ...}]}}}) plus the search provenance.
-  pack      m02 clips (<clips-dir>/<section>/<id>-NNN.mp4) -> <local-data>/m00d_download_subset/subset-NNNNN.tar
+  pack      (any window-schema set: --config's prep.block names the sources block, e.g. "western", or "kinetics"
+            from src/utils/retention_ref.py build)
+            m02 clips (<clips-dir>/<section>/<id>-NNN.mp4) -> <local-data>/m00d_download_subset/subset-NNNNN.tar
             (<index>.mp4 + <index>.json sidecar, the m03 sidecar schema), <local-data>/manifest.json,
             the subset json ({"clip_keys"}) and the release metadata json (clip key, video, city, mode, timestamps).
   free      guarded_delete (--cache-policy 2) of the raw source videos and of the loose clips once packed.
@@ -18,11 +20,13 @@ Metadata + rebuild only: the release json lists video ids, windows and clip time
 USAGE (on the box; discover needs yt-dlp + deno from `bash setup_env_uv.sh --data-prep-min <venv>`):
     python -u src/utils/western_ref.py discover --config configs/western_ref.yaml --js-runtime deno \\
         --out data/western_ref/western_sources.json 2>&1 | tee logs/western_discover_$(date +%Y%m%d_%H%M%S).log
-    python -u src/utils/western_ref.py pack --sources data/western_ref/western_sources.json \\
+    python -u src/utils/western_ref.py pack --config configs/western_ref.yaml \\
+        --sources data/western_ref/western_sources.json \\
         --clips-dir /dev/shm/fj_western/clips --local-data /dev/shm/fj_western/western_ref_local \\
         --subset-out data/western_ref/western_ref.json --metadata-out data/western_ref/western_ref_clips.json \\
         --clips-per-shard 50 2>&1 | tee logs/western_pack_$(date +%Y%m%d_%H%M%S).log
-    python -u src/utils/western_ref.py free --sources data/western_ref/western_sources.json \\
+    python -u src/utils/western_ref.py free --config configs/western_ref.yaml \\
+        --sources data/western_ref/western_sources.json \\
         --videos-dir /dev/shm/fj_western/videos --clips-dir /dev/shm/fj_western/clips \\
         --local-data /dev/shm/fj_western/western_ref_local --cache-policy 2
 """
@@ -83,14 +87,15 @@ def discover(a) -> None:
     cfg = yaml.safe_load(a.config.read_text())
     scfg, wcfg = cfg["search"], cfg["window"]
     excl = [re.compile(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])") for w in scfg["exclude_title_words"]]
-    out = {"western": {}, "provenance": {
+    block = cfg["prep"]["block"]
+    out = {block: {}, "provenance": {
         "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "config": str(a.config),
         "method": "yt-dlp ytsearch per (city, mode); title must name the city and the mode; first results that pass "
                   "the filters, in search order", "queries": {}, "skipped": {}}}
     seen = set()
     for city, ccfg in cfg["cities"].items():
         channels = {}
-        out["western"][city] = {}
+        out[block][city] = {}
         for mode, n_want in cfg["videos_per_city"].items():
             q = scfg["query_templates"][mode].format(city=ccfg["name"])
             lo, hi = scfg["duration_sec"][mode]
@@ -128,11 +133,11 @@ def discover(a) -> None:
                                "query": q})
             if len(picked) < n_want:
                 print(f"  NOTE {city}/{mode}: {len(picked)} of {n_want} videos passed the filters for {q!r}")
-            out["western"][city][mode] = picked
+            out[block][city][mode] = picked
             out["provenance"]["queries"][f"{city}/{mode}"] = q
             out["provenance"]["skipped"][f"{city}/{mode}"] = skipped
             print(f"{city:14s} {mode:8s} {len(picked)} picked: " + ", ".join(v["id"] for v in picked), flush=True)
-    n = sum(len(v) for m in out["western"].values() for v in m.values())
+    n = sum(len(v) for m in out[block].values() for v in m.values())
     if n == 0:
         sys.exit("FATAL: discover found no video")
     a.out.parent.mkdir(parents=True, exist_ok=True)
@@ -140,20 +145,30 @@ def discover(a) -> None:
     print(f"wrote {n} source videos to {a.out}")
 
 
-def iter_videos(sources: dict):
-    for city, modes in sources["western"].items():
+def iter_videos(sources: dict, block: str):
+    if block not in sources:
+        raise RuntimeError(f"sources json has no {block!r} block (top-level keys: {list(sources)})")
+    for city, modes in sources[block].items():
         for mode, vids in modes.items():
             for v in vids:
                 yield city, mode, v
 
 
+def prep_cfg(config: Path) -> dict:
+    """prep block of a reference-set config (configs/western_ref.yaml, configs/retention_ref.yaml): the sources
+    block name, the release name and the step that wrote the sources json."""
+    return yaml.safe_load(config.read_text())["prep"]
+
+
 def pack(a) -> None:
+    pcfg = prep_cfg(a.config)
+    block = pcfg["block"]
     sources = json.loads(a.sources.read_text())
     out_dir = shards_dir(a.local_data)
     out_dir.mkdir(parents=True, exist_ok=True)
     entries, meta, no_clips = [], [], []
-    for city, mode, v in iter_videos(sources):
-        section = f"western/{city}/{mode}"
+    for city, mode, v in iter_videos(sources, block):
+        section = f"{block}/{city}/{mode}"
         plan_f = a.clips_dir / section / f"{v['id']}.intervals.json"
         if not plan_f.exists():
             no_clips.append(v["id"])
@@ -166,7 +181,7 @@ def pack(a) -> None:
             dur = get_video_duration(clip)
             if dur <= 0:
                 raise RuntimeError(f"ffprobe cannot read {clip}")
-            side = {"video_id": v["id"], "section": section, "tier": "western", "city": city, "tour_type": mode,
+            side = {"video_id": v["id"], "section": section, "tier": block, "city": city, "tour_type": mode,
                     "duration_sec": round(dur, 2), "size_mb": round(clip.stat().st_size / _MB, 2),
                     "source_file": clip.name}
             key = f"{section}/{v['id']}/{clip.name}"
@@ -197,21 +212,21 @@ def pack(a) -> None:
     if len(set(keys)) != len(keys):
         raise RuntimeError("duplicate clip keys")
     (Path(a.local_data) / artifact("manifest")).write_text(json.dumps(
-        {"shards": shards, "n_clips": len(keys), "subset": str(a.subset_out), "method": "western_ref pack",
+        {"shards": shards, "n_clips": len(keys), "subset": str(a.subset_out), "method": f"western_ref pack ({block})",
          "sources": str(a.sources)}, indent=2))
     a.subset_out.parent.mkdir(parents=True, exist_ok=True)
     a.subset_out.write_text(json.dumps({"clip_keys": keys, "n": len(keys), "sources": str(a.sources),
                                         "sampling": "every m02 clip of each source window"}, indent=1))
     n_vid = len({m["video_id"] for m in meta})
     a.metadata_out.write_text(json.dumps({
-        "name": "Western reference set (FactorJEPA, metadata only)", "n_clips": len(keys), "n_videos": n_vid,
+        "name": pcfg["release_name"], "n_clips": len(keys), "n_videos": n_vid,
         "pipeline": {"download_resolution": get_pipeline_config()["data"]["download_resolution"],
                      "scene_detection": get_pipeline_config()["scene_detection"],
                      "reencode_crf": get_pipeline_config()["data_prep"]["reencode_crf"],
                      "scene_detector": "PySceneDetect ContentDetector threshold 15.0 (src/m02_scene_detect.py)",
-                     "scripts": ["src/utils/western_ref.py discover", "src/m01_download.py", "src/m02_scene_detect.py",
+                     "scripts": [pcfg["sources_step"], "src/m01_download.py", "src/m02_scene_detect.py",
                                  "src/utils/western_ref.py pack"]},
-        "videos": [v for _, _, v in iter_videos(sources)], "clips": meta}, indent=1, ensure_ascii=False))
+        "videos": [v for _, _, v in iter_videos(sources, block)], "clips": meta}, indent=1, ensure_ascii=False))
     print(f"packed {len(keys)} clips from {n_vid} videos into {len(shards)} shards in {out_dir}")
 
 
@@ -221,12 +236,13 @@ def free(a) -> None:
     missing = [s for s in manifest["shards"] if not (shards_dir(a.local_data) / s).exists()]
     if missing:
         sys.exit(f"FATAL: packed shards missing {missing[:3]}; not deleting the clips they came from")
-    for _, _, v in iter_videos(json.loads(a.sources.read_text())):
+    block = prep_cfg(a.config)["block"]
+    for _, _, v in iter_videos(json.loads(a.sources.read_text()), block):
         guarded_delete(a.videos_dir / f"{v['id']}.mp4", a.cache_policy,
-                       label="Western raw source video (window already cut into clips by m02)")
+                       label=f"{block} raw source video (window already cut into clips by m02)")
     guarded_delete(a.videos_dir / "_incoming", a.cache_policy, label="m01 staging dir (unfinished downloads)")
     guarded_delete(a.clips_dir, a.cache_policy,
-                   label=f"loose Western m02 clips (all {manifest['n_clips']} are in the packed shards)")
+                   label=f"loose {block} m02 clips (all {manifest['n_clips']} are in the packed shards)")
 
 
 def main():
@@ -237,6 +253,7 @@ def main():
     d.add_argument("--out", type=Path, required=True)
     d.add_argument("--js-runtime", required=True, choices=["node", "deno"], help="yt-dlp --js-runtimes")
     k = sub.add_parser("pack")
+    k.add_argument("--config", type=Path, required=True, help="reference-set config; its prep block names the set")
     k.add_argument("--sources", type=Path, required=True)
     k.add_argument("--clips-dir", type=Path, required=True)
     k.add_argument("--local-data", type=Path, required=True)
@@ -244,6 +261,7 @@ def main():
     k.add_argument("--metadata-out", type=Path, required=True)
     k.add_argument("--clips-per-shard", type=int, required=True, help="small shards = more parallel TAR readers")
     f = sub.add_parser("free")
+    f.add_argument("--config", type=Path, required=True, help="reference-set config; its prep block names the set")
     f.add_argument("--sources", type=Path, required=True)
     f.add_argument("--videos-dir", type=Path, required=True)
     f.add_argument("--clips-dir", type=Path, required=True)

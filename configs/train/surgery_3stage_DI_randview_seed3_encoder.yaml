@@ -1,0 +1,13 @@
+# 2026-12-07 run-variance seed 3 of the random-view control (TODOs G11, owner Mon Dec 7 2026 ~7:15 PM PST: GPU tonight,
+# "complete as many GPU tasks as possible"). Identical recipe to surgery_3stage_DI_randview_encoder (seed 1 = data.seed
+# 42, mask_shuffle.seed 42); the training seed and the donor-mask draw both move to 44, so the seed term of the random-view
+# control also samples which donor masks a clip receives. The train pool's seed is read from base_optimization.yaml by
+# run_train.sh, so the clips are the same as every other 1B 10k arm.
+extends: surgery_3stage_DI_randview_encoder.yaml
+data:
+  seed: 44
+  adapted_encoder: vjepa_2_1_surgical_3stage_DI_randview_seed3_encoder
+  output_dir: outputs/full/m09c_surgery_3stage_DI_randview_seed3_encoder    # auto-overridden by run_train.sh
+mask_shuffle:
+  enabled: true
+  seed: 44

@@ -50,6 +50,17 @@ download:                       # m01_download.py flags, read by scripts/western
   # ffmpeg http input options: a stalled read times out after 15 s and the request resumes at its byte offset
   section_ffmpeg_args: "-reconnect 1 -reconnect_streamed 1 -reconnect_on_network_error 1 -reconnect_delay_max 5 -rw_timeout 15000000"
 
+prep:                           # names read by scripts/western_ref_prep.sh and src/utils/western_ref.py pack/free
+  block: western                # top-level block of the sources json (pipeline.yaml data.window_source_blocks)
+  sources_name: western_sources.json   # under <meta_dir>
+  subset_name: western_ref.json        # under <meta_dir>: {"clip_keys"} for m04d/m04e
+  metadata_name: western_ref_clips.json  # under <meta_dir>: release metadata
+  local_name: western_ref_local        # under <work_dir>: packed shards + manifest
+  log_tag: western              # m01/m02 log names
+  discover: true                # true: western_ref.py discover writes the sources json when it is missing
+  sources_step: "src/utils/western_ref.py discover"
+  release_name: "Western reference set (FactorJEPA, metadata only)"
+
 cut:                            # m02_scene_detect.py flags, read by scripts/western_ref_prep.sh
   shards: 4                     # m02 processes at once (one m02 was ~75 s per video, single-threaded scene detection)
   poll_sec: 60

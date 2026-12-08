@@ -823,8 +823,8 @@ def build_video_section_map(videos_json: Path) -> dict:
     """Build video_id → section path mapping from a source-video json (YT_videos_raw.json schema).
 
     Returns dict like: {"qABnYGIilHE": "tier1/bangalore/drive", ...}
-    The optional "western" block ({city: {mode: [videos]}}, src/utils/western_ref.py) maps to
-    "western/<city>/<mode>".
+    The window-schema blocks named in pipeline.yaml data.window_source_blocks ({city: {mode: [videos]}}: "western"
+    from src/utils/western_ref.py, "kinetics" from src/utils/retention_ref.py) map to "<block>/<city>/<mode>".
     """
     videos_json = Path(videos_json)
     if not videos_json.exists():
@@ -836,11 +836,12 @@ def build_video_section_map(videos_json: Path) -> dict:
 
     mapping = {}
 
-    # Western reference set (src/utils/western_ref.py discover)
-    for city, modes in data.get("western", {}).items():
-        for mode, vids in modes.items():
-            for v in vids:
-                mapping[v["id"]] = f"western/{city}/{mode}"
+    # Window-schema reference sets (western_ref.py discover, retention_ref.py build)
+    for block in get_pipeline_config()["data"]["window_source_blocks"]:
+        for city, modes in data.get(block, {}).items():
+            for mode, vids in modes.items():
+                for v in vids:
+                    mapping[v["id"]] = f"{block}/{city}/{mode}"
 
     # Drive tours (tier1)
     for city, vids in data.get("drive_tours", {}).items():

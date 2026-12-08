@@ -14,6 +14,10 @@
 # <motion_ckpt_name> (optional, default student_encoder.pt) is the file Motion cosine (m12b) loads. Stage snapshots of
 # one run share <hf_arm_dir>, so their spec must name the snapshot here too; without it every snapshot was scored
 # with the run's final student_encoder.pt (eval_stages2, Dec 1 2026: Motion 0.0488 for all three snapshots).
+# "<variant>||<local_ckpt_path>" (empty <hf_arm_dir>, same convention as scripts/road_user_forecast_eval.sh) scores a
+# checkpoint already on disk, e.g. the frozen V-JEPA 2.1 1B "vjepa_2_1_vitg_frozen||checkpoints/vjepa2_1_vitg_384.pt"
+# (Meta's file carries encoder + predictor): no HF lease, no release, no motion_aux head, and Motion cosine loads the
+# same file unless <motion_ckpt_name> names another local path.
 # Per-arm plan (N27, Dec 3 2026): env HELDOUT_EVAL_PLAN names a block of configs/pipeline.yaml
 # probe.heldout_eval_plans (which m12e metrics run, whether Motion cosine runs); unset = "heldout", the original
 # sequence (m12d, m12e causal + maskratio, m12b). The G6 pass sets HELDOUT_EVAL_PLAN=g6 (overleaf/runbook_gpu.md);
@@ -53,36 +57,56 @@ TS=$(date +%Y%m%d_%H%M%S)
 mkdir -p logs "$OUT"
 for SPEC in "$@"; do
     IFS='|' read -r V DIR CKPT MCKPT <<< "$SPEC"
-    MCKPT="${MCKPT:-student_encoder.pt}"
-    echo "== $(date '+%F %T') arm $V ($DIR/$CKPT, motion: $MCKPT)"
-    for F in "$CKPT" motion_aux_head.pt; do
-        python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$F" --dest-dir "$LEASE" || exit 3
-    done
-    BEST="$LEASE/$TRAIN_ROOT/$DIR/$CKPT"; HEAD="$LEASE/$TRAIN_ROOT/$DIR/motion_aux_head.pt"
+    if [ -n "$DIR" ]; then
+        MCKPT="${MCKPT:-student_encoder.pt}"
+        echo "== $(date '+%F %T') arm $V ($DIR/$CKPT, motion: $MCKPT)"
+        for F in "$CKPT" motion_aux_head.pt; do
+            python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$F" --dest-dir "$LEASE" || exit 3
+        done
+        BEST="$LEASE/$TRAIN_ROOT/$DIR/$CKPT"
+        HEAD_ARGS=(--motion-aux-head "$LEASE/$TRAIN_ROOT/$DIR/motion_aux_head.pt")
+    else
+        MCKPT="${MCKPT:-$CKPT}"
+        echo "== $(date '+%F %T') arm $V (local $CKPT, motion: $MCKPT, no motion_aux head)"
+        for F in "$CKPT" "$MCKPT"; do
+            [ -f "$F" ] || { echo "FATAL: local checkpoint $F not found for arm $V"; exit 3; }
+        done
+        BEST="$CKPT"
+        HEAD_ARGS=()
+    fi
     FJ_GPU_MEM_GB=$CAP python -u src/m12d_future_mse.py --POC --stage forward --variant "$V" --encoder-ckpt "$BEST" \
-        --model-config "$MCFG" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" --local-data "$LOCAL" \
+        --model-config "$MCFG" "${HEAD_ARGS[@]}" --action-probe-root "$PROBE" --local-data "$LOCAL" \
         --output-root "$OUT/probe_future_mse" --num-frames 16 --cache-policy 1 --no-wandb \
         2>&1 | tee "logs/heldout_m12d_${V}_${TS}.log" || exit 4
     for M in $PT_METRICS; do
         FJ_GPU_MEM_GB=$CAP python -u src/m12e_predictor_temporal.py --POC --stage forward --metric "$M" --variant "$V" \
-            --encoder-ckpt "$BEST" --model-config "$MCFG" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" \
+            --encoder-ckpt "$BEST" --model-config "$MCFG" "${HEAD_ARGS[@]}" --action-probe-root "$PROBE" \
             --local-data "$LOCAL" --output-root "$OUT/predictor_temporal" --num-frames 16 --batch-size "$PT_BATCH" \
             --cache-policy 1 --no-wandb 2>&1 | tee "logs/heldout_m12e_${M}_${V}_${TS}.log" || exit 4
     done
-    python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$CKPT" --cache-policy 2 || exit 5
+    if [ -n "$DIR" ]; then
+        python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$CKPT" --cache-policy 2 || exit 5
+    fi
     if [ "$MOTION_COS" = "False" ]; then
         echo "== $(date '+%F %T') arm $V done (plan $PLAN: no Motion cosine)"
         continue
     fi
-    python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --dest-dir "$LEASE" || exit 3
+    if [ -n "$DIR" ]; then
+        python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --dest-dir "$LEASE" || exit 3
+        MOTION_ENC="$LEASE/$TRAIN_ROOT/$DIR/$MCKPT"
+    else
+        MOTION_ENC="$MCKPT"
+    fi
     FJ_GPU_MEM_GB=$CAP python -u src/m12b_motion_cos.py --POC --stage features --encoder "$V" \
-        --encoder-ckpt "$LEASE/$TRAIN_ROOT/$DIR/$MCKPT" --motion-aux-head "$HEAD" --action-probe-root "$PROBE" \
+        --encoder-ckpt "$MOTION_ENC" "${HEAD_ARGS[@]}" --action-probe-root "$PROBE" \
         --local-data "$LOCAL" --output-root "$OUT/probe_motion_cos" --num-frames 16 --no-share-features \
         --cache-policy 1 --no-wandb 2>&1 | tee "logs/heldout_m12b_features_${V}_${TS}.log" || exit 4
     python -u src/m12b_motion_cos.py --POC --stage cosine --encoder "$V" --action-probe-root "$PROBE" \
         --output-root "$OUT/probe_motion_cos" --cache-policy 1 --no-wandb \
         2>&1 | tee "logs/heldout_m12b_cosine_${V}_${TS}.log" || exit 4
-    python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --cache-policy 2 || exit 5
+    if [ -n "$DIR" ]; then
+        python -u src/utils/hf_ckpt_lease.py release --dest-dir "$LEASE" --path-in-repo "$TRAIN_ROOT/$DIR/$MCKPT" --cache-policy 2 || exit 5
+    fi
     echo "== $(date '+%F %T') arm $V done"
 done
 echo "== $(date '+%F %T') all arms done"

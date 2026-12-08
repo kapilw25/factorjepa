@@ -81,6 +81,10 @@ data:
   clip_duration_sec: 10       # m06: default clip length for ±30s exclusion
   exclusion_window_sec: 30    # m06: hard mode temporal exclusion window
   download_resolution: 480    # m01: yt-dlp resolution
+  # Top-level blocks of a source-video json in the window schema {block: {city: {mode: [{id, url, title, window}]}}}.
+  # m01 (extract_all_videos) and utils/config.py (build_video_section_map) map them to section <block>/<city>/<mode>.
+  # western = src/utils/western_ref.py discover; kinetics = src/utils/retention_ref.py build (Kinetics-700 retention set).
+  window_source_blocks: ["western", "kinetics"]
   # iter13 v13 FIX-23 (2026-05-07): soft-cap per TAR shard. utils.tar_shard.pack_dir_to_shards
   # WARNs (does NOT FATAL) if any shard exceeds this. Mirrors HF's recommended
   # per-file size for fast upload/download (HF's hard limit is much larger via LFS,
@@ -462,6 +466,29 @@ plots:
     seed: 0                      # RNG seed → reproducible permutation p + criterion bootstrap CI
     criterion_metric: act        # which metric to correlate vs the external criterion.csv (encoder,ext_score)
     criterion_n_boot: 10000      # bootstrap resamples for the criterion Spearman ρ 95% CI
+  g6_horizon:                    # src/utils/g6_horizon_plot.py: G6 paper figure, error vs prediction step, one column
+    width_in: 3.25               # printed column width; the figure is authored at print size (no tight bbox)
+    panel_height_in: 1.45        # axes height of each panel; panels stack vertically
+    margins_in: {left: 0.62, right: 0.1, top: 0.48, gap: 0.5, bottom: 0.52, legend_row: 0.2}   # top = 1 legend row + first title; each extra legend row adds legend_row
+    font_pt: 9                   # every text element (paper rule: >= 9 pt at column width)
+    line_width: 1.4
+    marker_size: 4
+    band_alpha: 0.18             # opacity of the interval bands
+    legend: {ncol: 4, handlelength: 1.2, columnspacing: 0.7, handletextpad: 0.3}   # one row for 4 methods
+    title_pad_pt: 3
+    tick_length_pt: 3
+    grid: {color: "#dddddd", line_width: 0.5}
+    xlabel: "Steps ahead (1 step = {tubelet} frames)"   # {tubelet}: tubelet_size of --model-config
+    ylabel: "Latent L1"
+    panels:                      # one panel per entry, top to bottom; metric = a key of the report's "horizon"
+      - {metric: causal, title: "Forward L1, context: first half"}   # the plot stops if a text runs off the figure
+      - {metric: tdist,  title: "L1 vs Δt, context: first step"}
+    methods:                     # line order and style; a method the report does not hold (e.g. frozen) is not drawn
+      - {name: frozen,     color: "#000000", marker: "x"}
+      - {name: plain,      color: "#7a7a7a", marker: "s"}
+      - {name: RAW,        color: "#e69f00", marker: "^"}
+      - {name: FactorJEPA, color: "#1f4e9c", marker: "o"}
+      - {name: LoRA,       color: "#cc79a7", marker: "D"}
 
 # -- m11 D_A tube-extraction recipe (iter18 W7: were inline literals ×2 code paths) --
 m11_factors:
@@ -928,6 +955,8 @@ arm_train_configs:
   peft_lora_seed3_encoder: "configs/train/peft_lora_seed3_encoder.yaml"   # 2026-11-28 seed 3
   surgery_raw_seed2_encoder: "configs/train/surgery_raw_seed2_encoder.yaml"   # 2026-11-29 RAW seed 2
   surgery_raw_seed3_encoder: "configs/train/surgery_raw_seed3_encoder.yaml"   # 2026-11-29 RAW seed 3
+  surgery_3stage_DI_randview_seed2_encoder: "configs/train/surgery_3stage_DI_randview_seed2_encoder.yaml"   # 2026-12-07 random views seed 2 (G11)
+  surgery_3stage_DI_randview_seed3_encoder: "configs/train/surgery_3stage_DI_randview_seed3_encoder.yaml"   # 2026-12-07 random views seed 3 (G11)
   surgery_3stage_DI_diheavy_stages_encoder: "configs/train/surgery_3stage_DI_diheavy_stages_encoder.yaml"   # 2026-11-29 per-stage snapshots
   surgery_3stage_DI_tccaux_encoder: "configs/train/surgery_3stage_DI_tccaux_encoder.yaml"       # lever #4 (FAIL-LOUD stub)
   surgery_3stage_DI_intervene_encoder: "configs/train/surgery_3stage_DI_intervene_encoder.yaml" # lever #5 (FAIL-LOUD stub)

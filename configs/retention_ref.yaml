@@ -1,0 +1,57 @@
+# Retention reference set (src/utils/retention_ref.py), Mon Dec 7 2026: clips from V-JEPA 2.1's own pretraining
+# distribution, to measure retention after continual pretraining on Indian street video. V-JEPA 2.1 (arXiv 2603.14482,
+# Sec. 2.3.3, Table 3, VisionMix163M) lists Kinetics (Carreira et al. 2019, Kinetics-700) among its video sources.
+# The Kinetics-700 annotation CSV gives a YouTube id and a 10 s window per clip, so the Western clip pipeline is reused
+# unchanged: m01 download of the window at data.download_resolution, m02 PySceneDetect + greedy 4-10 s split + libx264
+# CRF re-encode, western_ref.py pack, m04d RAFT motion features, m04e labels on the held-out class edges, then
+# scripts/heldout_video_eval.sh. Metadata + rebuild only; no video is redistributed.
+source:
+  url: "https://storage.googleapis.com/deepmind-media/Datasets/kinetics700.tar.gz"   # official DeepMind annotations
+  csv_member: "kinetics700/validate.csv"   # tar member read by retention_ref.py fetch / build
+  split: "validate"             # rows whose split column equals this; the validation split, not a training split
+  columns: ["label", "youtube_id", "time_start", "time_end", "split"]   # expected CSV header (fail loud otherwise)
+
+sample:                         # stratified: clips_per_class clip(s) from each of n_classes classes drawn with seed
+  n_classes: 400                # of 700; ~400 candidates, as many YouTube videos are gone (target 250+ usable clips)
+  clips_per_class: 1
+  seed: 2603                    # random.Random(seed): class draw, then the row draw inside each class
+  min_window_sec: 4             # CSV windows shorter than m02's shortest clip are not drawn
+
+sources:                        # sources json schema, the one m01 / m02 / pack read: {block: {city: {mode: [entries]}}}
+  block: kinetics               # must be in pipeline.yaml data.window_source_blocks
+  mode: clip                    # one capture mode; city level = sanitised Kinetics class name
+
+download:                       # m01_download.py flags, read by scripts/western_ref_prep.sh (same as western_ref.yaml)
+  hls_first: true
+  workers: 4                    # 6 at once stalled ffmpeg section reads on Nov 29
+  timeout_s: 300                # per attempt; a 10 s window is far shorter than the Western 240 s ones
+  retries: 1                    # a removed video fails fast; one retry for a network stall
+  section_ffmpeg_args: "-reconnect 1 -reconnect_streamed 1 -reconnect_on_network_error 1 -reconnect_delay_max 5 -rw_timeout 15000000"
+
+cut:                            # m02_scene_detect.py flags, read by scripts/western_ref_prep.sh
+  shards: 4
+  poll_sec: 60
+
+prep:                           # names read by scripts/western_ref_prep.sh and src/utils/western_ref.py pack/free
+  block: kinetics
+  sources_name: kinetics_sources.json   # under <meta_dir>, written by retention_ref.py build
+  subset_name: retention_ref.json       # under <meta_dir>: {"clip_keys"} for m04d/m04e
+  metadata_name: retention_ref_clips.json  # under <meta_dir>: release metadata
+  local_name: retention_ref_local       # under <work_dir>: packed shards + manifest
+  log_tag: retention
+  discover: false               # the sources json comes from retention_ref.py build, never from a yt-dlp search
+  sources_step: "src/utils/retention_ref.py build"
+  release_name: "Kinetics-700 retention reference set (FactorJEPA, metadata only)"
+
+report:                         # display names, same arms as configs/western_ref.yaml plus the frozen encoder
+  arms:
+    surgical_3stage_DI_diheavy_encoder: "FactorJEPA"
+    surgery_raw_encoder: "RAW"
+    pretrain_encoder: "plain continued pretraining"
+    peft_lora_encoder: "LoRA"
+    frozen: "frozen V-JEPA 2.1"
+  metrics:
+    future: "Future-frame L1"
+    forward: "Forward L1"
+    maskratio: "Mask-ratio slope"
+    motion_cos: "Motion cosine"

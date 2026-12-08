@@ -65,6 +65,13 @@ render:
   color_other: [245, 225, 90]
   timeline_px: 4
 
+page_v1:                                # human check v1 rating page (TODOs G7/H1): src/utils/human_check_v1_verify.py
+  id_prefix: c                          # blinded page ids c001..c300; never h (v0 page ids and the public sample use h)
+  id_digits: 3
+  codec: h264                           # what render.crf / libx264 in human_label_kit.render_item writes
+  max_clip_bytes: 15728640              # claude.ai Artifact limit per binary file (human-rating-yesno build_kit.py)
+  mp4_tag_keys: [major_brand, minor_version, compatible_brands, encoder]   # container tags ffmpeg writes; any other fails
+
 analysis:
   n_boot: 10000
   ci: 0.95

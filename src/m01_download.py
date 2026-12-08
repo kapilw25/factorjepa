@@ -104,9 +104,11 @@ def extract_all_videos(data: dict) -> list:
                     entry["window"] = v["window"]
                 videos.append(entry)
 
-    for city, modes in data.get("western", {}).items():
-        for mode, vids in modes.items():
-            add_videos(vids, f"western/{city}/{mode}")
+    # Window-schema blocks (pipeline.yaml data.window_source_blocks: western_ref.py, retention_ref.py)
+    for block in get_pipeline_config()["data"]["window_source_blocks"]:
+        for city, modes in data.get(block, {}).items():
+            for mode, vids in modes.items():
+                add_videos(vids, f"{block}/{city}/{mode}")
     for city, vids in data.get("drive_tours", {}).items():
         add_videos(vids, f"tier1/{city}/drive")
     for city, vids in data.get("drone_views", {}).items():
