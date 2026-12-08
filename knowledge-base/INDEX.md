@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 11:51 PM PST.
+Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 11:52 PM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -57,7 +57,7 @@ Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files wit
 - 📊 [tables/tab_positioning.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.pdf) · 74 KB · picture of tab_positioning.tex
 - 📝 [tables/tab_positioning.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_positioning.tex) · 3 KB · ICML 2027
 - 📊 [tables/tab_retention.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.pdf) · 83 KB · picture of tab_retention.tex
-- 📝 [tables/tab_retention.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.tex) · 2 KB · Continual
+- 📝 [tables/tab_retention.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_retention.tex) · 2 KB · Continual, ICML 2027
 - 📊 [tables/tab_scene.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_scene.pdf) · 78 KB · picture of tab_scene.tex
 - 📝 [tables/tab_scene.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_scene.tex) · 1 KB · Continual, Human-Centric, ICML 2027
 - 📊 [tables/tab_stages.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_stages.pdf) · 66 KB · picture of tab_stages.tex
@@ -65,7 +65,7 @@ Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files wit
 - 📊 [tables/tab_swap.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_swap.pdf) · 79 KB · picture of tab_swap.tex
 - 📝 [tables/tab_swap.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_swap.tex) · 1 KB · Continual, ICML 2027
 - 📊 [tables/tab_western8.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_western8.pdf) · 83 KB · picture of tab_western8.tex
-- 📝 [tables/tab_western8.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_western8.tex) · 2 KB · Continual
+- 📝 [tables/tab_western8.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_western8.tex) · 2 KB · Continual, ICML 2027
 
 ## 📦 Results (results/)
 
