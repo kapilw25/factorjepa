@@ -32,7 +32,7 @@ Scores are out of 100, then the judge's acceptance probability, scored at commit
 | 🌱 LoRA seeds 2, 3 | ❌ | ✅ | ✅ | ✅ | done, LoRA mean 0.0534 |
 | 🧩 Stage checkpoints | ❌ | ❌ | ✅ | ✅ | done, mask falls each stage |
 | 🔀 Background swap test | ❌ | ❌ | ✅ | ✅ | done, no model moves |
-| 📚 General video retention | ❌ | ❌ | ❌ | ❌ | no clip set yet |
+| 📚 General video retention | ❌ | ❌ | ✅ Kinetics-700, appendix | ✅ | G17, Mon Dec 7 night: 402 Kinetics-700 clips, frozen and four updates |
 | 🚗 Road-user forecasting probe | ❌ | ❌ | ✅ | ✅ | done, in v1 preview |
 | 🏙️ City held-out retrain | ❌ | ❌ | ❌ | ✅ | planned Dec 18 (G4) |
 | 🏋️ Full fine-tuning, 115k | ❌ | ❌ | ❌ | ❌ | not for workshops (ICML G3) |

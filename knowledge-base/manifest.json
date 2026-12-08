@@ -229,6 +229,14 @@
    "sha256": "0ba8cf991baf3b01716e606def30b25ebed3e1b5233f1a5852816ef209d141e3",
    "bytes": 19791
   },
+  "results/western_1B10k_paired_8arms.json": {
+   "sha256": "49abaafaa8a3b872c60dc614b29405d8a369c4468721ba6ea613af095101cf37",
+   "bytes": 18474
+  },
+  "results/western_motion_cos_8arms.json": {
+   "sha256": "c9e5b4009095ebbba858e0e7d1a4b491ead96cc5102e43db8ae7efb023e9fa73",
+   "bytes": 34373
+  },
   "tables/numbers.pdf": {
    "sha256": "703c4b2f01bae911ed88e291eee9c7bba28c7e36f868d46c3b5a2f747c568f49",
    "bytes": 131670
@@ -356,6 +364,14 @@
   "tables/tab_swap.tex": {
    "sha256": "4e53c12c09205270a434662bb2cac2a756e439065837c48c112578455c605a17",
    "bytes": 1338
+  },
+  "tables/tab_western8.pdf": {
+   "sha256": "8fba2168d097db024f0c06540f6ba779ac0fb9f4c4abc092e764fa500b49c6ec",
+   "bytes": 84686
+  },
+  "tables/tab_western8.tex": {
+   "sha256": "a0fb3fd12927a2e4ba15c4ce821c4faefff078ad7265d9c8a78ae2f46ef96b21",
+   "bytes": 1784
   }
  }
 }

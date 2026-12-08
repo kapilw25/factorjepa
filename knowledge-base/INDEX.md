@@ -1,13 +1,13 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (86 files: 15 pictures, 33 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 10:56 PM PST.
+Folder: `knowledge-base/` (87 files: 15 pictures, 34 tables and number files with their PDFs, 38 result files). Written by kb_lists.py, Mon Dec 7 2026, 11:00 PM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
 | 🧩 Kind | 🔢 Files |
 |---|---|
 | 🖼️ pictures | 15 |
-| 📊 tables, numbers (with PDFs) | 33 |
+| 📊 tables, numbers (with PDFs) | 34 |
 | 📦 results | 38 |
 
 🧒 ELI5: this is the drawer's label: one line per thing inside, with a link to look at it.
@@ -64,6 +64,7 @@ Folder: `knowledge-base/` (86 files: 15 pictures, 33 tables and number files wit
 - 📝 [tables/tab_stages.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_stages.tex) · 0 KB · Continual, ICML 2027
 - 📊 [tables/tab_swap.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_swap.pdf) · 79 KB · picture of tab_swap.tex
 - 📝 [tables/tab_swap.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_swap.tex) · 1 KB · Continual, ICML 2027
+- 📊 [tables/tab_western8.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_western8.pdf) · 83 KB · picture of tab_western8.tex
 - 📝 [tables/tab_western8.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_western8.tex) · 2 KB · Continual
 
 ## 📦 Results (results/)
