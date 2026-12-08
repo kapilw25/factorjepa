@@ -5,11 +5,11 @@
 \toprule
 Axis & DENSEWORLD & BDD100K & nuScenes \\
 \midrule
-heterogeneity (bits) & 1.93 & 0.86, 1.04 & 1.55 \\
-truncation (share) & 0.17 & 0.07, 0.10 & n/a \\
-close pairs per frame & 15.3 & \multicolumn{2}{c}{no published value} \\
+heterogeneity (bits) $\uparrow$ & \textbf{1.93} & 0.86, 1.04 & 1.55 \\
+truncation (share) $\uparrow$ & \textbf{0.17} & 0.07, 0.10 & n/a \\
+close pairs per frame $\uparrow$ & \textbf{15.3} & \multicolumn{2}{c}{no published value} \\
 \bottomrule
 \end{tabular}
-\caption{Density axes of DENSEWORLD-115k against published statistics. Heterogeneity: entropy of the road-user group mix, all boxes pooled. Truncation: share of road users whose box touches the frame edge. BDD100K: detection and MOT sets. Close pairs: road-user pairs per frame whose box centres lie within a fifth of the frame width (the spatial part of the candidate-interaction rule); neither BDD100K nor nuScenes publishes a pair statistic.}
+\caption{Density axes of DENSEWORLD-115k against published statistics. Heterogeneity: entropy of the road-user group mix, all boxes pooled. Truncation: share of road users whose box touches the frame edge. BDD100K: detection and MOT sets. Close pairs: road-user pairs per frame whose box centres lie within a fifth of the frame width (the spatial part of the candidate-interaction rule); neither BDD100K nor nuScenes publishes a pair statistic. Bold: the largest value in each row; arrows: higher means a denser, more occluded scene.}
 \label{tab:densityaxes}
 \end{table*}

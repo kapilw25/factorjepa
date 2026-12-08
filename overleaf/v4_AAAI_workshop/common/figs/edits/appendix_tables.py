@@ -143,13 +143,16 @@ def tab_m2(res: Path) -> str:
 
 def tab_forecast(res: Path) -> str:
     R = load(res / "road_user_forecast_1B10k_heldout.json")
-    rows = []
+    rows, fc_cells, fc_vals, fc_names = [], [], [], []
     for arm, name in ((FROZEN, "frozen"), (PLAIN, "plain"), (RAW, "RAW"), (OURS, "Ours"), (LORA, "LoRA")):
         a = R["arms"][f"vjepa_2_1_vitg_{arm}"]
         e = {x["horizon_s"]: x["auroc_video"] for x in a["entry"]}
         g = a["occ_res_minus_persistence"]
-        rows.append(f"{name} & {e[1.0]['value']:.3f} {ci(e[1.0]['ci_lo'], e[1.0]['ci_hi'], 3)} & {e[2.0]['value']:.3f} & "
-                    f"{f(g['mean'] * 1e3, 2, True)} {ci(g['video_clustered']['ci_lo'], g['video_clustered']['ci_hi'], 2, 1e3)} \\\\")
+        fc_cells.append([f"{e[1.0]['value']:.3f} {ci(e[1.0]['ci_lo'], e[1.0]['ci_hi'], 3)}", f"{e[2.0]['value']:.3f}",
+                         f"{f(g['mean'] * 1e3, 2, True)} {ci(g['video_clustered']['ci_lo'], g['video_clustered']['ci_hi'], 2, 1e3)}"])
+        fc_vals.append([e[1.0]['value'], e[2.0]['value'], g['mean']])
+        fc_names.append(name)
+    rows += [f"{n} & " + " & ".join(c) + " \\\\" for n, c in zip(fc_names, bold_best(fc_cells, fc_vals, ["max", "max", "min"]))]
     ref = {x["horizon_s"]: x for x in R["reference"]["entry"]}
     rows.append(r"\midrule")
     rows.append(f"grid alone & {ref[1.0]['label_probe_auroc']['value']:.3f} "
@@ -160,25 +163,27 @@ def tab_forecast(res: Path) -> str:
            "a linear probe on the embedding of a clip's first half for a road user entering the camera's path within 1 s "
            f"or 2 s ({st['n_entry_eligible'][0]:,} eligible clips), 95\\% interval over videos; grid alone: the same probe "
            "on the last observed road-user grid. Grid: future road-user occupancy error minus that of persistence "
-           "(repeat the last grid), units of $10^{-3}$; positive means worse than persistence.")
+           "(repeat the last grid), units of $10^{-3}$; positive means worse than persistence. Bold: the best model in each "
+           "column (grid alone is a reference).")
     return HEADER.format(name="tab_forecast.tex", src="road_user_forecast_1B10k_heldout.json") + table(
-        "tab:forecast", cap, "@{}lrrr@{}", r"Model & Entry 1 s & 2 s & Grid vs persistence", rows)
+        "tab:forecast", cap, "@{}lrrr@{}", r"Model & Entry 1 s $\uparrow$ & 2 s $\uparrow$ & Grid vs persistence $\downarrow$", rows)
 
 
 def tab_density_axes(res: Path) -> str:
     cp = load(res / "density_axes_denseworld115k.json")["comparison_published"]
     h, t = cp["heterogeneity"], cp["truncation"]
     close = cp["interaction_pressure"]["denseworld_close_pairs_per_frame"]["all_clips"]["value"]
-    rows = [f"heterogeneity (bits) & {h['denseworld_pooled_group_entropy_bits']['all_clips']['value']:.2f} & "
+    rows = [f"heterogeneity (bits) $\\uparrow$ & \\textbf{{{h['denseworld_pooled_group_entropy_bits']['all_clips']['value']:.2f}}} & "
             f"{h['bdd100k_detection']['entropy_bits']:.2f}, {h['bdd100k_mot']['entropy_bits']:.2f} & "
             f"{h['nuscenes']['entropy_bits']:.2f} \\\\",
-            f"truncation (share) & {t['denseworld_pooled_agent_share']['all_clips']['value']:.2f} & "
+            f"truncation (share) $\\uparrow$ & \\textbf{{{t['denseworld_pooled_agent_share']['all_clips']['value']:.2f}}} & "
             f"{t['bdd100k_detection_share']:.2f}, {t['bdd100k_mot_share']:.2f} & n/a \\\\",
-            f"close pairs per frame & {close:.1f} & \\multicolumn{{2}}{{c}}{{no published value}} \\\\"]
+            f"close pairs per frame $\\uparrow$ & \\textbf{{{close:.1f}}} & \\multicolumn{{2}}{{c}}{{no published value}} \\\\"]
     cap = ("Density axes of DENSEWORLD-115k against published statistics. Heterogeneity: entropy of the road-user group "
            "mix, all boxes pooled. Truncation: share of road users whose box touches the frame edge. BDD100K: detection "
            "and MOT sets. Close pairs: road-user pairs per frame whose box centres lie within a fifth of the frame width "
-           "(the spatial part of the candidate-interaction rule); neither BDD100K nor nuScenes publishes a pair statistic.")
+           "(the spatial part of the candidate-interaction rule); neither BDD100K nor nuScenes publishes a pair statistic. "
+           "Bold: the largest value in each row; arrows: higher means a denser, more occluded scene.")
     return HEADER.format(name="tab_density_axes.tex", src="density_axes_denseworld115k.json") + table(
         "tab:densityaxes", cap, "@{}lccc@{}", r"Axis & DENSEWORLD & BDD100K & nuScenes", rows)
 
