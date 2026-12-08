@@ -1,6 +1,6 @@
 # Knowledge-base tracker: redundant and outdated
 
-Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 3:58 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
+Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 4:19 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
 
 **Legend:** 🔁 redundant · ⏳ outdated · ❌ broken · ⚪ shown only · ✅ none · 🔧 to fix
 
@@ -9,19 +9,20 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 | 🔁 same name, two values | 0 | ✅ none |
 | 🔁 same name, same value | 0 | ✅ none |
 | 🔁 same bytes | 0 | ✅ none |
-| 🔁 picture outside | 1 | 🔧 to fix |
+| 🔁 picture outside | 2 | 🔧 to fix |
 | ⏳ source newer | 0 | ✅ none |
 | ⏳ picture stale | 0 | ✅ none |
 | ❌ missing file | 0 | ✅ none |
 | ⚪ unused by open drafts | 1 | ⚪ shown |
 
-🧒 ELI5: 1 things to tidy; each row below says what and where.
+🧒 ELI5: 2 things to tidy; each row below says what and where.
 
-## 🔁 picture outside (1)
+## 🔁 picture outside (2)
 
 | 🖼️ File | ⚠️ Why |
 |---|---|
 | overleaf/v4_AAAI_workshop/v5_Continual_Causality/1_suppl.pdf | a regular file, not a link into knowledge-base/ |
+| overleaf/v4_AAAI_workshop/v5_Continual_Causality/2_upload_main_plus_supplement.pdf | a regular file, not a link into knowledge-base/ |
 
 🧒 ELI5: a picture was saved next to a paper instead of into the drawer; move it into knowledge-base/figures and leave a link.
 
@@ -35,4 +36,4 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 
 ## 🧪 Ablations
 
-All ablations and where each draft shows them: [tracker_ablation.md](tracker_ablation.md) (ablation tracker: 35 ablations, 21 done, 12 in Continual, 18 in Human-Centric, 21 in ICML 2027, 12 missing).
+All ablations and where each draft shows them: [tracker_ablation.md](tracker_ablation.md) (ablation tracker: 35 ablations, 21 done, 13 in Continual, 18 in Human-Centric, 21 in ICML 2027, 11 missing).

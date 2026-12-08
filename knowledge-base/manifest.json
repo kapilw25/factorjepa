@@ -73,6 +73,10 @@
    "sha256": "ee1066f1eb64b96f94699eb9bf7f7af56ccb246d3590d778d35bb861b72115d8",
    "bytes": 1521594
   },
+  "figures/hook_gain_cost_tall.png": {
+   "sha256": "6a9321068aba94d15f6a48169d4cca00b98c754c24630a015a4625b39fc45947",
+   "bytes": 1920869
+  },
   "kb_ablation_tracker.py": {
    "sha256": "8c5f471d2ac726a502fb0e43c905d7a23788b0f080be3007c3e1d7898c9eb5d4",
    "bytes": 6092

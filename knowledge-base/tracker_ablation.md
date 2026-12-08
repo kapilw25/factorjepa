@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Tue Dec 8 2026 3:58 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Tue Dec 8 2026 4:17 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -19,7 +19,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Background swap test | ✅ done | ✅ text | ✅ text | ✅ table |
 | Human check of interaction pairs | ✅ done | ✅ table | ✅ table | ✅ table |
 | Retention on the pretraining distribution (G17, Kinetics-700) | ✅ done | ✅ text | ❌ missing | ✅ table |
-| Transfer on the remaining Western reference clips (G1) | ✅ done | ❌ missing | ❌ missing | ✅ table |
+| Transfer on the remaining Western reference clips (G1) | ✅ done | ✅ text | ❌ missing | ✅ table |
 | Seeds 4 and 5 (FactorJEPA, RAW, LoRA) | ⏳ queued | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
 | M1 variance split by seed, video and clip (N2) | ✅ done | ✅ text | ✅ text | ✅ table |
 | N3 breakdown by scene type | ✅ done | ❌ missing | ✅ table | ✅ table |
@@ -42,9 +42,9 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Forecasting head against persistence (G16) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 
-🧒 ELI5: 21 ablations are finished; 12 of them appear in Continual, 18 of them appear in Human-Centric, 21 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
+🧒 ELI5: 21 ablations are finished; 13 of them appear in Continual, 18 of them appear in Human-Centric, 21 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
 
-## ❌ Finished but missing (12)
+## ❌ Finished but missing (11)
 
 | 🧪 Ablation | 📄 Draft |
 |---|---|
@@ -52,7 +52,6 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | RAW seeds 2, 3 | Continual |
 | LoRA seeds 2, 3 | Continual |
 | Retention on the pretraining distribution (G17, Kinetics-700) | Human-Centric |
-| Transfer on the remaining Western reference clips (G1) | Continual |
 | Transfer on the remaining Western reference clips (G1) | Human-Centric |
 | N3 breakdown by scene type | Continual |
 | N14 density axes 3 to 5 | Continual |
