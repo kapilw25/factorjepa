@@ -113,7 +113,7 @@ def tab_m2(res: Path) -> str:
             if s["verdict"] not in kind:
                 raise RuntimeError(f"M2 {pair} {t}: verdict {s['verdict']!r} has no row kind; add one and say it in the caption")
             lo, hi = s["video_clustered"]
-            ans = "Yes" if hi < 0 else "No"
+            ans = "\\textbf{Yes}" if hi < 0 else "No"
             rows.append(f"{q[t].format(a=names[a], b=names[b])} & {ans} & {t}: {f(s['value'] * 1e3, 1, True)} "
                         f"{ci(lo, hi, 1, 1e3)}, {kind[s['verdict']]} \\\\")
     held_p1 = n_p1 = held_p34 = n_p34 = 0
@@ -133,7 +133,7 @@ def tab_m2(res: Path) -> str:
     cap = (f"M2 on the Western clips ({W['n_clips']:,} clips, {W['n_videos']} videos), preregistered before the data "
            "were opened, each a yes/no question, its answer and the evidence. C1: change in the dispersion of encoder "
            "features (negative: contraction). C2: change in Motion cosine on encoder features only. Units of $10^{-3}$, "
-           "95\\% interval over source videos; Yes when the interval lies below zero; context: not one of the tests. "
+           "95\\% interval over source videos; Yes (bold) when the interval lies below zero; context: not one of the tests. "
            f"C1 holds in {c1} of {ncore} core pairs, C2 in {c2} of {ncore}. The first preregistered account "
            f"(median shrinkage of L1 errors) was not supported by its gate: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
            f"{held_p34} of {n_p34}.")
