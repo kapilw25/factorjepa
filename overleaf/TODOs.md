@@ -12,19 +12,20 @@
 
 ## 🌙 Tonight for 🔁 Continual (owner Mon Dec 7 2026 ~7:15 PM PST: "GPU NOW", bold, until 3:45 AM; box: 1× RTX PRO 6000 96 GB, vast #64696565, $1.35/hr)
 
-ETAs are PST, estimated at 8:00 PM from the measured run times (0.55 h per 1B eval arm on 1,702 clips, 4.39 h per 1B training run) and tonight's box (54 MB/s download). A task that misses its ETA by 1 h is dropped from Continual and kept for 🚗 Human-Centric and 🏛️ ICML.
+ETAs are PST, updated Tue Dec 8 1:00 AM from tonight's logs. A task that misses its ETA by 1 h is dropped from Continual and kept for 🚗 Human-Centric and 🏛️ ICML.
 
 | # | 🧩 Task tonight | ⏱️ ETA | 🔁 In Continual? |
 |---|---|---|---|
-| G17 | ➕ 🔬 Retention on V-JEPA 2.1's own pretraining data: Kinetics-700 validation clips (Kinetics is in V-JEPA 2.1's video mix), frozen, plain, RAW, FactorJEPA, LoRA; answers the abstract's "retention remains unmeasured" | 🏃 402 labelled clips from 363 videos; frozen scored 8:54 PM, 4 arms left, eval ~10:45 PM; table and sentence ~11:30 PM | ✅ yes |
-| G6 | 🔬 Horizon curve, video-stratified subset (all 136 unseen videos, at most 5 clips each), 10 arms plus frozen and random views | 🏃 651 clips over 136 videos; wave 1 of 6 from 8:07 PM; eval ~12:15 AM; figure and appendix ~1:00 AM | ✅ yes |
-| G11 | 🎯 Random views seed 2 (seed 3 after G6) | ⏸️ paused 9:00 PM at stage 0 (30 of 43 steps): four jobs on one GPU ran it at 80 s per step (28 s alone), so it could not land by 3:45 AM; restarts after the evals (~12:30 AM), lands ~5 AM | ❌ 🚗 🏛️ |
-| G1 | 🔬 Western rows for full FT, LP-FT, DoRA and Auto-RGN (video-stratified subset) | 🏃 clips ready 8:26 PM; eval from 8:41 PM on 600 clips (10 per video), ~12:00 AM; table ~12:45 AM | ✅ likely |
-| N31 | 🎯 Stage checkpoints' Motion cosine with the right encoder | ⏳ after G6, 12:30 AM | ✅ likely |
-| G7 | 🧪 Cut the 300 H1 clips (CPU, 167 GB streamed) | ⏳ 10:30 PM to ~1:30 AM | ❌ for H1 (🚗 🏛️) |
-| N42 | ➕ ✍️ Build, gates, before/after images, push, commit-pinned links | ⏳ 2:45 to 3:15 AM | ✅ |
+| G17 | ➕ 🔬 Retention on V-JEPA 2.1's own pretraining data: 402 Kinetics-700 validation clips from 360 videos (Kinetics is in V-JEPA 2.1's video mix) | ✅ 11:50 PM, seeds 1 to 3: plain and LoRA lose skill against a per-clip token-median prediction, RAW and FactorJEPA keep the frozen backbone's; in the abstract, results and appendix (also ICML). 🏃 full FT, LP-FT, DoRA and Auto-RGN on the same clips, table ~1:45 AM | ✅ yes |
+| G6 | 🔬 Horizon curve, video-stratified subset (651 clips over all 136 unseen videos), 10 arms plus frozen and random views | 🏃 10 of 12 arms done; last wave ~1:20 AM; figure and appendix ~2:00 AM | ✅ yes |
+| G1 | 🔬 Western rows for full FT, LP-FT, DoRA and Auto-RGN (600 clips, 60 videos) | ✅ 10:55 PM: in Continual and ICML (tab_western8) | ✅ yes |
+| G7 | 🧪 Cut the 300 H1 clips | ✅ 10:30 PM: blinded kit, verify PASS, on the devbox | ❌ for H1 (🚗 🏛️) |
+| G11 | 🎯 Random views seeds 2 and 3 | ⏸️ paused 9:00 PM (four jobs ran it 3× slower); needs ~4.4 h alone, so it lands after 3:45 AM only if the box keeps running | ❌ 🚗 🏛️ |
+| N31 | 🎯 Stage checkpoints' Motion cosine with the right encoder | ⏸️ dropped tonight for the retention rivals (more value for Continual) | ❌ later |
+| N43 | ➕ ✍️ Human-Centric: retention and Western sentences | ⏸️ one sentence overflowed its 4 pages; after Continual (due Dec 25) | ❌ 🚗 |
+| N42 | ➕ ✍️ Build, gates, before/after images, push, commit-pinned links | ⏳ 2:30 to 3:00 AM | ✅ |
 | N7 | 👤 Tell the Continual chairs about the preprint | 👤 before 3:59 AM (Dec 7 AoE) | ✅ |
-| T7 | ➕ 👤 Upload the final PDF on OpenReview | 👤 3:15 to 3:45 AM | ✅ |
+| T7 | ➕ 👤 Upload the final PDF on OpenReview | 👤 3:00 to 3:45 AM | ✅ |
 
 ## 🖥️ GPU (run in this order; the owner launches each)
 

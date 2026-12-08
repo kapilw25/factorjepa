@@ -186,8 +186,9 @@ def tab_retention(res: Path) -> str:
     P = load(res / "retention_kinetics_1B10k_paired.json")
     MC = load(res / "retention_kinetics_motion_cos.json")
     SK = load(res / "retention_kinetics_m2_skill.json")
-    names = {PLAIN: "plain", RAW: "RAW", OURS: "FactorJEPA", LORA: "LoRA"}
-    fam = {PLAIN: "plain", RAW: "RAW", OURS: "FactorJEPA", LORA: "LoRA", FROZEN: "frozen"}
+    names = {PLAIN: "plain", RAW: "RAW", OURS: "FactorJEPA", LORA: "LoRA", "full_ft_encoder": "full FT",
+             "lpft_encoder": "LP-FT", "peft_dora_encoder": "DoRA", "surgical_autorgn_encoder": "Auto-RGN"}
+    fam = {**names, FROZEN: "frozen"}
     mc_pairs = {(p["a"], p["b"]): p["new"] for p in MC["pairs"] if p["set"] == "kinetics"}
     mc_frozen = MC["sets"]["kinetics"]["arms"][FROZEN]
 
