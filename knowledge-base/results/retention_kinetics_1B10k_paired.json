@@ -1,0 +1,436 @@
+{
+  "root": "outputs/retention_ref",
+  "n_resamples": 10000,
+  "ci_level": 0.95,
+  "seed": 42,
+  "means": {
+    "future": {
+      "frozen": 0.622978,
+      "pretrain_encoder": 0.606189,
+      "surgery_raw_encoder": 0.59461,
+      "surgical_3stage_DI_diheavy_encoder": 0.598023,
+      "peft_lora_encoder": 0.602787
+    },
+    "forward": {
+      "frozen": 0.649378,
+      "pretrain_encoder": 0.631359,
+      "surgery_raw_encoder": 0.621486,
+      "surgical_3stage_DI_diheavy_encoder": 0.625021,
+      "peft_lora_encoder": 0.626409
+    },
+    "maskratio": {
+      "frozen": 0.068132,
+      "pretrain_encoder": 0.059932,
+      "surgery_raw_encoder": 0.055195,
+      "surgical_3stage_DI_diheavy_encoder": 0.052663,
+      "peft_lora_encoder": 0.05596
+    }
+  },
+  "pairs": {
+    "future": {
+      "frozen:pretrain_encoder": {
+        "delta_mean": -0.016789,
+        "clip_bca": {
+          "mean": -0.016789,
+          "ci_lo": -0.01843,
+          "ci_hi": -0.015053,
+          "ci_half": 0.001688,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.018457,
+          "ci_hi": -0.015108,
+          "ci_half": 0.001674,
+          "n_videos": 360
+        },
+        "relative_pct": -2.695,
+        "verdict_clip": "B better"
+      },
+      "frozen:surgery_raw_encoder": {
+        "delta_mean": -0.028367,
+        "clip_bca": {
+          "mean": -0.028367,
+          "ci_lo": -0.029906,
+          "ci_hi": -0.026789,
+          "ci_half": 0.001558,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.030028,
+          "ci_hi": -0.026748,
+          "ci_half": 0.00164,
+          "n_videos": 360
+        },
+        "relative_pct": -4.553,
+        "verdict_clip": "B better"
+      },
+      "frozen:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.024955,
+        "clip_bca": {
+          "mean": -0.024955,
+          "ci_lo": -0.0266,
+          "ci_hi": -0.023195,
+          "ci_half": 0.001702,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.026743,
+          "ci_hi": -0.023213,
+          "ci_half": 0.001765,
+          "n_videos": 360
+        },
+        "relative_pct": -4.006,
+        "verdict_clip": "B better"
+      },
+      "frozen:peft_lora_encoder": {
+        "delta_mean": -0.020191,
+        "clip_bca": {
+          "mean": -0.020191,
+          "ci_lo": -0.021929,
+          "ci_hi": -0.018387,
+          "ci_half": 0.001771,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.021919,
+          "ci_hi": -0.018458,
+          "ci_half": 0.00173,
+          "n_videos": 360
+        },
+        "relative_pct": -3.241,
+        "verdict_clip": "B better"
+      },
+      "pretrain_encoder:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.008166,
+        "clip_bca": {
+          "mean": -0.008166,
+          "ci_lo": -0.010023,
+          "ci_hi": -0.006317,
+          "ci_half": 0.001853,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.010024,
+          "ci_hi": -0.006276,
+          "ci_half": 0.001874,
+          "n_videos": 360
+        },
+        "relative_pct": -1.347,
+        "verdict_clip": "B better"
+      },
+      "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": 0.003413,
+        "clip_bca": {
+          "mean": 0.003413,
+          "ci_lo": 0.001744,
+          "ci_hi": 0.005061,
+          "ci_half": 0.001659,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": 0.001714,
+          "ci_hi": 0.005167,
+          "ci_half": 0.001727,
+          "n_videos": 360
+        },
+        "relative_pct": 0.574,
+        "verdict_clip": "B worse"
+      },
+      "pretrain_encoder:peft_lora_encoder": {
+        "delta_mean": -0.003402,
+        "clip_bca": {
+          "mean": -0.003402,
+          "ci_lo": -0.005142,
+          "ci_hi": -0.001623,
+          "ci_half": 0.001759,
+          "p_value_vs_zero": 0.0002,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.005094,
+          "ci_hi": -0.00159,
+          "ci_half": 0.001752,
+          "n_videos": 360
+        },
+        "relative_pct": -0.561,
+        "verdict_clip": "B better"
+      }
+    },
+    "forward": {
+      "frozen:pretrain_encoder": {
+        "delta_mean": -0.018019,
+        "clip_bca": {
+          "mean": -0.018019,
+          "ci_lo": -0.01877,
+          "ci_hi": -0.017208,
+          "ci_half": 0.000781,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.018823,
+          "ci_hi": -0.017218,
+          "ci_half": 0.000803,
+          "n_videos": 360
+        },
+        "relative_pct": -2.775,
+        "verdict_clip": "B better"
+      },
+      "frozen:surgery_raw_encoder": {
+        "delta_mean": -0.027891,
+        "clip_bca": {
+          "mean": -0.027891,
+          "ci_lo": -0.02861,
+          "ci_hi": -0.027153,
+          "ci_half": 0.000729,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.028612,
+          "ci_hi": -0.027151,
+          "ci_half": 0.000731,
+          "n_videos": 360
+        },
+        "relative_pct": -4.295,
+        "verdict_clip": "B better"
+      },
+      "frozen:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.024357,
+        "clip_bca": {
+          "mean": -0.024357,
+          "ci_lo": -0.025082,
+          "ci_hi": -0.023637,
+          "ci_half": 0.000722,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.025098,
+          "ci_hi": -0.023599,
+          "ci_half": 0.000749,
+          "n_videos": 360
+        },
+        "relative_pct": -3.751,
+        "verdict_clip": "B better"
+      },
+      "frozen:peft_lora_encoder": {
+        "delta_mean": -0.022968,
+        "clip_bca": {
+          "mean": -0.022968,
+          "ci_lo": -0.023829,
+          "ci_hi": -0.022011,
+          "ci_half": 0.000909,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.023855,
+          "ci_hi": -0.022032,
+          "ci_half": 0.000912,
+          "n_videos": 360
+        },
+        "relative_pct": -3.537,
+        "verdict_clip": "B better"
+      },
+      "pretrain_encoder:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.006338,
+        "clip_bca": {
+          "mean": -0.006338,
+          "ci_lo": -0.007115,
+          "ci_hi": -0.005599,
+          "ci_half": 0.000758,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.007101,
+          "ci_hi": -0.005579,
+          "ci_half": 0.000761,
+          "n_videos": 360
+        },
+        "relative_pct": -1.004,
+        "verdict_clip": "B better"
+      },
+      "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": 0.003535,
+        "clip_bca": {
+          "mean": 0.003535,
+          "ci_lo": 0.003148,
+          "ci_hi": 0.003948,
+          "ci_half": 0.0004,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": 0.003133,
+          "ci_hi": 0.003939,
+          "ci_half": 0.000403,
+          "n_videos": 360
+        },
+        "relative_pct": 0.569,
+        "verdict_clip": "B worse"
+      },
+      "pretrain_encoder:peft_lora_encoder": {
+        "delta_mean": -0.00495,
+        "clip_bca": {
+          "mean": -0.00495,
+          "ci_lo": -0.00561,
+          "ci_hi": -0.004199,
+          "ci_half": 0.000705,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.005636,
+          "ci_hi": -0.004222,
+          "ci_half": 0.000707,
+          "n_videos": 360
+        },
+        "relative_pct": -0.784,
+        "verdict_clip": "B better"
+      }
+    },
+    "maskratio": {
+      "frozen:pretrain_encoder": {
+        "delta_mean": -0.008199,
+        "clip_bca": {
+          "mean": -0.008199,
+          "ci_lo": -0.00879,
+          "ci_hi": -0.007623,
+          "ci_half": 0.000583,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.008831,
+          "ci_hi": -0.007586,
+          "ci_half": 0.000622,
+          "n_videos": 360
+        },
+        "relative_pct": -12.034,
+        "verdict_clip": "B better"
+      },
+      "frozen:surgery_raw_encoder": {
+        "delta_mean": -0.012936,
+        "clip_bca": {
+          "mean": -0.012936,
+          "ci_lo": -0.013605,
+          "ci_hi": -0.012293,
+          "ci_half": 0.000656,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.013644,
+          "ci_hi": -0.012231,
+          "ci_half": 0.000706,
+          "n_videos": 360
+        },
+        "relative_pct": -18.987,
+        "verdict_clip": "B better"
+      },
+      "frozen:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.015468,
+        "clip_bca": {
+          "mean": -0.015468,
+          "ci_lo": -0.016159,
+          "ci_hi": -0.014794,
+          "ci_half": 0.000683,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.016196,
+          "ci_hi": -0.014745,
+          "ci_half": 0.000726,
+          "n_videos": 360
+        },
+        "relative_pct": -22.703,
+        "verdict_clip": "B better"
+      },
+      "frozen:peft_lora_encoder": {
+        "delta_mean": -0.012172,
+        "clip_bca": {
+          "mean": -0.012172,
+          "ci_lo": -0.012967,
+          "ci_hi": -0.011425,
+          "ci_half": 0.000771,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.013003,
+          "ci_hi": -0.01134,
+          "ci_half": 0.000832,
+          "n_videos": 360
+        },
+        "relative_pct": -17.865,
+        "verdict_clip": "B better"
+      },
+      "pretrain_encoder:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.007269,
+        "clip_bca": {
+          "mean": -0.007269,
+          "ci_lo": -0.007673,
+          "ci_hi": -0.006899,
+          "ci_half": 0.000387,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.007667,
+          "ci_hi": -0.006881,
+          "ci_half": 0.000393,
+          "n_videos": 360
+        },
+        "relative_pct": -12.129,
+        "verdict_clip": "B better"
+      },
+      "surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder": {
+        "delta_mean": -0.002532,
+        "clip_bca": {
+          "mean": -0.002532,
+          "ci_lo": -0.002836,
+          "ci_hi": -0.002257,
+          "ci_half": 0.000289,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.002836,
+          "ci_hi": -0.002237,
+          "ci_half": 0.000299,
+          "n_videos": 360
+        },
+        "relative_pct": -4.587,
+        "verdict_clip": "B better"
+      },
+      "pretrain_encoder:peft_lora_encoder": {
+        "delta_mean": -0.003972,
+        "clip_bca": {
+          "mean": -0.003972,
+          "ci_lo": -0.004369,
+          "ci_hi": -0.003598,
+          "ci_half": 0.000385,
+          "p_value_vs_zero": 0.0,
+          "n": 402
+        },
+        "video_clustered": {
+          "ci_lo": -0.004368,
+          "ci_hi": -0.003577,
+          "ci_half": 0.000396,
+          "n_videos": 360
+        },
+        "relative_pct": -6.627,
+        "verdict_clip": "B better"
+      }
+    }
+  }
+}

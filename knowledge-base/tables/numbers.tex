@@ -276,3 +276,14 @@
 \newcommand{\nMTwoCOne}{4}
 \newcommand{\nMTwoCTwo}{3}
 \newcommand{\nMTwoCore}{4}
+% G17 retention on the pretraining distribution (owner Mon Dec 7 2026 ~7:15 PM PST: GPU tonight, bold), Kinetics-700
+% validation clips (one of V-JEPA 2.1's pretraining sources). knowledge-base/results/retention_kinetics_1B10k_paired.json
+% pairs.future."frozen:X".relative_pct: plain -2.70, RAW -4.55, FactorJEPA -4.01, LoRA -3.24 (video intervals all below
+% zero); retention_kinetics_m2_skill.json skill_vs_token_median.pairs."frozen:X".mean x 1e3: plain -14.6 [-17.6, -11.7],
+% LoRA -11.8 [-15.7, -8.2], RAW -1.1 [-3.6, 1.5], FactorJEPA +2.2 [-0.4, 5.0]. Full table: common/tab_retention.tex.
+\newcommand{\nRetClips}{402}
+\newcommand{\nRetVideos}{360}
+\newcommand{\nRetFutLo}{2.7}
+\newcommand{\nRetFutHi}{4.6\%}
+\newcommand{\nRetSkillPlain}{$-$14.6}
+\newcommand{\nRetSkillLora}{$-$11.8}

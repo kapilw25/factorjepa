@@ -39,7 +39,7 @@
 \maketitle
 
 \begin{abstract}
-Continued pretraining keeps video world models current, yet what an update gains and what it costs are rarely measured apart. We diagnose continual adaptation of V-JEPA 2.1 to DENSEWORLD-115k, \nClips{} street clips from Indian cities with dense scenes, unfamiliar road users and partial visibility. Seven adaptation methods, plain continued pretraining among them, are scored on 13 diagnostics of prediction and temporal coherence, and one staged update (layout, road users, interactions) is varied under control: its views, stages, seeds, background and test domain. Staging carries most of the predictive gain. Scene-structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips; on unseen videos the smaller model shows this in \nPairBoth{} seed pairs. Predictive gains cost temporal coherence, where the frozen backbone and plain continued pretraining keep the lead. Retention on the pretraining distribution remains unmeasured.
+Continued pretraining keeps video world models current, yet what an update gains and what it costs are rarely measured apart. We diagnose continual adaptation of V-JEPA 2.1 to DENSEWORLD-115k, \nClips{} street clips from Indian cities with dense scenes, unfamiliar road users and partial visibility. Seven adaptation methods, plain continued pretraining among them, are scored on 13 diagnostics of prediction and temporal coherence, and one staged update (layout, road users, interactions) is varied under control: its views, stages, seeds, background and test domain. Staging carries most of the predictive gain. Scene-structured views make the larger model's prediction error grow \nLadderMaskTwoB{} more slowly as more of the scene is hidden, against the same stages on raw clips; on unseen videos the smaller model shows this in \nPairBoth{} seed pairs. Predictive gains cost temporal coherence, where the frozen backbone and plain continued pretraining keep the lead. On clips from the backbone's own pretraining data, plain continued pretraining and LoRA lose predictive skill against a constant per-clip prediction; the staged updates keep it.
 \end{abstract}
 
 \input{../common/links}
@@ -67,9 +67,7 @@ Continued pretraining keeps video world models current, yet what an update gains
 
 \section{What the Update Gains and Costs}
 
-\input{../common/tab_stages}
-
-The update gains on prediction, and staging carries most of it: on raw clips, staging lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Scene-structured views add a flatter Mask-ratio slope than RAW's; random views with the same mask statistics do not. The gains arrive at different times: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), while Future-frame L1 rises after the agent stage and then recovers. The cost is temporal skill: predictive gains come with lower Motion cosine and long-horizon coherence (Table~\ref{tab:headline}). The views leave the use of scene context unchanged: in a background swap (\nSwapPairs{} pairs) whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each (Table~\ref{tab:swap}); FactorJEPA's rise matches RAW's (difference \nSwapOursRaw{}, interval includes zero) and exceeds plain continued pretraining's by \nSwapOursPlain{} (\nSwapOursPlainCI{}). On the external Western set, FactorJEPA has \nWestOursPlainFutPct{} lower Future-frame L1 and an \nWestOursPlainMaskPct{} flatter Mask-ratio slope than plain continued pretraining but \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}): transfer to a source-like domain, not retention on the pretraining data.
+The update gains on prediction, and staging carries most of it: on raw clips, staging lowers Future-frame L1 by \nRawFutTwoB{} (2B) and \nRawFutOneB{} (1B) below plain continued pretraining (Table~\ref{tab:ladder}). Scene-structured views add a flatter Mask-ratio slope than RAW's; random views with the same mask statistics do not. The gains arrive at different times: within one run the Mask-ratio slope falls at every stage (Table~\ref{tab:stages}), while Future-frame L1 rises after the agent stage and then recovers. The cost is temporal skill: predictive gains come with lower Motion cosine and long-horizon coherence (Table~\ref{tab:headline}). The views leave the use of scene context unchanged: in a background swap (\nSwapPairs{} pairs) whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each, FactorJEPA's as much as RAW's (Table~\ref{tab:swap}). On the external Western set, FactorJEPA has \nWestOursPlainFutPct{} lower Future-frame L1 and an \nWestOursPlainMaskPct{} flatter Mask-ratio slope than plain continued pretraining but \nWestOursPlainMotPct{} lower Motion cosine (Table~\ref{tab:ladder}). On \nRetClips{} Kinetics-700 clips from V-JEPA 2.1's own pretraining data (Table~\ref{tab:retention}), every update lowers Future-frame L1 (by \nRetFutLo{} to \nRetFutHi{}) but contracts its targets; against a per-clip token-median prediction, plain continued pretraining and LoRA lose skill, RAW and FactorJEPA keep the frozen backbone's.
 
 \input{../common/sec_scope}
 
@@ -93,6 +91,10 @@ Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Tab
 \input{../common/tab_density_axes}
 \input{../common/tab_forecast}
 
+\section{Stage Checkpoints}
+Table~\ref{tab:stages} scores the checkpoints of one FactorJEPA run after each stage.
+\input{../common/tab_stages}
+
 \section{Seeds, Source Videos and Scale}
 Table~\ref{tab:mone} splits the variance of each gap into seed, source video and clip; Table~\ref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
 \input{../common/tab_m1}
@@ -101,5 +103,9 @@ Table~\ref{tab:mone} splits the variance of each gap into seed, source video and
 \section{What Adaptation Costs}
 Table~\ref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
 \input{../common/tab_m2}
+
+\section{Retention on the Pretraining Distribution}
+Table~\ref{tab:retention} scores the frozen backbone and four updates on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
+\input{../common/tab_retention}
 
 \end{document}

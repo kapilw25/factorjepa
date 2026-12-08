@@ -180,13 +180,63 @@ def tab_density_axes(res: Path) -> str:
         "tab:densityaxes", cap, "@{}lccc@{}", r"Axis & DENSEWORLD & BDD100K & nuScenes", rows)
 
 
+def tab_retention(res: Path) -> str:
+    """G17 (owner Mon Dec 7 2026 ~7:15 PM PST, GPU tonight): the saved 1B 10k models on Kinetics-700 validation clips,
+    a source of V-JEPA 2.1's own pretraining mix; changes against the frozen backbone."""
+    P = load(res / "retention_kinetics_1B10k_paired.json")
+    MC = load(res / "retention_kinetics_motion_cos.json")
+    SK = load(res / "retention_kinetics_m2_skill.json")
+    names = {PLAIN: "plain", RAW: "RAW", OURS: "FactorJEPA", LORA: "LoRA"}
+    fam = {PLAIN: "plain", RAW: "RAW", OURS: "FactorJEPA", LORA: "LoRA", FROZEN: "frozen"}
+    mc_pairs = {(p["a"], p["b"]): p["new"] for p in MC["pairs"] if p["set"] == "kinetics"}
+    mc_frozen = MC["sets"]["kinetics"]["arms"][FROZEN]
+
+    def pct(metric: str, arm: str) -> str:
+        p, base = P["pairs"][metric][f"{FROZEN}:{arm}"], P["means"][metric][FROZEN]
+        v = p["video_clustered"]
+        return f"{f(100 * p['delta_mean'] / base, 1, True)}\\% {ci(100 * v['ci_lo'] / base, 100 * v['ci_hi'] / base, 1)}"
+
+    def skill(name: str) -> str:
+        m = SK["skill_vs_token_median"]["methods"][name]
+        return f"{f(m['mean'] * 1e3, 1, True)} {ci(m['ci'][0], m['ci'][1], 1, 1e3)} ({m['n_seeds']})"
+
+    def spread(name: str) -> str:
+        m = SK["m2_spread"]["target_spread"]["methods"][name]
+        return f"{m['mean']:.3f} {ci(m['ci'][0], m['ci'][1], 3)}"
+
+    rows = [f"frozen & {P['means']['future'][FROZEN]:.3f} & {P['means']['maskratio'][FROZEN]:.4f} & "
+            f"{mc_frozen['encoder_only']['mean'] * 1e3:.1f} & {skill('frozen')} & {spread('frozen')} \\\\", r"\midrule"]
+    for arm, name in names.items():
+        m = mc_pairs[(FROZEN, arm)]
+        rows.append(f"{name} & {pct('future', arm)} & {pct('maskratio', arm)} & "
+                    f"{f(m['delta_mean'] * 1e3, 1, True)} {ci(m['video_clustered'][0], m['video_clustered'][1], 1, 1e3)} & "
+                    f"{skill(fam[arm])} & {spread(fam[arm])} \\\\")
+    sk_pairs = SK["skill_vs_token_median"]["pairs"]
+    n_clips, n_vid = P["pairs"]["future"][f"{FROZEN}:{OURS}"]["clip_bca"]["n"], \
+        P["pairs"]["future"][f"{FROZEN}:{OURS}"]["video_clustered"]["n_videos"]
+    cap = (f"Retention on the pretraining distribution: {n_clips} Kinetics-700 validation clips from {n_vid} source "
+           "videos (Kinetics is one of V-JEPA 2.1's pretraining sources), 1B models adapted on the 10k Indian set. Frozen "
+           "row: values; other rows: change from the frozen backbone, 95\\% interval over source videos (seed 1). Future-"
+           "frame L1 and Mask-ratio slope in \\% of the frozen value (negative = lower error, a flatter slope); Motion "
+           "cosine on encoder features only, units of $10^{-3}$. Skill: one minus L1 over the L1 of predicting each "
+           "clip's token median on the same masks, units of $10^{-3}$, mean over seeds (count in brackets) with a "
+           "seed and source-video interval; it removes the part of the L1 drop that contracted targets explain. Target "
+           "spread: spread of the target tokens of the masked positions. Skill minus frozen: "
+           + "; ".join(f"{k.split(':')[1]} {f(v['mean'] * 1e3, 1, True)} {ci(v['ci'][0], v['ci'][1], 1, 1e3)}"
+                       for k, v in sk_pairs.items() if k.startswith("frozen:")) + ".")
+    return HEADER.format(name="tab_retention.tex", src="retention_kinetics_*.json") + table(
+        "tab:retention", cap, "@{}lrrrrr@{}",
+        r"Model & Future-frame L1 & Mask-ratio slope & Motion cos. & Skill & Target spread", rows)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--results", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
     a = ap.parse_args()
     for name, fn in (("tab_m1.tex", tab_m1), ("tab_oneseed.tex", tab_oneseed), ("tab_m2.tex", tab_m2),
-                     ("tab_forecast.tex", tab_forecast), ("tab_density_axes.tex", tab_density_axes)):
+                     ("tab_forecast.tex", tab_forecast), ("tab_density_axes.tex", tab_density_axes),
+                     ("tab_retention.tex", tab_retention)):
         (a.out_dir / name).write_text(fn(a.results))
         print("wrote", a.out_dir / name)
 

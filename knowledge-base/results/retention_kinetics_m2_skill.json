@@ -1,0 +1,1969 @@
+{
+ "what": "G6 horizon curves, skill vs token median and M2 spreads (module docstring of src/utils/g6_horizon_report.py has the definitions and the interval recipe)",
+ "root": "outputs/retention_ref",
+ "m2_dir": "probe_future_mse",
+ "steps_dir": "predictor_temporal",
+ "eval_plan": "heldout",
+ "arm_prefix": "vjepa_2_1_vitg_",
+ "families": {
+  "frozen": [
+   "frozen"
+  ],
+  "plain": [
+   "pretrain_encoder"
+  ],
+  "RAW": [
+   "surgery_raw_encoder"
+  ],
+  "FactorJEPA": [
+   "surgical_3stage_DI_diheavy_encoder"
+  ],
+  "LoRA": [
+   "peft_lora_encoder"
+  ]
+ },
+ "pairs": [
+  "frozen:plain",
+  "frozen:RAW",
+  "frozen:FactorJEPA",
+  "frozen:LoRA",
+  "plain:FactorJEPA",
+  "RAW:FactorJEPA"
+ ],
+ "n_resamples": 10000,
+ "ci_level": 0.95,
+ "bootstrap_seed": 42,
+ "interval_recipe": "crossed seed x source-video bootstrap, BCa via scipy.stats.bootstrap; seeds paired by position in pairs; one-seed families held fixed (seed term not estimable); seed_t_ci = t interval over per-seed values, df = seeds - 1",
+ "clips": {
+  "n_shared": 402,
+  "n_videos": 360,
+  "per_file": {
+   "m2:frozen": 402,
+   "m2:pretrain_encoder": 402,
+   "m2:surgery_raw_encoder": 402,
+   "m2:surgical_3stage_DI_diheavy_encoder": 402,
+   "m2:peft_lora_encoder": 402,
+   "causal:frozen": 402,
+   "causal:pretrain_encoder": 402,
+   "causal:surgery_raw_encoder": 402,
+   "causal:surgical_3stage_DI_diheavy_encoder": 402,
+   "causal:peft_lora_encoder": 402,
+   "maskratio:frozen": 402,
+   "maskratio:pretrain_encoder": 402,
+   "maskratio:surgery_raw_encoder": 402,
+   "maskratio:surgical_3stage_DI_diheavy_encoder": 402,
+   "maskratio:peft_lora_encoder": 402
+  }
+ },
+ "horizon": {
+  "causal": {
+   "axis": {
+    "name": "slots_after_context",
+    "values": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "reduction": "per_clip_causal = mean over all predicted tokens = steps.mean(axis=1) up to float32 summation order (every future slot has the same token count); steps[:, j] = L1 of future slot Tp/2 + j from the same forward",
+   "arms": {
+    "frozen": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6405827,
+      0.6519784,
+      0.6545439,
+      0.6504057
+     ],
+     "ci": [
+      [
+       0.6362165,
+       0.6449355
+      ],
+      [
+       0.6475877,
+       0.6561198
+      ],
+      [
+       0.6502375,
+       0.6588091
+      ],
+      [
+       0.6463489,
+       0.6545466
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6204247,
+      0.633581,
+      0.637057,
+      0.6343733
+     ],
+     "ci": [
+      [
+       0.616084,
+       0.6246671
+      ],
+      [
+       0.6294876,
+       0.6375097
+      ],
+      [
+       0.6330415,
+       0.6409617
+      ],
+      [
+       0.6306335,
+       0.6382168
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6096963,
+      0.6237273,
+      0.6277332,
+      0.6247891
+     ],
+     "ci": [
+      [
+       0.6052154,
+       0.6140208
+      ],
+      [
+       0.6193586,
+       0.627845
+      ],
+      [
+       0.6234944,
+       0.6319151
+      ],
+      [
+       0.6207956,
+       0.6288066
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6129343,
+      0.6271729,
+      0.6313547,
+      0.6286225
+     ],
+     "ci": [
+      [
+       0.6085002,
+       0.6172733
+      ],
+      [
+       0.6227897,
+       0.6313424
+      ],
+      [
+       0.6271183,
+       0.6355889
+      ],
+      [
+       0.6245148,
+       0.6327036
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "peft_lora_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.614691,
+      0.628963,
+      0.6327066,
+      0.629277
+     ],
+     "ci": [
+      [
+       0.6102285,
+       0.6190513
+      ],
+      [
+       0.6246251,
+       0.6331237
+      ],
+      [
+       0.6284534,
+       0.6369814
+      ],
+      [
+       0.6253074,
+       0.6333173
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "frozen": {
+     "arms": [
+      "frozen"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6405827,
+      0.6519784,
+      0.6545439,
+      0.6504057
+     ],
+     "ci": [
+      [
+       0.6362165,
+       0.6449355
+      ],
+      [
+       0.6475877,
+       0.6561198
+      ],
+      [
+       0.6502375,
+       0.6588091
+      ],
+      [
+       0.6463489,
+       0.6545466
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6204247,
+      0.633581,
+      0.637057,
+      0.6343733
+     ],
+     "ci": [
+      [
+       0.616084,
+       0.6246671
+      ],
+      [
+       0.6294876,
+       0.6375097
+      ],
+      [
+       0.6330415,
+       0.6409617
+      ],
+      [
+       0.6306335,
+       0.6382168
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6096963,
+      0.6237273,
+      0.6277332,
+      0.6247891
+     ],
+     "ci": [
+      [
+       0.6052154,
+       0.6140208
+      ],
+      [
+       0.6193586,
+       0.627845
+      ],
+      [
+       0.6234944,
+       0.6319151
+      ],
+      [
+       0.6207956,
+       0.6288066
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "FactorJEPA": {
+     "arms": [
+      "surgical_3stage_DI_diheavy_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6129343,
+      0.6271729,
+      0.6313547,
+      0.6286225
+     ],
+     "ci": [
+      [
+       0.6085002,
+       0.6172733
+      ],
+      [
+       0.6227897,
+       0.6313424
+      ],
+      [
+       0.6271183,
+       0.6355889
+      ],
+      [
+       0.6245148,
+       0.6327036
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "LoRA": {
+     "arms": [
+      "peft_lora_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.614691,
+      0.628963,
+      0.6327066,
+      0.629277
+     ],
+     "ci": [
+      [
+       0.6102285,
+       0.6190513
+      ],
+      [
+       0.6246251,
+       0.6331237
+      ],
+      [
+       0.6284534,
+       0.6369814
+      ],
+      [
+       0.6253074,
+       0.6333173
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "pairs": {
+    "frozen:plain": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.020158,
+      -0.0183973,
+      -0.0174869,
+      -0.0160324
+     ],
+     "ci": [
+      [
+       -0.0210248,
+       -0.0192534
+      ],
+      [
+       -0.0192651,
+       -0.0175329
+      ],
+      [
+       -0.0183731,
+       -0.0166067
+      ],
+      [
+       -0.0169371,
+       -0.0151564
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "plain minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "frozen:RAW": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0308864,
+      -0.0282511,
+      -0.0268106,
+      -0.0256166
+     ],
+     "ci": [
+      [
+       -0.0316865,
+       -0.0300923
+      ],
+      [
+       -0.0290199,
+       -0.0274221
+      ],
+      [
+       -0.0276751,
+       -0.0258591
+      ],
+      [
+       -0.0264387,
+       -0.0248038
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "RAW minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "frozen:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0276484,
+      -0.0248055,
+      -0.0231891,
+      -0.0217832
+     ],
+     "ci": [
+      [
+       -0.0284411,
+       -0.0268712
+      ],
+      [
+       -0.0256238,
+       -0.0239626
+      ],
+      [
+       -0.0240311,
+       -0.0222596
+      ],
+      [
+       -0.0225785,
+       -0.0210059
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "frozen:LoRA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0258916,
+      -0.0230154,
+      -0.0218372,
+      -0.0211287
+     ],
+     "ci": [
+      [
+       -0.0268651,
+       -0.0248729
+      ],
+      [
+       -0.0240136,
+       -0.0219114
+      ],
+      [
+       -0.022847,
+       -0.0205607
+      ],
+      [
+       -0.0221187,
+       -0.020107
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "LoRA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "plain:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0074904,
+      -0.0064081,
+      -0.0057022,
+      -0.0057508
+     ],
+     "ci": [
+      [
+       -0.0082849,
+       -0.0067753
+      ],
+      [
+       -0.0072428,
+       -0.0056132
+      ],
+      [
+       -0.0065401,
+       -0.0048726
+      ],
+      [
+       -0.0065791,
+       -0.0049613
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus plain",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "RAW:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.003238,
+      0.0034456,
+      0.0036215,
+      0.0038334
+     ],
+     "ci": [
+      [
+       0.0028707,
+       0.0036171
+      ],
+      [
+       0.0030299,
+       0.0038745
+      ],
+      [
+       0.0031199,
+       0.0041283
+      ],
+      [
+       0.0033519,
+       0.0043362
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus RAW",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B higher",
+      "B higher",
+      "B higher",
+      "B higher"
+     ]
+    }
+   }
+  },
+  "maskratio": {
+   "axis": {
+    "name": "mask_ratio",
+    "values": [
+     0.3,
+     0.5,
+     0.7,
+     0.9
+    ]
+   },
+   "reduction": "per_clip_maskratio = utils.predictor_eval.perclip_slope(steps, axes[0].values): OLS slope of the per-clip L1 against the mask ratio; steps[:, j] = L1 on the round(N*r_j) hidden tokens of one fixed seeded token permutation",
+   "arms": {
+    "frozen": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5722178,
+      0.5762673,
+      0.5849874,
+      0.6147321
+     ],
+     "ci": [
+      [
+       0.5695229,
+       0.5748023
+      ],
+      [
+       0.573542,
+       0.5789277
+      ],
+      [
+       0.5821453,
+       0.5877514
+      ],
+      [
+       0.6114732,
+       0.6178961
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.54953,
+      0.5531853,
+      0.5610216,
+      0.5868727
+     ],
+     "ci": [
+      [
+       0.5470869,
+       0.5518995
+      ],
+      [
+       0.5506711,
+       0.5556095
+      ],
+      [
+       0.5583685,
+       0.5636181
+      ],
+      [
+       0.5837829,
+       0.5899505
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5383587,
+      0.5417022,
+      0.5488331,
+      0.5727786
+     ],
+     "ci": [
+      [
+       0.5357798,
+       0.5407996
+      ],
+      [
+       0.5390472,
+       0.5442123
+      ],
+      [
+       0.5460619,
+       0.5514575
+      ],
+      [
+       0.5696064,
+       0.5758772
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5415362,
+      0.5447928,
+      0.551703,
+      0.5743416
+     ],
+     "ci": [
+      [
+       0.538974,
+       0.5439659
+      ],
+      [
+       0.5421578,
+       0.5472782
+      ],
+      [
+       0.5489709,
+       0.5543184
+      ],
+      [
+       0.5712401,
+       0.5773558
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "peft_lora_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.543976,
+      0.5473444,
+      0.5547509,
+      0.5788138
+     ],
+     "ci": [
+      [
+       0.5414772,
+       0.5463834
+      ],
+      [
+       0.5447592,
+       0.5497953
+      ],
+      [
+       0.5520348,
+       0.5573616
+      ],
+      [
+       0.575682,
+       0.5818919
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "frozen": {
+     "arms": [
+      "frozen"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5722178,
+      0.5762673,
+      0.5849874,
+      0.6147321
+     ],
+     "ci": [
+      [
+       0.5695229,
+       0.5748023
+      ],
+      [
+       0.573542,
+       0.5789277
+      ],
+      [
+       0.5821453,
+       0.5877514
+      ],
+      [
+       0.6114732,
+       0.6178961
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.54953,
+      0.5531853,
+      0.5610216,
+      0.5868727
+     ],
+     "ci": [
+      [
+       0.5470869,
+       0.5518995
+      ],
+      [
+       0.5506711,
+       0.5556095
+      ],
+      [
+       0.5583685,
+       0.5636181
+      ],
+      [
+       0.5837829,
+       0.5899505
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5383587,
+      0.5417022,
+      0.5488331,
+      0.5727786
+     ],
+     "ci": [
+      [
+       0.5357798,
+       0.5407996
+      ],
+      [
+       0.5390472,
+       0.5442123
+      ],
+      [
+       0.5460619,
+       0.5514575
+      ],
+      [
+       0.5696064,
+       0.5758772
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "FactorJEPA": {
+     "arms": [
+      "surgical_3stage_DI_diheavy_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5415362,
+      0.5447928,
+      0.551703,
+      0.5743416
+     ],
+     "ci": [
+      [
+       0.538974,
+       0.5439659
+      ],
+      [
+       0.5421578,
+       0.5472782
+      ],
+      [
+       0.5489709,
+       0.5543184
+      ],
+      [
+       0.5712401,
+       0.5773558
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "LoRA": {
+     "arms": [
+      "peft_lora_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.543976,
+      0.5473444,
+      0.5547509,
+      0.5788138
+     ],
+     "ci": [
+      [
+       0.5414772,
+       0.5463834
+      ],
+      [
+       0.5447592,
+       0.5497953
+      ],
+      [
+       0.5520348,
+       0.5573616
+      ],
+      [
+       0.575682,
+       0.5818919
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "pairs": {
+    "frozen:plain": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0226879,
+      -0.023082,
+      -0.0239658,
+      -0.0278594
+     ],
+     "ci": [
+      [
+       -0.0234134,
+       -0.0218728
+      ],
+      [
+       -0.0238009,
+       -0.0223019
+      ],
+      [
+       -0.0246551,
+       -0.0232186
+      ],
+      [
+       -0.0285317,
+       -0.0271787
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "plain minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "frozen:RAW": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0338591,
+      -0.0345651,
+      -0.0361543,
+      -0.0419535
+     ],
+     "ci": [
+      [
+       -0.0344082,
+       -0.0333088
+      ],
+      [
+       -0.0351124,
+       -0.0340213
+      ],
+      [
+       -0.0367149,
+       -0.0356008
+      ],
+      [
+       -0.0426466,
+       -0.0412659
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "RAW minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "frozen:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0306816,
+      -0.0314745,
+      -0.0332844,
+      -0.0403905
+     ],
+     "ci": [
+      [
+       -0.0312743,
+       -0.0300802
+      ],
+      [
+       -0.032081,
+       -0.0308679
+      ],
+      [
+       -0.0339125,
+       -0.0326475
+      ],
+      [
+       -0.0411894,
+       -0.0396164
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "frozen:LoRA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0282418,
+      -0.0289229,
+      -0.0302365,
+      -0.0359183
+     ],
+     "ci": [
+      [
+       -0.028969,
+       -0.0273953
+      ],
+      [
+       -0.0296297,
+       -0.0281069
+      ],
+      [
+       -0.0309302,
+       -0.029467
+      ],
+      [
+       -0.0366755,
+       -0.0351679
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "LoRA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "plain:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0079937,
+      -0.0083925,
+      -0.0093186,
+      -0.0125311
+     ],
+     "ci": [
+      [
+       -0.0088172,
+       -0.0072703
+      ],
+      [
+       -0.00921,
+       -0.0076662
+      ],
+      [
+       -0.0101375,
+       -0.0085874
+      ],
+      [
+       -0.0133542,
+       -0.0117458
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus plain",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ]
+    },
+    "RAW:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.0031775,
+      0.0030906,
+      0.0028699,
+      0.001563
+     ],
+     "ci": [
+      [
+       0.0029011,
+       0.0034414
+      ],
+      [
+       0.0028157,
+       0.0033518
+      ],
+      [
+       0.0025948,
+       0.0031385
+      ],
+      [
+       0.0012452,
+       0.0018797
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus RAW",
+     "seed_pairing": "one arm each",
+     "verdict": [
+      "B higher",
+      "B higher",
+      "B higher",
+      "B higher"
+     ]
+    }
+   }
+  }
+ },
+ "skill_vs_token_median": {
+  "definition": "1 - sum over clips of L1 / sum over clips of token-median L1, per seed, on the same masks (per_clip_m2_stats l1 and median_l1); higher = further below the clip's own constant token-median prediction. A cheap proxy for G9's common-target score",
+  "m2_definitions": {
+   "l1": "mean over the clip's N masked tokens and C channels of |out - h| (the per_clip_mse.npy value)",
+   "sq_err": "mean over the clip's N masked tokens and C channels of (out - h)^2",
+   "pred_spread": "mean over C channels of the population std (divide by N) of the predictor output across the clip's N masked tokens",
+   "target_spread": "mean over C channels of the population std (divide by N) of the target tokens across the clip's N masked tokens",
+   "median_l1": "L1 of the per-clip token-median predictor: every masked token of the clip is predicted by the channel-wise median (torch.median, lower median for even N) of that clip's own N target tokens; mean over N and C of |h - median|. The median minimises L1 among constant predictions, so this is the L1 a prediction fully shrunk to the clip's typical token would reach (an oracle constant)"
+  },
+  "arms": {
+   "frozen": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0016944,
+    "ci": [
+     -0.0015795,
+     0.0045133
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "pretrain_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0129325,
+    "ci": [
+     -0.0173553,
+     -0.0092359
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0005981,
+    "ci": [
+     -0.0034966,
+     0.0039545
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgical_3stage_DI_diheavy_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0038718,
+    "ci": [
+     -0.0002243,
+     0.0074192
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "peft_lora_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0100646,
+    "ci": [
+     -0.0152623,
+     -0.005645
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   }
+  },
+  "methods": {
+   "frozen": {
+    "arms": [
+     "frozen"
+    ],
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0016944,
+    "ci": [
+     -0.0015795,
+     0.0045133
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "plain": {
+    "arms": [
+     "pretrain_encoder"
+    ],
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0129325,
+    "ci": [
+     -0.0173553,
+     -0.0092359
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "RAW": {
+    "arms": [
+     "surgery_raw_encoder"
+    ],
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0005981,
+    "ci": [
+     -0.0034966,
+     0.0039545
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "FactorJEPA": {
+    "arms": [
+     "surgical_3stage_DI_diheavy_encoder"
+    ],
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0038718,
+    "ci": [
+     -0.0002243,
+     0.0074192
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "LoRA": {
+    "arms": [
+     "peft_lora_encoder"
+    ],
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0100646,
+    "ci": [
+     -0.0152623,
+     -0.005645
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   }
+  },
+  "pairs": {
+   "frozen:plain": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0146269,
+    "ci": [
+     -0.0175838,
+     -0.011694
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "plain minus frozen",
+    "seed_pairing": "one arm each",
+    "verdict": "B lower"
+   },
+   "frozen:RAW": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0010964,
+    "ci": [
+     -0.0036423,
+     0.0014559
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "RAW minus frozen",
+    "seed_pairing": "one arm each",
+    "verdict": "not separable"
+   },
+   "frozen:FactorJEPA": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0021773,
+    "ci": [
+     -0.0004114,
+     0.0049639
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "FactorJEPA minus frozen",
+    "seed_pairing": "one arm each",
+    "verdict": "not separable"
+   },
+   "frozen:LoRA": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.011759,
+    "ci": [
+     -0.0156635,
+     -0.0082378
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "LoRA minus frozen",
+    "seed_pairing": "one arm each",
+    "verdict": "B lower"
+   },
+   "plain:FactorJEPA": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0168042,
+    "ci": [
+     0.0137777,
+     0.0198485
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "FactorJEPA minus plain",
+    "seed_pairing": "one arm each",
+    "verdict": "B higher"
+   },
+   "RAW:FactorJEPA": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0032737,
+    "ci": [
+     0.0006916,
+     0.0058822
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "FactorJEPA minus RAW",
+    "seed_pairing": "one arm each",
+    "verdict": "B higher"
+   }
+  }
+ },
+ "m2_spread": {
+  "definitions": {
+   "target_spread": "mean over C channels of the population std (divide by N) of the target tokens across the clip's N masked tokens",
+   "pred_spread": "mean over C channels of the population std (divide by N) of the predictor output across the clip's N masked tokens",
+   "contraction": "sum over clips of pred_spread / sum over clips of target_spread, per seed (below 1 = predictions spread less than their targets)"
+  },
+  "target_spread": {
+   "arms": {
+    "frozen": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7845482,
+     "ci": [
+      0.7799149,
+      0.7885133
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7527625,
+     "ci": [
+      0.7477638,
+      0.7569953
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7487119,
+     "ci": [
+      0.7434283,
+      0.7532407
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7549351,
+     "ci": [
+      0.7499644,
+      0.75911
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "peft_lora_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7506855,
+     "ci": [
+      0.7452525,
+      0.7552471
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "frozen": {
+     "arms": [
+      "frozen"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7845482,
+     "ci": [
+      0.7799149,
+      0.7885133
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7527625,
+     "ci": [
+      0.7477638,
+      0.7569953
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7487119,
+     "ci": [
+      0.7434283,
+      0.7532407
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "FactorJEPA": {
+     "arms": [
+      "surgical_3stage_DI_diheavy_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7549351,
+     "ci": [
+      0.7499644,
+      0.75911
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "LoRA": {
+     "arms": [
+      "peft_lora_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7506855,
+     "ci": [
+      0.7452525,
+      0.7552471
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "pairs": {
+    "frozen:plain": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0317857,
+     "ci": [
+      -0.0332362,
+      -0.030451
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "plain minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B lower"
+    },
+    "frozen:RAW": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0358363,
+     "ci": [
+      -0.0373645,
+      -0.0344104
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "RAW minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B lower"
+    },
+    "frozen:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0296132,
+     "ci": [
+      -0.0308451,
+      -0.0284064
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B lower"
+    },
+    "frozen:LoRA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0338627,
+     "ci": [
+      -0.0357327,
+      -0.0320635
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "LoRA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B lower"
+    },
+    "plain:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0021725,
+     "ci": [
+      0.0008989,
+      0.0035171
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus plain",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    },
+    "RAW:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0062231,
+     "ci": [
+      0.0050572,
+      0.0075378
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus RAW",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    }
+   }
+  },
+  "pred_spread": {
+   "arms": {
+    "frozen": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2037825,
+     "ci": [
+      0.2016874,
+      0.2058284
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.202779,
+     "ci": [
+      0.2004435,
+      0.2050905
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2058878,
+     "ci": [
+      0.2034215,
+      0.2081789
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2033098,
+     "ci": [
+      0.2009264,
+      0.2057414
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "peft_lora_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2052515,
+     "ci": [
+      0.2028292,
+      0.2077681
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "frozen": {
+     "arms": [
+      "frozen"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2037825,
+     "ci": [
+      0.2016874,
+      0.2058284
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.202779,
+     "ci": [
+      0.2004435,
+      0.2050905
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2058878,
+     "ci": [
+      0.2034215,
+      0.2081789
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "FactorJEPA": {
+     "arms": [
+      "surgical_3stage_DI_diheavy_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2033098,
+     "ci": [
+      0.2009264,
+      0.2057414
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "LoRA": {
+     "arms": [
+      "peft_lora_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2052515,
+     "ci": [
+      0.2028292,
+      0.2077681
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "pairs": {
+    "frozen:plain": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0010035,
+     "ci": [
+      -0.0030801,
+      0.0011043
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "plain minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "not separable"
+    },
+    "frozen:RAW": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0021054,
+     "ci": [
+      0.0001572,
+      0.0041434
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "RAW minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    },
+    "frozen:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0004727,
+     "ci": [
+      -0.0025241,
+      0.0016588
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "not separable"
+    },
+    "frozen:LoRA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0014691,
+     "ci": [
+      -0.0006391,
+      0.0034523
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "LoRA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "not separable"
+    },
+    "plain:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0005308,
+     "ci": [
+      -0.0018518,
+      0.002858
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus plain",
+     "seed_pairing": "one arm each",
+     "verdict": "not separable"
+    },
+    "RAW:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0025781,
+     "ci": [
+      -0.004758,
+      -0.0003869
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus RAW",
+     "seed_pairing": "one arm each",
+     "verdict": "B lower"
+    }
+   }
+  },
+  "contraction": {
+   "arms": {
+    "frozen": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.259745,
+     "ci": [
+      0.2571494,
+      0.262361
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2693798,
+     "ci": [
+      0.2662945,
+      0.2724143
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2749894,
+     "ci": [
+      0.2717691,
+      0.2781139
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2693076,
+     "ci": [
+      0.2663946,
+      0.2723834
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "peft_lora_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2734188,
+     "ci": [
+      0.2702079,
+      0.2767323
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "frozen": {
+     "arms": [
+      "frozen"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.259745,
+     "ci": [
+      0.2571494,
+      0.262361
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2693798,
+     "ci": [
+      0.2662945,
+      0.2724143
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2749894,
+     "ci": [
+      0.2717691,
+      0.2781139
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "FactorJEPA": {
+     "arms": [
+      "surgical_3stage_DI_diheavy_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2693076,
+     "ci": [
+      0.2663946,
+      0.2723834
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "LoRA": {
+     "arms": [
+      "peft_lora_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2734188,
+     "ci": [
+      0.2702079,
+      0.2767323
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "pairs": {
+    "frozen:plain": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0096348,
+     "ci": [
+      0.0069528,
+      0.0123146
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "plain minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    },
+    "frozen:RAW": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0152444,
+     "ci": [
+      0.0126903,
+      0.0179315
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "RAW minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    },
+    "frozen:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0095626,
+     "ci": [
+      0.0069108,
+      0.0123482
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    },
+    "frozen:LoRA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.0136738,
+     "ci": [
+      0.010886,
+      0.0162828
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "LoRA minus frozen",
+     "seed_pairing": "one arm each",
+     "verdict": "B higher"
+    },
+    "plain:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -7.22e-05,
+     "ci": [
+      -0.0032588,
+      0.0029646
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus plain",
+     "seed_pairing": "one arm each",
+     "verdict": "not separable"
+    },
+    "RAW:FactorJEPA": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": -0.0056817,
+     "ci": [
+      -0.0086297,
+      -0.0027593
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only",
+     "delta": "FactorJEPA minus RAW",
+     "seed_pairing": "one arm each",
+     "verdict": "B lower"
+    }
+   }
+  }
+ }
+}
