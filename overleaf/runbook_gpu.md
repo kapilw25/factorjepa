@@ -157,3 +157,14 @@ grep -h "^== " /root/factorjepa/logs/queue_icml_*.log /root/factorjepa/logs/eval
 # New eval work joins the eval lane without a restart: write it to /root/eval_insert.sh, it runs once between items.
 cp /root/my_new_eval.sh /root/eval_insert.sh
 ```
+
+## 📟 Hourly status for the phone (Wed Dec 9 2026 ~1:30 AM PST)
+
+```bash
+# devbox (this repo), any time: GPU use, PST ETA per remaining job, when the box can stop, when the draft goes to the judges.
+# One ssh read of the box; STALL when the running training log is 20 min old, LANE DOWN when a lane script is gone.
+set -o pipefail; D=logs/eta_status_$(date +%Y%m%d_%H%M%S); mkdir -p $D
+/usr/bin/python3 -I overleaf/box_scripts/eta_status.py --plan overleaf/box_scripts/eta_plan.json --out-md $D/etas_pst.md --out-png $D/etas_pst.png 2>&1 | tee $D/eta_status.log
+# GPU box: the G15 runs restarted after the hang fix live in tmux ticml2 (ticml holds the old pane).
+tmux attach -t ticml2
+```

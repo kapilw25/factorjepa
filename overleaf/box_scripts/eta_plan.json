@@ -1,0 +1,31 @@
+{
+  "what": "ICML GPU queue plan for eta_status.py (Wed Dec 9 2026): lane order as in /root/queue_icml.sh and /root/eval_icml.sh",
+  "hours_source": "overleaf/run_times.json medians (staged 1B 10k training 4.39 h; held-out eval 0.55 h); G6 0.25 h and city-set eval 0.56 h measured Wed Dec 9 on the box; sweep runs are one epoch of the two-epoch POC; G9 part 2 and G16 hours are estimates",
+  "box": {"host": "43.235.149.172", "port": 50141, "user": "root", "repo": "/root/factorjepa"},
+  "stage_steps_two_epochs": [43, 175, 131, 131],
+  "after_gpu_hours": {"shutdown_pad": 0.5, "draft_update": 3.0},
+  "training": [
+    {"label": "G15 lambda 0 run", "key": "surgery_raw_dispersion_encoder_sweep_lam0.0", "hours": 2.2},
+    {"label": "G15 lambda 10 run", "key": "surgery_raw_dispersion_encoder_sweep_lam10.0", "hours": 2.2},
+    {"label": "G15 lambda 100 run", "key": "surgery_raw_dispersion_encoder_sweep_lam100.0", "hours": 2.2},
+    {"label": "G15 lambda 1000 run", "key": "surgery_raw_dispersion_encoder_sweep_lam1000.0", "hours": 2.2},
+    {"label": "G15 seed 1", "key": "surgery_raw_dispersion_encoder", "hours": 4.39, "eval": ["full", "g6"], "variant": "vjepa_2_1_vitg_surgery_raw_dispersion_encoder"},
+    {"label": "G15 seed 2", "key": "surgery_raw_dispersion_seed2_encoder", "hours": 4.39, "eval": ["full", "g6"], "variant": "vjepa_2_1_vitg_surgery_raw_dispersion_seed2_encoder"},
+    {"label": "G15 seed 3", "key": "surgery_raw_dispersion_seed3_encoder", "hours": 4.39, "eval": ["full", "g6"], "variant": "vjepa_2_1_vitg_surgery_raw_dispersion_seed3_encoder", "milestone": "G15 result"},
+    {"label": "G2 FactorJEPA seed 5", "key": "surgery_3stage_DI_diheavy_seed5_encoder", "hours": 4.39, "eval": ["full", "g6"], "variant": "vjepa_2_1_vitg_surgical_3stage_DI_diheavy_seed5_encoder"},
+    {"label": "G2 RAW seed 5", "key": "surgery_raw_seed5_encoder", "hours": 4.39, "eval": ["full", "g6"], "variant": "vjepa_2_1_vitg_surgery_raw_seed5_encoder", "milestone": "G2 seeds"},
+    {"label": "G10 one-stage seed 1", "key": "surgery_raw_onestage_encoder", "hours": 4.39, "eval": ["full"], "variant": "vjepa_2_1_vitg_surgery_raw_onestage_encoder"},
+    {"label": "G10 one-stage seed 2", "key": "surgery_raw_onestage_seed2_encoder", "hours": 4.39, "eval": ["full"], "variant": "vjepa_2_1_vitg_surgery_raw_onestage_seed2_encoder"},
+    {"label": "G10 one-stage seed 3", "key": "surgery_raw_onestage_seed3_encoder", "hours": 4.39, "eval": ["full"], "variant": "vjepa_2_1_vitg_surgery_raw_onestage_seed3_encoder", "milestone": "G10"},
+    {"label": "G4 plain, cities out", "key": "pretrain_cityout_encoder", "hours": 4.39, "eval": ["full", "city"], "variant": "vjepa_2_1_vitg_pretrain_cityout_encoder"},
+    {"label": "G4 RAW, cities out", "key": "surgery_raw_cityout_encoder", "hours": 4.39, "eval": ["full", "city"], "variant": "vjepa_2_1_vitg_surgery_raw_cityout_encoder"},
+    {"label": "G4 FactorJEPA, cities out", "key": "surgery_3stage_DI_diheavy_cityout_encoder", "hours": 4.39, "eval": ["full", "city"], "variant": "vjepa_2_1_vitg_surgical_3stage_DI_diheavy_cityout_encoder"},
+    {"label": "G4 LoRA, cities out", "key": "peft_lora_cityout_encoder", "hours": 4.39, "eval": ["full", "city"], "variant": "vjepa_2_1_vitg_peft_lora_cityout_encoder", "milestone": "G4"}
+  ],
+  "eval_hours": {"full": 0.55, "g6": 0.25, "city": 0.56},
+  "inserts": [
+    {"label": "G4 city test set, 5 reference models", "done": "G4 city refs exit", "hours_per_arm": 0.56, "n_arms": 5, "arm_log": "city10k_eval_refs_"},
+    {"label": "G9 part 2 leaderboard, 6 encoders", "done": "G9 part 2 insert done", "hours": 2.8},
+    {"label": "G16 forecasting head, 11 models", "done": "G16 insert done", "hours": 3.0}
+  ]
+}
