@@ -107,6 +107,20 @@ def enabled_names(cfg: dict) -> list:
     return [ref] + [n for n, s in cfg["encoders"].items() if s["enabled"] and n != ref]
 
 
+def leaderboard_rows(cfg: dict, rows: list) -> list:
+    """The rows one leaderboard pass covers: the runner's row list (the rows it scored), in yaml order with the
+    reference first. Each must be an enabled row, none twice, and the reference must be among them (every delta is
+    against it). Enabled rows left out of the list are reported by the caller, never dropped silently."""
+    bad = [r for r in rows if r not in cfg["encoders"] or not cfg["encoders"][r]["enabled"]]
+    if bad:
+        raise ValueError(f"leaderboard rows {bad} are not enabled rows of the config")
+    if len(set(rows)) != len(rows):
+        raise ValueError(f"leaderboard rows repeat a row: {rows}")
+    if cfg["reference"] not in rows:
+        raise ValueError(f"leaderboard rows {rows} leave out the reference {cfg['reference']} (deltas are against it)")
+    return [n for n in enabled_names(cfg) if n in rows]
+
+
 # ── preprocessing ─────────────────────────────────────────────────────
 
 def frame_index(n_in: int, n_out: int) -> np.ndarray:

@@ -529,11 +529,28 @@ def test_cli_end_to_end():
         ref_agg = json.loads((out / "tiny_ref" / "aggregate.json").read_text())
         assert ref_agg["parity"]["checked"] and ref_agg["parity"]["pass"]
 
-        cli(td, "leaderboard")
+        # box Dec 9 2026: an enabled row that was not scored (tiny_extra, like VideoMAE v2 and DINOv3 waiting on a
+        # package and a licence) failed the leaderboard; the stage now covers the runner's rows and lists the rest
+        lb = yaml.safe_load((td / "lb.yaml").read_text())
+        lb["encoders"]["tiny_extra"] = spec("tiny_image")
+        (td / "lb.yaml").write_text(yaml.safe_dump(lb))
+        e = raises(SystemExit, cli, td, "leaderboard")
+        assert "--rows" in str(e), e
+        e = raises(SystemExit, cli, td, "leaderboard", None, ["--rows", "tiny_img"])
+        assert "leave out the reference" in str(e), e
+        e = raises(SystemExit, cli, td, "leaderboard", None, ["--rows", "tiny_ref", "tiny_off"])
+        assert "not enabled rows" in str(e), e
+        e = raises(SystemExit, cli, td, "leaderboard", None, ["--rows", "tiny_ref", "tiny_extra"])
+        assert "no per_clip.npz for ['tiny_extra']" in str(e), e
+        cli(td, "leaderboard", None, ["--rows", "tiny_img", "tiny_ref"])
         lbd = json.loads((out / "leaderboard.json").read_text())
         assert list(lbd["rows"]) == ["tiny_ref", "tiny_img"]
         assert list(lbd["minus_reference"]) == ["tiny_img_minus_tiny_ref"]
         assert "tiny_off" in lbd["disabled"] and lbd["n_clips"] == n
+        assert lbd["not_run"] == ["tiny_extra"]
+        cli(td, "leaderboard", None, ["--rows", "tiny_ref", "tiny_img"])          # same rows: kept
+        e = raises(SystemExit, cli, td, "leaderboard", None, ["--rows", "tiny_ref"])
+        assert "rerun the leaderboard stage with --cache-policy 2" in str(e), e
         for row in lbd["rows"].values():
             m = row["metrics"]
             for k in ("action_top1", "motion_cos", "dispersion", "occ_l1", "occ_res_l1"):
@@ -593,7 +610,7 @@ def test_cli_refuses_leaks_and_stale_labels():
         meta["config"]["obs_frames"] = 4
         z["meta"] = np.array(json.dumps(meta))
         np.savez(td / "labels.npz", **z)
-        e = raises(SystemExit, cli, td, "leaderboard")
+        e = raises(SystemExit, cli, td, "leaderboard", None, ["--rows", "tiny_ref", "tiny_img"])
         assert "differ from the config" in str(e), e
 
 

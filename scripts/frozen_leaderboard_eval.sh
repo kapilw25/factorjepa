@@ -3,7 +3,8 @@
 # Thin runner over src/m12j_frozen_leaderboard.py; rows, ids and licences in configs/eval/frozen_leaderboard.yaml.
 # Per row (the yaml's enabled rows, reference first, unless rows are named on the command line):
 #   --stage features (GPU: test clips + the 10k probe train/val clips), --stage score (GPU attentive probe + CPU
-#   ridge probes); then --stage leaderboard (CPU) over every enabled row. Every stage resumes and keeps finished files.
+#   ridge probes); then --stage leaderboard (CPU) over the same rows (enabled rows left out are listed under not_run).
+#   Every stage resumes and keeps finished files.
 # The reference row (vjepa_2_1_vitg_frozen, kind vjepa_native) gets <ref_ckpt> and must reproduce <parity_aggregate>
 # (our existing m12h road-user results for it) at score time.
 # Shared-box rules as scripts/heldout_video_eval.sh: every GPU process runs with FJ_GPU_MEM_GB=<gpu_cap_gb>; the
@@ -64,6 +65,6 @@ for ROW in "${ROWS[@]}"; do
         2>&1 | tee "logs/m12j_score_${ROW}_${TS}.log" || exit 4
 done
 echo "== $(date '+%F %T') leaderboard"
-python -u src/m12j_frozen_leaderboard.py "--$MODE" --stage leaderboard "${COMMON[@]}" \
+python -u src/m12j_frozen_leaderboard.py "--$MODE" --stage leaderboard "${COMMON[@]}" --rows "${ROWS[@]}" \
     2>&1 | tee "logs/m12j_leaderboard_${TS}.log" || exit 4
 echo "== $(date '+%F %T') done: $OUT/leaderboard.json"

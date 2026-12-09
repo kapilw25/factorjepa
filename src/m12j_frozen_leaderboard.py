@@ -47,6 +47,7 @@ USAGE (box, repo root; runner scripts/frozen_leaderboard_eval.sh loops the rows)
     python -u src/m12j_frozen_leaderboard.py --POC --stage leaderboard --config configs/eval/frozen_leaderboard.yaml \\
         --road-user-config configs/eval/road_user_forecast.yaml --labels outputs/heldout_video/road_user_forecast/labels.npz \\
         --output-root outputs/heldout_video/frozen_leaderboard --cache-policy 1 --no-wandb \\
+        --rows vjepa_2_1_vitg_frozen vjepa_2_vitL_256_frozen dinov2_vitg_frozen \\
         2>&1 | tee logs/m12j_leaderboard_$(date +%Y%m%d_%H%M%S).log
     --SANITY uses a sanity labels file (road_user_forecast.py labels --sanity) and a class-balanced slice of the
     probe splits (yaml sanity block); --POC and --FULL differ only in probe_head_train epochs.
@@ -80,6 +81,7 @@ from utils.frozen_leaderboard import (
     PER_CLIP_FIELDS,
     clip_outputs,
     enabled_names,
+    leaderboard_rows,
     load_frozen_encoder,
     load_leaderboard_config,
     make_attentive_probe,
@@ -475,11 +477,21 @@ def _delta_metrics(a: dict, b: dict, keys: np.ndarray, vids: np.ndarray, entry: 
 
 def run_leaderboard(args, cfg: dict, lab: dict, wb) -> None:
     out = args.output_root / "leaderboard.json"
+    try:
+        names = leaderboard_rows(cfg, args.rows)
+    except ValueError as e:
+        sys.exit(f"FATAL: --rows: {e}")
     if out.exists() and not is_recompute(args.cache_policy):
-        print(f"  [keep] {out} present -- skipping (--cache-policy 2 to redo)")
+        kept = list(json.loads(out.read_text())["rows"])
+        if kept != names:
+            sys.exit(f"FATAL: {out} holds rows {kept}, this pass asks for {names}: rerun the leaderboard stage "
+                     f"with --cache-policy 2")
+        print(f"  [keep] {out} present with the same rows -- skipping (--cache-policy 2 to redo)")
         return
     guarded_delete(out, args.cache_policy, out.name)
-    names = enabled_names(cfg)
+    not_run = [nm for nm in enabled_names(cfg) if nm not in names]
+    if not_run:
+        print(f"  enabled rows not in this pass (recorded under not_run): {not_run}")
     missing = [nm for nm in names if not (args.output_root / nm / "per_clip.npz").exists()]
     if missing:
         sys.exit(f"FATAL: no per_clip.npz for {missing} under {args.output_root} (run --stage score for each)")
@@ -511,6 +523,7 @@ def run_leaderboard(args, cfg: dict, lab: dict, wb) -> None:
            "reference": ref, "higher_is_better": HIGHER_IS_BETTER, "n_resamples": N_BOOTSTRAP, "ci_level": CI_LEVEL,
            "seed": _DEFAULT_SEED,
            "disabled": {nm: s["disabled_reason"] for nm, s in cfg["encoders"].items() if not s["enabled"]},
+           "not_run": not_run,
            "rows": rows, "minus_reference": deltas, "seconds": round(time.time() - t0, 1)}
     save_json_checkpoint(res, out)
     print(f"\nLeaderboard ({len(keys)} clips, {res['n_videos']} videos; mean [95% video-clustered interval]):")
@@ -534,6 +547,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--FULL", action="store_true")
     p.add_argument("--stage", required=True, choices=["features", "score", "leaderboard"])
     p.add_argument("--encoder", help="row of --config (features, score)")
+    p.add_argument("--rows", nargs="+", help="leaderboard: the rows this pass scored, reference included (the runner "
+                                             "passes its row list)")
     p.add_argument("--config", type=Path, required=True, help="configs/eval/frozen_leaderboard.yaml")
     p.add_argument("--road-user-config", type=Path, required=True, help="configs/eval/road_user_forecast.yaml")
     p.add_argument("--labels", type=Path, required=True, help="road-user labels.npz: the test clips, order, folds")
@@ -553,7 +568,7 @@ def build_parser() -> argparse.ArgumentParser:
 _STAGE_ARGS = {"features": ("encoder", "heldout_action_labels", "train_action_labels", "local_data",
                             "train_local_data", "device"),
                "score": ("encoder", "heldout_action_labels", "train_action_labels", "device"),
-               "leaderboard": ()}
+               "leaderboard": ("rows",)}
 
 
 def main(argv=None) -> None:
