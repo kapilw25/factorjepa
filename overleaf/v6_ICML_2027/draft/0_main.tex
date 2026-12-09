@@ -253,7 +253,7 @@ falls when the features crowd toward one direction. Restating P3 and P4, we clai
 
 \paragraph{Stages, seeds and background.} Within one run the Mask-ratio slope falls at every stage (\nStageMaskStart{}, \nStageMaskLayout{}, \nStageMaskAgent{}, \nStageMaskInter{}, \cref{app:extra}), while Future-frame L1 rises after the agent stage and recovers. Across seeds the view effect on the Mask-ratio slope is not settled (\cref{sec:mone}). In a background swap (\nSwapPairs{} pairs) that places a clip's road users over another clip's layout, whole-clip error stays within its interval for all four models, while road-user error rises by \nSwapAgentRise{} in each. FactorJEPA's rise matches RAW's (\nSwapOursRaw{}) and exceeds plain continued pretraining's by \nSwapOursPlain{} (\nSwapOursPlainCI{}). The views leave the use of scene context unchanged.
 
-\slot{G3 (full fine-tuning at 1B, 115k clips, about 31 GPU-h)}{The Motion cosine leader at 10k, untested at 115k (review concern 5). Adds an F column at 115k in \cref{tab:diagnosis} and a row to the 115k effects with source-video intervals.}
+\slot{G15 (RAW plus the dispersion penalty, three seeds, about 13 GPU-h)}{Outcome of the preregistered fix in \cref{app:mtwo}: does holding $D$ near its start keep the Future-frame L1 gain and shrink the coherence gaps? A failed fix stays in the paper and narrows M2 to a correlate of the cost.}
 
 \slot{G5 (CaSSLe and EWC rivals, about 6 GPU-h, GPU SANITY first)}{Continual-learning rivals \cite{fini2022self,kirkpatrick2017overcoming} on the 1B 10k set, scored on all 13 diagnostics and the Western set (retention). CPU code and 16 tests are done (N19). No GPU run yet.}
 
@@ -315,6 +315,8 @@ This work studies how video world models change when they are adapted to dense s
 \section{M2 Tests}
 \label{app:mtwo}
 \cref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
+
+\paragraph{Preregistered fix.} Written down on Tue Dec 8 2026, before any run of the fix. If contraction causes the coherence cost, holding $D$ (\cref{eq:dispersion}) near its starting value during the update should keep the predictive gain and reduce the cost. The fix adds $\lambda\,(D_{\mathrm{batch}} - D_{\mathrm{start}})^2$ to the loss of RAW. $D_{\mathrm{batch}}$ is \cref{eq:dispersion} on the student encoder's L2-normalized mean-pooled features of the training batch, and $D_{\mathrm{start}}$ is the same quantity for the starting encoder on a fixed set of training clips. Everything else is the RAW recipe at 1B on the 10k set. The weight $\lambda$ is chosen from a grid on the \nValClips{} validation clips only, as the value whose validation $D$ is closest to $D_{\mathrm{start}}$ among those whose validation Future-frame L1 is not above that of RAW, and it is fixed before the three training seeds run. The fix passes when both parts hold. (i) It lowers Future-frame L1 below plain continued pretraining on the unseen-video clips, with a 95\% interval that includes the seed term (\cref{sec:mone}) and excludes zero. (ii) Over the nine coherence and semantics rows of \cref{tab:diagnosis}, the gap between the frozen encoder and the fixed model shrinks or reverses, relative to the same gap for RAW, in more rows than it widens, each row with its video-clustered interval. If either part fails we report the fix as run, and M2 then names a correlate of the cost, not its cause.
 \input{../../v4_AAAI_workshop/common/tab_m2}
 
 \section{Transfer to Western Clips, All Methods}
