@@ -128,3 +128,14 @@ ls outputs/heldout_video_g6/probe_future_mse/*/per_clip_m2_stats.npz outputs/hel
 set -o pipefail
 python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video_g6 2>&1 | tee logs/upload_heldout_video_g6_$(date +%Y%m%d_%H%M%S).log
 ```
+
+## 🧾 Eval lane beside the training queue (Tue Dec 8 2026 ~5:25 AM PST, owner: "QUEUE all GPU jobs")
+
+```bash
+# GPU box. Training lane: tmux qseq runs /root/queue_seq.sh (G11 seeds 2 and 3 with full-test evals, then G2 seeds 4 and 5).
+# Eval lane: tmux ev runs /root/eval_lane.sh, one eval at a time beside one training:
+#   G9 part 1 rivals on the G6 plan, then G6 plan on random views seeds 2 and 3, then for each G2 arm the full
+#   unseen-video test and the G6 plan, each waiting until the arm's best checkpoint is on HF.
+set -o pipefail; tmux new-session -d -s ev "bash /root/eval_lane.sh 2>&1 | tee /root/factorjepa/logs/eval_lane_$(date +%Y%m%d_%H%M%S).log; exec bash"
+tail -c 400 /root/factorjepa/logs/eval_lane_*.log | tr '\r' '\n' | tail -3     # progress
+```
