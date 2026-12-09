@@ -262,12 +262,12 @@
    "bytes": 22737
   },
   "tables/numbers_icml.pdf": {
-   "sha256": "ffa0633a8a99e8e5e77df9d48c9ed8704e2944e68a8b4813e4fe1fd88e77d1dc",
-   "bytes": 109126
+   "sha256": "585bf25a488cb778a2a881a5209c85db1a02b7dcc00b5a3d40c4534053166de3",
+   "bytes": 109698
   },
   "tables/numbers_icml.tex": {
-   "sha256": "0629a23a9cbaadf857c50d3d154940845c168d7ba12021387d59986e88c4bb05",
-   "bytes": 36721
+   "sha256": "875493029e627afe45a601252a8f6d5f70f6424c16145a192c00d5c852f98b32",
+   "bytes": 37013
   },
   "tables/tab_cities.pdf": {
    "sha256": "c83e682640863aab08f0c354af01fa77e6cc9ab667b55a92b9ba5e3437f73603",

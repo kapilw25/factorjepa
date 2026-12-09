@@ -1,0 +1,46 @@
+# G16 forecasting head (overleaf/TODOs.md row G16, Tue Dec 8 2026): can a small nonlinear head on cached first-half
+# encoder features beat persistence on road-user forecasting? Consumed by src/m12i_forecast_head.py (heads, CPU or
+# GPU) and scripts/forecast_head_eval.sh (runner). Targets, frames, pooling and the linear probe grids stay in
+# configs/eval/road_user_forecast.yaml (the Table 14 config, shared with src/m12h_road_user_forecast.py).
+# Data rule (owner, Tue Dec 8 2026): 10k only. Heads train on the 10k training pool, select on its validation
+# clips and test once on the 1,702 unseen-video test clips; never the 115k pool.
+
+# ── arm roster ── the runner caches features for, and m12i trains and summarises, exactly these arms.
+# Tokens are encoder tokens of configs/arm_registry.yaml (its `encoder` field; the checkpoint dir comes from there)
+# or of its reference_encoders (frozen: the untrained V-JEPA 2.1 1B, a local checkpoint passed to the runner).
+# Each variant (arm_prefix + token) must also be in configs/eval/probe_encoders.yaml (m12h loads it from there).
+# A family lists its seeds in seed order (seed 1 first); summary pools a family's seeds with the seed x video
+# bootstrap of src/utils/g6_horizon_report.py.
+arm_prefix: vjepa_2_1_vitg_
+ckpt_name: student_encoder.pt    # leased from <hf_train_root>/<registry dir>/ (the file Table 14 encoded)
+families:
+  frozen:     [frozen]
+  plain:      [pretrain_encoder]
+  RAW:        [surgery_raw_encoder, surgery_raw_seed2_encoder, surgery_raw_seed3_encoder]
+  FactorJEPA: [surgical_3stage_DI_diheavy_encoder, surgical_3stage_DI_diheavy_seed2_encoder,
+               surgical_3stage_DI_diheavy_seed3_encoder]
+  LoRA:       [peft_lora_encoder, peft_lora_seed2_encoder, peft_lora_seed3_encoder]
+  # RAW plus the fix (G15): add a family here with its 3 encoder tokens once they are trained and registered in
+  # configs/arm_registry.yaml and configs/eval/probe_encoders.yaml; the runner and summary then cover it.
+
+# ── heads ── a token encoder, then one 2-layer MLP readout (Linear -> GELU -> Dropout -> Linear)
+head:
+  types: [mlp, transformer]      # both are trained; validation picks one per task (occupancy, entry)
+  label_inputs: true             # also feed the last observed grid + path occupancy (the grid-alone probe's inputs)
+  proj_dim: 32                   # each cell's D-dim token -> proj_dim by one shared linear map
+  hidden: 256                    # MLP hidden width
+  dropout: 0.1
+  transformer:                   # light temporal transformer over the pooled first-half token grid (t x h x w cells)
+    n_layers: 2
+    n_heads: 4
+    ff_mult: 2                   # feed-forward width = ff_mult * proj_dim
+    cell_emb_init_std: 0.02      # learned (t, h, w) cell embedding, truncated-normal init
+
+# ── training and selection ── every (type, lr, weight decay) is trained; the best validation score wins
+train:
+  lrs: [1.0e-3, 3.0e-4]          # AdamW
+  weight_decays: [1.0e-4, 1.0e-2]
+  batch_size: 256
+  max_epochs: 100
+  patience: 10                   # early stop after this many epochs without a better validation score
+  seed: 0                        # torch init + batch order; identical for every arm

@@ -1,0 +1,27 @@
+# 2026-12-08 G10 unstaged RAW control (overleaf/TODOs.md row G10): staged RAW (surgery_raw_encoder.yaml) in ONE stage.
+# Tests whether the staging carries the predictive gain. Same as staged RAW: starting checkpoint (run_train.sh
+# SURGERY_INIT, the plain continued-pretraining checkpoint), raw clips (replay.raw_pretrain_pct 1.0), FROZEN teacher,
+# optimizer and LR, single warmup, SPD projection decay, drift anchor, saliency weighting, data seed and total samples.
+# Only the stage structure differs: no head-only LP-FT stage 0 and no progressive unfreezing, so the deepest staged
+# depth (unfreeze_below 0.167) trains from step 0 under one optimizer and one LR schedule.
+# max_epochs_pct is a LIST: m09c1 (utils.surgery_stages.stage_steps) floors each fraction of total_steps and sums
+# them, so this stage runs exactly the staged step count: lp_ft_stage0 0.10 + stages 0.40, 0.30, 0.30
+# (the box's 1B 10k POC: 43 + 175 + 131 + 131 = 480 steps). tests/test_g10_g4_configs.py checks it against staged RAW.
+#
+# USAGE (1B, 10k):
+#   SANITY:  BACKBONE=vjepa_2_1_vitg ./scripts/run_train.sh surgery_raw_onestage_encoder --SANITY
+#   POC:     BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_raw_onestage_encoder --POC
+extends: surgery_raw_encoder.yaml
+
+data:
+  adapted_encoder: vjepa_2_1_surgery_raw_onestage_encoder
+  output_dir: outputs/full/m09c_surgery_raw_onestage_encoder    # auto-overridden by run_train.sh
+
+surgery:
+  lp_ft_stage0:
+    enabled: false                    # the head-only stage 0 is part of the staging; its steps move into the one stage
+  stages:
+    - name: stage1_onestage
+      unfreeze_below: 0.167           # the deepest staged depth (stage2_agent and stage3_interaction of staged RAW)
+      mode_mixture: {L: 1.00, A: 0.00, I: 0.00}   # moot: replay.raw_pretrain_pct 1.0 streams raw clips only
+      max_epochs_pct: [0.10, 0.40, 0.30, 0.30]    # staged RAW budget: lp_ft_stage0 + stage1 + stage2 + stage3

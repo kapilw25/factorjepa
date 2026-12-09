@@ -1,0 +1,8 @@
+# 2026-12-08 G10 seed 3 of the unstaged RAW control. Identical recipe to surgery_raw_onestage_encoder
+# (seed 1 = data.seed 42); only the training seed differs, matching staged RAW seed 3 (surgery_raw_seed3_encoder).
+# The train pool's seed is read from base_optimization.yaml by run_train.sh, so the clips are the same.
+extends: surgery_raw_onestage_encoder.yaml
+data:
+  seed: 44
+  adapted_encoder: vjepa_2_1_surgery_raw_onestage_seed3_encoder
+  output_dir: outputs/full/m09c_surgery_raw_onestage_seed3_encoder    # auto-overridden by run_train.sh

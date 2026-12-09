@@ -17,6 +17,8 @@ Bash (run_train.sh / run_eval.sh):
     python src/utils/arm_registry.py eval-tokens         # space-separated, all arms
     python src/utils/arm_registry.py train-names         # space-separated, kind!=merge
     python src/utils/arm_registry.py kind-for surgery_3stage_DI_replay25_encoder
+    python src/utils/arm_registry.py dir-for surgery_raw_cityout_encoder     # -> m09c_surgery_raw_cityout_encoder
+    python src/utils/arm_registry.py init-arm-for surgery_raw_cityout_encoder  # -> pretrain_cityout_encoder ('' = default)
     python src/utils/arm_registry.py label-for  peft_dora_encoder        # -> peft_dora
     python src/utils/arm_registry.py label-table                         # every arm's plot label
 """
@@ -163,6 +165,34 @@ def kind_for(train_name: str) -> str:
     return rec["kind"] if rec else ""
 
 
+def dir_for(train_name: str) -> str:
+    """m09 output dir of a run_train SUBCMD. FAILS LOUD on an unknown arm (no '' fallback)."""
+    arms = _load()
+    if train_name not in arms:
+        sys.exit(f"FATAL: dir_for: {train_name!r} is not an arm in {REGISTRY_PATH}")
+    return arms[train_name]["dir"]
+
+
+def init_arm_for(train_name: str) -> str:
+    """The arm whose checkpoint `train_name` starts from (optional `init_arm` field, G4 2026-12-08), or '' for
+    the shared default init (pipeline.yaml surgery_init.pretrain_namespace).
+
+    An arm trained on a reduced pool (training_pool.exclude_split, e.g. the city held-out arms) must start from
+    the plain continued pretraining trained on that SAME pool, or the excluded clips reach it through the init
+    checkpoint; run_train.sh checks that both train yamls name the same exclusion. FAILS LOUD when the named
+    init arm is not a registered kind=pretrain arm."""
+    arms = _load()
+    if train_name not in arms:
+        sys.exit(f"FATAL: init_arm_for: {train_name!r} is not an arm in {REGISTRY_PATH}")
+    rec = arms[train_name]
+    if "init_arm" not in rec:
+        return ""
+    init = rec["init_arm"]
+    if init not in arms or arms[init]["kind"] != "pretrain":
+        sys.exit(f"FATAL: {train_name}.init_arm={init!r} must be a registered kind=pretrain arm")
+    return init
+
+
 def group_for_token(token: str) -> str:
     return _by_token().get(token, {}).get("group", "")
 
@@ -191,7 +221,7 @@ def display_arms(include_merge: bool = True, include_heads: bool = True) -> list
 
 def _cli(argv):
     if not argv:
-        sys.exit("usage: arm_registry.py {dir-for-token|train-name-for-token|kind-for} <arg> "
+        sys.exit("usage: arm_registry.py {dir-for-token|train-name-for-token|kind-for|dir-for|init-arm-for} <arg> "
                  "| {eval-tokens|train-names}")
     cmd, *rest = argv
     if cmd == "eval-tokens":
@@ -204,6 +234,10 @@ def _cli(argv):
         print(train_name_for_token(rest[0]))
     elif cmd == "kind-for":
         print(kind_for(rest[0]))
+    elif cmd == "dir-for":
+        print(dir_for(rest[0]))
+    elif cmd == "init-arm-for":
+        print(init_arm_for(rest[0]))
     elif cmd == "token-table":
         for tok, d, n in token_table():
             print(f"{tok}\t{d}\t{n}")

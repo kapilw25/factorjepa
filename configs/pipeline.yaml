@@ -942,6 +942,7 @@ backbone_checkpoints:
   vjepa_1_vitH: "checkpoints/vjepa1_vitH_16.pt"
 arm_train_configs:
   pretrain_encoder: "configs/train/pretrain_encoder.yaml"
+  pretrain_2X_encoder: "configs/train/pretrain_encoder.yaml"   # 2026-12-08: shares pretrain_encoder.yaml (run_train.sh doubles max_epochs); listed so every run_train arm resolves its yaml here
   pretrain_head: "configs/train/pretrain_head.yaml"
   surgery_3stage_DI_encoder: "configs/train/surgery_3stage_DI_encoder.yaml"
   surgery_noDI_encoder: "configs/train/surgery_2stage_noDI_encoder.yaml"
@@ -971,6 +972,16 @@ arm_train_configs:
   surgery_3stage_DI_diheavy_seed5_encoder: "configs/train/surgery_3stage_DI_diheavy_seed5_encoder.yaml"   # 2026-12-08 FactorJEPA seed 5 (G2)
   surgery_raw_seed4_encoder: "configs/train/surgery_raw_seed4_encoder.yaml"   # 2026-12-08 RAW seed 4 (G2)
   surgery_raw_seed5_encoder: "configs/train/surgery_raw_seed5_encoder.yaml"   # 2026-12-08 RAW seed 5 (G2)
+  surgery_raw_onestage_encoder: "configs/train/surgery_raw_onestage_encoder.yaml"   # 2026-12-08 G10 unstaged RAW, seed 1
+  surgery_raw_onestage_seed2_encoder: "configs/train/surgery_raw_onestage_seed2_encoder.yaml"   # 2026-12-08 G10 seed 2
+  surgery_raw_onestage_seed3_encoder: "configs/train/surgery_raw_onestage_seed3_encoder.yaml"   # 2026-12-08 G10 seed 3
+  pretrain_cityout_encoder: "configs/train/pretrain_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: plain
+  surgery_raw_cityout_encoder: "configs/train/surgery_raw_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: RAW
+  surgery_3stage_DI_diheavy_cityout_encoder: "configs/train/surgery_3stage_DI_diheavy_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: FactorJEPA
+  peft_lora_cityout_encoder: "configs/train/peft_lora_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: LoRA
+  surgery_raw_dispersion_encoder: "configs/train/surgery_raw_dispersion_encoder.yaml"   # 2026-12-08 G15 RAW plus dispersion penalty, seed 1
+  surgery_raw_dispersion_seed2_encoder: "configs/train/surgery_raw_dispersion_seed2_encoder.yaml"   # 2026-12-08 G15 seed 2
+  surgery_raw_dispersion_seed3_encoder: "configs/train/surgery_raw_dispersion_seed3_encoder.yaml"   # 2026-12-08 G15 seed 3
   surgery_3stage_DI_diheavy_stages_encoder: "configs/train/surgery_3stage_DI_diheavy_stages_encoder.yaml"   # 2026-11-29 per-stage snapshots
   surgery_3stage_DI_tccaux_encoder: "configs/train/surgery_3stage_DI_tccaux_encoder.yaml"       # lever #4 (FAIL-LOUD stub)
   surgery_3stage_DI_intervene_encoder: "configs/train/surgery_3stage_DI_intervene_encoder.yaml" # lever #5 (FAIL-LOUD stub)

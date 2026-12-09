@@ -16,10 +16,16 @@ Targets per clip (16 uniform frames, frames 0..7 observed, 8..15 future), all on
   entry[h]     0/1, or NaN   1 when the path is clear (< occupied_frac) at the last observed frame and occupied at
                              any future frame within horizon h seconds; NaN (not eligible) when the path is already
                              occupied or no future frame falls within h (frame times from the clip duration)
+  occ_h[h]     (rows*cols,)  the grid h seconds after the last observed frame (config occupancy.horizons_s), linear
+                             interpolation between the two sampled frames around that time; NaN when the clip ends
+                             sooner. Added Tue Dec 8 2026 for the G16 forecasting head (src/m12i_forecast_head.py)
+
+Clip set: --action-labels takes the test split of an action_labels.json (the Table 14 set); --clip-keys takes any
+{"clip_keys": [...]} split file instead (G16: the 10k train_pool.json and val_split.json). Same targets either way.
 
 Subcommands (all paths are CLI args):
-  m10-todo  shard files of the test clips that still lack an m10 mask (m10 --subset format)
-  labels    targets + video-grouped outer/inner folds for the test clips -> labels.npz (shared by every arm)
+  m10-todo  shard files of the clips that still lack an m10 mask (m10 --subset format)
+  labels    targets + video-grouped outer/inner folds for the clips -> labels.npz (shared by every arm)
   summary   per-arm means with clip BCa and video-clustered intervals, AUROC with cluster-bootstrap intervals,
             label-only reference rows, and between-arm differences (B minus A)
 
@@ -31,6 +37,10 @@ USAGE:
       --model-config configs/model/vjepa2_1_vitg.yaml --action-labels outputs/heldout_video/probe_action/action_labels.json \\
       --masks-dir data/heldout_video_local/m10_sam_segment/masks --local-data data/heldout_video_local \\
       --out outputs/heldout_video/road_user_forecast/labels.npz
+  python -u src/utils/road_user_forecast.py labels --config configs/eval/road_user_forecast.yaml \\
+      --model-config configs/model/vjepa2_1_vitg.yaml --clip-keys data/eval_10k_local/train_pool.json \\
+      --masks-dir data/eval_10k_local/m10_sam_segment/masks --local-data data/eval_10k_local \\
+      --out outputs/heldout_video/forecast_head/labels_train.npz
   python -u src/utils/road_user_forecast.py summary --config configs/eval/road_user_forecast.yaml \\
       --labels outputs/heldout_video/road_user_forecast/labels.npz --root outputs/heldout_video/road_user_forecast \\
       --arms vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder vjepa_2_1_vitg_surgery_raw_encoder ... \\
@@ -79,6 +89,26 @@ def test_keys(action_labels: Path) -> list:
     if not keys:
         raise RuntimeError(f"no test clips in {action_labels}")
     return keys
+
+
+def split_keys(clip_keys: Path) -> list:
+    """Sorted keys of a {"clip_keys": [...]} split file (train_pool.json, val_split.json); FATAL when empty or
+    when a key repeats."""
+    keys = json.loads(Path(clip_keys).read_text())["clip_keys"]
+    if not keys:
+        raise RuntimeError(f"no clip keys in {clip_keys}")
+    if len(set(keys)) != len(keys):
+        raise RuntimeError(f"{clip_keys}: {len(keys) - len(set(keys))} repeated clip keys")
+    return sorted(keys)
+
+
+def clip_set(action_labels, clip_keys) -> tuple:
+    """(sorted keys, source description) from exactly one of --action-labels (its test split) / --clip-keys."""
+    if (action_labels is None) == (clip_keys is None):
+        raise ValueError("give exactly one of --action-labels / --clip-keys")
+    if action_labels is not None:
+        return test_keys(action_labels), f"test split of {action_labels}"
+    return split_keys(clip_keys), f"clip keys of {clip_keys}"
 
 
 def round_robin_by_video(keys: list, n: int) -> list:
@@ -156,8 +186,18 @@ def clip_targets(agent_mask: np.ndarray, duration_s: float, cfg: dict, crop: int
             entry.append(np.nan)
         else:
             entry.append(float(path[fut].max() >= thr))
+    occ_h = []
+    for h in cfg["occupancy"]["horizons_s"]:
+        if h * (T - 1) > (T - 1 - last) * duration_s:   # last + h seconds falls after the clip's last frame
+            occ_h.append(np.full(R * C, np.nan))
+            continue
+        p = min(last + h * (T - 1) / duration_s, T - 1.0)  # fractional frame index of last + h seconds
+        f0 = int(np.floor(p))
+        f1 = min(f0 + 1, T - 1)
+        w = p - f0
+        occ_h.append((1.0 - w) * grid[f0] + w * grid[f1])
     return {"occ_future": grid[obs:].mean(axis=0), "occ_last": grid[last], "path_occ": path,
-            "entry": np.array(entry, dtype=np.float64)}
+            "entry": np.array(entry, dtype=np.float64), "occ_h": np.stack(occ_h).astype(np.float64)}
 
 
 def load_labels(path: Path) -> dict:
@@ -165,6 +205,19 @@ def load_labels(path: Path) -> dict:
     lab = {k: z[k] for k in z.files}
     lab["meta"] = json.loads(str(lab["meta"]))
     return lab
+
+
+def persistence_l1(occ_last: np.ndarray, target: np.ndarray) -> np.ndarray:
+    """Per-clip L1 of persistence (repeat the last observed grid): mean over grid cells of |occ_last - target|.
+    The reference every grid forecast is scored against (Table 14's "Grid vs persistence", G16's heads)."""
+    return np.abs(occ_last - target).mean(axis=-1)
+
+
+def label_only_inputs(lab: dict) -> np.ndarray:
+    """Label-only inputs (no encoder): the last observed grid plus the path occupancy at the last observed frame.
+    Table 14's grid-alone probe reads exactly these; G16's heads take them as side inputs."""
+    obs = lab["meta"]["config"]["obs_frames"]
+    return np.concatenate([lab["occ_last"], lab["path_occ"][:, obs - 1:obs]], axis=1)
 
 
 # ── probe fitting (used per arm by m12h --stage probe) ─────────────────────────────────────────────────────────
@@ -328,9 +381,9 @@ def interval(values: np.ndarray, keys: np.ndarray) -> dict:
 # ── subcommands ────────────────────────────────────────────────────────────────────────────────────────────────
 
 def cmd_m10_todo(a):
-    """Round-robin m10 shard files (--subset format) of the test clips without a mask; none when all exist."""
+    """Round-robin m10 shard files (--subset format) of the clips without a mask; none when all exist."""
     cfg = load_config(a.config)
-    keys = test_keys(a.action_labels)
+    keys, src = clip_set(a.action_labels, a.clip_keys)
     todo = [k for k in keys if not mask_path(a.masks_dir, k).exists()]
     if a.sanity:
         todo = round_robin_by_video(todo, cfg["sanity"]["n_m10_clips"])
@@ -342,7 +395,7 @@ def cmd_m10_todo(a):
         if shard:
             (a.todo_dir / f"forecast_w{w}.json").write_text(json.dumps({"clip_keys": shard}, indent=1))
             written += 1
-    print(f"m10 to-do: {len(keys)} test clips, {len(todo)} {'(sanity) ' if a.sanity else ''}still need masks "
+    print(f"m10 to-do: {len(keys)} clips ({src}), {len(todo)} {'(sanity) ' if a.sanity else ''}still need masks "
           f"-> {written} shard(s) in {a.todo_dir}")
 
 
@@ -350,14 +403,14 @@ def cmd_labels(a):
     cfg = load_config(a.config)
     mcfg = get_model_config(a.model_config)["model"]
     crop, patch = mcfg["crop_size"], mcfg["patch_size"]
-    keys = test_keys(a.action_labels)
+    keys, src = clip_set(a.action_labels, a.clip_keys)
     if a.sanity:
         have = [k for k in keys if mask_path(a.masks_dir, k).exists()]
         keys = round_robin_by_video(have, cfg["sanity"]["n_clips"])
     missing = [k for k in keys if not mask_path(a.masks_dir, k).exists()]
     if missing:
-        sys.exit(f"FATAL: {len(missing)} of {len(keys)} test clips have no m10 mask in {a.masks_dir} "
-                 f"(first: {missing[0]}); run m10 on them first (m10-todo)")
+        sys.exit(f"FATAL: {len(missing)} of {len(keys)} clips ({src}) have no m10 mask in {a.masks_dir} "
+                 f"(first: {missing[0]}); run m10 on them first (m10-todo with the same clip set)")
     dur = clip_durations(a.local_data, keys)
     rows = []
     for k in keys:
@@ -371,21 +424,25 @@ def cmd_labels(a):
         tr = outer != f
         inner[f, tr] = video_folds(vids[tr], fcfg["n_inner"], rng)
     entry = np.stack([r["entry"] for r in rows])
+    occ_h = np.stack([r["occ_h"] for r in rows])                          # (N, n_occupancy_horizons, rows*cols)
     stats = {"n_clips": len(keys), "n_videos": int(len(np.unique(vids))), "sanity": bool(a.sanity),
              "crop": crop, "patch": patch, "horizons_s": cfg["entry"]["horizons_s"],
              "n_entry_eligible": [int(np.isfinite(entry[:, h]).sum()) for h in range(entry.shape[1])],
              "n_entry_positive": [int(np.nansum(entry[:, h])) for h in range(entry.shape[1])],
              "occ_future_mean": round(float(np.mean([r["occ_future"].mean() for r in rows])), 6),
+             "occupancy_horizons_s": cfg["occupancy"]["horizons_s"],
+             "n_occ_h_reachable": [int(np.isfinite(occ_h[:, h, 0]).sum()) for h in range(occ_h.shape[1])],
              "duration_s_min_median_max": [round(float(np.min(list(dur.values()))), 2),
                                            round(float(np.median(list(dur.values()))), 2),
                                            round(float(np.max(list(dur.values()))), 2)]}
-    meta = {"config": cfg, "stats": stats, "action_labels": str(a.action_labels), "masks_dir": str(a.masks_dir)}
+    meta = {"config": cfg, "stats": stats, "clip_source": src, "masks_dir": str(a.masks_dir)}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = a.out.with_suffix(".tmp.npz")
     np.savez(tmp, clip_keys=np.array(keys), video_ids=vids, duration_s=np.array([dur[k] for k in keys]),
              occ_future=np.stack([r["occ_future"] for r in rows]).astype(np.float64),
              occ_last=np.stack([r["occ_last"] for r in rows]).astype(np.float64),
              path_occ=np.stack([r["path_occ"] for r in rows]).astype(np.float64),
+             occ_h=occ_h, occupancy_horizons_s=np.array(cfg["occupancy"]["horizons_s"], dtype=np.float64),
              entry=entry, horizons_s=np.array(cfg["entry"]["horizons_s"], dtype=np.float64),
              outer_fold=outer, inner_fold=inner, crop=np.array(crop), patch=np.array(patch),
              meta=np.array(json.dumps(meta)))
@@ -396,8 +453,7 @@ def cmd_labels(a):
 def label_probe(lab: dict, pcfg: dict) -> dict:
     """The same cross-fitted probes (same folds, same alpha / C grids) on label-only inputs: the last observed
     occupancy grid plus the path occupancy at the last observed frame. What an encoder adds is measured against this."""
-    obs = lab["meta"]["config"]["obs_frames"]
-    x = np.concatenate([lab["occ_last"], lab["path_occ"][:, obs - 1:obs]], axis=1)
+    x = label_only_inputs(lab)
     occ = np.full(lab["occ_future"].shape, np.nan)
     occ_res = np.full(lab["occ_future"].shape, np.nan)
     ent = np.full(lab["entry"].shape, np.nan)
@@ -417,7 +473,7 @@ def _reference_rows(lab: dict, lbl: dict) -> dict:
     train_mean = np.zeros_like(y)
     for f in np.unique(outer):
         train_mean[outer == f] = y[outer != f].mean(axis=0)
-    out = {"persistence_occ_l1": interval(np.abs(lab["occ_last"] - y).mean(axis=1), keys),
+    out = {"persistence_occ_l1": interval(persistence_l1(lab["occ_last"], y), keys),
            "train_mean_occ_l1": interval(np.abs(train_mean - y).mean(axis=1), keys),
            "label_probe_occ_l1": interval(lbl["occ_l1"], keys),
            "label_probe_occ_res_l1": interval(lbl["occ_res_l1"], keys), "entry": []}
@@ -452,7 +508,7 @@ def cmd_summary(a):
     # BLAS threads = the container's CPU quota (runtime discovery), as in m12h --stage probe
     with threadpool_limits(limits=read_cgroup_cpu_limit() or len(os.sched_getaffinity(0))):
         lbl = label_probe(lab, cfg["probe"])
-    persist = np.abs(lab["occ_last"] - lab["occ_future"]).mean(axis=1)
+    persist = persistence_l1(lab["occ_last"], lab["occ_future"])
     out = {"labels": str(a.labels), "stats": lab["meta"]["stats"], "n_resamples": N_BOOTSTRAP, "ci_level": CI_LEVEL,
            "reference": _reference_rows(lab, lbl), "arms": {}, "between": {}}
     r = out["reference"]
@@ -512,14 +568,18 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("m10-todo")
     t.add_argument("--config", type=Path, required=True)
-    t.add_argument("--action-labels", type=Path, required=True)
+    ts = t.add_mutually_exclusive_group(required=True)
+    ts.add_argument("--action-labels", type=Path, help="its test split = the clip set")
+    ts.add_argument("--clip-keys", type=Path, help='{"clip_keys": [...]} split file = the clip set')
     t.add_argument("--masks-dir", type=Path, required=True, help="canonical m10 masks dir (existing masks skipped)")
     t.add_argument("--todo-dir", type=Path, required=True, help="fresh dir for this run's m10 shard files")
     t.add_argument("--sanity", action="store_true", help="only config sanity.n_m10_clips clips")
     lb = sub.add_parser("labels")
     lb.add_argument("--config", type=Path, required=True)
     lb.add_argument("--model-config", required=True, help="crop_size / patch_size of the encoders' view")
-    lb.add_argument("--action-labels", type=Path, required=True, help="its test split = the clip set")
+    ls = lb.add_mutually_exclusive_group(required=True)
+    ls.add_argument("--action-labels", type=Path, help="its test split = the clip set (Table 14, G16 test)")
+    ls.add_argument("--clip-keys", type=Path, help='{"clip_keys": [...]} split file = the clip set (G16 train, val)')
     lb.add_argument("--masks-dir", type=Path, required=True)
     lb.add_argument("--local-data", type=Path, required=True, help="video shards (clip durations from the sidecars)")
     lb.add_argument("--out", type=Path, required=True)

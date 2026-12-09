@@ -1,0 +1,46 @@
+# G15 (overleaf/TODOs.md row G15, 2026-12-08) · RAW plus a dispersion penalty, the fix for M2's contraction.
+# = surgery_raw_encoder (the staged 4/8/8 recipe, FROZEN teacher, SPD, saliency, motion_aux, ALL raw clips) plus ONE
+# loss term, lambda * (D_batch - D_start)^2, on the L2-normalised, mean-pooled final-layer student features.
+# D = utils.contraction_tests.per_clip_dispersion averaged over clips (the M2 / G9 part 1 dispersion, one definition).
+# Only this file's `dispersion` block and the arm names differ from surgery_raw_encoder (checked by
+# tests/test_g15_dispersion.py on the merged configs). Trainer: src/m09g_dispersion_encoder.py (own script, cp m09c1).
+# Seeds 2 and 3: surgery_raw_dispersion_seed{2,3}_encoder.yaml (data.seed 43, 44; seed 1 = 42 from base_optimization).
+#
+# USAGE (1B ViT-g, 10k subset only; repo root on the GPU box):
+#   SANITY:  DISPERSION_SWEEP_LAMBDA=<lambda> BACKBONE=vjepa_2_1_vitg \
+#              SURGERY_INIT=outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+#              ./scripts/run_train.sh surgery_raw_dispersion_encoder --SANITY
+#   sweep:   one POC run per dispersion.sweep.lambdas value (DISPERSION_SWEEP_LAMBDA=<lambda> ... --POC), then
+#              python -u src/utils/dispersion_sweep.py report ... (picks lambda on the validation clips only)
+#   seeds:   after dispersion.lambda is written below, BACKBONE=vjepa_2_1_vitg ./scripts/run_train.sh <arm> --POC
+
+extends: surgery_raw_encoder.yaml
+
+data:
+  adapted_encoder: vjepa_2_1_surgery_raw_dispersion_encoder       # unique per-arm (m05/m06 outputs don't collide)
+  output_dir: outputs/full/m09g_surgery_raw_dispersion_encoder    # auto-overridden by run_train.sh
+
+dispersion:
+  # Penalty weight of the seed runs. null until the sweep below picks it on the 909 validation clips (never on
+  # test clips); m09g FATALs while it is null, so no seed run can start with an unswept value.
+  lambda: null
+  # D_start = mean of the per-batch D of the FROZEN starting encoder (the --init-from-ckpt weights) over this many
+  # fixed training batches of optimization.batch_size clips: the same estimator and batch size as D_batch, so the
+  # two carry the same (B-1)/B bias and lambda pulls only on a real change of D.
+  start_batches: 16
+  # Seed of those fixed batches (raw clips from the train pool). One value for every seed and lambda, so every run
+  # measures D_start on the same clips; drawn in its own RNG scope, so the training data order stays RAW's.
+  start_seed: 15
+  sweep:
+    # Short runs, one per value, all on the validation clips: Future-frame L1 and D at each run's best checkpoint
+    # (best = lowest validation Future-frame L1, the trainer's own rule). 0.0 is the no-penalty reference at the
+    # same short budget. Log grid: D of unit vectors lies in [0, 1], so a D shift of a few hundredths makes the
+    # penalty negligible at 10, comparable to a tenth of the JEPA L1 loss at 100, and about the loss at 1000.
+    lambdas: [0.0, 10.0, 100.0, 1000.0]
+    max_epochs: 1          # a sweep run trains 1 epoch (the seed runs train optimization.max_epochs.poc)
+    select:
+      # Rule (dispersion_sweep.py report): keep the lambdas whose validation Future-frame L1 is at most
+      # max_future_l1_increase above the reference run's (RAW's L1 gain kept), then take the one whose validation
+      # D is closest to the starting encoder's validation D (coherence recovered); a tie goes to the smaller lambda.
+      reference_lambda: 0.0
+      max_future_l1_increase: 0.002

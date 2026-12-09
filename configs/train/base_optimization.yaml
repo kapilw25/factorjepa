@@ -289,6 +289,10 @@ replay:
 # Mode-invariant per POC↔FULL parity (only n_clips + n_epochs may differ).
 training_pool:
   universe: broad_manifest        # iter17 user decision 2026-05-26 (broad SSL pool)
+  # G4 (2026-12-08): one more clip set dropped from the pool, read per arm by run_train.sh and passed to
+  # clip_splits.py --exclude-split (pool = universe − val − test − this). none = the ordinary pool; the city
+  # held-out arms (*_cityout_encoder.yaml) set data/city_heldout/city_heldout_split.json (all held-out-city clips).
+  exclude_split: none
 
 # -- Cooldown phase (V-JEPA 2.1: switch to 64f + linear LR decay) --
 # iter19 (2026-07-05): DISABLED. The m09a1 implementation was a STUB — it only walked the optimizer

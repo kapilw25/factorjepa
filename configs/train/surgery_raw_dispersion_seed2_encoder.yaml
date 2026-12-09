@@ -1,0 +1,9 @@
+# 2026-12-08 G15 seed 2 of RAW plus the dispersion penalty. Identical recipe to surgery_raw_dispersion_encoder
+# (seed 1 = data.seed 42 from base_optimization.yaml); only the training seed differs, matching the RAW seed 2 run
+# (surgery_raw_seed2_encoder, data.seed 43). The train pool's seed is read from base_optimization.yaml by run_train.sh,
+# and D_start's clips by dispersion.start_seed, so both stay the same across seeds.
+extends: surgery_raw_dispersion_encoder.yaml
+data:
+  seed: 43
+  adapted_encoder: vjepa_2_1_surgery_raw_dispersion_seed2_encoder
+  output_dir: outputs/full/m09g_surgery_raw_dispersion_seed2_encoder    # auto-overridden by run_train.sh

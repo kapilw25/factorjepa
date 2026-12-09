@@ -1,5 +1,11 @@
 """Canonical split loading + leakage-safe training-pool builder (shared by m09a1/a2/c1/c2). GPU-free.
-    python -u src/utils/clip_splits.py --manifest M.json --train-split T.json --val-split V.json --test-split E.json --universe broad_manifest --out train_pool.json
+    python -u src/utils/clip_splits.py --manifest M.json --train-split T.json --val-split V.json --test-split E.json \\
+        --universe broad_manifest --pool-ratio R --seed S --exclude-split <X.json | none> \\
+        --val-out <val_split_minus_X.json | none> --out train_pool.json
+--exclude-split (G4, 2026-12-08) drops one more clip set from the pool AND from the arm's validation set
+(--val-out, the best-checkpoint selection clips), e.g. every clip of the held-out cities
+(data/city_heldout/city_heldout_split.json); run_train.sh reads it from the arm's train yaml
+training_pool.exclude_split (base_optimization.yaml: none, then --val-out none and the val split is untouched).
 """
 # WHY THIS MODULE EXISTS — single source of truth for how EVERY m09* trainer picks
 # its training clips, so the iter15 validity bugs cannot recur:
@@ -13,6 +19,7 @@
 import argparse
 import json
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -54,22 +61,25 @@ def load_canonical_splits(train_path, val_path, test_path) -> tuple:
     return train_keys, val_keys, test_keys
 
 
-def build_training_pool(universe_keys, val_keys, test_keys, *,
-                        universe_label, log_prefix="") -> list:
+def build_training_pool(universe_keys, val_keys, test_keys, exclude_keys, *,
+                        universe_label, exclude_label, log_prefix="") -> list:
     """THE single leakage-safe training-pool builder; every trainer MUST use this.
 
-    train_pool = universe_keys − (val_keys ∪ test_keys) — always excludes BOTH (the
-    iter15 bug excluded val only). `universe_label` (required) is provenance for the
-    log line; `log_prefix` is an optional cosmetic line prefix. Order preserved.
+    train_pool = universe_keys − (val_keys ∪ test_keys ∪ exclude_keys) — always excludes
+    val AND test (the iter15 bug excluded val only). `exclude_keys` is one more held-out
+    set (G4: every clip of the held-out cities), empty for the ordinary pool.
+    `universe_label` / `exclude_label` (required) are provenance for the log line;
+    `log_prefix` is an optional cosmetic line prefix. Order preserved.
     """
-    val_set, test_set = set(val_keys), set(test_keys)
-    holdout = val_set | test_set
+    val_set, test_set, excl_set = set(val_keys), set(test_keys), set(exclude_keys)
+    holdout = val_set | test_set | excl_set
     pool = [k for k in universe_keys if k not in holdout]
     n_val_rm = sum(1 for k in universe_keys if k in val_set)
     n_test_rm = sum(1 for k in universe_keys if k in test_set)
+    n_excl_rm = sum(1 for k in universe_keys if k in excl_set and k not in val_set and k not in test_set)
     print(f"{log_prefix}[clip_splits] universe={universe_label}: {len(universe_keys)} "
-          f"− val({n_val_rm}) − test({n_test_rm}) = {len(pool)} train clips "
-          f"(leakage-safe: val∪test excluded)")
+          f"− val({n_val_rm}) − test({n_test_rm}) − exclude[{exclude_label}]({n_excl_rm}) "
+          f"= {len(pool)} train clips (leakage-safe: val∪test∪exclude dropped)")
     if not pool:
         raise ValueError(
             f"FATAL clip_splits: training pool EMPTY after excluding val∪test from "
@@ -128,14 +138,33 @@ def main() -> None:
     ap.add_argument("--seed", type=int, required=True,
                     help="Deterministic subsample seed (data.seed). Identical across the 7-cell "
                          "matrix so every trainer draws the same ratio-scaled pool.")
+    ap.add_argument("--exclude-split", required=True,
+                    help="One more clip set to drop from the pool: a split json ({\"clip_keys\": [...]}; G4 = "
+                         "data/city_heldout/city_heldout_split.json, every clip of the held-out cities) or the "
+                         "literal 'none'. run_train.sh reads it from the arm's train yaml "
+                         "training_pool.exclude_split, so every arm on one exclusion gets the same pool.")
+    ap.add_argument("--val-out", required=True,
+                    help="This arm's validation set (best-checkpoint selection) = --val-split minus "
+                         "--exclude-split, written here; the literal 'none' exactly when --exclude-split is "
+                         "'none' (the arm then reads --val-split itself, untouched). G4: a held-out city must "
+                         "not steer checkpoint selection.")
     ap.add_argument("--out", required=True, help="Output train_pool.json ({\"clip_keys\": [...]}).")
     args = ap.parse_args()
 
     if not (0.0 < args.pool_ratio <= 1.0):
         sys.exit(f"FATAL clip_splits: --pool-ratio must be in (0, 1]; got {args.pool_ratio}.")
+    if (args.exclude_split == "none") != (args.val_out == "none"):
+        sys.exit(f"FATAL clip_splits: --val-out must be 'none' exactly when --exclude-split is 'none' "
+                 f"(got --exclude-split {args.exclude_split}, --val-out {args.val_out}).")
 
     train_keys, val_keys, test_keys = load_canonical_splits(
         args.train_split, args.val_split, args.test_split)
+    if args.exclude_split == "none":
+        exclude_keys, exclude_label = set(), "none"
+    else:
+        exclude_keys, exclude_label = _read_keys(Path(args.exclude_split)), args.exclude_split
+        if not exclude_keys:
+            sys.exit(f"FATAL clip_splits: --exclude-split {args.exclude_split} holds no clip keys.")
     universe_keys, label = resolve_universe_keys(
         {"training_pool": {"universe": args.universe}}, train_keys, args.manifest)
     # iter17 (2026-05-26): scale the universe by clip_pool_ratio[mode] BEFORE excluding val/test.
@@ -143,7 +172,6 @@ def main() -> None:
     # ratio=1.0 → no subsample, ratio<1.0 → deterministic seeded subsample. The fraction scales
     # with corpus size on BOTH eval_10k_local (10k) AND full_local (115k) — no fixed in-trainer cap.
     if args.pool_ratio < 1.0:
-        import random
         n_full = len(universe_keys)
         n_target = max(1, round(n_full * args.pool_ratio))
         uk = sorted(universe_keys)
@@ -151,16 +179,48 @@ def main() -> None:
         universe_keys = uk[:n_target]
         print(f"  [clip_splits] clip_pool_ratio={args.pool_ratio}: universe subsampled "
               f"{n_full} → {n_target} (seed={args.seed}, deterministic)", flush=True)
-    pool = build_training_pool(universe_keys, val_keys, test_keys,
-                               universe_label=label, log_prefix="  ")
+    pool = build_training_pool(universe_keys, val_keys, test_keys, exclude_keys,
+                               universe_label=label, exclude_label=exclude_label, log_prefix="  ")
+    leaked = len(set(pool) & (val_keys | test_keys | exclude_keys))
+    if leaked:
+        sys.exit(f"FATAL clip_splits: {leaked} pool clips are in val, test or --exclude-split.")
     # per-PID tmp + atomic os.replace → concurrency-safe: the 4 parallel POC trains each rebuild this shared
     # pool when the pretrain seed is resume-skipped; a raw write_text raced read-vs-write (2026-06-23).
-    _out = Path(args.out)
-    _tmp = _out.with_suffix(f".tmp{os.getpid()}{_out.suffix}")
-    _tmp.write_text(json.dumps({"clip_keys": pool}, indent=2))
-    os.replace(_tmp, _out)
+    _write_atomic(Path(args.out), {"clip_keys": pool})
     print(f"  [clip_splits] wrote {len(pool)} train-pool keys → {args.out}", flush=True)
+    if args.val_out != "none":
+        val_doc = heldout_val_split(Path(args.val_split), exclude_keys, exclude_label)
+        _write_atomic(Path(args.val_out), val_doc)
+        print(f"  [clip_splits] wrote {len(val_doc['clip_keys'])} validation keys "
+              f"({len(val_keys) - len(val_doc['clip_keys'])} in exclude[{exclude_label}] dropped) → "
+              f"{args.val_out}", flush=True)
     sys.stdout.flush()
+
+
+def _write_atomic(out: Path, doc: dict) -> None:
+    """per-PID tmp + atomic os.replace → concurrency-safe: the 4 parallel POC trains each rebuild this shared
+    pool when the pretrain seed is resume-skipped; a raw write_text raced read-vs-write (2026-06-23)."""
+    tmp = out.with_suffix(f".tmp{os.getpid()}{out.suffix}")
+    tmp.write_text(json.dumps(doc, indent=2))
+    os.replace(tmp, out)
+
+
+def heldout_val_split(val_path: Path, exclude_keys: set, exclude_label: str) -> dict:
+    """The validation split minus `exclude_keys` (G4: no held-out-city clip may steer best-checkpoint selection).
+
+    Keeps the split json's other fields and the clip order; rewrites n_clips when the file carries it and records
+    the exclusion. FAILS LOUD on a val file without a "clip_keys" list or an empty result."""
+    doc = json.loads(val_path.read_text())
+    if not isinstance(doc, dict) or "clip_keys" not in doc or not isinstance(doc["clip_keys"], list):
+        raise ValueError(f"FATAL clip_splits: {val_path} has no \"clip_keys\" list")
+    keys = [k for k in doc["clip_keys"] if k not in exclude_keys]
+    if not keys:
+        raise ValueError(f"FATAL clip_splits: no validation clip left after dropping exclude[{exclude_label}]")
+    out = {**doc, "clip_keys": keys, "excluded_by": exclude_label,
+           "n_excluded": len(doc["clip_keys"]) - len(keys)}
+    if "n_clips" in doc:
+        out["n_clips"] = len(keys)
+    return out
 
 
 if __name__ == "__main__":

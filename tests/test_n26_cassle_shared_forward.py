@@ -532,7 +532,9 @@ def test_only_m09d_passes_the_hooks():
     hooks = ("teacher_pool_sink", "pooled_loss_fn")
     allowed = {"src/utils/training.py", "src/utils/motion_aux_loss.py",     # the two hook definitions
                "src/utils/contssl.py",                                      # CassleSharedForwardLoss docstring
-               "src/m09d_contssl_encoder.py"}                               # the only caller
+               "src/m09d_contssl_encoder.py",                               # CaSSLe caller
+               "src/utils/dispersion_penalty.py",                           # G15 (Dec 8 2026): dispersion penalty term
+               "src/m09g_dispersion_encoder.py"}                            # G15 caller (pooled_loss_fn only)
     users = set()
     for f in (REPO / "src").rglob("*.py"):
         rel = f.relative_to(REPO).as_posix()

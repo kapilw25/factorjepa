@@ -21,6 +21,10 @@
 #                · merge     → NOT a run_train arm (scheduler builds it post-hoc, e.g. WiSE-FT)
 #   scheduler  true → present in the iter18 ARM2ENC/ARM2DIR DAG; false → legacy (run_eval/run_train only)
 #   group      display grouping for the plot scripts
+#   init_arm   OPTIONAL (G4, 2026-12-08): the kind=pretrain arm whose checkpoint this arm starts from. Omit it and
+#              the arm starts from pipeline.yaml surgery_init.pretrain_namespace (plain continued pretraining).
+#              An arm on a reduced pool (train yaml training_pool.exclude_split) MUST name the pretrain arm trained
+#              on that same pool; run_train.sh refuses a mismatch (utils/arm_registry.init_arm_for).
 #
 # PLOT LABELS (2026-07-22) — every figure label comes from src/utils/arm_registry.label_for().
 # By DEFAULT it is DERIVED from `encoder`: the full arm name minus the redundant '_encoder' suffix
@@ -102,6 +106,21 @@ arms:
   surgery_3stage_DI_diheavy_seed5_encoder: {encoder: surgical_3stage_DI_diheavy_seed5_encoder, dir: m09c_surgery_3stage_DI_diheavy_seed5_encoder, kind: surgery, scheduler: false, group: improvement}   # 2026-12-08 FactorJEPA seed 5 (data.seed 46; G2)
   surgery_raw_seed4_encoder: {encoder: surgery_raw_seed4_encoder, dir: m09c_surgery_raw_seed4_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # 2026-12-08 RAW seed 4 (data.seed 45; G2)
   surgery_raw_seed5_encoder: {encoder: surgery_raw_seed5_encoder, dir: m09c_surgery_raw_seed5_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # 2026-12-08 RAW seed 5 (data.seed 46; G2)
+  # 2026-12-08 G10 unstaged RAW control: staged RAW's budget, init, teacher, optimizer and SPD in ONE stage (seeds 1 to 3)
+  surgery_raw_onestage_encoder: {encoder: surgery_raw_onestage_encoder, dir: m09c_surgery_raw_onestage_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 42
+  surgery_raw_onestage_seed2_encoder: {encoder: surgery_raw_onestage_seed2_encoder, dir: m09c_surgery_raw_onestage_seed2_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 43
+  surgery_raw_onestage_seed3_encoder: {encoder: surgery_raw_onestage_seed3_encoder, dir: m09c_surgery_raw_onestage_seed3_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 44
+  # 2026-12-08 G4 city held-out retrain (seed 1): 10k pool minus the 5 held-out cities; train pretrain_cityout first,
+  # the other three start from its checkpoint (init_arm), so no held-out-city clip reaches them through the init
+  pretrain_cityout_encoder: {encoder: pretrain_cityout_encoder, dir: m09a_pretrain_cityout_encoder, kind: pretrain, scheduler: false, group: anchor, label: vanilla_continual_SSL_cityout}
+  surgery_raw_cityout_encoder: {encoder: surgery_raw_cityout_encoder, dir: m09c_surgery_raw_cityout_encoder, kind: surgery, scheduler: false, group: surgery_ablation, init_arm: pretrain_cityout_encoder}
+  surgery_3stage_DI_diheavy_cityout_encoder: {encoder: surgical_3stage_DI_diheavy_cityout_encoder, dir: m09c_surgery_3stage_DI_diheavy_cityout_encoder, kind: surgery, scheduler: false, group: improvement, init_arm: pretrain_cityout_encoder}
+  peft_lora_cityout_encoder: {encoder: peft_lora_cityout_encoder, dir: m09b_peft_lora_cityout_encoder, kind: baseline, scheduler: false, group: ft_baseline, init_arm: pretrain_cityout_encoder}
+  # 2026-12-08 G15 RAW plus the dispersion penalty (seeds 1 to 3): own runner m09g_dispersion_encoder.py, so kind baseline
+  # (run_train.sh's bespoke-runner case, not the m09c1 surgery default)
+  surgery_raw_dispersion_encoder: {encoder: surgery_raw_dispersion_encoder, dir: m09g_surgery_raw_dispersion_encoder, kind: baseline, scheduler: false, group: improvement}   # data.seed 42
+  surgery_raw_dispersion_seed2_encoder: {encoder: surgery_raw_dispersion_seed2_encoder, dir: m09g_surgery_raw_dispersion_seed2_encoder, kind: baseline, scheduler: false, group: improvement}   # data.seed 43
+  surgery_raw_dispersion_seed3_encoder: {encoder: surgery_raw_dispersion_seed3_encoder, dir: m09g_surgery_raw_dispersion_seed3_encoder, kind: baseline, scheduler: false, group: improvement}   # data.seed 44
   surgery_3stage_DI_diheavy_stages_encoder: {encoder: surgical_3stage_DI_diheavy_stages_encoder, dir: m09c_surgery_3stage_DI_diheavy_stages_encoder, kind: surgery, scheduler: false, group: improvement}   # 2026-11-29 seed-1 recipe, keeps per-stage eval snapshots (v5 stage table)
   surgery_3stage_DI_tccaux_encoder:    {encoder: surgical_3stage_DI_tccaux_encoder,    dir: m09c_surgery_3stage_DI_tccaux_encoder,     kind: surgery,       scheduler: true,  group: improvement}
   surgery_3stage_DI_intervene_encoder: {encoder: surgical_3stage_DI_intervene_encoder, dir: m09c_surgery_3stage_DI_intervene_encoder,  kind: surgery,       scheduler: true,  group: improvement}

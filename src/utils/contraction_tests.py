@@ -54,6 +54,18 @@ from utils.paired_ladder import load_metric  # noqa: E402
 from utils.variance_split import shared_keys, _r  # noqa: E402
 
 
+def per_clip_dispersion(feats):
+    """THE M2 dispersion (C1 here, the G9 part 1 D, the G15 penalty's D): one value per clip, the squared
+    distance of the clip's L2-normalised pooled encoder feature to the centroid of the normalised features of
+    all rows passed in. Its mean over the rows is the arm's (or the batch's) dispersion D.
+
+    feats: (N, D) pooled encoder features, unnormalised. Written with array methods only, so the same code
+    runs on numpy (float64, this script) and on torch tensors with autograd (utils.dispersion_penalty, the
+    G15 training penalty): one definition, not a second one."""
+    u = feats / (feats * feats).sum(axis=1, keepdims=True) ** 0.5
+    return ((u - u.mean(axis=0)) ** 2).sum(axis=1)
+
+
 def claim_verdict(per_pair: dict, survive_min: int, fail_below: int) -> str:
     """per_pair: {pair: family verdict} for one prediction over the core pairs. A pair contradicts when any of its
     seed pairs does (family verdict contradicted, mixed, or partial with a contradicted count above 0); a pair holds
@@ -131,8 +143,7 @@ def main():
             raise RuntimeError(f"{arm}: recomputed full-vector Motion cosine differs from the saved one by {diff:.3g}")
         enc = feats[:, :embed_dim].astype(np.float64)
         menc = st.motion_score(enc, y)
-        enc = enc / np.linalg.norm(enc, axis=1, keepdims=True)
-        enc_by_key[arm] = dict(zip(pk, enc))
+        enc_by_key[arm] = dict(zip(pk, enc))          # unnormalised: per_clip_dispersion normalises
         mcos_enc_by_key[arm] = dict(zip(pk, menc))
         check[arm] = {"pooled_shape": list(feats.shape), "encoder_dims": embed_dim,
                       "full_vector_recompute_max_abs_diff": float(f"{diff:.3g}")}
@@ -153,8 +164,7 @@ def main():
     for arm in all_arms:
         for m in l1_names:
             arr[f"{m}|{arm}"] = np.array([tables[m][arm][k] for k in keys], dtype=np.float64)
-        u = np.stack([enc_by_key[arm][k] for k in keys])
-        arr[f"disp|{arm}"] = np.sum((u - u.mean(axis=0)) ** 2, axis=1)
+        arr[f"disp|{arm}"] = per_clip_dispersion(np.stack([enc_by_key[arm][k] for k in keys]))
         arr[f"mcos_enc|{arm}"] = np.array([mcos_enc_by_key[arm][k] for k in keys], dtype=np.float64)
     st._G.update({"arr": arr, "keys": keys, "boot_batch": a.boot_batch,
                   "clips_by_video": [np.flatnonzero(vid_index == v) for v in range(len(uniq))]})

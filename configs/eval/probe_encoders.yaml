@@ -316,6 +316,16 @@ encoders:
   vjepa_2_1_vitg_surgical_3stage_DI_diheavy_seed5_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 FactorJEPA seed 5 (G2)
   vjepa_2_1_vitg_surgery_raw_seed4_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 RAW seed 4 (G2)
   vjepa_2_1_vitg_surgery_raw_seed5_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 RAW seed 5 (G2)
+  vjepa_2_1_vitg_surgery_raw_onestage_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G10 unstaged RAW seed 1
+  vjepa_2_1_vitg_surgery_raw_onestage_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G10 seed 2
+  vjepa_2_1_vitg_surgery_raw_onestage_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G10 seed 3
+  vjepa_2_1_vitg_pretrain_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: plain
+  vjepa_2_1_vitg_surgery_raw_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: RAW
+  vjepa_2_1_vitg_surgical_3stage_DI_diheavy_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: FactorJEPA
+  vjepa_2_1_vitg_peft_lora_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: LoRA
+  vjepa_2_1_vitg_surgery_raw_dispersion_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G15 RAW plus the dispersion penalty, seed 1
+  vjepa_2_1_vitg_surgery_raw_dispersion_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G15 seed 2
+  vjepa_2_1_vitg_surgery_raw_dispersion_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G15 seed 3
   # 2026-11-29 v5 stage table: one run, its after-stage-N eval snapshots evaluated as separate variants
   vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stages_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
   vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stage1only_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}

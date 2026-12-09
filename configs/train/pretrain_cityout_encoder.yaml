@@ -1,0 +1,18 @@
+# 2026-12-08 G4 city held-out retrain (overleaf/TODOs.md rows G4 and N16): plain continued pretraining
+# (pretrain_encoder.yaml, unchanged recipe) on the 10k pool minus every clip of the 5 held-out cities
+# (Hyderabad, Indore, Lucknow, Mysuru, Pune). Only the pool exclusion and the output name differ from the parent.
+# The split is built ONCE by src/utils/city_heldout_split.py into data/city_heldout/; run_train.sh reads
+# training_pool.exclude_split here and passes it to src/utils/clip_splits.py (--exclude-split), never a trainer.
+# Train FIRST: the RAW, FactorJEPA and LoRA city held-out arms start from this arm's checkpoint (registry init_arm),
+# so no held-out-city clip reaches them through the starting checkpoint.
+#
+# USAGE (1B, 10k, seed 1):
+#   SANITY:  BACKBONE=vjepa_2_1_vitg ./scripts/run_train.sh pretrain_cityout_encoder --SANITY
+#   POC:     BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh pretrain_cityout_encoder --POC
+extends: pretrain_encoder.yaml
+
+data:
+  output_dir: outputs/full/m09a_pretrain_cityout_encoder    # auto-overridden by run_train.sh
+
+training_pool:
+  exclude_split: data/city_heldout/city_heldout_split.json  # every clip of the 5 held-out cities

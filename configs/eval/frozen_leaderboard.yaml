@@ -1,0 +1,253 @@
+# G9 part 2 (overleaf/TODOs.md): leaderboard of existing frozen video encoders on the 1,702 unseen-video test clips.
+# Consumed by src/m12j_frozen_leaderboard.py (features, score, leaderboard) through src/utils/frozen_leaderboard.py
+# (one loader interface for every row). Runner: scripts/frozen_leaderboard_eval.sh.
+#
+# Every row sees the same clips, the same 16 uniform frames per clip (configs/eval/road_user_forecast.yaml num_frames,
+# equal to configs/pipeline.yaml probe.num_frames) and the same view as our arms (shorter side -> crop, centre crop:
+# src/utils/frozen_features.resize_and_normalize), at its own input size (crop) and pixel normalisation.
+# Checkpoint ids, licences and gating were read from the Hugging Face model API on Tue Dec 8 2026 (licence = the model
+# card's licence field). Installed transformers on the box: 5.5.4 (requirements_gpu.txt / setup_env_uv.sh).
+#
+# Per-row keys (all required; src/utils/frozen_leaderboard.SPEC_KEYS):
+#   enabled / disabled_reason  a disabled row is listed for the record and refused by the loader (reason says why)
+#   kind           loader: vjepa_native | hf_vjepa2 | hf_videomaev2 | hf_image | hf_siglip_vision
+#   checkpoint_id  Hugging Face repo id, or the official URL for a native checkpoint; revision = HF revision
+#   crop, patch    square input side and patch side (token grid = crop // patch per side)
+#   tubelet        frames per temporal token (1 for per-frame image encoders)
+#   fixed_frames   frame count the model's position table is built for (null = any count: RoPE or per frame);
+#                  other counts are resampled to it by index (8 -> 16 repeats each frame twice)
+#   per_frame      true for image encoders run frame by frame (then the first half needs no second forward)
+#   prefix_tokens  tokens before the patch tokens per forward (CLS + registers), dropped; checked at run time
+#   embed_dim      output width; pixel_mean / pixel_std = the encoder's own normalisation
+#   dtype          inference dtype; batch_tier = video | image (configs/pipeline.yaml gpu batch envelope)
+
+reference: vjepa_2_1_vitg_frozen          # every other row is compared with this one (paired, same clips)
+
+encoders:
+  vjepa_2_1_vitg_frozen:                  # our frozen V-JEPA 2.1 1B: same checkpoint and loader as m12b / m12h
+    enabled: true
+    disabled_reason: null
+    kind: vjepa_native
+    registry_name: vjepa_2_1_vitg_frozen  # configs/eval/probe_encoders.yaml row (arch, crop, embed_dim)
+    checkpoint_id: https://dl.fbaipublicfiles.com/vjepa2/vjepa2_1_vitg_384.pt
+    revision: null
+    licence: V-JEPA 2 repository licence (MIT), official Meta checkpoint
+    package: deps/vjepa2 (setup_env_uv.sh)
+    crop: 384
+    patch: 16
+    tubelet: 2
+    fixed_frames: null
+    per_frame: false
+    prefix_tokens: 0
+    embed_dim: 1408
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: video
+
+  vjepa_2_vitL_256_frozen:
+    enabled: true
+    disabled_reason: null
+    kind: hf_vjepa2
+    checkpoint_id: facebook/vjepa2-vitl-fpc64-256
+    revision: main
+    licence: MIT
+    package: transformers >= 4.53 (VJEPA2Model)
+    crop: 256
+    patch: 16
+    tubelet: 2
+    fixed_frames: null
+    per_frame: false
+    prefix_tokens: 0
+    embed_dim: 1024
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: video
+
+  vjepa_2_vitH_256_frozen:
+    enabled: true
+    disabled_reason: null
+    kind: hf_vjepa2
+    checkpoint_id: facebook/vjepa2-vith-fpc64-256
+    revision: main
+    licence: MIT
+    package: transformers >= 4.53 (VJEPA2Model)
+    crop: 256
+    patch: 16
+    tubelet: 2
+    fixed_frames: null
+    per_frame: false
+    prefix_tokens: 0
+    embed_dim: 1280
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: video
+
+  vjepa_2_vitg_384_frozen:
+    enabled: true
+    disabled_reason: null
+    kind: hf_vjepa2
+    checkpoint_id: facebook/vjepa2-vitg-fpc64-384
+    revision: main
+    licence: Apache-2.0
+    package: transformers >= 4.53 (VJEPA2Model)
+    crop: 384
+    patch: 16
+    tubelet: 2
+    fixed_frames: null
+    per_frame: false
+    prefix_tokens: 0
+    embed_dim: 1408
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: video
+
+  dinov2_vitg_frozen:
+    enabled: true
+    disabled_reason: null
+    kind: hf_image
+    checkpoint_id: facebook/dinov2-with-registers-giant
+    revision: main
+    licence: Apache-2.0
+    package: transformers (Dinov2WithRegistersModel via AutoModel)
+    crop: 224
+    patch: 14
+    tubelet: 1
+    fixed_frames: null
+    per_frame: true
+    prefix_tokens: 5                      # CLS + 4 registers
+    embed_dim: 1536
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: image
+
+  siglip_2_so400m_384_frozen:
+    enabled: true
+    disabled_reason: null
+    kind: hf_siglip_vision
+    checkpoint_id: google/siglip2-so400m-patch16-384
+    revision: main
+    licence: Apache-2.0
+    package: transformers >= 4.49 (SiglipVisionModel)
+    crop: 384
+    patch: 16
+    tubelet: 1
+    fixed_frames: null
+    per_frame: true
+    prefix_tokens: 0
+    embed_dim: 1152
+    pixel_mean: [0.5, 0.5, 0.5]
+    pixel_std: [0.5, 0.5, 0.5]
+    dtype: bfloat16
+    batch_tier: image
+
+  # The last two rows need an owner step first, so they run last: VideoMAE v2's remote code imports easydict (not in
+  # the requirements); DINOv3 is gated (accept the licence on its Hugging Face page, HF_TOKEN in the env).
+  videomae_2_vitg_frozen:                 # self-supervised pretrain on UnlabeledHybrid-1M (no fine-tuning)
+    enabled: true
+    disabled_reason: null
+    kind: hf_videomaev2
+    checkpoint_id: OpenGVLab/VideoMAEv2-giant
+    revision: main
+    licence: CC-BY-NC-4.0
+    package: transformers remote code (trust_remote_code) + timm + easydict
+    crop: 224
+    patch: 14
+    tubelet: 2
+    fixed_frames: 16                      # fixed sinusoid table for 16 frames at 224
+    per_frame: false
+    prefix_tokens: 0
+    embed_dim: 1408
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: video
+
+  dinov3_vitL_frozen:
+    enabled: true
+    disabled_reason: null
+    kind: hf_image
+    checkpoint_id: facebook/dinov3-vitl16-pretrain-lvd1689m
+    revision: main
+    licence: DINOv3 License (gated, manual approval on Hugging Face)
+    package: transformers >= 4.56 (DINOv3ViTModel via AutoModel)
+    crop: 224
+    patch: 16
+    tubelet: 1
+    fixed_frames: null
+    per_frame: true
+    prefix_tokens: 5                      # CLS + 4 register (storage) tokens
+    embed_dim: 1024
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: image
+
+  internvideo_2_vitg_frozen:              # InternVideo2 stage-1 1B (224, 8 frames)
+    enabled: false
+    disabled_reason: >-
+      no loader: the checkpoint is a raw pretrain.pth that needs the InternVideo2 model code
+      (github.com/OpenGVLab/InternVideo, InternVideo2/single_modality) and flash_attn, neither in the requirements
+    kind: internvideo2
+    checkpoint_id: OpenGVLab/InternVideo2-Stage1-1B-224p-f8
+    revision: main
+    licence: Apache-2.0 (gated, automatic approval on Hugging Face)
+    package: InternVideo2 repository code + flash_attn (not installed)
+    crop: 224
+    patch: 14
+    tubelet: 1
+    fixed_frames: 8
+    per_frame: false
+    prefix_tokens: 1
+    embed_dim: 1408
+    pixel_mean: [0.485, 0.456, 0.406]
+    pixel_std: [0.229, 0.224, 0.225]
+    dtype: bfloat16
+    batch_tier: video
+
+  videoprism_vitB_288_frozen:             # VideoPrism base, 16 frames at 288
+    enabled: false
+    disabled_reason: >-
+      no loader at the pinned transformers 5.5.4: VideoPrismVisionModel first ships in transformers 5.13, and the
+      PyTorch weights sit on the repo's pull-request revision refs/pr/4 (the main branch holds Flax weights only)
+    kind: hf_videoprism
+    checkpoint_id: google/videoprism-base-f16r288
+    revision: refs/pr/4
+    licence: Apache-2.0
+    package: transformers >= 5.13 (VideoPrismVisionModel), or the JAX videoprism package
+    crop: 288
+    patch: 18
+    tubelet: 1
+    fixed_frames: 16
+    per_frame: false
+    prefix_tokens: 0
+    embed_dim: 768
+    pixel_mean: [0.0, 0.0, 0.0]
+    pixel_std: [1.0, 1.0, 1.0]
+    dtype: bfloat16
+    batch_tier: video
+
+extraction:
+  decode_workers: 8                       # CPU threads decoding clips ahead of the GPU (m12h value)
+  ready_depth: 32                         # decoded clips held ready in RAM
+  queue_timeout_s: 600                    # clip-queue wait before a decode worker drains out
+  checkpoint_every: 200                   # clips between resume checkpoints
+
+action_probe:                             # m12a_action_top1._make_probe head shape; depth, lr, wd, batch size and seed
+  num_heads: 16                           # come from configs/pipeline.yaml probe, epochs / warmup / LR sweep from
+  mlp_ratio: 4.0                          # probe_head_train.<mode> (the recipe our arms' Action top-1 uses)
+
+skill:                                    # forecast skill without a predictor: ridge from first-half cells to
+  ridge_alphas: [1.0e-2, 1.0e-1, 1.0, 1.0e+1, 1.0e+2, 1.0e+3, 1.0e+4, 1.0e+5]   # second-half cells, inner-fold pick
+
+parity:                                   # the reference row must reproduce our existing m12h road-user results
+  occ_l1_abs_tol: 0.002                   # |mean occupancy L1 (and residual L1) - existing aggregate.json|
+  auroc_abs_tol: 0.01                     # |path-entry AUROC per horizon - existing aggregate.json|
+
+sanity:                                   # --SANITY smoke only: a class-balanced slice of the 10k probe splits
+  n_train: 88
+  n_val: 33

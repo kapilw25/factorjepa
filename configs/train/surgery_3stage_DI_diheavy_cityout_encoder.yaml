@@ -1,0 +1,18 @@
+# 2026-12-08 G4 city held-out retrain (overleaf/TODOs.md rows G4 and N16): FactorJEPA
+# (surgery_3stage_DI_diheavy_encoder.yaml, unchanged recipe) on the 10k pool minus every clip of the 5 held-out
+# cities (Hyderabad, Indore, Lucknow, Mysuru, Pune). Only the pool exclusion and the output names differ from the
+# parent. Starts from pretrain_cityout_encoder's checkpoint (configs/arm_registry.yaml init_arm), which run_train.sh
+# checks excludes the same clips. The factor views stream from the same m10 masks as the parent; m09c1 intersects
+# the factor manifest with the reduced --subset pool, so no held-out-city clip is streamed.
+#
+# USAGE (1B, 10k, seed 1; after pretrain_cityout_encoder):
+#   SANITY:  BACKBONE=vjepa_2_1_vitg ./scripts/run_train.sh surgery_3stage_DI_diheavy_cityout_encoder --SANITY
+#   POC:     BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_3stage_DI_diheavy_cityout_encoder --POC
+extends: surgery_3stage_DI_diheavy_encoder.yaml
+
+data:
+  adapted_encoder: vjepa_2_1_surgical_3stage_DI_diheavy_cityout_encoder
+  output_dir: outputs/full/m09c_surgery_3stage_DI_diheavy_cityout_encoder    # auto-overridden by run_train.sh
+
+training_pool:
+  exclude_split: data/city_heldout/city_heldout_split.json  # every clip of the 5 held-out cities

@@ -210,7 +210,23 @@ python -u src/utils/val_repartition.py \
 # surgery used the ~9k broad manifest = 8× confound). universe from
 # base_optimization.yaml training_pool.universe (single source). All logic in
 # src/utils/clip_splits.py (CLAUDE.md "SHARED DERIVATION VIA CLI" — shell stays thin).
-TRAIN_POOL="${LOCAL_DATA}/train_pool.json"
+# G4 (2026-12-08): per-arm pool exclusion = a CONFIG key, passed to clip_splits.py by CLI (never re-derived in a
+# trainer). The arm's train yaml (pipeline.yaml arm_train_configs, the map the dispatch below reads too) names one
+# more clip set to drop in training_pool.exclude_split (base_optimization.yaml: none); the city held-out arms
+# (*_cityout_encoder) drop every clip of the 5 held-out cities. A reduced pool gets its OWN file beside
+# train_pool.json, so an ordinary arm running in parallel never reads it (and vice versa).
+# The same exclusion also leaves the arm's VALIDATION set (best-checkpoint selection): clip_splits.py writes
+# val_split minus the excluded clips to ARM_VAL_SPLIT. An ordinary arm passes --val-out none and keeps val_split.json.
+ARM_TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.${SUBCMD}")
+POOL_EXCLUDE=$(scripts/lib/yaml_extract.py "$ARM_TRAIN_CFG" training_pool.exclude_split)
+if [ "$POOL_EXCLUDE" = "none" ]; then
+    TRAIN_POOL="${LOCAL_DATA}/train_pool.json"
+    ARM_VAL_SPLIT="$VAL_SPLIT"; VAL_OUT="none"
+else
+    [ -f "$POOL_EXCLUDE" ] || { echo "❌ FATAL: training_pool.exclude_split=$POOL_EXCLUDE (from $ARM_TRAIN_CFG) missing — build it with src/utils/city_heldout_split.py" >&2; exit 3; }
+    TRAIN_POOL="${LOCAL_DATA}/train_pool_minus_$(basename "$POOL_EXCLUDE" .json).json"
+    ARM_VAL_SPLIT="${LOCAL_DATA}/val_split_minus_$(basename "$POOL_EXCLUDE" .json).json"; VAL_OUT="$ARM_VAL_SPLIT"
+fi
 UNIVERSE=$(scripts/lib/yaml_extract.py configs/train/base_optimization.yaml training_pool.universe)
 # iter17 (2026-05-26): scale the pool by clip_pool_ratio[mode] of the corpus — works on
 # eval_10k_local (10k) AND full_local (115k). The per-mode fractions live ONLY in
@@ -219,11 +235,16 @@ UNIVERSE=$(scripts/lib/yaml_extract.py configs/train/base_optimization.yaml trai
 # via data.seed so all 7 matrix cells draw the SAME ratio-scaled pool. mode_dir = sanity|poc|full.
 POOL_RATIO=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "clip_pool_ratio.${mode_dir}")
 POOL_SEED=$(scripts/lib/yaml_extract.py configs/train/base_optimization.yaml data.seed)
-echo "═══ $(date '+%H:%M:%S') · Building leakage-safe train pool (universe=${UNIVERSE} · ratio=${POOL_RATIO} [${MODE}]) ═══"
+echo "═══ $(date '+%H:%M:%S') · Building leakage-safe train pool (universe=${UNIVERSE} · ratio=${POOL_RATIO} [${MODE}] · exclude=${POOL_EXCLUDE}) ═══"
 python -u src/utils/clip_splits.py \
     --manifest "$MASTER_MANIFEST" \
     --train-split "$TRAIN_SPLIT" --val-split "$VAL_SPLIT" --test-split "$TEST_SPLIT" \
-    --universe "$UNIVERSE" --pool-ratio "$POOL_RATIO" --seed "$POOL_SEED" --out "$TRAIN_POOL"
+    --universe "$UNIVERSE" --pool-ratio "$POOL_RATIO" --seed "$POOL_SEED" \
+    --exclude-split "$POOL_EXCLUDE" --val-out "$VAL_OUT" --out "$TRAIN_POOL"
+# From here on VAL_SPLIT is THIS arm's validation set (every trainer's --val-subset / --probe-subset and the
+# mask_shuffle derangement below read it); unchanged for every arm without a pool exclusion.
+VAL_SPLIT="$ARM_VAL_SPLIT"
+echo "  val (best-checkpoint selection): $VAL_SPLIT"
 
 # (LOCAL_DATA defined earlier via M9 yaml_extract — no re-declaration needed)
 # iter17: backbone selector. ViT-G keeps its canonical config (also the
@@ -258,7 +279,33 @@ P_M09="${CACHE_POLICY_ALL:-1}"
 #     bash scripts/run_train.sh surgery_3stage_DI_encoder --POC
 PRETRAIN_NS=$(scripts/lib/yaml_extract.py configs/pipeline.yaml surgery_init.pretrain_namespace)
 PRETRAIN_CKPT=$(scripts/lib/yaml_extract.py configs/pipeline.yaml surgery_init.ckpt_filename)
-SURGERY_INIT="${SURGERY_INIT:-${TRAIN_ROOT}/${PRETRAIN_NS}/${PRETRAIN_CKPT}}"
+# G4 (2026-12-08): an arm on a reduced pool starts from the plain continued pretraining trained on that SAME pool,
+# else the excluded clips (the held-out cities) reach it through the starting checkpoint. The registry names that
+# pretrain arm (optional init_arm); both train yamls must name the same exclusion, and an env SURGERY_INIT override
+# must point inside the init arm's dir. Arms without init_arm keep the shared pretrain_namespace (unchanged).
+INIT_ARM="$(python src/utils/arm_registry.py init-arm-for "$SUBCMD")"
+if [ -n "$INIT_ARM" ]; then
+    _INIT_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.${INIT_ARM}")
+    _INIT_EXCLUDE=$(scripts/lib/yaml_extract.py "$_INIT_CFG" training_pool.exclude_split)
+    if [ "$_INIT_EXCLUDE" != "$POOL_EXCLUDE" ]; then
+        echo "❌ FATAL: ${SUBCMD} drops '${POOL_EXCLUDE}' but its init arm ${INIT_ARM} drops '${_INIT_EXCLUDE}'" >&2
+        exit 3
+    fi
+    INIT_NS="$(python src/utils/arm_registry.py dir-for "$INIT_ARM")"
+    SURGERY_INIT="${SURGERY_INIT:-${TRAIN_ROOT}/${INIT_NS}/${PRETRAIN_CKPT}}"
+    case "$SURGERY_INIT" in
+        */"${INIT_NS}"/*) ;;
+        *) echo "❌ FATAL: ${SUBCMD} must start from ${INIT_ARM} (${INIT_NS}); SURGERY_INIT=${SURGERY_INIT}" >&2; exit 3 ;;
+    esac
+else
+    if [ "$POOL_EXCLUDE" != "none" ]; then
+        case "$(python src/utils/arm_registry.py kind-for "$SUBCMD")" in
+            pretrain|pretrain_head) ;;   # m09a1/m09a2 start from the frozen V-JEPA checkpoint, never SURGERY_INIT
+            *) echo "❌ FATAL: ${SUBCMD} drops '${POOL_EXCLUDE}' from its pool but has no init_arm in configs/arm_registry.yaml" >&2; exit 3 ;;
+        esac
+    fi
+    SURGERY_INIT="${SURGERY_INIT:-${TRAIN_ROOT}/${PRETRAIN_NS}/${PRETRAIN_CKPT}}"
+fi
 
 # ── Multi-task probe-loss labels (iter13) ────────────────────────────────
 # When base_optimization.yaml `multi_task_probe.enabled` is true for this
@@ -316,7 +363,7 @@ case "$_KIND" in
         # by run_eval.sh preflight ("pretrain_2X_encoder ... not found"). Both POC + FULL
         # now compute 2X from yaml's max_epochs (single source of truth — no hardcoded
         # 4/10). SANITY left at single-epoch since it's a code-path validator.
-        TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml arm_train_configs.pretrain_encoder)
+        TRAIN_CFG="$ARM_TRAIN_CFG"   # 2026-12-08: arm_train_configs.<arm> (pretrain_2X_encoder maps to pretrain_encoder.yaml)
         if [ "$SUBCMD" = "pretrain_2X_encoder" ]; then
             OUT_DIR="${TRAIN_ROOT}/m09a_pretrain_2X_encoder"
             EPOCHS_OVERRIDE_FLAG=""
@@ -324,9 +371,14 @@ case "$_KIND" in
                 _BASE_EP=$(scripts/lib/yaml_extract.py "$TRAIN_CFG" "optimization.max_epochs.${mode_dir}")
                 EPOCHS_OVERRIDE_FLAG="--max-epochs $((_BASE_EP * 2))"
             fi
-        else
+        elif [ "$SUBCMD" = "pretrain_encoder" ]; then
             # iter17: single source with surgery read-path (pipeline.yaml surgery_init.pretrain_namespace)
             OUT_DIR="${TRAIN_ROOT}/${PRETRAIN_NS}"
+            EPOCHS_OVERRIDE_FLAG=""
+        else
+            # 2026-12-08 G4: a pretrain variant on its own pool (pretrain_cityout_encoder) writes to its registry dir,
+            # the same dir the init_arm read-path above resolves; never the shared pretrain_namespace.
+            OUT_DIR="${TRAIN_ROOT}/$(python src/utils/arm_registry.py dir-for "$SUBCMD")"
             EPOCHS_OVERRIDE_FLAG=""
         fi
         # Read lambda_reg from YAML so it stays the single source of truth.
@@ -394,9 +446,10 @@ case "$_KIND" in
                 VARIANT_TAG="encoder"
                 RUNNER="src/m09b_peft_encoder.py"; MODULE_PREFIX="m09b_peft_lora"
                 ;;
-            peft_lora_seed2_encoder|peft_lora_seed3_encoder)
+            peft_lora_seed2_encoder|peft_lora_seed3_encoder|peft_lora_cityout_encoder)
                 # 2026-11-28 run-variance seeds of the LoRA rival: same runner as peft_lora_encoder; the arm
                 # name gives each seed its own output dir (m09b_peft_lora_seedN_encoder), never seed 1's.
+                # 2026-12-08 G4: the city held-out LoRA likewise -> m09b_peft_lora_cityout_encoder.
                 TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.$SUBCMD")
                 VARIANT_TAG="encoder"
                 RUNNER="src/m09b_peft_encoder.py"; MODULE_PREFIX="m09b_${SUBCMD%_encoder}"
@@ -419,6 +472,13 @@ case "$_KIND" in
                 VARIANT_TAG="encoder"
                 RUNNER="src/m09d_contssl_encoder.py"; MODULE_PREFIX="m09d_ewc"
                 ;;
+            surgery_raw_dispersion_encoder|surgery_raw_dispersion_seed2_encoder|surgery_raw_dispersion_seed3_encoder)
+                # 2026-12-08 G15: RAW plus the dispersion penalty — OWN script m09g (cp m09c1 + utils.dispersion_penalty);
+                # each seed gets its own dir m09g_surgery_raw_dispersion[_seedN]_encoder.
+                TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.$SUBCMD")
+                VARIANT_TAG="encoder"
+                RUNNER="src/m09g_dispersion_encoder.py"; MODULE_PREFIX="m09g_${SUBCMD%_encoder}"
+                ;;
             *)
                 # iter18 (2026-06-14): m09c1 surgery FAMILY (kind=surgery: 3stage_DI*, noDI, raw + future
                 # improvement arms). Default RUNNER/MODULE_PREFIX (set above); VARIANT_TAG derived from the
@@ -431,6 +491,22 @@ case "$_KIND" in
         # iter13 v12+ (2026-05-06): renamed probe_surgery_* → m09c_surgery_* to
         # match m09c1_surgery_encoder.py module name. Mirror in run_eval.sh.
         OUT_DIR="${TRAIN_ROOT}/${MODULE_PREFIX}_${VARIANT_TAG}"
+        # 2026-12-08 G15: m09g takes --dispersion-lambda (required). A seed run passes the train yaml's
+        # dispersion.lambda (null until the validation sweep picks it -> m09g FATALs). DISPERSION_SWEEP_LAMBDA=<lambda>
+        # marks a lambda-sweep run of seed 1: that lambda, dispersion.sweep.max_epochs, and its own folder
+        # <train root>/m09g_dispersion_sweep/lam_<lambda> (scored by src/utils/dispersion_sweep.py report).
+        DISPERSION_ARGS=()
+        if [ "$RUNNER" = "src/m09g_dispersion_encoder.py" ]; then
+            if [ -n "${DISPERSION_SWEEP_LAMBDA:-}" ]; then
+                [ "$SUBCMD" = "surgery_raw_dispersion_encoder" ] || { echo "❌ FATAL: DISPERSION_SWEEP_LAMBDA is for surgery_raw_dispersion_encoder (seed 1) only, got $SUBCMD" >&2; exit 2; }
+                OUT_DIR="${TRAIN_ROOT}/m09g_dispersion_sweep/lam_${DISPERSION_SWEEP_LAMBDA}"
+                DISPERSION_ARGS=(--dispersion-lambda "$DISPERSION_SWEEP_LAMBDA" \
+                                 --max-epochs "$(scripts/lib/yaml_extract.py "$TRAIN_CFG" dispersion.sweep.max_epochs)")
+            else
+                DISPERSION_ARGS=(--dispersion-lambda "$(scripts/lib/yaml_extract.py "$TRAIN_CFG" dispersion.lambda)")
+            fi
+            echo "  [G15] dispersion: ${DISPERSION_ARGS[*]} → $OUT_DIR"
+        fi
         # iter13 v12+ Task 3 (2026-05-06): m11 outputs co-located with input
         # under <--local-data>/m11_factor_datasets/. m11 derives this default
         # itself; this consumer just mirrors the same convention.
@@ -527,6 +603,7 @@ case "$_KIND" in
             "${TAXONOMY_ARGS[@]}" \
             "${RECIPE_V2_ARGS[@]}" \
             "${MASK_REMAP_ARGS[@]}" \
+            "${DISPERSION_ARGS[@]}" \
             --no-wandb \
             2>&1 | tee "logs/${MODULE_PREFIX}_${VARIANT_TAG}_${mode_dir}.log"
         ;;

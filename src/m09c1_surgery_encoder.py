@@ -120,6 +120,9 @@ CHECKPOINT_PREFIX = "m09c_ckpt"
 # Shared training primitives — utils/training.py (Phase 1 of iter8 split).
 from utils import data_paths   # iter17: canonical local-data path accessors (single source)
 from utils.mask_shuffle import apply_remap as apply_mask_remap  # random-view control (2026-11-28)
+from utils.surgery_stages import (   # 2026-12-08 G10: stage plan (list, steps, warmup) shared with the CPU test
+    stage_list, stage_steps as stage_steps_for, warmup_steps as stage_warmup_steps, warmup_lr_factor,
+)
 from utils.training import (
     build_student_predictor,       # iter17 DRY #31: shared student+predictor construction
     load_config,
@@ -707,7 +710,6 @@ def train(cfg: dict, args):
 
     # Surgery config
     surgery_cfg = cfg["surgery"]
-    stages = surgery_cfg["stages"]
 
     # iter14 recipe-v2 (2026-05-09): LP-FT Stage 0 — prepend head-only warmup stage.
     # When enabled, encoder is fully frozen (set_trainable_prefix(0) zeros all block
@@ -716,15 +718,12 @@ def train(cfg: dict, args):
     # giving the head a chance to "find" the factor-data manifold before the encoder
     # is allowed to move. Fixes step-1 feature distortion (Kumar ICLR'22 LP-FT).
     # See plan_surgery_wins.md §0 row 2️⃣ + §11.6 A4.
+    # 2026-12-08 (G10): the stage list, stage steps and warmup come from utils.surgery_stages (pure python, so the
+    # CPU test tests/test_g10_g4_configs.py checks the exact plan this loop runs); same formulas as before.
+    stages = stage_list(surgery_cfg)
     if surgery_cfg["lp_ft_stage0"]["enabled"]:
         s0_cfg = surgery_cfg["lp_ft_stage0"]
-        s0 = {
-            "name": s0_cfg["name"],
-            "unfreeze_below": 0.0,                # encoder frozen — head-only step
-            "max_epochs_pct": s0_cfg["max_epochs_pct"],
-            "mode_mixture": s0_cfg["mode_mixture"],
-        }
-        stages = [s0] + list(stages)
+        s0 = stages[0]
         print(f"  [LP-FT Stage 0 ENABLED] prepended head-only warmup stage: "
               f"{s0_cfg['max_epochs_pct']:.0%} of total_steps, mixture={s0['mode_mixture']}, "
               f"encoder FROZEN (predictor + motion_aux head trainable only)")
@@ -1299,30 +1298,17 @@ def train(cfg: dict, args):
                 continue
             stage_name = stage_cfg["name"]
             n_trainable = int(depth * stage_cfg["unfreeze_below"])
-            stage_pct = stage_cfg["max_epochs_pct"]
-            stage_steps = max(int(total_steps * stage_pct), 1)
+            # max(int(total_steps × max_epochs_pct), 1); a LIST of fractions = the summed staged budget in one
+            # stage (G10 one-stage RAW control). utils.surgery_stages.stage_steps.
+            stage_steps = stage_steps_for(total_steps, stage_cfg["max_epochs_pct"])
             # iter14 recipe-v3 audit A4 (2026-05-09): warmup mode dispatch.
             #   per_stage (legacy) = warmup_pct × stage_steps repeated every stage.
             #     BUG at POC: 1-step stages × warmup_pct=0.20 → warmup_steps=1
             #     → encoder ALWAYS in warmup, never sees configured base_lr.
-            #   single (recipe-v3) = front-loaded warmup at stage 0 only;
-            #     stages 1+ skip warmup, run at full base_lr immediately.
-            warmup_mode = surgery_cfg["warmup_mode"]
-            if warmup_mode == "per_stage":
-                # Legacy: warmup_pct × stage_steps every stage. max(1, ...) guards
-                # SANITY 1-step case where 20% floor-divides to 0.
-                warmup_steps = max(1, int(stage_steps * surgery_cfg["warmup_pct"]))
-            elif warmup_mode == "single":
-                # Recipe-v3: single front-loaded warmup. Stage 0 absorbs the full
-                # total_warmup_pct × total_steps budget; stages 1+ get 0 warmup
-                # (lr_lambda returns 1.0 immediately).
-                if stage_idx == 0:
-                    warmup_steps = max(1, int(total_steps * surgery_cfg["total_warmup_pct"]))
-                else:
-                    warmup_steps = 0
-            else:
-                sys.exit(f"❌ FATAL: surgery.warmup_mode='{warmup_mode}' invalid. "
-                         f"Expected 'per_stage' or 'single'.")
+            #   single (recipe-v3) = front-loaded warmup at stage 0 only (total_warmup_pct ×
+            #     total_steps); stages 1+ skip warmup, run at full base_lr immediately.
+            # Invalid surgery.warmup_mode raises ValueError (utils.surgery_stages.warmup_steps).
+            warmup_steps = stage_warmup_steps(surgery_cfg, stage_idx, stage_steps, total_steps)
             mode_mixture = stage_cfg["mode_mixture"]
 
             print(f"\n{'='*60}")
@@ -1391,9 +1377,7 @@ def train(cfg: dict, args):
 
             # Per-stage LR scheduler (warmup then constant)
             def lr_lambda(step, ws=warmup_steps):
-                if step < ws:
-                    return (step + 1) / max(ws, 1)
-                return 1.0
+                return warmup_lr_factor(step, ws)
             scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
             # iter18 mid-stage resume: restore THIS stage's optimizer/scheduler/scaler
             # from the `_latest` anchor; later stages start fresh as usual.

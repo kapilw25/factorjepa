@@ -17,6 +17,10 @@ geometry:
     y_min: 0.5
     y_max: 1.0
 
+occupancy:                     # G16 (Tue Dec 8 2026): the road-user grid h s after the last observed frame (linear
+  horizons_s: [1.0, 2.0]       # interpolation between the two sampled frames around it; NaN when the clip ends sooner).
+                               # Labels files store it as occ_h; m12h ignores it, src/m12i_forecast_head.py checks it
+
 entry:
   horizons_s: [1.0, 2.0]       # "enters the path within 1 s" and "within 2 s" of the last observed frame
   occupied_frac: 0.05          # path counted occupied when >= 5% of its pixels are road-user mask; a clip is eligible
