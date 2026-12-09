@@ -208,3 +208,17 @@ def seeded_rng(seed: int):
         finally:
             random.setstate(py_state)
             np.random.set_state(np_state)
+
+
+def seed_start_worker(seed: int, worker_id: int) -> None:
+    """worker_init_fn of the one-worker spawn DataLoader that draws the fixed D_start batches. Seeds python,
+    numpy and torch with the start seed as seeded_rng does, right before the worker iterates, so the batches
+    depend on the seed alone (StreamingFactorDataset's own rng uses base_seed and worker 0 of 1, as in-process).
+    Why a spawned worker (Wed Dec 9 2026): decoding in the trainer's own process left fork-unsafe state behind,
+    and the stage-0 loader's 20 forked workers then waited forever on an inherited lock (each worker one thread
+    in futex_do_wait, step 0 of 21 for 2 h 40 min on the POC lambda=0 sweep run). Partial-applied over seed."""
+    if worker_id != 0:
+        raise RuntimeError(f"seed_start_worker: the D_start loader has one worker, got worker_id={worker_id}")
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)

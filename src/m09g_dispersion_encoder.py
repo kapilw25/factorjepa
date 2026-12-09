@@ -74,6 +74,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")   # Prevent OpenMP thread explosio
 import argparse
 import copy
 import csv
+import functools
 import gc
 import json
 import random
@@ -138,7 +139,7 @@ CHECKPOINT_PREFIX = "m09c_ckpt"
 from utils import data_paths   # iter17: canonical local-data path accessors (single source)
 from utils.bootstrap import bootstrap_ci   # G15: 95% CI of the validation D (per-clip BCa, as the trio's metrics)
 from utils.dispersion_penalty import (   # G15: the penalty term, D_start / val D and the lambda gate
-    DispersionPenaltyTerm, clip_list_dispersion, parse_lambda, seeded_rng, start_dispersion,
+    DispersionPenaltyTerm, clip_list_dispersion, parse_lambda, seed_start_worker, seeded_rng, start_dispersion,
 )
 from utils.surgery_stages import (   # 2026-12-08 G10: stage plan (list, steps, warmup) shared with the CPU test
     stage_list, stage_steps as stage_steps_for, warmup_steps as stage_warmup_steps, warmup_lr_factor,
@@ -1309,9 +1310,12 @@ def train(cfg: dict, args):
     # the student already holds resumed weights). Clips = dispersion.start_batches fixed training batches of
     # batch_size clips from the first stage's data path (raw clips for RAW; the legacy factor sampler only when
     # factor streaming is off),
-    # drawn with dispersion.start_seed inside seeded_rng, so no training RNG stream is consumed. num_workers=0:
-    # the clip set depends on the seed alone, never on the box's auto-tuned worker count. Same batch size as
-    # D_batch, so both carry the batch estimator's (B-1)/B bias (utils.dispersion_penalty).
+    # drawn with dispersion.start_seed inside seeded_rng, so no training RNG stream is consumed. ONE spawned
+    # worker seeded by seed_start_worker: the clip set depends on the seed alone, never on the box's auto-tuned
+    # worker count, and this process never decodes video itself (Wed Dec 9 2026: decoding here with
+    # num_workers=0 left fork-unsafe state, and the stage-0 loader's forked workers deadlocked at step 0; a
+    # spawned worker is a fresh interpreter, so the forked training workers inherit what RAW's do). Same batch
+    # size as D_batch, so both carry the batch estimator's (B-1)/B bias (utils.dispersion_penalty).
     disp_sizer = AdaptiveBatchSizer(
         initial_size=_gpu_cfg["training_adapted_probe_bs"], min_size=1,
         max_size=_gpu_cfg["training_adapted_probe_bs"], memory_cap=_gpu_cfg["gpu_memory_target"])
@@ -1329,7 +1333,9 @@ def train(cfg: dict, args):
                 steps_per_epoch=_n_start * batch_size,
                 interaction_cfg=cfg["interaction_mining"],
                 raw_replay_pct=cfg["replay"]["raw_pretrain_pct"], raw_clip_keys=None)
-            for _bi, _sb in enumerate(DataLoader(_ds, batch_size=batch_size, num_workers=0)):
+            _start_loader = DataLoader(_ds, batch_size=batch_size, num_workers=1, multiprocessing_context="spawn",
+                                       worker_init_fn=functools.partial(seed_start_worker, _start_seed))
+            for _bi, _sb in enumerate(_start_loader):
                 if _bi >= _n_start:
                     return
                 yield _sb["tensor"].to(device).permute(0, 2, 1, 3, 4)     # (B, C, T, H, W)

@@ -321,6 +321,62 @@ def test_seeded_rng_isolates_the_training_streams():
     assert inside_a == inside_b, "seeded_rng draws are not reproducible"
 
 
+class _ToyStartDataset(torch.utils.data.IterableDataset):
+    """Draws like StreamingFactorDataset: its own rng from base_seed and the worker id, plus the global python,
+    numpy and torch streams (crops, masks). Module-level so a spawned worker can unpickle it."""
+
+    def __init__(self, base_seed, n):
+        self.base_seed, self.n = base_seed, n
+
+    def __iter__(self):
+        info = torch.utils.data.get_worker_info()
+        wid = 0 if info is None else info.id
+        rng = np.random.default_rng(((self.base_seed * 1_000_003) ^ (wid * 2_718_281)) & 0xFFFFFFFF)
+        for _ in range(self.n):
+            yield {"tensor": torch.tensor([rng.random(), random.random(), np.random.rand()]) + torch.rand(3)}
+
+
+def test_start_loader_spawned_worker_draws_by_seed_alone():
+    """Wed Dec 9 2026 hang: m09g decoded the D_start clips in its own process (num_workers=0), and the stage-0
+    loader's forked workers then deadlocked. The fix draws them in ONE spawned worker seeded by
+    seed_start_worker: the batches equal a fresh in-process iteration seeded the same way, repeat exactly, and
+    leave the trainer's own streams untouched."""
+    import functools
+    ds, bs = _ToyStartDataset(15, 8), 4
+
+    def spawned():
+        dl = torch.utils.data.DataLoader(ds, batch_size=bs, num_workers=1, multiprocessing_context="spawn",
+                                         worker_init_fn=functools.partial(dp.seed_start_worker, 15))
+        return [b["tensor"] for b in dl]
+
+    with dp.seeded_rng(0):
+        dp.seed_start_worker(15, 0)
+        flat = [s["tensor"] for s in ds]
+    ref = [torch.stack(flat[i:i + bs]) for i in range(0, len(flat), bs)]
+    random.seed(3)
+    before = random.random()
+    random.seed(3)
+    with dp.seeded_rng(15):
+        got_a = spawned()
+    after = random.random()
+    got_b = spawned()
+    assert before == after, "the spawned D_start draw consumed the trainer's python stream"
+    assert len(got_a) == len(ref) == 2
+    assert all(torch.equal(a, r) for a, r in zip(got_a, ref)), "spawned worker draws differ from the seeded reference"
+    assert all(torch.equal(a, b) for a, b in zip(got_a, got_b)), "spawned worker draws do not repeat"
+    assert _raises(RuntimeError, dp.seed_start_worker, 15, 1)
+
+
+def test_m09g_start_batches_never_decode_in_the_trainer_process():
+    """Source guard for the fix: the streaming D_start loader is the one-worker spawn loader seeded by
+    seed_start_worker, never the in-process num_workers=0 loader that left the forked workers deadlocked."""
+    src = (REPO / "src" / "m09g_dispersion_encoder.py").read_text()
+    block = src[src.index("def _start_batches():"):src.index("with seeded_rng(_start_seed):")]
+    assert 'multiprocessing_context="spawn"' in block and "num_workers=1" in block
+    assert "functools.partial(seed_start_worker, _start_seed)" in block
+    assert "num_workers=0" not in block
+
+
 # ── integration: configs, registry, CLI ─────────────────────────────────
 
 def test_merged_configs_differ_from_raw_only_in_dispersion_and_names():
