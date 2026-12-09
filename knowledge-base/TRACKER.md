@@ -1,6 +1,6 @@
 # Knowledge-base tracker: redundant and outdated
 
-Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 5:15 AM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
+Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every draft build, last run Tue Dec 8 7:15 PM PST. Fails its line until each problem is fixed; paper builds still run. Do not edit by hand.
 
 **Legend:** 🔁 redundant · ⏳ outdated · ❌ broken · ⚪ shown only · ✅ none · 🔧 to fix
 
@@ -36,4 +36,4 @@ Written by kb_tracker.py every 15 minutes (cron, no Claude call) and on every dr
 
 ## 🧪 Ablations
 
-All ablations and where each draft shows them: [tracker_ablation.md](tracker_ablation.md) (ablation tracker: 35 ablations, 21 done, 13 in Continual, 18 in Human-Centric, 21 in ICML 2027, 11 missing).
+All ablations and where each draft shows them: [tracker_ablation.md](tracker_ablation.md) (ablation tracker: 35 ablations, 23 done, 13 in Continual, 18 in Human-Centric, 21 in ICML 2027, 17 missing).

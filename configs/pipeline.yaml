@@ -850,6 +850,9 @@ probe:
     g6:                              # G6 eval-only pass (N27/N9): per-step errors + M2 outputs; Motion cosine is saved
       m12e_metrics:    "causal maskratio tdist"  # tdist = the Δt horizon curve (Forward L1 and Mask-ratio rerun with steps)
       motion_cos:      false
+    n31:                             # N31 (Dec 8 2026): stage snapshots' Motion cosine with each snapshot's own student
+      m12e_metrics:    ""                         # none: m12d still runs (always), then m12b on the 4th spec field
+      motion_cos:      true
   encoder_temporal:                 # m12f_encoder_temporal.py (Stages 8c/9c) — iter18 revival + speedups #1-#8
     batch_size:        32            # §opt 4→32: fills idle VRAM; iter18 #4: OOM now HALVES the clip batch
                                      # (recursive sub-batch, m12e safe_metric pattern) instead of sys.exit
