@@ -4,34 +4,41 @@
 # camera's path; heads train on the 10k training pool, are selected on its validation clips and are tested on the
 # 1,702 unseen-video test clips against persistence and Table 14's grid-alone probe (src/m12i_forecast_head.py).
 # Arms = the families of <head_cfg> (src/m12i_forecast_head.py arms). 10k data only (owner rule, Tue Dec 8 2026).
-# Parts (each resumable: finished features and heads are kept, --cache-policy 1):
-#   FEATURES  GPU. 1. three labels files (src/utils/road_user_forecast.py labels, CPU): train = <train_keys>,
-#             val = <val_keys> (masks <local_10k>/m10_sam_segment/masks), test = the test split of
-#             <test_action_labels> (masks <local_test>/m10_sam_segment/masks). A clip without a mask stops the run
-#             before any GPU work; make the missing masks with road_user_forecast.py m10-todo (same clip set) and
-#             src/m10_sam_segment.py, as scripts/road_user_forecast_eval.sh step 1 does.
+# Parts (each resumable: finished masks, features and heads are kept, --cache-policy 1):
+#   FEATURES  GPU. 0. m10 road-user masks for every clip of the three splits that lacks one, in
+#             <split local dir>/m10_sam_segment (train, val: <local_10k>; test: <local_test>), through the same
+#             m10-todo -> parallel m10 workers -> merge step as scripts/road_user_forecast_eval.sh
+#             (scripts/lib/m10_fill.sh; <m10_train_cfg>, VLM tags <hf_tags_path> leased from <hf_repo>, each
+#             worker FJ_GPU_MEM_GB=<m10_cap_gb_per_shard>). The test masks folder then goes to HF additively
+#             (src/utils/hf_outputs.py upload-additive; HF_TOKEN in .env), so a later box downloads them with
+#             hf_outputs.py download-data <local_test>. Give <local_test> relative to the repo root: it is the HF path.
+#             1. three labels files (src/utils/road_user_forecast.py labels, CPU): train = <train_keys>,
+#             val = <val_keys>, test = the test split of <test_action_labels>.
 #             2. per arm: checkpoint lease (frozen: <frozen_ckpt> on disk), src/m12h_road_user_forecast.py
 #             --stage features on train, val and test (first 8 of 16 frames, pooled cells, exactly as Table 14),
 #             release. An arm whose three feature files exist is skipped without a lease.
 #   HEADS     <device> (cuda or cpu). 3. per arm src/m12i_forecast_head.py train; 4. m12i summary (always rebuilt
 #             from the per-arm outputs) -> <out_root>/summary.json
 # Shared-box rule as scripts/road_user_forecast_eval.sh: every GPU process runs with FJ_GPU_MEM_GB=<gpu_cap_gb>.
-# <mode> SANITY = smoke (labels --sanity: config sanity.n_clips masked clips per split; give it its own <out_root>,
-#        kept features are not re-keyed) | POC = every clip of the three splits.
+# <mode> SANITY = smoke: step 0 masks only the config sanity.n_clips clips per split that labels --sanity reads
+#        (m10-todo --sanity-labels), labels --sanity keeps sanity.n_clips masked clips per split; give it its own
+#        <out_root> (kept features are not re-keyed) | POC = every clip of the three splits.
 # USAGE (on the box, repo root, in tmux):
-#   bash scripts/forecast_head_eval.sh <mode> <part> <gpu_cap_gb> <device> <hf_repo> <hf_train_root> <lease_dir> \
-#       <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> <test_action_labels> <out_root> \
-#       <model_cfg> <forecast_cfg> <head_cfg> 2>&1 | tee logs/forecast_head_eval_$(date +%Y%m%d_%H%M%S).log
+#   bash scripts/forecast_head_eval.sh <mode> <part> <gpu_cap_gb> <m10_cap_gb_per_shard> <device> <hf_repo> \
+#       <hf_train_root> <lease_dir> <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> \
+#       <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg> <m10_train_cfg> <hf_tags_path> \
+#       2>&1 | tee logs/forecast_head_eval_$(date +%Y%m%d_%H%M%S).log
 set -o pipefail
-if [ $# -ne 17 ]; then
-    echo "FATAL: usage: $0 <mode> <part> <gpu_cap_gb> <device> <hf_repo> <hf_train_root> <lease_dir> <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg>"
+if [ $# -ne 20 ]; then
+    echo "FATAL: usage: $0 <mode> <part> <gpu_cap_gb> <m10_cap_gb_per_shard> <device> <hf_repo> <hf_train_root> <lease_dir> <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg> <m10_train_cfg> <hf_tags_path>"
     exit 2
 fi
-MODE=$1; PART=$2; CAP=$3; DEV=$4; REPO=$5; TRAIN_ROOT=$6; LEASE=$7; FROZEN=$8; L10K=$9; TRAIN_KEYS=${10}
-VAL_KEYS=${11}; LTEST=${12}; TEST_AL=${13}; OUT=${14}; MCFG=${15}; FCFG=${16}; HCFG=${17}
+MODE=$1; PART=$2; CAP=$3; M10CAP=$4; DEV=$5; REPO=$6; TRAIN_ROOT=$7; LEASE=$8; FROZEN=$9; L10K=${10}
+TRAIN_KEYS=${11}; VAL_KEYS=${12}; LTEST=${13}; TEST_AL=${14}; OUT=${15}; MCFG=${16}; FCFG=${17}; HCFG=${18}
+TCFG=${19}; TAGS=${20}
 case "$MODE" in
-    SANITY) SFLAG=(--sanity); MFLAG=--SANITY ;;
-    POC)    SFLAG=();         MFLAG=--POC ;;
+    SANITY) SFLAG=(--sanity); M10FLAG=(--sanity-labels); MFLAG=--SANITY ;;
+    POC)    SFLAG=();         M10FLAG=();                MFLAG=--POC ;;
     *)      echo "FATAL: mode must be SANITY or POC, got $MODE"; exit 2 ;;
 esac
 case "$PART" in
@@ -81,6 +88,19 @@ if [ "$PART" = "FEATURES" ]; then
             mkdir -p "$EVAL_FRAME_CACHE_DIR"
             echo "  eval frame cache: $EVAL_FRAME_CACHE_DIR (max ${EVAL_FRAME_CACHE_MAX_GB} GB, LRU-evict)" ;;
     esac
+    # shellcheck source=scripts/lib/m10_fill.sh
+    source "$(dirname "$0")/lib/m10_fill.sh"
+    for S in train val test; do
+        split_src "$S"
+        echo "== $(date '+%F %T') step 0: m10 masks for $S clips without one ($LOC/m10_sam_segment)"
+        m10_fill_masks "forecast_head_${S}" "$FCFG" "$LOC" "$OUT/m10_todo_${S}_${TS}" "$M10CAP" "$REPO" "$TAGS" \
+            "$LEASE" "$TCFG" "$TS" "${SRC[@]}" "${M10FLAG[@]}"
+        RC=$?
+        [ $RC -eq 0 ] || exit $RC
+    done
+    # additive, no-delete; re-sent on every run so an upload that failed once is retried (unchanged files skip)
+    python -u src/utils/hf_outputs.py upload-additive "$LTEST/m10_sam_segment" \
+        2>&1 | tee "logs/forecast_head_upload_test_masks_${TS}.log" || exit 6
     echo "== $(date '+%F %T') step 1: labels (train, val, test)"
     for S in train val test; do
         split_src "$S"

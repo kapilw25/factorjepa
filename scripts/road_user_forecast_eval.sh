@@ -39,28 +39,13 @@ TS=$(date +%Y%m%d_%H%M%S)
 SEG="$LOCAL/m10_sam_segment"
 mkdir -p logs "$OUT"
 echo "== $(date '+%F %T') step 1: road-user masks ($SEG) for test clips without one, parallel m10 shards"
-TODO="$OUT/m10_todo_${TS}"
-python -u src/utils/road_user_forecast.py m10-todo --config "$FCFG" --action-labels "$PROBE/action_labels.json" \
-    --masks-dir "$SEG/masks" --todo-dir "$TODO" "${SFLAG[@]}" || exit 4
-shopt -s nullglob
-SHARDS=("$TODO"/forecast_w*.json)
-if [ ${#SHARDS[@]} -gt 0 ]; then
-    python -u src/utils/hf_ckpt_lease.py fetch --repo "$REPO" --path-in-repo "$TAGS" --dest-dir "$LEASE" || exit 3
-    PIDS=(); WDIRS=()
-    for S in "${SHARDS[@]}"; do
-        W=$(basename "$S" .json); WD="${SEG}_${W}_${TS}"; WDIRS+=("$WD")
-        FJ_GPU_MEM_GB=$M10CAP python -u src/m10_sam_segment.py --FULL --train-config "$TCFG" --local-data "$LOCAL" \
-            --subset "$S" --output-dir "$WD" --tags-json "$LEASE/$TAGS" --cache-policy 1 --no-wandb \
-            > "logs/road_user_forecast_m10_${W}_${TS}.log" 2>&1 &
-        PIDS+=($!)
-    done
-    FAIL=0
-    for P in "${PIDS[@]}"; do wait "$P" || FAIL=1; done
-    python -u src/utils/m10_merge.py --canonical-dir "$SEG" --worker-dirs "${WDIRS[@]}" || exit 4
-    if [ $FAIL -ne 0 ]; then echo "FATAL: an m10 shard failed (logs/road_user_forecast_m10_*_${TS}.log); re-run resumes"; exit 4; fi
-else
-    echo "  every test clip already has a mask in $SEG/masks"
-fi
+# shared with scripts/forecast_head_eval.sh (G16): m10-todo, parallel m10 workers, merge into $SEG
+# shellcheck source=scripts/lib/m10_fill.sh
+source "$(dirname "$0")/lib/m10_fill.sh"
+m10_fill_masks road_user_forecast "$FCFG" "$LOCAL" "$OUT/m10_todo_${TS}" "$M10CAP" "$REPO" "$TAGS" "$LEASE" "$TCFG" \
+    "$TS" --action-labels "$PROBE/action_labels.json" "${SFLAG[@]}"
+RC=$?
+[ $RC -eq 0 ] || exit $RC
 if [ "$MODE" = "MASKS" ]; then echo "== $(date '+%F %T') masks done (MASKS mode stops here)"; exit 0; fi
 echo "== $(date '+%F %T') step 2: labels (targets + video-grouped folds)"
 python -u src/utils/road_user_forecast.py labels --config "$FCFG" --model-config "$MCFG" \

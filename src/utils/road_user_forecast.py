@@ -46,7 +46,8 @@ USAGE:
       --arms vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder vjepa_2_1_vitg_surgery_raw_encoder ... \\
       --pairs-of-arms vjepa_2_1_vitg_surgical_3stage_DI_diheavy_encoder:vjepa_2_1_vitg_surgery_raw_encoder ... \\
       --out outputs/heldout_video/road_user_forecast/summary.json
-  Add --sanity to m10-todo / labels for the smoke subset (config sanity block).
+  Add --sanity to m10-todo / labels for the smoke subset (config sanity block); m10-todo --sanity-labels instead
+  lists the sanity.n_clips clips labels --sanity will read (a clip set with no masks yet, e.g. G16's test clips).
 """
 import argparse
 import json
@@ -381,9 +382,15 @@ def interval(values: np.ndarray, keys: np.ndarray) -> dict:
 # ── subcommands ────────────────────────────────────────────────────────────────────────────────────────────────
 
 def cmd_m10_todo(a):
-    """Round-robin m10 shard files (--subset format) of the clips without a mask; none when all exist."""
+    """Round-robin m10 shard files (--subset format) of the clips without a mask; none when all exist.
+    --sanity: only sanity.n_m10_clips of the unmasked clips (an m10 smoke). --sanity-labels: the sanity.n_clips
+    clips (round-robin over source videos) that labels --sanity reads from a clip set with no mask yet, so a
+    SANITY labels step finds its clips masked (G16 runner, scripts/forecast_head_eval.sh)."""
     cfg = load_config(a.config)
     keys, src = clip_set(a.action_labels, a.clip_keys)
+    if a.sanity_labels:
+        keys = round_robin_by_video(keys, cfg["sanity"]["n_clips"])
+        src += f", sanity.n_clips={cfg['sanity']['n_clips']} round-robin"
     todo = [k for k in keys if not mask_path(a.masks_dir, k).exists()]
     if a.sanity:
         todo = round_robin_by_video(todo, cfg["sanity"]["n_m10_clips"])
@@ -573,7 +580,10 @@ def main():
     ts.add_argument("--clip-keys", type=Path, help='{"clip_keys": [...]} split file = the clip set')
     t.add_argument("--masks-dir", type=Path, required=True, help="canonical m10 masks dir (existing masks skipped)")
     t.add_argument("--todo-dir", type=Path, required=True, help="fresh dir for this run's m10 shard files")
-    t.add_argument("--sanity", action="store_true", help="only config sanity.n_m10_clips clips")
+    tm = t.add_mutually_exclusive_group()
+    tm.add_argument("--sanity", action="store_true", help="only config sanity.n_m10_clips clips")
+    tm.add_argument("--sanity-labels", action="store_true",
+                    help="only the config sanity.n_clips clips that labels --sanity reads (round-robin by video)")
     lb = sub.add_parser("labels")
     lb.add_argument("--config", type=Path, required=True)
     lb.add_argument("--model-config", required=True, help="crop_size / patch_size of the encoders' view")

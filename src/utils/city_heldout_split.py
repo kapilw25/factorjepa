@@ -135,6 +135,20 @@ def qualifying_sets(n_clips: np.ndarray, mode_bits: np.ndarray, n_modes: int, gr
     return ids[keep], steps
 
 
+def cap_per_video(by_video: dict, per_video: int, seed: int) -> list:
+    """At most per_video clips of each source video ({video: [clip_key]}), a seeded draw: one random.Random(seed)
+    walks the videos in sorted order and samples from each video's sorted keys. The city test set of the release
+    (city_heldout_test.json) and the 10k city test set (utils/city_heldout_10k_eval.py) both draw with this."""
+    if per_video < 1:
+        raise ValueError(f"per_video must be >= 1, got {per_video}")
+    rng = random.Random(seed)
+    keys = []
+    for vid in sorted(by_video):
+        ks = sorted(by_video[vid])
+        keys += sorted(rng.sample(ks, min(per_video, len(ks))))
+    return keys
+
+
 def build(clips_csv: Path, cfg: dict, target: float, tol: float, per_video: int, seed: int, eval_subset: Path,
           action_labels: Path) -> tuple:
     sc = cfg["sections"]
@@ -167,11 +181,7 @@ def build(clips_csv: Path, cfg: dict, target: float, tol: float, per_video: int,
     by_video = defaultdict(list)
     for r in test_rows:
         by_video[r["video"]].append(r["clip_key"])
-    rng_eval = random.Random(seed)
-    eval_keys = []
-    for vid in sorted(by_video):
-        ks = sorted(by_video[vid])
-        eval_keys += sorted(rng_eval.sample(ks, min(per_video, len(ks))))
+    eval_keys = cap_per_video(by_video, per_video, seed)
 
     # Where the existing 1B 10k models' training pool sits (pool = eval-subset - labelled val - labelled test,
     # the utils/clip_splits.py rule): any pool clip in a held-out city means those models saw the city.

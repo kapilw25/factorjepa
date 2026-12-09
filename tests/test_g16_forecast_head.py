@@ -13,6 +13,10 @@
   6. integration: the real CLIs end to end in a temp dir (road_user_forecast.py labels on synthetic masks and shard
      sidecars for train, val and test; m12i train for three arms on synthetic cached features; m12i summary; the
      --cache-policy 1 keep path), and m12i arms on the real head config.
+  7. m10 step (runner step 0, scripts/lib/m10_fill.sh, shared with scripts/road_user_forecast_eval.sh): m10-todo
+     lists nothing when every clip has a mask and exactly the missing clips otherwise (--clip-keys and
+     --action-labels, POC and --sanity-labels); the shell function returns 0 with no lease when nothing is missing,
+     and with missing clips writes the same to-do list and stops at the tags lease (a bad repo id fails locally).
 
 What only the GPU box can check: m12h --stage features on real clips (decode, encoder, pooling), real m10 masks,
 the HF checkpoint lease, wall time and memory. PyAV and OpenCV are not needed: when missing (CPU devbox) import-only
@@ -22,6 +26,7 @@ USAGE (repo root):
     set -o pipefail; /workspace/cita_ecliptica/venv_CITA/bin/python -u tests/test_g16_forecast_head.py \\
         2>&1 | tee logs/test_g16_forecast_head_$(date +%Y%m%d_%H%M%S).log
 """
+import argparse
 import copy
 import importlib.util
 import io
@@ -401,6 +406,84 @@ def test_arms_cli_on_real_head_config():
     assert len(lines) == n_arms, lines
     assert lines[0] == f"{hcfg['arm_prefix']}frozen|", lines[0]
     assert all(line.split("|")[1] for line in lines[1:]), "every trained arm needs its registry dir"
+
+
+# ── 7. m10 step (masks for clips that lack one) ───────────────────────────────────────────────────────────────────
+
+def _mask_fixture(tmp: Path) -> tuple:
+    """96 clips with a mask (24 videos) and 36 without (12 other videos) in one local dir; returns
+    (local dir, masks dir, all keys, missing keys)."""
+    rng = np.random.default_rng(4)
+    have, miss = _clips(24, 4, 0, rng), _clips(12, 3, 300, rng)
+    local = tmp / "local"
+    _write_split(local, have)
+    keys = sorted(f"{c[0]}/{c[1]}/{c[2]}" for c in have + miss)
+    missing = sorted(f"{c[0]}/{c[1]}/{c[2]}" for c in miss)
+    return local, local / "m10_sam_segment" / "masks", keys, missing
+
+
+def _todo_listed(todo_dir: Path) -> tuple:
+    shards = sorted(todo_dir.glob("forecast_w*.json"))
+    return shards, [k for s in shards for k in json.loads(s.read_text())["clip_keys"]]
+
+
+def test_m10_todo_lists_exactly_the_missing_clips():
+    n_shards, n_sanity = FCFG["m10"]["n_shards"], FCFG["sanity"]["n_clips"]
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        local, masks, keys, missing = _mask_fixture(tmp)
+        have = sorted(set(keys) - set(missing))
+        (tmp / "have.json").write_text(json.dumps({"clip_keys": have}))
+        (tmp / "all.json").write_text(json.dumps({"clip_keys": keys}))
+        split = {k: {"split": "test"} for k in keys} | {"tier1/testcity/walking/vid999/vid999-000.mp4": {"split": "val"}}
+        (tmp / "action_labels.json").write_text(json.dumps(split))
+
+        def run(name, sanity_labels=False, clip_keys=None, action_labels=None):
+            a = argparse.Namespace(config=FCFG_PATH, action_labels=action_labels, clip_keys=clip_keys,
+                                   masks_dir=masks, todo_dir=tmp / name, sanity=False, sanity_labels=sanity_labels)
+            rf.cmd_m10_todo(a)
+            return _todo_listed(tmp / name)
+
+        shards, listed = run("none", clip_keys=tmp / "have.json")
+        assert shards == [] and listed == [], "every clip has a mask: the to-do list must be empty"
+        shards, listed = run("poc", clip_keys=tmp / "all.json")
+        assert sorted(listed) == missing and len(listed) == len(set(listed)), "exactly the missing clips, once each"
+        assert 1 <= len(shards) <= n_shards
+        _shards, listed = run("poc_al", action_labels=tmp / "action_labels.json")
+        assert sorted(listed) == missing, "the action-labels test split gives the same list (val clip ignored)"
+        _shards, listed = run("sanity", sanity_labels=True, clip_keys=tmp / "all.json")
+        target = rf.round_robin_by_video(keys, n_sanity)
+        assert sorted(listed) == sorted(set(target) & set(missing)) and listed, (len(listed), len(target))
+        _shards, listed = run("sanity_none", sanity_labels=True, clip_keys=tmp / "have.json")
+        assert listed == [], "sanity selection inside a fully masked set needs no m10"
+
+
+def test_m10_fill_masks_shared_shell_step():
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        local, _masks, keys, missing = _mask_fixture(tmp)
+        have = sorted(set(keys) - set(missing))
+        (tmp / "have.json").write_text(json.dumps({"clip_keys": have}))
+        (tmp / "all.json").write_text(json.dumps({"clip_keys": keys}))
+        env = _env(tmp)
+        env["PATH"] = str(Path(PY).parent) + os.pathsep + env["PATH"]      # `python` = this venv, as on the box
+        call = ('source scripts/lib/m10_fill.sh; m10_fill_masks g16test "$1" "$2" "$3" 11 "not a repo id" '
+                'data/full_local/tags.json "$4" configs/train/surgery_3stage_DI_diheavy_encoder.yaml 20261208 '
+                '--clip-keys "$5"; echo "RC=$? SHARDS=$M10_SHARDS"')
+
+        def run(name, clip_keys):
+            p = subprocess.run(["bash", "-c", call, "bash", FCFG_PATH, local, tmp / name, tmp / "lease", clip_keys],
+                               cwd=REPO, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            return p.stdout + p.stderr
+
+        out = run("todo_none", tmp / "have.json")
+        assert "RC=0 SHARDS=0" in out and "already has a mask" in out, out[-1500:]
+        assert not (tmp / "lease").exists(), "no tags lease when every clip has a mask"
+        out = run("todo_some", tmp / "all.json")
+        assert "RC=3 SHARDS=0" in out, out[-1500:]                         # stopped at the (bad) tags lease
+        _shards, listed = _todo_listed(tmp / "todo_some")
+        assert sorted(listed) == missing
+        assert not list(local.glob("m10_sam_segment_g16test_*")), "no m10 worker may start before the lease"
 
 
 # ── collector ─────────────────────────────────────────────────────────────────────────────────────────────────────
