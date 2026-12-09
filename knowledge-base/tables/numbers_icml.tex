@@ -258,8 +258,9 @@
 \newcommand{\nIcCityPool}{7,724}  % v6_ICML_2027/release/city_heldout/city_heldout_split.json training_pool_1B10k.pool_clips
 \newcommand{\nIcCityPoolHeld}{1,407}  % v6_ICML_2027/release/city_heldout/city_heldout_split.json training_pool_1B10k.pool_clips_in_heldout_cities
 \newcommand{\nIcCityNames}{Hyderabad, Indore, Lucknow, Mysuru and Pune}  % v6_ICML_2027/release/city_heldout/city_heldout_split.json heldout_cities
+\newcommand{\nIcTenKValClips}{451}  % v6_ICML_2027/release/city_heldout/city_heldout_split.json training_pool_1B10k.val_clips (the 10k set's validation clips; G15 picks lambda on them)
+\newcommand{\nIcGfifteenGrid}{0, 10, 100 and 1,000}  % configs/train/surgery_raw_dispersion_encoder.yaml dispersion.sweep.lambdas
+\newcommand{\nIcGfifteenTol}{0.002}  % configs/train/surgery_raw_dispersion_encoder.yaml dispersion.sweep.select.max_future_l1_increase (a tenth of \nRawFutOneB)
 \newcommand{\nIcEntryLo}{0.81}  % common/results/road_user_forecast_1B10k_heldout.json arms.*.entry[horizon_s=1].auroc_video.value (min over 5 models)
 \newcommand{\nIcEntryHi}{0.83}  % common/results/road_user_forecast_1B10k_heldout.json arms.*.entry[horizon_s=1].auroc_video.value (max)
 \newcommand{\nIcEntryLabel}{0.66}  % common/results/road_user_forecast_1B10k_heldout.json reference.entry[horizon_s=1].label_probe_auroc.value
-\newcommand{\nIcGfifteenGrid}{0, 10, 100 and 1,000}  % configs/train/surgery_raw_dispersion_encoder.yaml dispersion.sweep.lambdas
-\newcommand{\nIcGfifteenTol}{0.002}  % configs/train/surgery_raw_dispersion_encoder.yaml dispersion.sweep.select.max_future_l1_increase (a tenth of \nRawFutOneB)

@@ -262,12 +262,12 @@
    "bytes": 22737
   },
   "tables/numbers_icml.pdf": {
-   "sha256": "585bf25a488cb778a2a881a5209c85db1a02b7dcc00b5a3d40c4534053166de3",
-   "bytes": 109698
+   "sha256": "70b323170e1d8cbc3933b87e2241d9a0323c069d40b93b21e69f26df016270ee",
+   "bytes": 109708
   },
   "tables/numbers_icml.tex": {
-   "sha256": "875493029e627afe45a601252a8f6d5f70f6424c16145a192c00d5c852f98b32",
-   "bytes": 37013
+   "sha256": "a46b9157d4607fe59ee427f2a8832b354302def7a6108e8529a0b76c318d6e32",
+   "bytes": 37198
   },
   "tables/tab_cities.pdf": {
    "sha256": "c83e682640863aab08f0c354af01fa77e6cc9ab667b55a92b9ba5e3437f73603",
@@ -310,11 +310,11 @@
    "bytes": 1318
   },
   "tables/tab_ladder.pdf": {
-   "sha256": "af7f5612bbaf6f8ba01ec1f20158fbeaab8a02de190df72d72f11729dc09c6eb",
-   "bytes": 91764
+   "sha256": "2d42ce3819d5144d6c5926b30cf3f61c46c83188967e99c6aa86c630ade198b8",
+   "bytes": 91768
   },
   "tables/tab_ladder.tex": {
-   "sha256": "482b0d95294dcb8fcdc1ef326a83ddcc27d32fcece3b32e52959c2249ff2baf1",
+   "sha256": "672b1dddd2ae4db31c6e70a19065a3a62deacb0c6f942227a8709b9aee3ba6e5",
    "bytes": 3375
   },
   "tables/tab_m1.pdf": {

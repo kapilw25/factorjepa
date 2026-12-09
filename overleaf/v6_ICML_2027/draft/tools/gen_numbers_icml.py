@@ -22,6 +22,8 @@ import math
 import re
 from pathlib import Path
 
+import yaml
+
 DRAFT = Path(__file__).resolve().parents[1]
 OVERLEAF = DRAFT.parents[1]
 RES = OVERLEAF / "v4_AAAI_workshop/common/results"
@@ -413,6 +415,17 @@ if held != sorted(CS["heldout_cities"]):
     raise RuntimeError(f"city_heldout_counts.csv lists {held}, the split json {CS['heldout_cities']}")
 names = [c.capitalize() for c in held]
 mac("nIcCityNames", ", ".join(names[:-1]) + " and " + names[-1], f"{CSF} heldout_cities")
+mac("nIcTenKValClips", thousands(CS["training_pool_1B10k"]["val_clips"]),
+    f"{CSF} training_pool_1B10k.val_clips (the 10k set's validation clips; G15 picks lambda on them)")
+
+# ---------------------------------------------------------------- G15 preregistered lambda sweep (M2 appendix)
+G15F = "configs/train/surgery_raw_dispersion_encoder.yaml"
+with open(OVERLEAF.parent / G15F) as fh:
+    G15 = yaml.safe_load(fh)["dispersion"]["sweep"]
+lams = [thousands(int(x)) if float(x).is_integer() else str(x) for x in G15["lambdas"]]
+mac("nIcGfifteenGrid", ", ".join(lams[:-1]) + " and " + lams[-1], f"{G15F} dispersion.sweep.lambdas")
+mac("nIcGfifteenTol", str(G15["select"]["max_future_l1_increase"]),
+    f"{G15F} dispersion.sweep.select.max_future_l1_increase (a tenth of \\nRawFutOneB)")
 
 # ---------------------------------------------------------------- road-user entry probe (unseen videos)
 RF = load(RES / "road_user_forecast_1B10k_heldout.json")
@@ -442,7 +455,7 @@ def write_diag():
            "\\caption{FactorJEPA (Ours) against its strongest rival on 13 diagnostics. The upper four rows measure "
            "prediction, the lower nine temporal coherence and semantics. Each row's rival is the best other method on the "
            "same test clips, a conservative reference chosen on the test set. Rival: L LoRA, D DoRA, F full fine-tuning, "
-           "C plain continued pretraining, Z frozen backbone; at 115k only LoRA and the frozen backbone were trained or "
+           "C plain continued pretraining, Z frozen backbone. At 115k only LoRA and the frozen backbone were trained or "
            "scored. Motion cosine on encoder features only. Bold: the better of each pair (neither when equal).}",
            "\\label{tab:diagnosis}",
            "\\centering\\footnotesize\\setlength{\\tabcolsep}{1.5pt}",
@@ -471,8 +484,8 @@ def write_ladder():
            "\\caption{The controlled ladder. Plain: continued pretraining, the start of every trained method. RAW: the "
            "staged schedule on raw clips only. Ours: the same schedule on the curriculum's clips. 2B and 1B: \\nIcTenKTestClips{} "
            "test clips of the 10k set (seed 1). 1B$^{\\ast}$: \\nHeldoutClips{} clips from \\nHeldoutVideos{} unseen "
-           "videos; means over \\nOursSeeds{} seeds; $\\Delta$: Ours minus RAW, mean of the seed-matched pairs. "
-           "$^{\\S}$Ours minus RAW by tagged crowd density on the unseen-video clips (seed 1, video-clustered intervals); "
+           "videos, means over \\nOursSeeds{} seeds. $\\Delta$: Ours minus RAW, mean of the seed-matched pairs. "
+           "$^{\\S}$Ours minus RAW by tagged crowd density on the unseen-video clips (seed 1, video-clustered intervals). "
            "$^{\\circ}$: interval includes zero. 1B$^{\\dagger}$: \\nWestClips{} Western reference clips from "
            "\\nWestVideos{} videos in \\nWestCities{} cities (seed 1). "
            "Motion cosine on encoder features only. Bold: best of each block.}",

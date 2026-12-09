@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Tue Dec 8 2026 9:00 PM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Wed Dec 9 2026 12:28 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -38,7 +38,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Trajectory forecasting on human tracks (G12) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | Independent world-model family (G13) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | After-ICML runs: 2B seeds, sequential updates, powered view study (G14) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
-| A fix for the cost: dispersion-preserving update (G15) | ⏳ queued | ⏳ not yet | ⏳ not yet | ⏳ not yet |
+| A fix for the cost: dispersion-preserving update (G15) | ⏳ queued | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
 | Forecasting head against persistence (G16) | ⏳ queued | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 

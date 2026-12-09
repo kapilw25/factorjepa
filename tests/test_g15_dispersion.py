@@ -564,7 +564,7 @@ def test_m09g_wiring_in_source():
 
 # ── integration: the lambda sweep report ─────────────────────────────────
 
-def _fake_run(root: Path, lam: float, l1: float, vd: float, d_val_start: float, max_epochs: int, n_val: int = 909):
+def _fake_run(root: Path, lam: float, l1: float, vd: float, d_val_start: float, max_epochs: int, n_val: int = 451):
     run = root / f"lam_{ds.lambda_token(lam)}"
     run.mkdir(parents=True)
     pr = {"future_l1": l1, "future_l1_ci_half": 0.004, "val_dispersion": vd, "val_dispersion_ci_half": 0.003,
@@ -590,7 +590,7 @@ def test_sweep_report_picks_lambda_on_validation_only():
         out = ds.report(cfg_path, root, root / "lambda_choice.json")
         assert out["chosen_lambda"] == 100.0, out["chosen_lambda"]
         assert out["eligible_lambdas"] == [0.0, 10.0, 100.0]
-        assert out["split"] == "validation" and out["n_val_clips"] == 909
+        assert out["split"] == "validation" and out["n_val_clips"] == 451
         assert json.loads((root / "lambda_choice.json").read_text())["chosen_lambda"] == 100.0
         assert "dispersion.lambda: 100.0" in out["yaml_line"]
         # incomplete sweep, a run of the wrong epoch budget → FATAL
