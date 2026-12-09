@@ -15,8 +15,14 @@
      --cache-policy 1 keep path), and m12i arms on the real head config.
   7. m10 step (runner step 0, scripts/lib/m10_fill.sh, shared with scripts/road_user_forecast_eval.sh): m10-todo
      lists nothing when every clip has a mask and exactly the missing clips otherwise (--clip-keys and
-     --action-labels, POC and --sanity-labels); the shell function returns 0 with no lease when nothing is missing,
-     and with missing clips writes the same to-do list and stops at the tags lease (a bad repo id fails locally).
+     --action-labels, POC and --sanity-labels); the shell function returns 0 without reading the tags when nothing
+     is missing, and with missing clips writes the same to-do list and stops before any worker when the tags file
+     is not on disk.
+  8. clips listed without a video (Wed Dec 9 2026 G16 SANITY failure, exit 4: 9 of the 60 sanity train clips were
+     among the 703 train_pool.json keys missing from the 9,297-clip 10k download, m10-todo sent them to m10, its tar
+     readers emitted 0 clips and the quality gate failed): m10-todo and labels leave such clips out (counted), the
+     shell step then has no m10 work, a clip set with no local video at all fails loud, and the G16 runner reads
+     the VLM tags from <local_10k> (never data/full_local) and refuses the old 20-argument call.
 
 What only the GPU box can check: m12h --stage features on real clips (decode, encoder, pooling), real m10 masks,
 the HF checkpoint lease, wall time and memory. PyAV and OpenCV are not needed: when missing (CPU devbox) import-only
@@ -27,6 +33,7 @@ USAGE (repo root):
         2>&1 | tee logs/test_g16_forecast_head_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
+import contextlib
 import copy
 import importlib.util
 import io
@@ -280,8 +287,8 @@ def _run(cmd: list, env: dict) -> str:
     return p.stdout
 
 
-def _write_split(local: Path, clips: list) -> None:
-    """Synthetic m10 masks (a road user moving sideways along the lower half) and shard json sidecars."""
+def _write_split(local: Path, clips: list, with_masks: bool = True) -> None:
+    """Shard json sidecars and (with_masks) synthetic m10 masks (a road user moving sideways along the lower half)."""
     masks = local / "m10_sam_segment" / "masks"
     masks.mkdir(parents=True, exist_ok=True)
     shard = local / "m00d_download_subset"
@@ -294,7 +301,8 @@ def _write_split(local: Path, clips: list) -> None:
                 a = int(round(x0 + v * f))
                 m[f, 14:22, max(a, 0):max(min(a + 6, 32), 0)] = True
             key = f"{section}/{vid}/{src}"
-            np.savez_compressed(rf.mask_path(masks, key), agent_mask=m)
+            if with_masks:
+                np.savez_compressed(rf.mask_path(masks, key), agent_mask=m)
             raw = json.dumps({"section": section, "video_id": vid, "source_file": src, "duration_sec": dur}).encode()
             info = tarfile.TarInfo(f"{i:06d}.json")
             info.size = len(raw)
@@ -410,16 +418,22 @@ def test_arms_cli_on_real_head_config():
 
 # ── 7. m10 step (masks for clips that lack one) ───────────────────────────────────────────────────────────────────
 
+def _key(c: tuple) -> str:
+    return f"{c[0]}/{c[1]}/{c[2]}"
+
+
 def _mask_fixture(tmp: Path) -> tuple:
-    """96 clips with a mask (24 videos) and 36 without (12 other videos) in one local dir; returns
-    (local dir, masks dir, all keys, missing keys)."""
+    """One local dir: 96 clips with a video and a mask (24 videos), 36 with a video but no mask (12 other videos),
+    and 30 more listed clips with neither (10 other videos, not in the tar set: like the 703 train_pool.json keys the
+    10k download never got). Returns (local dir, masks dir, keys with a video, missing keys, keys without a video)."""
     rng = np.random.default_rng(4)
-    have, miss = _clips(24, 4, 0, rng), _clips(12, 3, 300, rng)
+    have, miss, absent = _clips(24, 4, 0, rng), _clips(12, 3, 300, rng), _clips(10, 3, 500, rng)
     local = tmp / "local"
     _write_split(local, have)
-    keys = sorted(f"{c[0]}/{c[1]}/{c[2]}" for c in have + miss)
-    missing = sorted(f"{c[0]}/{c[1]}/{c[2]}" for c in miss)
-    return local, local / "m10_sam_segment" / "masks", keys, missing
+    _write_split(local, miss, with_masks=False)
+    keys = sorted(_key(c) for c in have + miss)
+    return (local, local / "m10_sam_segment" / "masks", keys, sorted(_key(c) for c in miss),
+            sorted(_key(c) for c in absent))
 
 
 def _todo_listed(todo_dir: Path) -> tuple:
@@ -427,63 +441,174 @@ def _todo_listed(todo_dir: Path) -> tuple:
     return shards, [k for s in shards for k in json.loads(s.read_text())["clip_keys"]]
 
 
+def _todo_args(tmp: Path, local: Path, masks: Path, name: str, sanity_labels: bool = False, clip_keys=None,
+               action_labels=None) -> argparse.Namespace:
+    return argparse.Namespace(config=FCFG_PATH, action_labels=action_labels, clip_keys=clip_keys, local_data=local,
+                              masks_dir=masks, todo_dir=tmp / name, sanity=False, sanity_labels=sanity_labels)
+
+
+def _bash_env(tmp: Path) -> dict:
+    env = _env(tmp)
+    env["PATH"] = str(Path(PY).parent) + os.pathsep + env["PATH"]      # `python` = this venv, as on the box
+    env.pop("EVAL_FRAME_CACHE_DIR", None)
+    return env
+
+
 def test_m10_todo_lists_exactly_the_missing_clips():
     n_shards, n_sanity = FCFG["m10"]["n_shards"], FCFG["sanity"]["n_clips"]
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        local, masks, keys, missing = _mask_fixture(tmp)
+        local, masks, keys, missing, absent = _mask_fixture(tmp)
         have = sorted(set(keys) - set(missing))
         (tmp / "have.json").write_text(json.dumps({"clip_keys": have}))
-        (tmp / "all.json").write_text(json.dumps({"clip_keys": keys}))
-        split = {k: {"split": "test"} for k in keys} | {"tier1/testcity/walking/vid999/vid999-000.mp4": {"split": "val"}}
+        (tmp / "all.json").write_text(json.dumps({"clip_keys": keys + absent}))
+        split = {k: {"split": "test"} for k in keys + absent}
+        split["tier1/testcity/walking/vid999/vid999-000.mp4"] = {"split": "val"}
         (tmp / "action_labels.json").write_text(json.dumps(split))
 
-        def run(name, sanity_labels=False, clip_keys=None, action_labels=None):
-            a = argparse.Namespace(config=FCFG_PATH, action_labels=action_labels, clip_keys=clip_keys,
-                                   masks_dir=masks, todo_dir=tmp / name, sanity=False, sanity_labels=sanity_labels)
-            rf.cmd_m10_todo(a)
+        def run(name, **kw):
+            rf.cmd_m10_todo(_todo_args(tmp, local, masks, name, **kw))
             return _todo_listed(tmp / name)
 
         shards, listed = run("none", clip_keys=tmp / "have.json")
         assert shards == [] and listed == [], "every clip has a mask: the to-do list must be empty"
         shards, listed = run("poc", clip_keys=tmp / "all.json")
-        assert sorted(listed) == missing and len(listed) == len(set(listed)), "exactly the missing clips, once each"
+        assert sorted(listed) == missing and len(listed) == len(set(listed)), \
+            "exactly the missing clips that have a video, once each"
         assert 1 <= len(shards) <= n_shards
         _shards, listed = run("poc_al", action_labels=tmp / "action_labels.json")
         assert sorted(listed) == missing, "the action-labels test split gives the same list (val clip ignored)"
         _shards, listed = run("sanity", sanity_labels=True, clip_keys=tmp / "all.json")
-        target = rf.round_robin_by_video(keys, n_sanity)
+        target = rf.round_robin_by_video(keys, n_sanity)        # drawn from the clips with a video only
         assert sorted(listed) == sorted(set(target) & set(missing)) and listed, (len(listed), len(target))
         _shards, listed = run("sanity_none", sanity_labels=True, clip_keys=tmp / "have.json")
         assert listed == [], "sanity selection inside a fully masked set needs no m10"
 
 
+# ── 8. clips listed without a video (the Wed Dec 9 2026 G16 SANITY failure) ──────────────────────────────────────
+
+def test_m10_todo_never_lists_clips_without_a_video():
+    """The box case: every clip with a video already has a mask and the only unmasked listed clips are not in the
+    tar set. Before the fix m10-todo listed them, the m10 workers emitted 0 clips and the quality gate failed."""
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        local, masks, keys, missing, absent = _mask_fixture(tmp)
+        have = sorted(set(keys) - set(missing))
+        (tmp / "pool.json").write_text(json.dumps({"clip_keys": have + absent}))     # train_pool.json shape
+        for name, sanity_labels in (("poc", False), ("sanity", True)):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rf.cmd_m10_todo(_todo_args(tmp, local, masks, name, sanity_labels=sanity_labels,
+                                           clip_keys=tmp / "pool.json"))
+            shards, listed = _todo_listed(tmp / name)
+            assert shards == [] and listed == [], f"{name}: clips without a video sent to m10: {listed[:3]}"
+            assert f"{len(absent)} of {len(have) + len(absent)} clips" in buf.getvalue(), buf.getvalue()
+        (tmp / "absent.json").write_text(json.dumps({"clip_keys": absent}))
+        wrong = _todo_args(tmp, local, masks, "wrong", clip_keys=tmp / "absent.json")
+        assert _raises(RuntimeError, rf.cmd_m10_todo, wrong), \
+            "a clip set with no video in the local dir (wrong --local-data) must fail loud, not list nothing"
+
+
+def test_labels_leave_out_clips_without_a_video():
+    """labels on the same clip set: before the fix it stopped with 'have no m10 mask' on the clips without a video."""
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        env = _env(tmp)
+        local, masks, keys, missing, absent = _mask_fixture(tmp)
+        have = sorted(set(keys) - set(missing))
+        (tmp / "pool.json").write_text(json.dumps({"clip_keys": have + absent}))
+        base = ["src/utils/road_user_forecast.py", "labels", "--config", FCFG_PATH, "--model-config", MCFG_PATH,
+                "--masks-dir", masks, "--local-data", local]
+        for name, extra, n_expect in (("poc", [], len(have)),
+                                      ("sanity", ["--sanity"], min(FCFG["sanity"]["n_clips"], len(have)))):
+            out = tmp / f"labels_{name}.npz"
+            _run(base + ["--clip-keys", tmp / "pool.json", "--out", out, *extra], env)
+            lab = rf.load_labels(out)
+            got = {str(k) for k in lab["clip_keys"]}
+            assert not got & set(absent) and got <= set(have), name
+            stats = lab["meta"]["stats"]
+            assert stats["n_listed_without_video"] == len(absent) and stats["n_clips"] == n_expect, stats
+            assert f"{len(absent)} clips without a video" in lab["meta"]["clip_source"], lab["meta"]["clip_source"]
+        (tmp / "absent.json").write_text(json.dumps({"clip_keys": absent}))
+        p = subprocess.run([PY, "-u"] + [str(c) for c in base + ["--clip-keys", tmp / "absent.json", "--out",
+                                                                 tmp / "labels_absent.npz"]],
+                           cwd=REPO, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        assert p.returncode != 0 and "has a video in" in p.stderr, p.stderr[-1500:]
+        assert not (tmp / "labels_absent.npz").exists()
+
+
 def test_m10_fill_masks_shared_shell_step():
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        local, _masks, keys, missing = _mask_fixture(tmp)
+        local, _masks, keys, missing, absent = _mask_fixture(tmp)
         have = sorted(set(keys) - set(missing))
-        (tmp / "have.json").write_text(json.dumps({"clip_keys": have}))
-        (tmp / "all.json").write_text(json.dumps({"clip_keys": keys}))
-        env = _env(tmp)
-        env["PATH"] = str(Path(PY).parent) + os.pathsep + env["PATH"]      # `python` = this venv, as on the box
-        call = ('source scripts/lib/m10_fill.sh; m10_fill_masks g16test "$1" "$2" "$3" 11 "not a repo id" '
-                'data/full_local/tags.json "$4" configs/train/surgery_3stage_DI_diheavy_encoder.yaml 20261208 '
-                '--clip-keys "$5"; echo "RC=$? SHARDS=$M10_SHARDS"')
+        for name, ks in (("have", have), ("all", keys + absent), ("pool", have + absent), ("absent", absent)):
+            (tmp / f"{name}.json").write_text(json.dumps({"clip_keys": ks}))
+        env = _bash_env(tmp)
+        tags = local / "tags.json"      # never written: no step below may read it; the one with work stops on it
+        call = ('source scripts/lib/m10_fill.sh; m10_fill_masks g16test "$1" "$2" "$3" 11 "$4" '
+                'configs/train/surgery_3stage_DI_diheavy_encoder.yaml 20261209 --clip-keys "$5"; '
+                'echo "RC=$? SHARDS=$M10_SHARDS"')
 
         def run(name, clip_keys):
-            p = subprocess.run(["bash", "-c", call, "bash", FCFG_PATH, local, tmp / name, tmp / "lease", clip_keys],
+            p = subprocess.run(["bash", "-c", call, "bash", FCFG_PATH, local, tmp / name, tags, clip_keys],
                                cwd=REPO, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             return p.stdout + p.stderr
 
         out = run("todo_none", tmp / "have.json")
         assert "RC=0 SHARDS=0" in out and "already has a mask" in out, out[-1500:]
-        assert not (tmp / "lease").exists(), "no tags lease when every clip has a mask"
+        out = run("todo_no_video", tmp / "pool.json")                     # the Dec 9 box case: nothing for m10
+        assert "RC=0 SHARDS=0" in out and f"{len(absent)} of {len(have) + len(absent)} clips" in out, out[-1500:]
         out = run("todo_some", tmp / "all.json")
-        assert "RC=3 SHARDS=0" in out, out[-1500:]                         # stopped at the (bad) tags lease
+        assert "RC=3 SHARDS=0" in out and f"VLM tags file {tags} not found" in out, out[-1500:]
         _shards, listed = _todo_listed(tmp / "todo_some")
-        assert sorted(listed) == missing
-        assert not list(local.glob("m10_sam_segment_g16test_*")), "no m10 worker may start before the lease"
+        assert sorted(listed) == missing, "only the unmasked clips that have a video"
+        out = run("todo_wrong_dir", tmp / "absent.json")
+        assert "RC=4 SHARDS=0" in out and "has a video in" in out, out[-1500:]
+        assert not list(local.glob("m10_sam_segment_g16test_*")), "no m10 worker may start in any of these cases"
+
+
+def test_g16_runner_reads_tags_from_local_10k_and_refuses_old_call():
+    """scripts/forecast_head_eval.sh SANITY FEATURES up to step 0 on CPU: the old 20-argument call (with the
+    data/full_local/tags.json argument) is refused; the 19-argument call leaves the train clips without a video out
+    of the m10 to-do, and its m10 step looks for the VLM tags in <local_10k> (absent here, so it stops with exit 3
+    before any m10 worker, GPU or HF call)."""
+    rng = np.random.default_rng(9)
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        env = _bash_env(tmp)
+        l10k, ltest = tmp / "eval_10k_local", tmp / "heldout_video_local"
+        tr_have, tr_miss, tr_absent = _clips(8, 3, 0, rng), _clips(1, 2, 50, rng), _clips(3, 3, 60, rng)
+        va, te = _clips(6, 3, 100, rng), _clips(6, 3, 200, rng)
+        _write_split(l10k, tr_have + va)
+        _write_split(l10k, tr_miss, with_masks=False)
+        _write_split(ltest, te)
+        pool = [_key(c) for c in tr_have + tr_miss + tr_absent]
+        (tmp / "train_pool.json").write_text(json.dumps({"clip_keys": pool}))
+        (tmp / "val_split.json").write_text(json.dumps({"clip_keys": [_key(c) for c in va]}))
+        (tmp / "action_labels.json").write_text(json.dumps({_key(c): {"split": "test"} for c in te}))
+        out = tmp / "forecast_head_sanity"
+        args = ["SANITY", "FEATURES", 22, 11, "cuda", "not/a-repo", "outputs/poc/vjepa_2_1_vitg_1B/train",
+                tmp / "lease", tmp / "frozen.pt", l10k, tmp / "train_pool.json", tmp / "val_split.json", ltest,
+                tmp / "action_labels.json", out, MCFG_PATH, FCFG_PATH, HCFG_PATH,
+                "configs/train/surgery_3stage_DI_diheavy_encoder.yaml"]
+
+        def run(extra):
+            p = subprocess.run(["bash", "scripts/forecast_head_eval.sh"] + [str(a) for a in args + extra], cwd=REPO,
+                               env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            return p.returncode, p.stdout + p.stderr
+
+        rc, log = run(["data/full_local/tags.json"])
+        assert rc == 2 and "FATAL: usage" in log, log[-1500:]
+        rc, log = run([])
+        assert rc == 3 and f"VLM tags file {l10k}/tags.json not found" in log, log[-2500:]
+        assert "full_local" not in log, "G16 must not read the 115k folder"
+        assert f"{len(tr_absent)} of {len(tr_have) + len(tr_miss) + len(tr_absent)} clips" in log, log[-2500:]
+        todo = sorted(out.glob("m10_todo_train_*"))
+        assert len(todo) == 1, todo
+        _shards, listed = _todo_listed(todo[0])
+        assert sorted(listed) == sorted(_key(c) for c in tr_miss), listed
+        assert not list(l10k.glob("m10_sam_segment_forecast_head_*")), "no m10 worker may start"
 
 
 # ── collector ─────────────────────────────────────────────────────────────────────────────────────────────────────

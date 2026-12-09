@@ -22,6 +22,11 @@ Targets per clip (16 uniform frames, frames 0..7 observed, 8..15 future), all on
 
 Clip set: --action-labels takes the test split of an action_labels.json (the Table 14 set); --clip-keys takes any
 {"clip_keys": [...]} split file instead (G16: the 10k train_pool.json and val_split.json). Same targets either way.
+Both subcommands keep only the listed clips that have a video in --local-data (a json sidecar in its video shards)
+and print how many were left out: the 10k train_pool.json is built from eval_10k.json's 10,000 keys, but 703 of them
+(all tier1) were never in the 9,297-clip download, so they can be neither masked nor encoded (the trainers' tar
+readers skip them the same way). Before Wed Dec 9 2026 m10-todo sent such clips to m10, whose tar readers emitted 0
+clips, and the m10 quality gate failed (G16 SANITY, exit 4). FATAL when no listed clip has a video there.
 
 Subcommands (all paths are CLI args):
   m10-todo  shard files of the clips that still lack an m10 mask (m10 --subset format)
@@ -31,7 +36,7 @@ Subcommands (all paths are CLI args):
 
 USAGE:
   python -u src/utils/road_user_forecast.py m10-todo --config configs/eval/road_user_forecast.yaml \\
-      --action-labels outputs/heldout_video/probe_action/action_labels.json \\
+      --action-labels outputs/heldout_video/probe_action/action_labels.json --local-data data/heldout_video_local \\
       --masks-dir data/heldout_video_local/m10_sam_segment/masks --todo-dir outputs/heldout_video/road_user_forecast/m10_todo_<ts>
   python -u src/utils/road_user_forecast.py labels --config configs/eval/road_user_forecast.yaml \\
       --model-config configs/model/vjepa2_1_vitg.yaml --action-labels outputs/heldout_video/probe_action/action_labels.json \\
@@ -103,13 +108,41 @@ def split_keys(clip_keys: Path) -> list:
     return sorted(keys)
 
 
-def clip_set(action_labels, clip_keys) -> tuple:
-    """(sorted keys, source description) from exactly one of --action-labels (its test split) / --clip-keys."""
+def local_clip_meta(local_data: Path) -> dict:
+    """{clip_key: json sidecar dict} of every clip in the video shards of local_data (the clips m10 and the encoders
+    can read there); FATAL when it has no shards."""
+    shards = find_video_shards(local_data)
+    if not shards:
+        raise RuntimeError(f"no video shards under {local_data}")
+    out = {}
+    for t in shards:
+        with tarfile.open(t, "r") as tf:
+            for m in tf.getmembers():
+                if m.name.endswith(".json"):
+                    raw = tf.extractfile(m).read()
+                    out[_get_clip_key(raw)] = json.loads(raw)
+    return out
+
+
+def clip_set(action_labels, clip_keys, local_keys: set, local_data) -> tuple:
+    """(sorted keys, source description, n left out) from exactly one of --action-labels (its test split) /
+    --clip-keys, keeping only the clips with a video in local_data (local_keys = local_clip_meta keys). A listed clip
+    without one can be neither masked by m10 nor encoded, so it is left out and counted; FATAL when none is left."""
     if (action_labels is None) == (clip_keys is None):
         raise ValueError("give exactly one of --action-labels / --clip-keys")
     if action_labels is not None:
-        return test_keys(action_labels), f"test split of {action_labels}"
-    return split_keys(clip_keys), f"clip keys of {clip_keys}"
+        keys, src = test_keys(action_labels), f"test split of {action_labels}"
+    else:
+        keys, src = split_keys(clip_keys), f"clip keys of {clip_keys}"
+    absent = [k for k in keys if k not in local_keys]
+    if len(absent) == len(keys):
+        raise RuntimeError(f"none of the {len(keys)} clips ({src}) has a video in {local_data} "
+                           f"(first: {absent[0]}); wrong --local-data for this clip set?")
+    if absent:
+        print(f"clip set: {len(absent)} of {len(keys)} clips ({src}) have no video in {local_data} "
+              f"(first: {absent[0]}) and are left out -> {len(keys) - len(absent)} clips")
+        src += f", {len(absent)} clips without a video in {local_data} left out"
+    return [k for k in keys if k in local_keys], src, len(absent)
 
 
 def round_robin_by_video(keys: list, n: int) -> list:
@@ -124,26 +157,6 @@ def round_robin_by_video(keys: list, n: int) -> list:
                 out.append(by_vid[v][depth])
         depth += 1
     return sorted(out)
-
-
-def clip_durations(local_data: Path, keys: list) -> dict:
-    """{clip_key: duration_sec} from the json sidecars of the local video shards; FATAL when a key has none."""
-    want, out = set(keys), {}
-    shards = find_video_shards(local_data)
-    if not shards:
-        raise RuntimeError(f"no video shards under {local_data}")
-    for t in shards:
-        with tarfile.open(t, "r") as tf:
-            for m in tf.getmembers():
-                if m.name.endswith(".json"):
-                    raw = tf.extractfile(m).read()
-                    k = _get_clip_key(raw)
-                    if k in want:
-                        out[k] = float(json.loads(raw)["duration_sec"])
-    missing = want - set(out)
-    if missing:
-        raise RuntimeError(f"{len(missing)} clips have no duration in {local_data} (first: {sorted(missing)[0]})")
-    return out
 
 
 def video_folds(video_ids: np.ndarray, n_folds: int, rng: np.random.Generator) -> np.ndarray:
@@ -385,9 +398,10 @@ def cmd_m10_todo(a):
     """Round-robin m10 shard files (--subset format) of the clips without a mask; none when all exist.
     --sanity: only sanity.n_m10_clips of the unmasked clips (an m10 smoke). --sanity-labels: the sanity.n_clips
     clips (round-robin over source videos) that labels --sanity reads from a clip set with no mask yet, so a
-    SANITY labels step finds its clips masked (G16 runner, scripts/forecast_head_eval.sh)."""
+    SANITY labels step finds its clips masked (G16 runner, scripts/forecast_head_eval.sh). Only clips with a video
+    in --local-data are listed (clip_set), so every shard clip is one the m10 worker can read there."""
     cfg = load_config(a.config)
-    keys, src = clip_set(a.action_labels, a.clip_keys)
+    keys, src, _n_out = clip_set(a.action_labels, a.clip_keys, set(local_clip_meta(a.local_data)), a.local_data)
     if a.sanity_labels:
         keys = round_robin_by_video(keys, cfg["sanity"]["n_clips"])
         src += f", sanity.n_clips={cfg['sanity']['n_clips']} round-robin"
@@ -410,7 +424,8 @@ def cmd_labels(a):
     cfg = load_config(a.config)
     mcfg = get_model_config(a.model_config)["model"]
     crop, patch = mcfg["crop_size"], mcfg["patch_size"]
-    keys, src = clip_set(a.action_labels, a.clip_keys)
+    meta_local = local_clip_meta(a.local_data)
+    keys, src, n_no_video = clip_set(a.action_labels, a.clip_keys, set(meta_local), a.local_data)
     if a.sanity:
         have = [k for k in keys if mask_path(a.masks_dir, k).exists()]
         keys = round_robin_by_video(have, cfg["sanity"]["n_clips"])
@@ -418,7 +433,7 @@ def cmd_labels(a):
     if missing:
         sys.exit(f"FATAL: {len(missing)} of {len(keys)} clips ({src}) have no m10 mask in {a.masks_dir} "
                  f"(first: {missing[0]}); run m10 on them first (m10-todo with the same clip set)")
-    dur = clip_durations(a.local_data, keys)
+    dur = {k: float(meta_local[k]["duration_sec"]) for k in keys}
     rows = []
     for k in keys:
         rows.append(clip_targets(np.load(mask_path(a.masks_dir, k))["agent_mask"], dur[k], cfg, crop, patch))
@@ -433,6 +448,7 @@ def cmd_labels(a):
     entry = np.stack([r["entry"] for r in rows])
     occ_h = np.stack([r["occ_h"] for r in rows])                          # (N, n_occupancy_horizons, rows*cols)
     stats = {"n_clips": len(keys), "n_videos": int(len(np.unique(vids))), "sanity": bool(a.sanity),
+             "n_listed_without_video": n_no_video,
              "crop": crop, "patch": patch, "horizons_s": cfg["entry"]["horizons_s"],
              "n_entry_eligible": [int(np.isfinite(entry[:, h]).sum()) for h in range(entry.shape[1])],
              "n_entry_positive": [int(np.nansum(entry[:, h])) for h in range(entry.shape[1])],
@@ -578,6 +594,8 @@ def main():
     ts = t.add_mutually_exclusive_group(required=True)
     ts.add_argument("--action-labels", type=Path, help="its test split = the clip set")
     ts.add_argument("--clip-keys", type=Path, help='{"clip_keys": [...]} split file = the clip set')
+    t.add_argument("--local-data", type=Path, required=True,
+                   help="video shards m10 will read (listed clips without a video there are left out)")
     t.add_argument("--masks-dir", type=Path, required=True, help="canonical m10 masks dir (existing masks skipped)")
     t.add_argument("--todo-dir", type=Path, required=True, help="fresh dir for this run's m10 shard files")
     tm = t.add_mutually_exclusive_group()
@@ -591,7 +609,8 @@ def main():
     ls.add_argument("--action-labels", type=Path, help="its test split = the clip set (Table 14, G16 test)")
     ls.add_argument("--clip-keys", type=Path, help='{"clip_keys": [...]} split file = the clip set (G16 train, val)')
     lb.add_argument("--masks-dir", type=Path, required=True)
-    lb.add_argument("--local-data", type=Path, required=True, help="video shards (clip durations from the sidecars)")
+    lb.add_argument("--local-data", type=Path, required=True,
+                    help="video shards (clip durations from the sidecars; listed clips without a video are left out)")
     lb.add_argument("--out", type=Path, required=True)
     lb.add_argument("--sanity", action="store_true", help="config sanity.n_clips masked clips, round-robin by video")
     s = sub.add_parser("summary")

@@ -8,8 +8,11 @@
 #   FEATURES  GPU. 0. m10 road-user masks for every clip of the three splits that lacks one, in
 #             <split local dir>/m10_sam_segment (train, val: <local_10k>; test: <local_test>), through the same
 #             m10-todo -> parallel m10 workers -> merge step as scripts/road_user_forecast_eval.sh
-#             (scripts/lib/m10_fill.sh; <m10_train_cfg>, VLM tags <hf_tags_path> leased from <hf_repo>, each
-#             worker FJ_GPU_MEM_GB=<m10_cap_gb_per_shard>). The test masks folder then goes to HF additively
+#             (scripts/lib/m10_fill.sh; <m10_train_cfg>, each worker FJ_GPU_MEM_GB=<m10_cap_gb_per_shard>). A split
+#             file clip with no video in its local dir is left out (the 703 eval_10k.json clips missing from the
+#             9,297-clip download sit in train_pool.json). VLM tags for every split = the 10k folder's own tags file,
+#             <local_10k>/<pipeline.yaml artifacts.tags> (it covers the 10k and the 1,702 test clips; never the 115k
+#             data/full_local copy, owner rule). The test masks folder then goes to HF additively
 #             (src/utils/hf_outputs.py upload-additive; HF_TOKEN in .env), so a later box downloads them with
 #             hf_outputs.py download-data <local_test>. Give <local_test> relative to the repo root: it is the HF path.
 #             1. three labels files (src/utils/road_user_forecast.py labels, CPU): train = <train_keys>,
@@ -26,16 +29,16 @@
 # USAGE (on the box, repo root, in tmux):
 #   bash scripts/forecast_head_eval.sh <mode> <part> <gpu_cap_gb> <m10_cap_gb_per_shard> <device> <hf_repo> \
 #       <hf_train_root> <lease_dir> <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> \
-#       <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg> <m10_train_cfg> <hf_tags_path> \
+#       <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg> <m10_train_cfg> \
 #       2>&1 | tee logs/forecast_head_eval_$(date +%Y%m%d_%H%M%S).log
 set -o pipefail
-if [ $# -ne 20 ]; then
-    echo "FATAL: usage: $0 <mode> <part> <gpu_cap_gb> <m10_cap_gb_per_shard> <device> <hf_repo> <hf_train_root> <lease_dir> <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg> <m10_train_cfg> <hf_tags_path>"
+if [ $# -ne 19 ]; then
+    echo "FATAL: usage: $0 <mode> <part> <gpu_cap_gb> <m10_cap_gb_per_shard> <device> <hf_repo> <hf_train_root> <lease_dir> <frozen_ckpt> <local_10k> <train_keys> <val_keys> <local_test> <test_action_labels> <out_root> <model_cfg> <forecast_cfg> <head_cfg> <m10_train_cfg> (19 args; the VLM tags come from <local_10k>, no tags arg since Wed Dec 9 2026)"
     exit 2
 fi
 MODE=$1; PART=$2; CAP=$3; M10CAP=$4; DEV=$5; REPO=$6; TRAIN_ROOT=$7; LEASE=$8; FROZEN=$9; L10K=${10}
 TRAIN_KEYS=${11}; VAL_KEYS=${12}; LTEST=${13}; TEST_AL=${14}; OUT=${15}; MCFG=${16}; FCFG=${17}; HCFG=${18}
-TCFG=${19}; TAGS=${20}
+TCFG=${19}
 case "$MODE" in
     SANITY) SFLAG=(--sanity); M10FLAG=(--sanity-labels); MFLAG=--SANITY ;;
     POC)    SFLAG=();         M10FLAG=();                MFLAG=--POC ;;
@@ -90,11 +93,13 @@ if [ "$PART" = "FEATURES" ]; then
     esac
     # shellcheck source=scripts/lib/m10_fill.sh
     source "$(dirname "$0")/lib/m10_fill.sh"
+    TAGS_NAME="$(python scripts/lib/yaml_extract.py configs/pipeline.yaml artifacts.tags)" || exit 2
+    TAGS="$L10K/$TAGS_NAME"     # the 10k folder's VLM tags, for all three splits (m10 diagnostic only)
     for S in train val test; do
         split_src "$S"
-        echo "== $(date '+%F %T') step 0: m10 masks for $S clips without one ($LOC/m10_sam_segment)"
-        m10_fill_masks "forecast_head_${S}" "$FCFG" "$LOC" "$OUT/m10_todo_${S}_${TS}" "$M10CAP" "$REPO" "$TAGS" \
-            "$LEASE" "$TCFG" "$TS" "${SRC[@]}" "${M10FLAG[@]}"
+        echo "== $(date '+%F %T') step 0: m10 masks for $S clips without one ($LOC/m10_sam_segment, tags $TAGS)"
+        m10_fill_masks "forecast_head_${S}" "$FCFG" "$LOC" "$OUT/m10_todo_${S}_${TS}" "$M10CAP" "$TAGS" "$TCFG" \
+            "$TS" "${SRC[@]}" "${M10FLAG[@]}"
         RC=$?
         [ $RC -eq 0 ] || exit $RC
     done
