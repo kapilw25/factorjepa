@@ -23,7 +23,7 @@ data:
 dispersion:
   # Penalty weight of the seed runs. null until the sweep below picks it on the 451 validation clips (never on
   # test clips); m09g FATALs while it is null, so no seed run can start with an unswept value.
-  lambda: null
+  lambda: 100.0   # picked 2026-12-09 22:41 UTC by dispersion_sweep.py report (validation clips)
   # D_start = mean of the per-batch D of the FROZEN starting encoder (the --init-from-ckpt weights) over this many
   # fixed training batches of optimization.batch_size clips: the same estimator and batch size as D_batch, so the
   # two carry the same (B-1)/B bias and lambda pulls only on a real change of D.

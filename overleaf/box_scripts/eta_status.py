@@ -146,7 +146,7 @@ def main():
         m = re.search(r" train (\S+) exit (\d+)$", ln)
         if m and m.group(2) == "0":
             done_t[m.group(1)] = utc_line_time(ln)
-        m = re.search(r" train (\S+)(?: DISPERSION_SWEEP_LAMBDA=(\S+))?$", ln)
+        m = re.search(r" train (\S+)(?: DISPERSION_SWEEP_LAMBDA=(\S+))?\s*$", ln)   # a run with no env ends in a space
         if m and " exit " not in ln:
             key = m.group(1) + (f"_sweep_lam{m.group(2)}" if m.group(2) else "")
             start_t[key] = utc_line_time(ln)
@@ -172,22 +172,35 @@ def main():
     eval_q = []
     share = 0.5 if running else 1.0
     ins_start = max(insert_done.values()) if insert_done else None
+    keyed = {}   # inserts that wait for a training run (before_eval_of): they run when its checkpoint lands
     for ins in plan["inserts"]:
         if ins["done"] in insert_done:
             continue
+        if "start" in ins:   # an insert that logs its own start line (one that waits in the slot until ready)
+            began_at = [utc_line_time(ln) for ln in elines if ins["start"] in ln]
+            st = began_at[-1] if began_at else None
+        else:
+            st = ins_start if not eval_q and not keyed else None
         if "n_arms" in ins:
             n_done = int(sec["CITY"][0]) if sec.get("CITY") else 0
             work = ins["hours_per_arm"] * max(0, ins["n_arms"] - n_done)
-        elif "progress" in ins and ins_start is not None and not eval_q:
-            work = running_insert_work(ins, elines, ins_start, now, share)
+        elif "progress" in ins and st is not None:
+            work = running_insert_work(ins, elines, st, now, share)
         else:
             work = ins["hours"]
-        eval_q.append({"label": ins["label"], "work": work, "after": None})
+        e = {"label": ins["label"], "work": work, "after": ins.get("before_eval_of")}
+        if e["after"]:
+            keyed.setdefault(e["after"], []).append(e)
+        else:
+            eval_q.append(e)
     for it in plan["training"]:
+        eval_q.extend(keyed.pop(it["key"], []))
         todo = [p for p in it.get("eval", []) if (p, it["variant"]) not in eval_done]
         if todo:
             eval_q.append({"label": f"{it['label']} scored ({', '.join(todo)})", "work": sum(eh[p] for p in todo),
                            "after": it["key"], "item": it})
+    if keyed:
+        raise ValueError(f"eta_plan inserts wait for training keys the plan does not hold: {sorted(keyed)}")
 
     # fair-share simulation, 1-minute steps
     t, dt = now, timedelta(minutes=1)

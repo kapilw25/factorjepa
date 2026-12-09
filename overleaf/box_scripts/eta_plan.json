@@ -27,6 +27,7 @@
     {"label": "G4 city test set, 5 reference models", "done": "G4 city refs exit", "hours_per_arm": 0.56, "n_arms": 5, "arm_log": "city10k_eval_refs_"},
     {"label": "G9 part 2 first try (exit 4, fixed)", "done": "G9 part 2 insert done", "hours": 2.8},
     {"label": "G16 forecasting head, 11 models", "done": "G16 insert done", "hours": 3.0, "progress": {"unit": " arm \\S+ features done", "n": 22, "tail_hours": 0.1}},
-    {"label": "G9 part 2 leaderboard, 6 encoders", "done": "G9 part 2 rerun done", "hours": 2.5, "progress": {"unit": " row \\S+: score", "n": 12, "tail_hours": 0.1}}
+    {"label": "G9 part 2 leaderboard, 6 encoders", "done": "G9 part 2 rerun done", "hours": 2.5, "progress": {"unit": " row \\S+: score", "n": 12, "tail_hours": 0.1}},
+    {"label": "G16 forecasting head, 3 G15 models", "done": "G16 on G15 done", "start": "G16 on G15 start", "before_eval_of": "surgery_raw_dispersion_seed3_encoder", "hours": 1.0, "progress": {"unit": " arm \\S+ features done", "n": 6, "tail_hours": 0.15}}
   ]
 }

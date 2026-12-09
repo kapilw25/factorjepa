@@ -17,11 +17,14 @@ families:
   frozen:     [frozen]
   plain:      [pretrain_encoder]
   RAW:        [surgery_raw_encoder, surgery_raw_seed2_encoder, surgery_raw_seed3_encoder]
+  # RAW plus the fix (G15, the dispersion penalty at the swept lambda), added Wed Dec 9 2026 when its sweep ended;
+  # the box runs G16 on these 3 arms once all 3 checkpoints are on HF (overleaf/box_scripts/g16_g15_insert.sh), the
+  # other arms' features and heads are kept (cache policy 1) and the summary is rebuilt over all families.
+  RAW+fix:    [surgery_raw_dispersion_encoder, surgery_raw_dispersion_seed2_encoder,
+               surgery_raw_dispersion_seed3_encoder]
   FactorJEPA: [surgical_3stage_DI_diheavy_encoder, surgical_3stage_DI_diheavy_seed2_encoder,
                surgical_3stage_DI_diheavy_seed3_encoder]
   LoRA:       [peft_lora_encoder, peft_lora_seed2_encoder, peft_lora_seed3_encoder]
-  # RAW plus the fix (G15): add a family here with its 3 encoder tokens once they are trained and registered in
-  # configs/arm_registry.yaml and configs/eval/probe_encoders.yaml; the runner and summary then cover it.
 
 # ── heads ── a token encoder, then one 2-layer MLP readout (Linear -> GELU -> Dropout -> Linear)
 head:

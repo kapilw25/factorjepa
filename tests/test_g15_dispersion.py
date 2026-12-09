@@ -388,10 +388,12 @@ def test_merged_configs_differ_from_raw_only_in_dispersion_and_names():
         assert a["data"]["adapted_encoder"] == f"vjepa_2_1_{arm}"
         assert a["data"]["output_dir"].endswith(f"m09g_{arm}")
         disp = a["dispersion"]
-        assert disp["lambda"] is None, "lambda must stay null until the validation sweep picks it"
+        sw = ds.sweep_cfg(_pipeline()["arm_train_configs"][arm])
+        # null until the validation sweep writes its pick into the yaml (Wed Dec 9 2026: 100.0), then a swept value
+        assert disp["lambda"] is None or float(disp["lambda"]) in [float(x) for x in sw["lambdas"]], \
+            f"{arm}: lambda {disp['lambda']} is neither null nor one of the swept values {sw['lambdas']}"
         assert isinstance(disp["start_batches"], int) and disp["start_batches"] >= 1
         assert isinstance(disp["start_seed"], int)
-        sw = ds.sweep_cfg(_pipeline()["arm_train_configs"][arm])
         assert sw["reference_lambda"] in sw["lambdas"] and sw["max_epochs"] >= 1
         # RAW recipe facts m09g relies on (inherited, not restated)
         assert a["surgery"]["teacher_mode"] == "FROZEN"
@@ -462,9 +464,12 @@ def test_run_train_wiring_parses_the_real_cli():
             "--init-from-ckpt": "outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt",
         }
         sweep = ds.sweep_cfg(train_cfg)
-        runs = [("seed run", ["--dispersion-lambda", str(y["dispersion"]["lambda"])]),   # yaml null → 'None'
+        picked = y["dispersion"]["lambda"]   # null until the validation sweep writes its pick (Wed Dec 9 2026: 100.0)
+        runs = [("null seed run", ["--dispersion-lambda", "None"]),   # what run_train.sh passes for a yaml null
                 ("sweep run", ["--dispersion-lambda", ds.lambda_token(sweep["lambdas"][1]),
                                "--max-epochs", str(sweep["max_epochs"])])]
+        if picked is not None:
+            runs.append(("seed run", ["--dispersion-lambda", str(picked)]))
         for label, disp_argv in runs:
             with tempfile.TemporaryDirectory() as tmp:
                 argv = ["--POC"]
@@ -474,7 +479,7 @@ def test_run_train_wiring_parses_the_real_cli():
                     argv += [f] if action.nargs == 0 else [f, values.get(f, f"{tmp}/{f.strip('-')}")]
                 args = parser.parse_args(argv + disp_argv)
                 assert args.POC and args.no_wandb
-                if label == "seed run":
+                if label == "null seed run":
                     assert _raises(SystemExit, m09g.resolve_dispersion_lambda, args), \
                         f"{arm}: a null dispersion.lambda must stop the seed run"
                     continue
@@ -488,8 +493,11 @@ def test_run_train_wiring_parses_the_real_cli():
                         load_merged_config(args.model_config, args.train_config), args)
                 finally:
                     m09g.resolve_stream_workers = auto_workers
-                assert cfg["dispersion"]["lambda"] == sweep["lambdas"][1]
-                assert cfg["optimization"]["max_epochs"] == sweep["max_epochs"]
+                if label == "sweep run":
+                    assert cfg["dispersion"]["lambda"] == sweep["lambdas"][1]
+                    assert cfg["optimization"]["max_epochs"] == sweep["max_epochs"]
+                else:
+                    assert cfg["dispersion"]["lambda"] == float(picked), (arm, cfg["dispersion"]["lambda"], picked)
                 assert cfg["checkpoint"]["output_dir"] == args.output_dir
                 assert cfg["surgery"]["teacher_mode"] == "FROZEN" and cfg["motion_aux"]["enabled"] is True
                 assert cfg["replay"]["raw_pretrain_pct"] == 1.0 and cfg["mask_shuffle"]["enabled"] is False
