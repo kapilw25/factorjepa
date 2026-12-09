@@ -139,3 +139,21 @@ python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video_g6 2>&1 
 set -o pipefail; tmux new-session -d -s ev "bash /root/eval_lane.sh 2>&1 | tee /root/factorjepa/logs/eval_lane_$(date +%Y%m%d_%H%M%S).log; exec bash"
 tail -c 400 /root/factorjepa/logs/eval_lane_*.log | tr '\r' '\n' | tail -3     # progress
 ```
+
+## 🧪 ICML lanes (Tue Dec 8 2026 ~8:45 PM PST, owner: "build and test code in parallel, not wait for queued jobs")
+
+```bash
+# GPU box. Copies of every lane script are in overleaf/box_scripts/ (scp them to /root/ on a new box).
+# SANITY of new code runs in the worktree /root/fj_test with its own data dir data/eval_10k_sanity (real split files,
+# links to the read-only folders), so a SANITY never rewrites the split files of the training queue.
+set -o pipefail; tmux new-session -d -s sanity "bash /root/sanity_lane.sh 2>&1 | tee /root/fj_test/logs/sanity_lane_$(date +%Y%m%d_%H%M%S).log; exec bash"
+grep -h "SANITY .* exit" /root/fj_test/logs/sanity_lane_*.log                    # one exit line per new arm
+# Training lane (replaces queue_seq.sh after RAW seed 4): G15 lambda sweep on validation clips, the pick, G15 seeds 1 to 3,
+# G2 seed 5, G10 seeds 1 to 3, G4 city plain run then RAW, FactorJEPA and LoRA city arms.
+set -o pipefail; tmux new-session -d -s ticml "bash /root/queue_icml.sh 2>&1 | tee /root/factorjepa/logs/queue_icml_$(date +%Y%m%d_%H%M%S).log; exec bash"
+# Eval lane (replaces eval_lane.sh): RAW seed 4 full and G6, G16 features and heads, then each new arm as its checkpoint lands.
+set -o pipefail; tmux new-session -d -s eicml "bash /root/eval_icml.sh 2>&1 | tee /root/factorjepa/logs/eval_icml_$(date +%Y%m%d_%H%M%S).log; exec bash"
+grep -h "^== " /root/factorjepa/logs/queue_icml_*.log /root/factorjepa/logs/eval_icml_*.log | tail -8   # progress
+# New eval work joins the eval lane without a restart: write it to /root/eval_insert.sh, it runs once between items.
+cp /root/my_new_eval.sh /root/eval_insert.sh
+```
