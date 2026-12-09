@@ -19,6 +19,7 @@ The last stdout line is the phone line (under 200 characters).
 import argparse
 import json
 import re
+import statistics
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -105,6 +106,25 @@ def run_progress(lines: list, two_epoch_plan: list) -> float:
     return min(1.0, (sum(plan[:stage_idx]) + in_stage) / sum(plan))
 
 
+def running_insert_work(ins: dict, elines: list, start: datetime, now: datetime, share: float) -> float:
+    """Standalone GPU hours left for the running eval-lane insert, measured from its own progress lines (Wed Dec 9:
+    a fixed estimate slid the G16 finish one hour later every hour). A unit is one line matching progress.unit after
+    the insert started; the time per unit is the median of the last 3 gaps (a mask step before the first POC unit
+    made one gap 2.2 h against 0.34 h per arm), or the time since the last unit when that is longer (a slower phase
+    has begun); progress.tail_hours covers the work after the last unit."""
+    pr = ins["progress"]
+    ts = sorted(utc_line_time(ln) for ln in elines if re.search(pr["unit"], ln) and utc_line_time(ln) >= start)
+    k = len(ts)
+    if k == 0:
+        wall = max(ins["hours"] / share - (now - start).total_seconds() / 3600, pr["tail_hours"] / share)
+        return wall * share
+    marks = [start] + ts
+    gaps = [(b - a).total_seconds() / 3600 for a, b in zip(marks[:-1], marks[1:])][-3:]
+    per_unit = max(statistics.median(gaps), (now - ts[-1]).total_seconds() / 3600)
+    wall = max(0, pr["n"] - k) * per_unit + pr["tail_hours"] / share
+    return wall * share
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--plan", type=Path, required=True)
@@ -150,12 +170,16 @@ def main():
     train_q = [{"label": it["label"], "work": it["hours"] * ((1 - frac) if it is running else 1.0), "item": it}
                for it in tr_items]
     eval_q = []
+    share = 0.5 if running else 1.0
+    ins_start = max(insert_done.values()) if insert_done else None
     for ins in plan["inserts"]:
         if ins["done"] in insert_done:
             continue
         if "n_arms" in ins:
             n_done = int(sec["CITY"][0]) if sec.get("CITY") else 0
             work = ins["hours_per_arm"] * max(0, ins["n_arms"] - n_done)
+        elif "progress" in ins and ins_start is not None and not eval_q:
+            work = running_insert_work(ins, elines, ins_start, now, share)
         else:
             work = ins["hours"]
         eval_q.append({"label": ins["label"], "work": work, "after": None})
