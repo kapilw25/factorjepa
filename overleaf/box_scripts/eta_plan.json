@@ -25,7 +25,8 @@
   "eval_hours": {"full": 0.55, "g6": 0.25, "city": 0.56},
   "inserts": [
     {"label": "G4 city test set, 5 reference models", "done": "G4 city refs exit", "hours_per_arm": 0.56, "n_arms": 5, "arm_log": "city10k_eval_refs_"},
-    {"label": "G9 part 2 leaderboard, 6 encoders", "done": "G9 part 2 insert done", "hours": 2.8},
-    {"label": "G16 forecasting head, 11 models", "done": "G16 insert done", "hours": 3.0}
+    {"label": "G9 part 2 first try (exit 4, fixed)", "done": "G9 part 2 insert done", "hours": 2.8},
+    {"label": "G16 forecasting head, 11 models", "done": "G16 insert done", "hours": 3.0},
+    {"label": "G9 part 2 leaderboard, 6 encoders", "done": "G9 part 2 rerun done", "hours": 2.5}
   ]
 }
