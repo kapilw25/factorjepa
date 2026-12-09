@@ -21,3 +21,17 @@ G9 SANITY outputs/heldout_video/frozen_leaderboard_sanity && G9 POC outputs/held
     && python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video/frozen_leaderboard \
         2>&1 | tee "logs/hf_upload_frozen_leaderboard_$(date +%Y%m%d_%H%M%S).log"
 echo "== $(date '+%F %T') G9 part 2 insert done, exit ${PIPESTATUS[0]}"
+# G16 (Wed Dec 9 2026, after its exit-4 fix 64363d50): SANITY then POC, features and heads for the 11 existing arms.
+# 19 args: tags come from the 10k folder (no 115k lease). Runs whatever G9 part 2 returned.
+T=outputs/poc/vjepa_2_1_vitg_1B/train
+G16() {   # G16 <mode> <part> <out_root>
+    bash scripts/forecast_head_eval.sh "$1" "$2" 22 11 cuda anonymousML123/factorjepa-outputs $T ckpt_lease_g16 checkpoints/vjepa2_1_vitg_384.pt \
+        data/eval_10k_local data/eval_10k_local/train_pool.json data/eval_10k_local/val_split.json data/heldout_video_local \
+        outputs/heldout_video/probe_action/action_labels.json "$3" configs/model/vjepa2_1_vitg.yaml configs/eval/road_user_forecast.yaml \
+        configs/eval/forecast_head.yaml configs/train/surgery_3stage_DI_diheavy_encoder.yaml \
+        2>&1 | tee "logs/g16_${1}_${2}_$(date +%Y%m%d_%H%M%S).log"
+    local rc=${PIPESTATUS[0]}; echo "== $(date '+%F %T') G16 $1 $2 exit $rc"; return $rc
+}
+G16 SANITY FEATURES outputs/heldout_video/forecast_head_sanity && G16 SANITY HEADS outputs/heldout_video/forecast_head_sanity \
+    && G16 POC FEATURES outputs/heldout_video/forecast_head && G16 POC HEADS outputs/heldout_video/forecast_head
+echo "== $(date '+%F %T') G16 insert done"
