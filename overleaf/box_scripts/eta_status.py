@@ -9,7 +9,8 @@ turns it into PST finish times: while both lanes run, each gets half the GPU (me
 went from 21 s to 44 s and an eval from 0.58 to 1.08 s per clip, so total throughput is unchanged).
 
 Flags: STALL when the running training log has not been written for 20 minutes (the Dec 9 hang sat 2:40 at step 0),
-LANE DOWN when the training or evaluation lane script is not running.
+LANE DOWN when the training or evaluation lane script is not running, FAILED <job> when a training run's newest exit is
+non-zero and the plan does not count it as requeued (its "reruns"), DISK when the box has under 50 GB free.
 
 USAGE (devbox, repo root):
   /usr/bin/python3 -I overleaf/box_scripts/eta_status.py --plan overleaf/box_scripts/eta_plan.json \\
@@ -28,6 +29,7 @@ from zoneinfo import ZoneInfo
 
 PST = ZoneInfo("America/Los_Angeles")
 STALL_MIN = 20
+DISK_MIN_GB = 50   # a staged run holds up to ~22 GB of checkpoints; queue_icml_b.sh waits below 40 GB
 
 REMOTE = r"""
 cd {repo} || exit 3
@@ -35,10 +37,12 @@ echo "@@GPU"
 for i in $(seq 15); do nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits; sleep 2; done
 echo "@@PROCS"
 nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l
-pgrep -f "bash /root/queue_icml.sh" >/dev/null && echo "train_lane up" || echo "train_lane down"
+pgrep -f "bash /root/queue_icml" >/dev/null && echo "train_lane up" || echo "train_lane down"
 pgrep -f "bash /root/eval_icml.sh" >/dev/null && echo "eval_lane up" || echo "eval_lane down"
 echo "@@NOW"
 date -u +%s
+echo "@@DISK"
+df -BG --output=avail / | tail -1 | tr -dc 0-9; echo
 echo "@@QUEUE"
 for f in $(ls -tr logs/queue_icml_*.log); do grep -a "^== " "$f"; done
 echo "@@EVAL"
@@ -141,15 +145,28 @@ def main():
     lanes_down = [ln.split()[0] for ln in sec["PROCS"][1:] if ln.endswith("down")]
 
     qlines, elines = sec["QUEUE"], sec["EVAL"]
-    done_t, start_t = {}, {}
+    # Lane lines in time order (the lane logs are read oldest first; queue_icml_b.sh took over from queue_icml.sh on
+    # Dec 10 05:42 UTC, so the lines are sorted by their own time stamp). last[key] is a run's newest event: an open
+    # start is the running job; a non-zero exit is a failed run (Dec 10: three runs failed on a full disk and the
+    # status kept saying "G15 seed 2 0%", because only exit 0 was read).
+    qlines = sorted((ln for ln in qlines if re.match(r"== \d{4}-\d\d-\d\d \d\d:\d\d:\d\d", ln)), key=utc_line_time)
+    done_t, start_t, last, n_fail = {}, {}, {}, {}
     for ln in qlines:
         m = re.search(r" train (\S+) exit (\d+)$", ln)
-        if m and m.group(2) == "0":
-            done_t[m.group(1)] = utc_line_time(ln)
+        if m:
+            k, rc = m.group(1), int(m.group(2))
+            last[k] = ("exit", rc, utc_line_time(ln))
+            if rc == 0:
+                done_t[k] = utc_line_time(ln)
+            else:
+                n_fail[k] = n_fail.get(k, 0) + 1
+            continue
         m = re.search(r" train (\S+)(?: DISPERSION_SWEEP_LAMBDA=(\S+))?\s*$", ln)   # a run with no env ends in a space
-        if m and " exit " not in ln:
+        if m:
             key = m.group(1) + (f"_sweep_lam{m.group(2)}" if m.group(2) else "")
             start_t[key] = utc_line_time(ln)
+            last[key] = ("start", None, start_t[key])
+    disk_gb = int(sec["DISK"][0]) if sec.get("DISK") and sec["DISK"][0].strip() else None
     eval_done = {}
     for ln in elines:
         m = re.search(r" eval (full|g6|city) (\S+) exit 0$", ln)
@@ -161,8 +178,19 @@ def main():
     tl = sec["TRAINLOG"]
     tlog, tmtime = tl[0].split()[0], int(tl[0].split()[1])
     stall_min = (now.timestamp() - tmtime) / 60
-    tr_items = [it for it in plan["training"] if it["key"] not in done_t]
-    running = tr_items[0] if tr_items and tr_items[0]["key"] in start_t else None
+    by_key = {it["key"]: it for it in plan["training"]}
+    order = plan.get("train_order", [it["key"] for it in plan["training"]])   # the training lane's run order
+    if sorted(order) != sorted(by_key):
+        raise ValueError("eta_plan train_order must list every training key once")
+    open_starts = [k for k, ev in last.items() if ev[0] == "start" and k in by_key]
+    running = by_key[max(open_starts, key=lambda k: last[k][2])] if open_starts else None
+    # a failed run stays queued only when the plan says it was requeued (reruns = failures the lane re-runs)
+    failed = [by_key[k] for k, ev in last.items() if ev[0] == "exit" and ev[1] != 0 and k in by_key
+              and n_fail[k] > by_key[k].get("reruns", 0)]
+    tr_items = [by_key[k] for k in order if k not in done_t and by_key[k] not in failed]
+    if running:
+        tr_items.remove(running)
+        tr_items.insert(0, running)
     frac = run_progress(tl[1:], plan["stage_steps_two_epochs"]) if running and running["key"] in tlog else 0.0
 
     # work queues (standalone hours)
@@ -196,11 +224,13 @@ def main():
     for it in plan["training"]:
         eval_q.extend(keyed.pop(it["key"], []))
         todo = [p for p in it.get("eval", []) if (p, it["variant"]) not in eval_done]
-        if todo:
+        if todo and it not in failed:   # a failed run that is not requeued is flagged, not simulated
             eval_q.append({"label": f"{it['label']} scored ({', '.join(todo)})", "work": sum(eh[p] for p in todo),
                            "after": it["key"], "item": it})
     if keyed:
         raise ValueError(f"eta_plan inserts wait for training keys the plan does not hold: {sorted(keyed)}")
+    failed_keys = {it["key"] for it in failed}
+    eval_q = [e for e in eval_q if e["after"] not in failed_keys]   # waits on a failed run: cannot start, flagged
 
     # fair-share simulation, 1-minute steps
     t, dt = now, timedelta(minutes=1)
@@ -238,7 +268,11 @@ def main():
         state = "done" if k in done_t else ("running" if it is running else "queued")
         if it is running:
             state = f"running, {round(100 * frac)}%"
-        b = start_t.get(k) if state != "queued" else began.get(it["label"])
+        elif it in failed:
+            state = f"FAILED, exit {last[k][1]}"
+        elif state == "queued" and last.get(k, ("",))[0] == "exit":
+            state = f"queued again after exit {last[k][1]}"
+        b = start_t.get(k) if state == "done" or it is running else began.get(it["label"])
         end = fin.get("eval:" + k, fin.get(k)) if it.get("eval") else fin.get(k)
         rows.append((it["label"], state, pst(b) if b else "n/a", pst(end) if end else "n/a"))
     ins_rows = []
@@ -246,7 +280,9 @@ def main():
         d = insert_done.get(ins["done"])
         end = d or fin.get(ins["label"])
         st = "done" if d else ("running" if began.get(ins["label"]) == now else "queued")
-        ins_rows.append((ins["label"], st, pst(began[ins["label"]]) if st == "queued" else "n/a",
+        if st == "queued" and ins["label"] not in began:
+            st = f"waits on FAILED {ins.get('before_eval_of')}"
+        ins_rows.append((ins["label"], st, pst(began[ins["label"]]) if ins["label"] in began and st == "queued" else "n/a",
                          pst(end) if end else "n/a"))
     rows = ins_rows + rows
 
@@ -254,6 +290,9 @@ def main():
     if running and stall_min > STALL_MIN:
         flags.append(f"STALL {stall_min:.0f} min")
     flags += [f"{x.replace('_', ' ')} DOWN" for x in lanes_down]
+    flags += [f"FAILED {it['label']}" for it in failed]
+    if disk_gb is not None and disk_gb < DISK_MIN_GB:
+        flags.append(f"DISK {disk_gb} GB free")
     u = sum(util) / len(util)
     cur = f"{running['label']} {round(100 * frac)}%" if running else "no training running"
     g15 = milestones.get("G15 result")
@@ -261,7 +300,7 @@ def main():
              f"G15 result {short(g15) if g15 else 'n/a'} · box can stop {short(shutdown)} · judge {short(judge)} PST")
 
     md = [f"# GPU queue status, {pst(now)} PST", "",
-          f"GPU {u:.0f}% busy over 30 s, {max(mem) / 1024:.0f} GB used, {n_procs} jobs."
+          f"GPU {u:.0f}% busy over 30 s, {max(mem) / 1024:.0f} GB used, {n_procs} jobs, disk {disk_gb} GB free."
           + (f" Flags: {', '.join(flags)}." if flags else "") + " Done = trained and scored.", "",
           "| Job | State | Starts (PST) | Done (PST) |", "|---|---|---|---|"]
     md += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |" for r in rows]
@@ -299,7 +338,7 @@ def draw_png(path: Path, title: str, sub: str, rows: list, foot: list) -> None:
         for j, cell in enumerate(r):
             c = "black"
             if j == 1 and i > 0:
-                c = colour[cell.split(",")[0]]
+                c = colour.get(cell.split(",")[0].split()[0], "#cf222e")   # FAILED in red; "queued again" grey
             d.text((x, y), str(cell), font=fb if i == 0 or j == 3 else f, fill=c)
             x += cols[j]
         y += rh
