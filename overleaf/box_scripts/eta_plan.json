@@ -1,5 +1,5 @@
 {
-  "what": "ICML GPU queue plan for eta_status.py (Wed Dec 9 2026): training list in the evaluation lane order (/root/eval_icml.sh); train_order is the training lane order since queue_icml_b.sh took over on Wed Dec 9 9:42 PM PST (the three runs a full disk failed run again after G2 RAW seed 5; reruns counts the failures the lane re-runs)",
+  "what": "ICML GPU queue plan for eta_status.py (Wed Dec 9 2026): training list in the evaluation lane order (/root/eval_icml.sh); train_order is the training lane order since queue_icml_b.sh took over on Wed Dec 9 9:42 PM PST (the three runs a full disk failed run again after G2 RAW seed 5; reruns counts the failures the lane re-runs); the city eval of the four cities-out arms runs from the insert slot (g4_cityout_insert.sh, armed Thu Dec 10 10:40 AM PST) and logs eval city lines in the lane log",
   "hours_source": "overleaf/run_times.json medians (staged 1B 10k training 4.39 h; held-out eval 0.55 h); G6 0.25 h and city-set eval 0.56 h measured Wed Dec 9 on the box; sweep runs are one epoch of the two-epoch POC; G9 part 2 and G16 hours are estimates",
   "box": {"host": "43.235.149.172", "port": 50141, "user": "root", "repo": "/root/factorjepa"},
   "stage_steps_two_epochs": [43, 175, 131, 131],
