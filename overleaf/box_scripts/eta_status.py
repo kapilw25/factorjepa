@@ -235,6 +235,10 @@ def main():
     # fair-share simulation, 1-minute steps
     t, dt = now, timedelta(minutes=1)
     fin, began = dict(done_t), {}
+    for it in plan["training"]:   # scored in every plan already: its result time is its last eval
+        ts = [eval_done.get((p, it["variant"])) for p in it.get("eval", [])]
+        if ts and all(ts):
+            fin["eval:" + it["key"]] = max(ts)
     for e in eval_q:
         if e["after"] in done_t:
             e["after"] = None
@@ -297,7 +301,7 @@ def main():
     cur = f"{running['label']} {round(100 * frac)}%" if running else "no training running"
     g15 = milestones.get("G15 result")
     phone = (f"GPU {u:.0f}% ({n_procs} jobs){' ' + ' '.join(flags) if flags else ''} · now {cur} · "
-             f"G15 result {short(g15) if g15 else 'n/a'} · box can stop {short(shutdown)} · judge {short(judge)} PST")
+             f"G15 {('done' if g15 <= now else 'result') + ' ' + short(g15) if g15 else 'result n/a'} · box can stop {short(shutdown)} · judge {short(judge)} PST")
 
     md = [f"# GPU queue status, {pst(now)} PST", "",
           f"GPU {u:.0f}% busy over 30 s, {max(mem) / 1024:.0f} GB used, {n_procs} jobs, disk {disk_gb} GB free."
