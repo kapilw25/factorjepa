@@ -51,7 +51,7 @@ echo "@@TRAINLOG"
 f=$(ls -t logs/train_*.log | head -1)
 echo "$f $(stat -c %Y "$f")"
 grep -a -E "^STAGE [0-9]+/[0-9]+|trainable \| [0-9]+ steps" "$f"
-tail -c 6000 "$f" | tr '\r' '\n' | grep -a -E "surgery:[a-z0-9_]+: +[0-9]+%" | tail -1
+tail -c 6000 "$f" | tr '\r' '\n' | grep -a -E "(surgery:[a-z0-9_]+|m09a1_pretrain_encoder): +[0-9]+%" | tail -1
 echo "@@CITY"
 c=$(ls -t logs/city10k_eval_refs_*.log 2>/dev/null | head -1)
 [ -n "$c" ] && grep -a -c "^== .* arm .* done" "$c"
@@ -101,8 +101,9 @@ def run_progress(lines: list, two_epoch_plan: list) -> float:
         m = re.search(r"trainable \| (\d+) steps", ln)
         if m and stage_idx is not None:
             stage_steps[stage_idx] = int(m.group(1))
-    if stage_idx is None:
-        return 0.0
+    if stage_idx is None:   # a one-stage trainer (m09a1 pretrain) prints no STAGE line: its one bar is the whole run
+        m = re.search(r"\|\s*(\d+)/(\d+) \[", lines[-1]) if lines else None
+        return min(1.0, int(m.group(1)) / int(m.group(2))) if m else 0.0
     scale = stage_steps[0] / two_epoch_plan[0] if 0 in stage_steps else 1.0
     plan = [stage_steps.get(i, round(two_epoch_plan[i] * scale)) for i in range(n_stages)]
     m = re.search(r"\|\s*(\d+)/(\d+) \[", lines[-1]) if lines and "surgery:" in lines[-1] else None
