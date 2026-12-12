@@ -1,0 +1,1429 @@
+{
+  "what": "G16 forecast-head method-vs-method paired differences (delta = B minus A; lower is better)",
+  "summary": "outputs/heldout_video/forecast_head/summary.json",
+  "heads": "outputs/heldout_video/forecast_head/heads",
+  "n_resamples": 10000,
+  "ci_level": 0.95,
+  "bootstrap_seed": 42,
+  "families": {
+    "frozen": [
+      "frozen"
+    ],
+    "plain": [
+      "pretrain_encoder"
+    ],
+    "RAW": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+    ],
+    "RAW+fix": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+    ],
+    "FactorJEPA": [
+      "surgical_3stage_DI_diheavy_encoder",
+      "surgical_3stage_DI_diheavy_seed2_encoder",
+      "surgical_3stage_DI_diheavy_seed3_encoder"
+    ],
+    "LoRA": [
+      "peft_lora_encoder",
+      "peft_lora_seed2_encoder",
+      "peft_lora_seed3_encoder"
+    ]
+  },
+  "recipe": "seeds paired by position (one-seed family held fixed); per-clip delta averaged over seed pairs; clip BCa and video-clustered percentile intervals of its mean; seed_t_ci = t interval over the per-seed-pair means (df = pairs - 1). Not the crossed seed x video bootstrap of summary.json.",
+  "pairs": {
+    "frozen:plain": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0004888,
+        "clip_bca": [
+          -0.001495,
+          0.00045
+        ],
+        "video_clustered": [
+          -0.001609,
+          0.000725
+        ],
+        "per_seed_pair": [
+          -0.0004888
+        ],
+        "seed_t_ci": null,
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0004585,
+        "clip_bca": [
+          -0.001398,
+          0.000511
+        ],
+        "video_clustered": [
+          -0.001677,
+          0.00085
+        ],
+        "per_seed_pair": [
+          -0.0004585
+        ],
+        "seed_t_ci": null,
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0027442,
+        "clip_bca": [
+          -0.00245,
+          0.008136
+        ],
+        "video_clustered": [
+          -0.003232,
+          0.00852
+        ],
+        "per_seed_pair": [
+          0.0027442
+        ],
+        "seed_t_ci": null,
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0045467,
+        "clip_bca": [
+          -0.001105,
+          0.010351
+        ],
+        "video_clustered": [
+          -0.001536,
+          0.010418
+        ],
+        "per_seed_pair": [
+          0.0045467
+        ],
+        "seed_t_ci": null,
+        "verdict_video": "not separable"
+      }
+    },
+    "frozen:RAW": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0001563,
+        "clip_bca": [
+          -0.001158,
+          0.000751
+        ],
+        "video_clustered": [
+          -0.001248,
+          0.000989
+        ],
+        "per_seed_pair": [
+          -9.07e-05,
+          -0.0003142,
+          -6.39e-05
+        ],
+        "seed_t_ci": [
+          -0.0004977,
+          0.0001852
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0001072,
+        "clip_bca": [
+          -0.001055,
+          0.000828
+        ],
+        "video_clustered": [
+          -0.001252,
+          0.001121
+        ],
+        "per_seed_pair": [
+          -2.9e-05,
+          -0.0002511,
+          -4.14e-05
+        ],
+        "seed_t_ci": [
+          -0.0004172,
+          0.0002028
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -3.01e-05,
+        "clip_bca": [
+          -0.006144,
+          0.006133
+        ],
+        "video_clustered": [
+          -0.00663,
+          0.006292
+        ],
+        "per_seed_pair": [
+          -5.9e-06,
+          -5.31e-05,
+          -3.12e-05
+        ],
+        "seed_t_ci": [
+          -8.88e-05,
+          2.86e-05
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0034801,
+        "clip_bca": [
+          -0.00302,
+          0.010462
+        ],
+        "video_clustered": [
+          -0.003785,
+          0.010646
+        ],
+        "per_seed_pair": [
+          0.003461,
+          0.0038021,
+          0.0031773
+        ],
+        "seed_t_ci": [
+          0.002703,
+          0.0042573
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "frozen:RAW+fix": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0003389,
+        "clip_bca": [
+          -0.001296,
+          0.000525
+        ],
+        "video_clustered": [
+          -0.001351,
+          0.000704
+        ],
+        "per_seed_pair": [
+          -0.0002423,
+          -0.0003981,
+          -0.0003764
+        ],
+        "seed_t_ci": [
+          -0.0005486,
+          -0.0001293
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -7.58e-05,
+        "clip_bca": [
+          -0.000998,
+          0.000838
+        ],
+        "video_clustered": [
+          -0.001134,
+          0.001028
+        ],
+        "per_seed_pair": [
+          -6.61e-05,
+          -0.0001141,
+          -4.73e-05
+        ],
+        "seed_t_ci": [
+          -0.0001614,
+          9.7e-06
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.001308,
+        "clip_bca": [
+          -0.004053,
+          0.006648
+        ],
+        "video_clustered": [
+          -0.004685,
+          0.007124
+        ],
+        "per_seed_pair": [
+          0.0001888,
+          0.0019733,
+          0.0017618
+        ],
+        "seed_t_ci": [
+          -0.001114,
+          0.00373
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0049908,
+        "clip_bca": [
+          -0.000718,
+          0.01105
+        ],
+        "video_clustered": [
+          -0.001582,
+          0.01128
+        ],
+        "per_seed_pair": [
+          0.0043919,
+          0.0044901,
+          0.0060904
+        ],
+        "seed_t_ci": [
+          0.002622,
+          0.0073596
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "frozen:FactorJEPA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0002062,
+        "clip_bca": [
+          -0.001198,
+          0.00069
+        ],
+        "video_clustered": [
+          -0.001255,
+          0.000897
+        ],
+        "per_seed_pair": [
+          -0.0002919,
+          -8.56e-05,
+          -0.0002412
+        ],
+        "seed_t_ci": [
+          -0.0004734,
+          6.09e-05
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -2.02e-05,
+        "clip_bca": [
+          -0.000959,
+          0.00091
+        ],
+        "video_clustered": [
+          -0.001143,
+          0.001158
+        ],
+        "per_seed_pair": [
+          -0.0001146,
+          8.68e-05,
+          -3.28e-05
+        ],
+        "seed_t_ci": [
+          -0.0002719,
+          0.0002315
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0006976,
+        "clip_bca": [
+          -0.004826,
+          0.006225
+        ],
+        "video_clustered": [
+          -0.005361,
+          0.006486
+        ],
+        "per_seed_pair": [
+          0.0005497,
+          0.0002366,
+          0.0013066
+        ],
+        "seed_t_ci": [
+          -0.000669,
+          0.0020643
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0037012,
+        "clip_bca": [
+          -0.002256,
+          0.009961
+        ],
+        "video_clustered": [
+          -0.002889,
+          0.010059
+        ],
+        "per_seed_pair": [
+          0.003948,
+          0.0040687,
+          0.0030871
+        ],
+        "seed_t_ci": [
+          0.0023715,
+          0.005031
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "frozen:LoRA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0001837,
+        "clip_bca": [
+          -0.00119,
+          0.000754
+        ],
+        "video_clustered": [
+          -0.001323,
+          0.001034
+        ],
+        "per_seed_pair": [
+          -0.0002238,
+          -0.0002117,
+          -0.0001156
+        ],
+        "seed_t_ci": [
+          -0.0003309,
+          -3.65e-05
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0001456,
+        "clip_bca": [
+          -0.00108,
+          0.000805
+        ],
+        "video_clustered": [
+          -0.001329,
+          0.001152
+        ],
+        "per_seed_pair": [
+          -0.0002379,
+          -0.0001153,
+          -8.36e-05
+        ],
+        "seed_t_ci": [
+          -0.0003481,
+          5.68e-05
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0004043,
+        "clip_bca": [
+          -0.004597,
+          0.005525
+        ],
+        "video_clustered": [
+          -0.004765,
+          0.005417
+        ],
+        "per_seed_pair": [
+          -0.0003174,
+          -0.0003491,
+          0.0018793
+        ],
+        "seed_t_ci": [
+          -0.0027693,
+          0.0035778
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0029517,
+        "clip_bca": [
+          -0.002452,
+          0.008587
+        ],
+        "video_clustered": [
+          -0.002599,
+          0.008482
+        ],
+        "per_seed_pair": [
+          0.0021176,
+          0.0023195,
+          0.0044181
+        ],
+        "seed_t_ci": [
+          -0.0002128,
+          0.0061163
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "plain:RAW": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0003325,
+        "clip_bca": [
+          -1.9e-05,
+          0.000718
+        ],
+        "video_clustered": [
+          -0.000145,
+          0.000825
+        ],
+        "per_seed_pair": [
+          0.000398,
+          0.0001745,
+          0.0004249
+        ],
+        "seed_t_ci": [
+          -9e-06,
+          0.0006739
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0003513,
+        "clip_bca": [
+          -4.5e-05,
+          0.000775
+        ],
+        "video_clustered": [
+          -0.000148,
+          0.000855
+        ],
+        "per_seed_pair": [
+          0.0004295,
+          0.0002074,
+          0.000417
+        ],
+        "seed_t_ci": [
+          4.13e-05,
+          0.0006613
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0027743,
+        "clip_bca": [
+          -0.005866,
+          0.000139
+        ],
+        "video_clustered": [
+          -0.006002,
+          0.000295
+        ],
+        "per_seed_pair": [
+          -0.0027501,
+          -0.0027973,
+          -0.0027754
+        ],
+        "seed_t_ci": [
+          -0.002833,
+          -0.0027156
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0010665,
+        "clip_bca": [
+          -0.004836,
+          0.002646
+        ],
+        "video_clustered": [
+          -0.004832,
+          0.002819
+        ],
+        "per_seed_pair": [
+          -0.0010856,
+          -0.0007446,
+          -0.0013694
+        ],
+        "seed_t_ci": [
+          -0.0018437,
+          -0.0002894
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "plain:RAW+fix": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0001498,
+        "clip_bca": [
+          -0.000219,
+          0.00052
+        ],
+        "video_clustered": [
+          -0.000279,
+          0.000551
+        ],
+        "per_seed_pair": [
+          0.0002465,
+          9.07e-05,
+          0.0001123
+        ],
+        "seed_t_ci": [
+          -5.98e-05,
+          0.0003595
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0003827,
+        "clip_bca": [
+          -4.8e-05,
+          0.000814
+        ],
+        "video_clustered": [
+          -0.000114,
+          0.000849
+        ],
+        "per_seed_pair": [
+          0.0003924,
+          0.0003444,
+          0.0004112
+        ],
+        "seed_t_ci": [
+          0.0002971,
+          0.0004682
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0014362,
+        "clip_bca": [
+          -0.004689,
+          0.001713
+        ],
+        "video_clustered": [
+          -0.004648,
+          0.001879
+        ],
+        "per_seed_pair": [
+          -0.0025554,
+          -0.0007708,
+          -0.0009824
+        ],
+        "seed_t_ci": [
+          -0.0038582,
+          0.0009858
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0004441,
+        "clip_bca": [
+          -0.003168,
+          0.004132
+        ],
+        "video_clustered": [
+          -0.003438,
+          0.004564
+        ],
+        "per_seed_pair": [
+          -0.0001548,
+          -5.65e-05,
+          0.0015438
+        ],
+        "seed_t_ci": [
+          -0.0019246,
+          0.0028129
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "plain:FactorJEPA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0002825,
+        "clip_bca": [
+          -8e-05,
+          0.000669
+        ],
+        "video_clustered": [
+          -0.000196,
+          0.00077
+        ],
+        "per_seed_pair": [
+          0.0001968,
+          0.0004032,
+          0.0002475
+        ],
+        "seed_t_ci": [
+          1.54e-05,
+          0.0005497
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0004383,
+        "clip_bca": [
+          2.2e-05,
+          0.000878
+        ],
+        "video_clustered": [
+          -7.4e-05,
+          0.000944
+        ],
+        "per_seed_pair": [
+          0.0003439,
+          0.0005453,
+          0.0004256
+        ],
+        "seed_t_ci": [
+          0.0001866,
+          0.00069
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0020466,
+        "clip_bca": [
+          -0.005174,
+          0.00091
+        ],
+        "video_clustered": [
+          -0.005002,
+          0.000875
+        ],
+        "per_seed_pair": [
+          -0.0021945,
+          -0.0025076,
+          -0.0014376
+        ],
+        "seed_t_ci": [
+          -0.0034132,
+          -0.0006799
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0008454,
+        "clip_bca": [
+          -0.004429,
+          0.002648
+        ],
+        "video_clustered": [
+          -0.004314,
+          0.00268
+        ],
+        "per_seed_pair": [
+          -0.0005987,
+          -0.000478,
+          -0.0014596
+        ],
+        "seed_t_ci": [
+          -0.0021751,
+          0.0004843
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "plain:LoRA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0003051,
+        "clip_bca": [
+          -2.2e-05,
+          0.000662
+        ],
+        "video_clustered": [
+          -0.000133,
+          0.000764
+        ],
+        "per_seed_pair": [
+          0.000265,
+          0.0002771,
+          0.0003731
+        ],
+        "seed_t_ci": [
+          0.0001579,
+          0.0004523
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0003128,
+        "clip_bca": [
+          -4.8e-05,
+          0.000709
+        ],
+        "video_clustered": [
+          -0.000122,
+          0.000766
+        ],
+        "per_seed_pair": [
+          0.0002205,
+          0.0003431,
+          0.0003749
+        ],
+        "seed_t_ci": [
+          0.0001104,
+          0.0005153
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0023399,
+        "clip_bca": [
+          -0.005336,
+          0.000517
+        ],
+        "video_clustered": [
+          -0.00532,
+          0.00066
+        ],
+        "per_seed_pair": [
+          -0.0030616,
+          -0.0030933,
+          -0.0008649
+        ],
+        "seed_t_ci": [
+          -0.0055135,
+          0.0008336
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0015949,
+        "clip_bca": [
+          -0.00521,
+          0.001836
+        ],
+        "video_clustered": [
+          -0.004891,
+          0.001789
+        ],
+        "per_seed_pair": [
+          -0.0024291,
+          -0.0022271,
+          -0.0001286
+        ],
+        "seed_t_ci": [
+          -0.0047595,
+          0.0015696
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "RAW:RAW+fix": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0001826,
+        "clip_bca": [
+          -0.000377,
+          1.4e-05
+        ],
+        "video_clustered": [
+          -0.000444,
+          4.7e-05
+        ],
+        "per_seed_pair": [
+          -0.0001515,
+          -8.38e-05,
+          -0.0003126
+        ],
+        "seed_t_ci": [
+          -0.0004745,
+          0.0001092
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 3.14e-05,
+        "clip_bca": [
+          -0.000201,
+          0.000261
+        ],
+        "video_clustered": [
+          -0.000294,
+          0.000325
+        ],
+        "per_seed_pair": [
+          -3.71e-05,
+          0.000137,
+          -5.9e-06
+        ],
+        "seed_t_ci": [
+          -0.0001992,
+          0.000262
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0013381,
+        "clip_bca": [
+          -0.000984,
+          0.003583
+        ],
+        "video_clustered": [
+          -0.001196,
+          0.003869
+        ],
+        "per_seed_pair": [
+          0.0001947,
+          0.0020264,
+          0.001793
+        ],
+        "seed_t_ci": [
+          -0.0011387,
+          0.0038148
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0015107,
+        "clip_bca": [
+          -0.001352,
+          0.004382
+        ],
+        "video_clustered": [
+          -0.001734,
+          0.004755
+        ],
+        "per_seed_pair": [
+          0.0009308,
+          0.000688,
+          0.0029132
+        ],
+        "seed_t_ci": [
+          -0.0015216,
+          0.0045429
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "RAW:FactorJEPA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -5e-05,
+        "clip_bca": [
+          -0.000136,
+          3.8e-05
+        ],
+        "video_clustered": [
+          -0.00014,
+          4.8e-05
+        ],
+        "per_seed_pair": [
+          -0.0002012,
+          0.0002287,
+          -0.0001774
+        ],
+        "seed_t_ci": [
+          -0.0006501,
+          0.0005502
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 8.7e-05,
+        "clip_bca": [
+          -1.2e-05,
+          0.00019
+        ],
+        "video_clustered": [
+          -4.7e-05,
+          0.000226
+        ],
+        "per_seed_pair": [
+          -8.56e-05,
+          0.0003379,
+          8.6e-06
+        ],
+        "seed_t_ci": [
+          -0.0004654,
+          0.0006394
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0007277,
+        "clip_bca": [
+          -0.000859,
+          0.002264
+        ],
+        "video_clustered": [
+          -0.000937,
+          0.002344
+        ],
+        "per_seed_pair": [
+          0.0005556,
+          0.0002897,
+          0.0013379
+        ],
+        "seed_t_ci": [
+          -0.0006259,
+          0.0020813
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0002211,
+        "clip_bca": [
+          -0.001637,
+          0.002142
+        ],
+        "video_clustered": [
+          -0.001891,
+          0.002264
+        ],
+        "per_seed_pair": [
+          0.000487,
+          0.0002665,
+          -9.02e-05
+        ],
+        "seed_t_ci": [
+          -0.0005024,
+          0.0009446
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "RAW:LoRA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -2.74e-05,
+        "clip_bca": [
+          -0.00016,
+          9.7e-05
+        ],
+        "video_clustered": [
+          -0.000189,
+          0.00014
+        ],
+        "per_seed_pair": [
+          -0.000133,
+          0.0001025,
+          -5.18e-05
+        ],
+        "seed_t_ci": [
+          -0.0003246,
+          0.0002698
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -3.85e-05,
+        "clip_bca": [
+          -0.000185,
+          0.000111
+        ],
+        "video_clustered": [
+          -0.000244,
+          0.000167
+        ],
+        "per_seed_pair": [
+          -0.000209,
+          0.0001358,
+          -4.22e-05
+        ],
+        "seed_t_ci": [
+          -0.0004667,
+          0.0003898
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": 0.0004343,
+        "clip_bca": [
+          -0.001613,
+          0.002464
+        ],
+        "video_clustered": [
+          -0.002049,
+          0.002908
+        ],
+        "per_seed_pair": [
+          -0.0003116,
+          -0.000296,
+          0.0019106
+        ],
+        "seed_t_ci": [
+          -0.0027415,
+          0.0036102
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0005284,
+        "clip_bca": [
+          -0.002946,
+          0.001807
+        ],
+        "video_clustered": [
+          -0.003174,
+          0.002245
+        ],
+        "per_seed_pair": [
+          -0.0013435,
+          -0.0014826,
+          0.0012408
+        ],
+        "seed_t_ci": [
+          -0.0043385,
+          0.0032816
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "RAW+fix:FactorJEPA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0001327,
+        "clip_bca": [
+          -2.5e-05,
+          0.000292
+        ],
+        "video_clustered": [
+          -5.9e-05,
+          0.000356
+        ],
+        "per_seed_pair": [
+          -4.97e-05,
+          0.0003125,
+          0.0001352
+        ],
+        "seed_t_ci": [
+          -0.0003172,
+          0.0005826
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 5.56e-05,
+        "clip_bca": [
+          -0.000124,
+          0.000241
+        ],
+        "video_clustered": [
+          -0.000171,
+          0.000311
+        ],
+        "per_seed_pair": [
+          -4.85e-05,
+          0.0002009,
+          1.45e-05
+        ],
+        "seed_t_ci": [
+          -0.0002666,
+          0.0003778
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0006104,
+        "clip_bca": [
+          -0.001903,
+          0.000664
+        ],
+        "video_clustered": [
+          -0.002079,
+          0.000836
+        ],
+        "per_seed_pair": [
+          0.0003609,
+          -0.0017368,
+          -0.0004551
+        ],
+        "seed_t_ci": [
+          -0.0032371,
+          0.0020164
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0012896,
+        "clip_bca": [
+          -0.002893,
+          0.000292
+        ],
+        "video_clustered": [
+          -0.003062,
+          0.000475
+        ],
+        "per_seed_pair": [
+          -0.0004439,
+          -0.0004215,
+          -0.0030033
+        ],
+        "seed_t_ci": [
+          -0.0049766,
+          0.0023974
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "RAW+fix:LoRA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 0.0001552,
+        "clip_bca": [
+          -0.000116,
+          0.000409
+        ],
+        "video_clustered": [
+          -0.000143,
+          0.000479
+        ],
+        "per_seed_pair": [
+          1.85e-05,
+          0.0001864,
+          0.0002608
+        ],
+        "seed_t_ci": [
+          -0.0001531,
+          0.0004635
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -6.98e-05,
+        "clip_bca": [
+          -0.000388,
+          0.000239
+        ],
+        "video_clustered": [
+          -0.000468,
+          0.00035
+        ],
+        "per_seed_pair": [
+          -0.0001719,
+          -1.3e-06,
+          -3.63e-05
+        ],
+        "seed_t_ci": [
+          -0.0002936,
+          0.000154
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0009037,
+        "clip_bca": [
+          -0.003456,
+          0.001696
+        ],
+        "video_clustered": [
+          -0.003879,
+          0.002207
+        ],
+        "per_seed_pair": [
+          -0.0005063,
+          -0.0023224,
+          0.0001175
+        ],
+        "seed_t_ci": [
+          -0.0040526,
+          0.0022452
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0020391,
+        "clip_bca": [
+          -0.00513,
+          0.001044
+        ],
+        "video_clustered": [
+          -0.005517,
+          0.001488
+        ],
+        "per_seed_pair": [
+          -0.0022743,
+          -0.0021706,
+          -0.0016724
+        ],
+        "seed_t_ci": [
+          -0.0028385,
+          -0.0012397
+        ],
+        "verdict_video": "not separable"
+      }
+    },
+    "FactorJEPA:LoRA": {
+      "occ_1s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": 2.25e-05,
+        "clip_bca": [
+          -0.000157,
+          0.000187
+        ],
+        "video_clustered": [
+          -0.000195,
+          0.000239
+        ],
+        "per_seed_pair": [
+          6.82e-05,
+          -0.0001262,
+          0.0001256
+        ],
+        "seed_t_ci": [
+          -0.0003052,
+          0.0003503
+        ],
+        "verdict_video": "not separable"
+      },
+      "occ_2s": {
+        "n_clips": 1702,
+        "n_videos": 136,
+        "delta_mean": -0.0001254,
+        "clip_bca": [
+          -0.00033,
+          7.4e-05
+        ],
+        "video_clustered": [
+          -0.000418,
+          0.000163
+        ],
+        "per_seed_pair": [
+          -0.0001234,
+          -0.0002022,
+          -5.08e-05
+        ],
+        "seed_t_ci": [
+          -0.0003135,
+          6.26e-05
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_1s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0002934,
+        "clip_bca": [
+          -0.002311,
+          0.001782
+        ],
+        "video_clustered": [
+          -0.002645,
+          0.002081
+        ],
+        "per_seed_pair": [
+          -0.0008671,
+          -0.0005857,
+          0.0005727
+        ],
+        "seed_t_ci": [
+          -0.002189,
+          0.0016023
+        ],
+        "verdict_video": "not separable"
+      },
+      "entry_brier_2s": {
+        "n_clips": 1016,
+        "n_videos": 129,
+        "delta_mean": -0.0007495,
+        "clip_bca": [
+          -0.003114,
+          0.001675
+        ],
+        "video_clustered": [
+          -0.003308,
+          0.001921
+        ],
+        "per_seed_pair": [
+          -0.0018304,
+          -0.0017491,
+          0.001331
+        ],
+        "seed_t_ci": [
+          -0.0052265,
+          0.0037274
+        ],
+        "verdict_video": "not separable"
+      }
+    }
+  }
+}

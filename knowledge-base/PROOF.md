@@ -1,19 +1,21 @@
 # Proof: no second copy of any knowledge-base file
 
-Searched 2 places byte for byte (sha256), Tue Dec 8 2026, 5:00 AM PST: this repo (git history excluded) and Claude's memory folder for this project. 17 files had the size of a knowledge-base file and were hashed; links were skipped (a link is a pointer into the folder, not a copy).
+Searched 2 places byte for byte (sha256), Fri Dec 11 2026, 10:30 PM PST: this repo (git history excluded) and Claude's memory folder for this project. 20 files had the size of a knowledge-base file and were hashed; links were skipped (a link is a pointer into the folder, not a copy).
 
 **Legend:** ✅ allowed and explained · ❌ violation
 
 | 🔍 Place | ❌ Second copies |
 |---|---|
-| factorjepa repo | 0 |
+| factorjepa repo | 3 |
 | Claude memory | 0 |
 
 🧒 ELI5: we looked in every box in the house for a twin of anything in the drawer; ✅ twins are copies already mailed (submitted drafts) or the website's own copy.
 
-## ❌ Violations: 0
+## ❌ Violations: 3
 
-- none
+- ❌ `outputs/heldout_video/forecast_head/summary.json` = knowledge-base/results/g16_forecast_head_summary_1B10k_heldout.json
+- ❌ `outputs/heldout_video/frozen_leaderboard/leaderboard.json` = knowledge-base/results/frozen_leaderboard_1B_heldout.json
+- ❌ `outputs/heldout_video/paired/paired_ladder_heldout_video.json` = knowledge-base/results/heldout_video_1B10k_paired.json
 
 ## ✅ Allowed identical files: 7
 

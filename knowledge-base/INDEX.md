@@ -1,14 +1,14 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (91 files: 18 pictures, 34 tables and number files with their PDFs, 39 result files). Written by kb_lists.py, Tue Dec 8 2026, 5:00 AM PST.
+Folder: `knowledge-base/` (118 files: 18 pictures, 36 tables and number files with their PDFs, 64 result files). Written by kb_lists.py, Fri Dec 11 2026, 10:30 PM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
 | 🧩 Kind | 🔢 Files |
 |---|---|
 | 🖼️ pictures | 18 |
-| 📊 tables, numbers (with PDFs) | 34 |
-| 📦 results | 39 |
+| 📊 tables, numbers (with PDFs) | 36 |
+| 📦 results | 64 |
 
 🧒 ELI5: this is the drawer's label: one line per thing inside, with a link to look at it.
 
@@ -37,8 +37,10 @@ Folder: `knowledge-base/` (91 files: 18 pictures, 34 tables and number files wit
 
 - 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 129 KB · picture of numbers.tex
 - 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 22 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
-- 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 107 KB · picture of numbers_icml.tex
-- 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 36 KB · ICML 2027
+- 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 112 KB · picture of numbers_icml.tex
+- 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 53 KB · ICML 2027
+- 📊 [tables/tab_ablations.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.pdf) · 115 KB · picture of tab_ablations.tex
+- 📝 [tables/tab_ablations.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.tex) · 4 KB · ICML 2027
 - 📊 [tables/tab_cities.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.pdf) · 97 KB · picture of tab_cities.tex
 - 📝 [tables/tab_cities.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.tex) · 2 KB · Data2AgentEx 🔒, ICML 2027
 - 📊 [tables/tab_composition.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_composition.pdf) · 67 KB · picture of tab_composition.tex
@@ -82,23 +84,48 @@ Folder: `knowledge-base/` (91 files: 18 pictures, 34 tables and number files wit
 - ⚪ [results/density_scene_1B10k_heldout_min15.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/density_scene_1B10k_heldout_min15.json) · 37 KB · read by no draft
 - 📝 [results/density_split_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/density_split_1B10k_heldout.json) · 119 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/diag13_eval_metrics.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/diag13_eval_metrics.json) · 7 KB · named by numbers_icml.tex
+- 📝 [results/frozen_leaderboard_1B_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/frozen_leaderboard_1B_heldout.json) · 47 KB · named by numbers_icml.tex
+- ⚪ [results/g10_onestage_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g10_onestage_1B10k_heldout.json) · 25 KB · read by no draft
+- 📝 [results/g10_onestage_1B10k_heldout_crossed.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g10_onestage_1B10k_heldout_crossed.json) · 20 KB · named by numbers_icml.tex
+- ⚪ [results/g10_onestage_1B10k_heldout_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g10_onestage_1B10k_heldout_motion_enc.json) · 9 KB · read by no draft
+- 📝 [results/g15_dispersion_fix_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g15_dispersion_fix_1B10k_heldout.json) · 25 KB · named by numbers_icml.tex
+- 📝 [results/g15_dispersion_fix_1B10k_heldout_crossed.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g15_dispersion_fix_1B10k_heldout_crossed.json) · 33 KB · named by numbers_icml.tex
+- 📝 [results/g15_dispersion_fix_1B10k_heldout_g6_tdist.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g15_dispersion_fix_1B10k_heldout_g6_tdist.json) · 8 KB · named by numbers_icml.tex
+- 📝 [results/g15_dispersion_fix_1B10k_heldout_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g15_dispersion_fix_1B10k_heldout_motion_enc.json) · 9 KB · named by numbers_icml.tex
+- 📝 [results/g16_forecast_head_method_pairs_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g16_forecast_head_method_pairs_1B10k_heldout.json) · 30 KB · named by numbers_icml.tex
+- 📝 [results/g16_forecast_head_summary_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g16_forecast_head_summary_1B10k_heldout.json) · 184 KB · named by numbers_icml.tex
+- ⚪ [results/g4_city_1B10k_one_seed.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g4_city_1B10k_one_seed.json) · 29 KB · read by no draft
+- ⚪ [results/g4_city_1B10k_one_seed_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g4_city_1B10k_one_seed_motion_enc.json) · 10 KB · read by no draft
+- 📝 [results/g4_city_heldout_1B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g4_city_heldout_1B10k.json) · 51 KB · named by numbers_icml.tex
+- ⚪ [results/g4_cityout_unseen_video_1B10k_one_seed.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g4_cityout_unseen_video_1B10k_one_seed.json) · 26 KB · read by no draft
+- ⚪ [results/g4_cityout_unseen_video_1B10k_one_seed_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g4_cityout_unseen_video_1B10k_one_seed_motion_enc.json) · 9 KB · read by no draft
 - 📝 [results/g6_horizon_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g6_horizon_1B10k_heldout.json) · 96 KB · named by numbers.tex
+- 📝 [results/g6_horizon_1B10k_heldout_v2.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g6_horizon_1B10k_heldout_v2.json) · 130 KB · named by numbers_icml.tex
+- ⚪ [results/g6_horizon_1B10k_heldout_v2_rawfix.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g6_horizon_1B10k_heldout_v2_rawfix.json) · 46 KB · read by no draft
 - 📝 [results/heldout_video_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/heldout_video_1B10k_paired.json) · 9 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/hook_gain_cost_2B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/hook_gain_cost_2B10k.json) · 1 KB · named by numbers.tex
 - 📝 [results/human_label_check_yesno.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/human_label_check_yesno.json) · 2 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/m1_one_seed_1B115k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_one_seed_1B115k.json) · 20 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/m1_one_seed_2B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_one_seed_2B10k.json) · 21 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/m1_variance_split_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_variance_split_1B10k_heldout.json) · 33 KB · named by numbers.tex, named by numbers_icml.tex
+- 📝 [results/m1_variance_split_1B10k_heldout_5seeds.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_variance_split_1B10k_heldout_5seeds.json) · 37 KB · named by numbers_icml.tex
+- 📝 [results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json) · 13 KB · named by numbers_icml.tex
 - 📝 [results/m1_variance_split_1B10k_heldout_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_variance_split_1B10k_heldout_motion_enc.json) · 9 KB · named by numbers.tex
 - ⚪ [results/m2_shrinkage_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2_shrinkage_1B10k_heldout.json) · 232 KB · read by no draft
 - ⚪ [results/m2_shrinkage_1B115k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2_shrinkage_1B115k.json) · 31 KB · read by no draft
 - ⚪ [results/m2_shrinkage_2B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2_shrinkage_2B10k.json) · 107 KB · read by no draft
 - ⚪ [results/m2_shrinkage_preregistration.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2_shrinkage_preregistration.json) · 5 KB · read by no draft
+- 📝 [results/m2v2_city_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_city_heldout.json) · 27 KB · named by numbers_icml.tex
+- ⚪ [results/m2v2_heldout_seeds1_3.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_heldout_seeds1_3.json) · 51 KB · read by no draft
+- 📝 [results/m2v2_heldout_seeds4_5.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_heldout_seeds4_5.json) · 34 KB · named by numbers_icml.tex
 - ⚪ [results/m2v2_preregistration.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_preregistration.json) · 7 KB · read by no draft
 - 📝 [results/m2v2_western.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_western.json) · 27 KB · named by numbers.tex, named by numbers_icml.tex, named by tab_m2.tex
 - 📝 [results/motion_cos_encoder_only.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only.json) · 69 KB · named by numbers.tex, named by numbers_icml.tex
+- ⚪ [results/motion_cos_encoder_only_city_1B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_city_1B10k.json) · 47 KB · read by no draft
 - 📝 [results/motion_cos_encoder_only_density_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_density_1B10k_heldout.json) · 33 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/motion_cos_encoder_only_map.md](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_map.md) · 15 KB · named by numbers.tex
+- 📝 [results/randview_3seeds_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/randview_3seeds_1B10k_heldout.json) · 18 KB · named by numbers_icml.tex
+- ⚪ [results/randview_3seeds_1B10k_heldout_motion_enc.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/randview_3seeds_1B10k_heldout_motion_enc.json) · 6 KB · read by no draft
 - 📝 [results/randview_heldout_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/randview_heldout_1B10k_paired.json) · 5 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/retention_kinetics_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/retention_kinetics_1B10k_paired.json) · 18 KB · named by numbers.tex
 - 📝 [results/retention_kinetics_m2_skill.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/retention_kinetics_m2_skill.json) · 101 KB · named by numbers.tex

@@ -1,0 +1,2478 @@
+{
+ "what": "G6 horizon curves, skill vs token median and M2 spreads (module docstring of src/utils/g6_horizon_report.py has the definitions and the interval recipe)",
+ "root": "outputs/heldout_video_g6",
+ "m2_dir": "probe_future_mse",
+ "steps_dir": "predictor_temporal",
+ "eval_plan": "g6",
+ "arm_prefix": "vjepa_2_1_vitg_",
+ "families": {
+  "plain": [
+   "pretrain_encoder"
+  ],
+  "RAW": [
+   "surgery_raw_encoder",
+   "surgery_raw_seed2_encoder",
+   "surgery_raw_seed3_encoder"
+  ],
+  "RAW+fix": [
+   "surgery_raw_dispersion_encoder",
+   "surgery_raw_dispersion_seed2_encoder",
+   "surgery_raw_dispersion_seed3_encoder"
+  ]
+ },
+ "pairs": [
+  "RAW:RAW+fix",
+  "plain:RAW+fix"
+ ],
+ "n_resamples": 10000,
+ "ci_level": 0.95,
+ "bootstrap_seed": 42,
+ "interval_recipe": "crossed seed x source-video bootstrap, BCa via scipy.stats.bootstrap; seeds paired by position in pairs; one-seed families held fixed (seed term not estimable); seed_t_ci = t interval over per-seed values, df = seeds - 1",
+ "clips": {
+  "n_shared": 651,
+  "n_videos": 136,
+  "per_file": {
+   "m2:pretrain_encoder": 651,
+   "m2:surgery_raw_encoder": 651,
+   "m2:surgery_raw_seed2_encoder": 651,
+   "m2:surgery_raw_seed3_encoder": 651,
+   "m2:surgery_raw_dispersion_encoder": 651,
+   "m2:surgery_raw_dispersion_seed2_encoder": 651,
+   "m2:surgery_raw_dispersion_seed3_encoder": 651,
+   "causal:pretrain_encoder": 651,
+   "causal:surgery_raw_encoder": 651,
+   "causal:surgery_raw_seed2_encoder": 651,
+   "causal:surgery_raw_seed3_encoder": 651,
+   "causal:surgery_raw_dispersion_encoder": 651,
+   "causal:surgery_raw_dispersion_seed2_encoder": 651,
+   "causal:surgery_raw_dispersion_seed3_encoder": 651,
+   "maskratio:pretrain_encoder": 651,
+   "maskratio:surgery_raw_encoder": 651,
+   "maskratio:surgery_raw_seed2_encoder": 651,
+   "maskratio:surgery_raw_seed3_encoder": 651,
+   "maskratio:surgery_raw_dispersion_encoder": 651,
+   "maskratio:surgery_raw_dispersion_seed2_encoder": 651,
+   "maskratio:surgery_raw_dispersion_seed3_encoder": 651,
+   "tdist:pretrain_encoder": 651,
+   "tdist:surgery_raw_encoder": 651,
+   "tdist:surgery_raw_seed2_encoder": 651,
+   "tdist:surgery_raw_seed3_encoder": 651,
+   "tdist:surgery_raw_dispersion_encoder": 651,
+   "tdist:surgery_raw_dispersion_seed2_encoder": 651,
+   "tdist:surgery_raw_dispersion_seed3_encoder": 651
+  }
+ },
+ "horizon": {
+  "causal": {
+   "axis": {
+    "name": "slots_after_context",
+    "values": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "reduction": "per_clip_causal = mean over all predicted tokens = steps.mean(axis=1) up to float32 summation order (every future slot has the same token count); steps[:, j] = L1 of future slot Tp/2 + j from the same forward",
+   "arms": {
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6142208,
+      0.6274671,
+      0.6314097,
+      0.6299957
+     ],
+     "ci": [
+      [
+       0.609365,
+       0.6188157
+      ],
+      [
+       0.6224088,
+       0.6322648
+      ],
+      [
+       0.6263571,
+       0.6362154
+      ],
+      [
+       0.6254635,
+       0.6342594
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5945534,
+      0.6091365,
+      0.6143006,
+      0.613317
+     ],
+     "ci": [
+      [
+       0.589148,
+       0.5996253
+      ],
+      [
+       0.6033432,
+       0.6145238
+      ],
+      [
+       0.608483,
+       0.6196733
+      ],
+      [
+       0.6080924,
+       0.6181523
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5942402,
+      0.6090602,
+      0.614301,
+      0.6130996
+     ],
+     "ci": [
+      [
+       0.5889341,
+       0.599242
+      ],
+      [
+       0.6033446,
+       0.6143656
+      ],
+      [
+       0.6085638,
+       0.6196014
+      ],
+      [
+       0.6079131,
+       0.6178786
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5963599,
+      0.611526,
+      0.6170684,
+      0.6159188
+     ],
+     "ci": [
+      [
+       0.591085,
+       0.6013304
+      ],
+      [
+       0.605884,
+       0.6167511
+      ],
+      [
+       0.6115453,
+       0.6223054
+      ],
+      [
+       0.6109183,
+       0.6205818
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.594878,
+      0.6092084,
+      0.614187,
+      0.6138383
+     ],
+     "ci": [
+      [
+       0.5894707,
+       0.5999598
+      ],
+      [
+       0.6034657,
+       0.6146042
+      ],
+      [
+       0.6083859,
+       0.6195832
+      ],
+      [
+       0.6086154,
+       0.6186899
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6030192,
+      0.617152,
+      0.6216953,
+      0.6209586
+     ],
+     "ci": [
+      [
+       0.5977042,
+       0.6079722
+      ],
+      [
+       0.6114988,
+       0.6223978
+      ],
+      [
+       0.615972,
+       0.6270102
+      ],
+      [
+       0.6157914,
+       0.625745
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5886167,
+      0.6026857,
+      0.6075227,
+      0.6075985
+     ],
+     "ci": [
+      [
+       0.583419,
+       0.5935969
+      ],
+      [
+       0.5970573,
+       0.6079599
+      ],
+      [
+       0.6018669,
+       0.6128468
+      ],
+      [
+       0.6025007,
+       0.6123532
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6142208,
+      0.6274671,
+      0.6314097,
+      0.6299957
+     ],
+     "ci": [
+      [
+       0.609365,
+       0.6188157
+      ],
+      [
+       0.6224088,
+       0.6322648
+      ],
+      [
+       0.6263571,
+       0.6362154
+      ],
+      [
+       0.6254635,
+       0.6342594
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.5950511,
+      0.6099076,
+      0.6152233,
+      0.6141118
+     ],
+     "ci": [
+      [
+       0.5897673,
+       0.6003028
+      ],
+      [
+       0.6041494,
+       0.615471
+      ],
+      [
+       0.6094465,
+       0.6208253
+      ],
+      [
+       0.6088826,
+       0.6192341
+      ]
+     ],
+     "seed_values": [
+      [
+       0.5945534,
+       0.5942402,
+       0.5963599
+      ],
+      [
+       0.6091365,
+       0.6090602,
+       0.611526
+      ],
+      [
+       0.6143006,
+       0.614301,
+       0.6170684
+      ],
+      [
+       0.613317,
+       0.6130996,
+       0.6159188
+      ]
+     ],
+     "seed_sd": [
+      0.0011442,
+      0.0014021,
+      0.0015979,
+      0.0015687
+     ],
+     "seed_t_ci": [
+      [
+       0.5922089,
+       0.5978934
+      ],
+      [
+       0.6064245,
+       0.6133906
+      ],
+      [
+       0.611254,
+       0.6191927
+      ],
+      [
+       0.6102149,
+       0.6180087
+      ]
+     ]
+    },
+    "RAW+fix": {
+     "arms": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.5955046,
+      0.609682,
+      0.6144683,
+      0.6141318
+     ],
+     "ci": [
+      [
+       0.5877094,
+       0.6042386
+      ],
+      [
+       0.601529,
+       0.6186167
+      ],
+      [
+       0.6063378,
+       0.6231796
+      ],
+      [
+       0.6065817,
+       0.6221428
+      ]
+     ],
+     "seed_values": [
+      [
+       0.594878,
+       0.6030192,
+       0.5886167
+      ],
+      [
+       0.6092084,
+       0.617152,
+       0.6026857
+      ],
+      [
+       0.614187,
+       0.6216953,
+       0.6075227
+      ],
+      [
+       0.6138383,
+       0.6209586,
+       0.6075985
+      ]
+     ],
+     "seed_sd": [
+      0.0072217,
+      0.0072448,
+      0.0070905,
+      0.0066849
+     ],
+     "seed_t_ci": [
+      [
+       0.577565,
+       0.6134443
+      ],
+      [
+       0.5916851,
+       0.627679
+      ],
+      [
+       0.5968546,
+       0.6320821
+      ],
+      [
+       0.5975256,
+       0.630738
+      ]
+     ]
+    }
+   },
+   "pairs": {
+    "RAW:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.0004535,
+      -0.0002255,
+      -0.000755,
+      2e-05
+     ],
+     "ci": [
+      [
+       -0.0074791,
+       0.0087428
+      ],
+      [
+       -0.0088291,
+       0.0078582
+      ],
+      [
+       -0.0095766,
+       0.0070023
+      ],
+      [
+       -0.0083329,
+       0.0075365
+      ]
+     ],
+     "seed_values": [
+      [
+       0.0003246,
+       0.008779,
+       -0.0077432
+      ],
+      [
+       7.19e-05,
+       0.0080918,
+       -0.0088403
+      ],
+      [
+       -0.0001136,
+       0.0073943,
+       -0.0095457
+      ],
+      [
+       0.0005213,
+       0.007859,
+       -0.0083203
+      ]
+     ],
+     "seed_sd": [
+      0.0082619,
+      0.00847,
+      0.0084882,
+      0.0081013
+     ],
+     "seed_t_ci": [
+      [
+       -0.0200702,
+       0.0209771
+      ],
+      [
+       -0.0212661,
+       0.020815
+      ],
+      [
+       -0.0218408,
+       0.0203308
+      ],
+      [
+       -0.0201047,
+       0.0201448
+      ]
+     ],
+     "delta": "RAW+fix minus RAW",
+     "seed_pairing": "by position (seed s of A with seed s of B)",
+     "verdict": [
+      "not separable",
+      "not separable",
+      "not separable",
+      "not separable"
+     ],
+     "verdict_seed_t": [
+      "not separable",
+      "not separable",
+      "not separable",
+      "not separable"
+     ]
+    },
+    "plain:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0187162,
+      -0.0177851,
+      -0.0169414,
+      -0.0158639
+     ],
+     "ci": [
+      [
+       -0.0248633,
+       -0.0112007
+      ],
+      [
+       -0.0240906,
+       -0.0103654
+      ],
+      [
+       -0.0232614,
+       -0.0098412
+      ],
+      [
+       -0.021793,
+       -0.0091344
+      ]
+     ],
+     "seed_values": [
+      [
+       -0.0193428,
+       -0.0112016,
+       -0.0256041
+      ],
+      [
+       -0.0182587,
+       -0.0103152,
+       -0.0247814
+      ],
+      [
+       -0.0172227,
+       -0.0097144,
+       -0.023887
+      ],
+      [
+       -0.0161574,
+       -0.0090371,
+       -0.0223972
+      ]
+     ],
+     "seed_sd": [
+      0.0072217,
+      0.0072448,
+      0.0070905,
+      0.0066849
+     ],
+     "seed_t_ci": [
+      [
+       -0.0366558,
+       -0.0007765
+      ],
+      [
+       -0.0357821,
+       0.0002119
+      ],
+      [
+       -0.0345551,
+       0.0006724
+      ],
+      [
+       -0.0324701,
+       0.0007423
+      ]
+     ],
+     "delta": "RAW+fix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ],
+     "verdict_seed_t": [
+      "B lower",
+      "not separable",
+      "not separable",
+      "not separable"
+     ]
+    }
+   }
+  },
+  "maskratio": {
+   "axis": {
+    "name": "mask_ratio",
+    "values": [
+     0.3,
+     0.5,
+     0.7,
+     0.9
+    ]
+   },
+   "reduction": "per_clip_maskratio = utils.predictor_eval.perclip_slope(steps, axes[0].values): OLS slope of the per-clip L1 against the mask ratio; steps[:, j] = L1 on the round(N*r_j) hidden tokens of one fixed seeded token permutation",
+   "arms": {
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5564487,
+      0.5604157,
+      0.5682475,
+      0.5922942
+     ],
+     "ci": [
+      [
+       0.5534393,
+       0.5593725
+      ],
+      [
+       0.5573651,
+       0.5633827
+      ],
+      [
+       0.5650389,
+       0.5713629
+      ],
+      [
+       0.5885574,
+       0.5960274
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5356435,
+      0.5390922,
+      0.5459921,
+      0.5680723
+     ],
+     "ci": [
+      [
+       0.5324135,
+       0.5387856
+      ],
+      [
+       0.5357499,
+       0.5422828
+      ],
+      [
+       0.5424239,
+       0.5493657
+      ],
+      [
+       0.5639193,
+       0.5720237
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5358437,
+      0.5393448,
+      0.546387,
+      0.5692828
+     ],
+     "ci": [
+      [
+       0.5325905,
+       0.538982
+      ],
+      [
+       0.5360087,
+       0.5425368
+      ],
+      [
+       0.5428389,
+       0.5497474
+      ],
+      [
+       0.565086,
+       0.5732828
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5368957,
+      0.5406489,
+      0.5481961,
+      0.5725265
+     ],
+     "ci": [
+      [
+       0.5337304,
+       0.5399467
+      ],
+      [
+       0.5374096,
+       0.5437703
+      ],
+      [
+       0.5447219,
+       0.5514955
+      ],
+      [
+       0.5683927,
+       0.5764915
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5355501,
+      0.5389483,
+      0.5458227,
+      0.567228
+     ],
+     "ci": [
+      [
+       0.5322334,
+       0.5386805
+      ],
+      [
+       0.5355687,
+       0.5421501
+      ],
+      [
+       0.5422507,
+       0.5491976
+      ],
+      [
+       0.5630247,
+       0.5711958
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5444267,
+      0.5480293,
+      0.5554118,
+      0.5795611
+     ],
+     "ci": [
+      [
+       0.5411176,
+       0.5475571
+      ],
+      [
+       0.5446595,
+       0.5511994
+      ],
+      [
+       0.5518305,
+       0.55878
+      ],
+      [
+       0.5752132,
+       0.5836529
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5299779,
+      0.5331688,
+      0.5396751,
+      0.5607185
+     ],
+     "ci": [
+      [
+       0.5267743,
+       0.5330173
+      ],
+      [
+       0.5299159,
+       0.5362796
+      ],
+      [
+       0.5362257,
+       0.5429367
+      ],
+      [
+       0.5566673,
+       0.5645538
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5564487,
+      0.5604157,
+      0.5682475,
+      0.5922942
+     ],
+     "ci": [
+      [
+       0.5534393,
+       0.5593725
+      ],
+      [
+       0.5573651,
+       0.5633827
+      ],
+      [
+       0.5650389,
+       0.5713629
+      ],
+      [
+       0.5885574,
+       0.5960274
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.5361276,
+      0.5396953,
+      0.5468584,
+      0.5699605
+     ],
+     "ci": [
+      [
+       0.5327819,
+       0.5393184
+      ],
+      [
+       0.5362665,
+       0.5430027
+      ],
+      [
+       0.5431555,
+       0.5504554
+      ],
+      [
+       0.5652737,
+       0.5745813
+      ]
+     ],
+     "seed_values": [
+      [
+       0.5356435,
+       0.5358437,
+       0.5368957
+      ],
+      [
+       0.5390922,
+       0.5393448,
+       0.5406489
+      ],
+      [
+       0.5459921,
+       0.546387,
+       0.5481961
+      ],
+      [
+       0.5680723,
+       0.5692828,
+       0.5725265
+      ]
+     ],
+     "seed_sd": [
+      0.0006726,
+      0.0008355,
+      0.0011751,
+      0.0023031
+     ],
+     "seed_t_ci": [
+      [
+       0.5344567,
+       0.5377986
+      ],
+      [
+       0.5376199,
+       0.5417707
+      ],
+      [
+       0.5439392,
+       0.5497776
+      ],
+      [
+       0.5642393,
+       0.5756818
+      ]
+     ]
+    },
+    "RAW+fix": {
+     "arms": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.5366516,
+      0.5400488,
+      0.5469699,
+      0.5691692
+     ],
+     "ci": [
+      [
+       0.5300215,
+       0.5447989
+      ],
+      [
+       0.5332475,
+       0.5483885
+      ],
+      [
+       0.5397804,
+       0.5557564
+      ],
+      [
+       0.5608052,
+       0.5801556
+      ]
+     ],
+     "seed_values": [
+      [
+       0.5355501,
+       0.5444267,
+       0.5299779
+      ],
+      [
+       0.5389483,
+       0.5480293,
+       0.5331688
+      ],
+      [
+       0.5458227,
+       0.5554118,
+       0.5396751
+      ],
+      [
+       0.567228,
+       0.5795611,
+       0.5607185
+      ]
+     ],
+     "seed_sd": [
+      0.0072871,
+      0.0074911,
+      0.0079308,
+      0.0095701
+     ],
+     "seed_t_ci": [
+      [
+       0.5185495,
+       0.5547536
+      ],
+      [
+       0.5214398,
+       0.5586578
+      ],
+      [
+       0.5272687,
+       0.5666711
+      ],
+      [
+       0.5453958,
+       0.5929426
+      ]
+     ]
+    }
+   },
+   "pairs": {
+    "RAW:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.0005239,
+      0.0003535,
+      0.0001115,
+      -0.0007913
+     ],
+     "ci": [
+      [
+       -0.0053069,
+       0.008597
+      ],
+      [
+       -0.0070247,
+       0.0086858
+      ],
+      [
+       -0.0082047,
+       0.0090105
+      ],
+      [
+       -0.0115941,
+       0.0102058
+      ]
+     ],
+     "seed_values": [
+      [
+       -9.34e-05,
+       0.008583,
+       -0.0069178
+      ],
+      [
+       -0.0001439,
+       0.0086845,
+       -0.0074801
+      ],
+      [
+       -0.0001694,
+       0.0090247,
+       -0.0085209
+      ],
+      [
+       -0.0008443,
+       0.0102783,
+       -0.0118079
+      ]
+     ],
+     "seed_sd": [
+      0.0077688,
+      0.0080938,
+      0.0087762,
+      0.0110432
+     ],
+     "seed_t_ci": [
+      [
+       -0.0187748,
+       0.0198226
+      ],
+      [
+       -0.0197525,
+       0.0204595
+      ],
+      [
+       -0.0216898,
+       0.0219128
+      ],
+      [
+       -0.0282242,
+       0.0266415
+      ]
+     ],
+     "delta": "RAW+fix minus RAW",
+     "seed_pairing": "by position (seed s of A with seed s of B)",
+     "verdict": [
+      "not separable",
+      "not separable",
+      "not separable",
+      "not separable"
+     ],
+     "verdict_seed_t": [
+      "not separable",
+      "not separable",
+      "not separable",
+      "not separable"
+     ]
+    },
+    "plain:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0197971,
+      -0.0203669,
+      -0.0212776,
+      -0.023125
+     ],
+     "ci": [
+      [
+       -0.0256888,
+       -0.011883
+      ],
+      [
+       -0.0264233,
+       -0.012253
+      ],
+      [
+       -0.0276775,
+       -0.0127002
+      ],
+      [
+       -0.0304618,
+       -0.0125143
+      ]
+     ],
+     "seed_values": [
+      [
+       -0.0208986,
+       -0.012022,
+       -0.0264707
+      ],
+      [
+       -0.0214674,
+       -0.0123864,
+       -0.0272469
+      ],
+      [
+       -0.0224248,
+       -0.0128357,
+       -0.0285724
+      ],
+      [
+       -0.0250662,
+       -0.0127331,
+       -0.0315757
+      ]
+     ],
+     "seed_sd": [
+      0.0072871,
+      0.0074911,
+      0.0079308,
+      0.0095701
+     ],
+     "seed_t_ci": [
+      [
+       -0.0378992,
+       -0.001695
+      ],
+      [
+       -0.0389759,
+       -0.0017579
+      ],
+      [
+       -0.0409788,
+       -0.0015764
+      ],
+      [
+       -0.0468984,
+       0.0006484
+      ]
+     ],
+     "delta": "RAW+fix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "B lower"
+     ],
+     "verdict_seed_t": [
+      "B lower",
+      "B lower",
+      "B lower",
+      "not separable"
+     ]
+    }
+   }
+  },
+  "tdist": {
+   "axis": {
+    "name": "delta_t_slots",
+    "values": [
+     1,
+     2,
+     4
+    ]
+   },
+   "reduction": "per_clip_tdist = utils.predictor_eval.perclip_slope(steps, axes[0].values): OLS slope of the per-clip L1 against \u0394t; steps[:, j] = L1 of predicting temporal slot \u0394t_j from slot 0 alone",
+   "arms": {
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6216976,
+      0.6372664,
+      0.6471086
+     ],
+     "ci": [
+      [
+       0.6173888,
+       0.6259299
+      ],
+      [
+       0.6329245,
+       0.6413978
+      ],
+      [
+       0.6425186,
+       0.6512807
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6033689,
+      0.6202372,
+      0.6317199
+     ],
+     "ci": [
+      [
+       0.5985055,
+       0.6081173
+      ],
+      [
+       0.6151883,
+       0.6249883
+      ],
+      [
+       0.6264265,
+       0.6366336
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6029598,
+      0.6201765,
+      0.6316811
+     ],
+     "ci": [
+      [
+       0.5981049,
+       0.6076087
+      ],
+      [
+       0.6152035,
+       0.6248466
+      ],
+      [
+       0.6264516,
+       0.6365019
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6056041,
+      0.6227427,
+      0.6346894
+     ],
+     "ci": [
+      [
+       0.6008146,
+       0.6101727
+      ],
+      [
+       0.6179413,
+       0.6272856
+      ],
+      [
+       0.6296504,
+       0.6393726
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6025118,
+      0.6189546,
+      0.6300078
+     ],
+     "ci": [
+      [
+       0.5975964,
+       0.6071912
+      ],
+      [
+       0.6139643,
+       0.6237711
+      ],
+      [
+       0.624667,
+       0.6349872
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6109436,
+      0.628185,
+      0.6385334
+     ],
+     "ci": [
+      [
+       0.6061231,
+       0.6155569
+      ],
+      [
+       0.6233782,
+       0.632797
+      ],
+      [
+       0.6334325,
+       0.6432902
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.5953677,
+      0.6118288,
+      0.6227333
+     ],
+     "ci": [
+      [
+       0.5905948,
+       0.5999434
+      ],
+      [
+       0.6070339,
+       0.6164659
+      ],
+      [
+       0.6175467,
+       0.6275267
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": [
+      0.6216976,
+      0.6372664,
+      0.6471086
+     ],
+     "ci": [
+      [
+       0.6173888,
+       0.6259299
+      ],
+      [
+       0.6329245,
+       0.6413978
+      ],
+      [
+       0.6425186,
+       0.6512807
+      ]
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.6039776,
+      0.6210521,
+      0.6326968
+     ],
+     "ci": [
+      [
+       0.5990672,
+       0.6089093
+      ],
+      [
+       0.6160676,
+       0.6260418
+      ],
+      [
+       0.6273797,
+       0.6378018
+      ]
+     ],
+     "seed_values": [
+      [
+       0.6033689,
+       0.6029598,
+       0.6056041
+      ],
+      [
+       0.6202372,
+       0.6201765,
+       0.6227427
+      ],
+      [
+       0.6317199,
+       0.6316811,
+       0.6346894
+      ]
+     ],
+     "seed_sd": [
+      0.0014234,
+      0.0014644,
+      0.0017258
+     ],
+     "seed_t_ci": [
+      [
+       0.6004417,
+       0.6075135
+      ],
+      [
+       0.6174144,
+       0.6246899
+      ],
+      [
+       0.6284098,
+       0.6369838
+      ]
+     ]
+    },
+    "RAW+fix": {
+     "arms": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      0.6029411,
+      0.6196561,
+      0.6304248
+     ],
+     "ci": [
+      [
+       0.5949286,
+       0.6119125
+      ],
+      [
+       0.6113351,
+       0.6290532
+      ],
+      [
+       0.6220852,
+       0.639383
+      ]
+     ],
+     "seed_values": [
+      [
+       0.6025118,
+       0.6109436,
+       0.5953677
+      ],
+      [
+       0.6189546,
+       0.628185,
+       0.6118288
+      ],
+      [
+       0.6300078,
+       0.6385334,
+       0.6227333
+      ]
+     ],
+     "seed_sd": [
+      0.0077968,
+      0.0082006,
+      0.0079083
+     ],
+     "seed_t_ci": [
+      [
+       0.5835727,
+       0.6223094
+      ],
+      [
+       0.5992846,
+       0.6400276
+      ],
+      [
+       0.6107795,
+       0.6500701
+      ]
+     ]
+    }
+   },
+   "pairs": {
+    "RAW:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0010366,
+      -0.001396,
+      -0.002272
+     ],
+     "ci": [
+      [
+       -0.0101416,
+       0.007847
+      ],
+      [
+       -0.0107669,
+       0.0078696
+      ],
+      [
+       -0.0119454,
+       0.0065327
+      ]
+     ],
+     "seed_values": [
+      [
+       -0.0008571,
+       0.0079838,
+       -0.0102364
+      ],
+      [
+       -0.0012826,
+       0.0080084,
+       -0.0109139
+      ],
+      [
+       -0.0017122,
+       0.0068523,
+       -0.0119561
+      ]
+     ],
+     "seed_sd": [
+      0.0091114,
+      0.0094617,
+      0.0094167
+     ],
+     "seed_t_ci": [
+      [
+       -0.0236706,
+       0.0215975
+      ],
+      [
+       -0.0249002,
+       0.0221081
+      ],
+      [
+       -0.0256643,
+       0.0211203
+      ]
+     ],
+     "delta": "RAW+fix minus RAW",
+     "seed_pairing": "by position (seed s of A with seed s of B)",
+     "verdict": [
+      "not separable",
+      "not separable",
+      "not separable"
+     ],
+     "verdict_seed_t": [
+      "not separable",
+      "not separable",
+      "not separable"
+     ]
+    },
+    "plain:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": [
+      -0.0187565,
+      -0.0176103,
+      -0.0166837
+     ],
+     "ci": [
+      [
+       -0.0255654,
+       -0.0108027
+      ],
+      [
+       -0.0245219,
+       -0.0090097
+      ],
+      [
+       -0.0236347,
+       -0.0086144
+      ]
+     ],
+     "seed_values": [
+      [
+       -0.0191858,
+       -0.010754,
+       -0.0263299
+      ],
+      [
+       -0.0183118,
+       -0.0090814,
+       -0.0254376
+      ],
+      [
+       -0.0171008,
+       -0.0085752,
+       -0.0243752
+      ]
+     ],
+     "seed_sd": [
+      0.0077968,
+      0.0082006,
+      0.0079083
+     ],
+     "seed_t_ci": [
+      [
+       -0.0381249,
+       0.0006118
+      ],
+      [
+       -0.0379818,
+       0.0027613
+      ],
+      [
+       -0.036329,
+       0.0029616
+      ]
+     ],
+     "delta": "RAW+fix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+     "verdict": [
+      "B lower",
+      "B lower",
+      "B lower"
+     ],
+     "verdict_seed_t": [
+      "not separable",
+      "not separable",
+      "not separable"
+     ]
+    }
+   }
+  }
+ },
+ "skill_vs_token_median": {
+  "definition": "1 - sum over clips of L1 / sum over clips of token-median L1, per seed, on the same masks (per_clip_m2_stats l1 and median_l1); higher = further below the clip's own constant token-median prediction. A cheap proxy for G9's common-target score",
+  "m2_definitions": {
+   "l1": "mean over the clip's N masked tokens and C channels of |out - h| (the per_clip_mse.npy value)",
+   "sq_err": "mean over the clip's N masked tokens and C channels of (out - h)^2",
+   "pred_spread": "mean over C channels of the population std (divide by N) of the predictor output across the clip's N masked tokens",
+   "target_spread": "mean over C channels of the population std (divide by N) of the target tokens across the clip's N masked tokens",
+   "median_l1": "L1 of the per-clip token-median predictor: every masked token of the clip is predicted by the channel-wise median (torch.median, lower median for even N) of that clip's own N target tokens; mean over N and C of |h - median|. The median minimises L1 among constant predictions, so this is the L1 a prediction fully shrunk to the clip's typical token would reach (an oracle constant)"
+  },
+  "arms": {
+   "pretrain_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0039992,
+    "ci": [
+     -0.0097514,
+     0.000918
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0209228,
+    "ci": [
+     0.016301,
+     0.025118
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_seed2_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0202765,
+    "ci": [
+     0.0153202,
+     0.0248125
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_seed3_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0184139,
+    "ci": [
+     0.0134126,
+     0.022933
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_dispersion_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0238129,
+    "ci": [
+     0.0191983,
+     0.0280377
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_dispersion_seed2_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0208979,
+    "ci": [
+     0.0162637,
+     0.0252852
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "surgery_raw_dispersion_seed3_encoder": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0171646,
+    "ci": [
+     0.0127775,
+     0.0214101
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   }
+  },
+  "methods": {
+   "plain": {
+    "arms": [
+     "pretrain_encoder"
+    ],
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": -0.0039992,
+    "ci": [
+     -0.0097514,
+     0.000918
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only"
+   },
+   "RAW": {
+    "arms": [
+     "surgery_raw_encoder",
+     "surgery_raw_seed2_encoder",
+     "surgery_raw_seed3_encoder"
+    ],
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": 0.0198711,
+    "ci": [
+     0.0147485,
+     0.0243006
+    ],
+    "seed_values": [
+     0.0209228,
+     0.0202765,
+     0.0184139
+    ],
+    "seed_sd": 0.0013027,
+    "seed_t_ci": [
+     0.0166351,
+     0.0231071
+    ]
+   },
+   "RAW+fix": {
+    "arms": [
+     "surgery_raw_dispersion_encoder",
+     "surgery_raw_dispersion_seed2_encoder",
+     "surgery_raw_dispersion_seed3_encoder"
+    ],
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": 0.0206251,
+    "ci": [
+     0.0152279,
+     0.0257477
+    ],
+    "seed_values": [
+     0.0238129,
+     0.0208979,
+     0.0171646
+    ],
+    "seed_sd": 0.0033325,
+    "seed_t_ci": [
+     0.0123467,
+     0.0289036
+    ]
+   }
+  },
+  "pairs": {
+   "RAW:RAW+fix": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": 0.000754,
+    "ci": [
+     -0.0020057,
+     0.0033421
+    ],
+    "seed_values": [
+     0.00289,
+     0.0006214,
+     -0.0012493
+    ],
+    "seed_sd": 0.0020729,
+    "seed_t_ci": [
+     -0.0043953,
+     0.0059033
+    ],
+    "delta": "RAW+fix minus RAW",
+    "seed_pairing": "by position (seed s of A with seed s of B)",
+    "verdict": "not separable",
+    "verdict_seed_t": "not separable"
+   },
+   "plain:RAW+fix": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": 0.0246243,
+    "ci": [
+     0.0202369,
+     0.0285288
+    ],
+    "seed_values": [
+     0.0278121,
+     0.0248971,
+     0.0211638
+    ],
+    "seed_sd": 0.0033325,
+    "seed_t_ci": [
+     0.0163459,
+     0.0329028
+    ],
+    "delta": "RAW+fix minus plain",
+    "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+    "verdict": "B higher",
+    "verdict_seed_t": "B higher"
+   }
+  }
+ },
+ "m2_spread": {
+  "definitions": {
+   "target_spread": "mean over C channels of the population std (divide by N) of the target tokens across the clip's N masked tokens",
+   "pred_spread": "mean over C channels of the population std (divide by N) of the predictor output across the clip's N masked tokens",
+   "contraction": "sum over clips of pred_spread / sum over clips of target_spread, per seed (below 1 = predictions spread less than their targets)"
+  },
+  "target_spread": {
+   "arms": {
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7532468,
+     "ci": [
+      0.7481043,
+      0.7576055
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7499995,
+     "ci": [
+      0.7441499,
+      0.7548688
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7501351,
+     "ci": [
+      0.7444038,
+      0.7549263
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7507449,
+     "ci": [
+      0.7450304,
+      0.7555404
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7497103,
+     "ci": [
+      0.7439184,
+      0.7544553
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.757872,
+     "ci": [
+      0.752309,
+      0.7626716
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7386659,
+     "ci": [
+      0.7331051,
+      0.7434457
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.7532468,
+     "ci": [
+      0.7481043,
+      0.7576055
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.7502932,
+     "ci": [
+      0.7445555,
+      0.7551399
+     ],
+     "seed_values": [
+      0.7499995,
+      0.7501351,
+      0.7507449
+     ],
+     "seed_sd": 0.0003971,
+     "seed_t_ci": [
+      0.7493069,
+      0.7512795
+     ]
+    },
+    "RAW+fix": {
+     "arms": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.7487494,
+     "ci": [
+      0.7383041,
+      0.7583684
+     ],
+     "seed_values": [
+      0.7497103,
+      0.757872,
+      0.7386659
+     ],
+     "seed_sd": 0.009639,
+     "seed_t_ci": [
+      0.7248047,
+      0.7726942
+     ]
+    }
+   },
+   "pairs": {
+    "RAW:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0015437,
+     "ci": [
+      -0.0121986,
+      0.0062724
+     ],
+     "seed_values": [
+      -0.0002892,
+      0.0077369,
+      -0.012079
+     ],
+     "seed_sd": 0.0099674,
+     "seed_t_ci": [
+      -0.026304,
+      0.0232166
+     ],
+     "delta": "RAW+fix minus RAW",
+     "seed_pairing": "by position (seed s of A with seed s of B)",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable"
+    },
+    "plain:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0044974,
+     "ci": [
+      -0.0145624,
+      0.0035173
+     ],
+     "seed_values": [
+      -0.0035365,
+      0.0046252,
+      -0.0145809
+     ],
+     "seed_sd": 0.009639,
+     "seed_t_ci": [
+      -0.0284421,
+      0.0194473
+     ],
+     "delta": "RAW+fix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable"
+    }
+   }
+  },
+  "pred_spread": {
+   "arms": {
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2166011,
+     "ci": [
+      0.2136201,
+      0.2193961
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2147584,
+     "ci": [
+      0.2118974,
+      0.2174965
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.213524,
+     "ci": [
+      0.2104533,
+      0.2163688
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2133751,
+     "ci": [
+      0.2105113,
+      0.2162794
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2162109,
+     "ci": [
+      0.2132776,
+      0.2188646
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2151881,
+     "ci": [
+      0.2123421,
+      0.2179127
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2145391,
+     "ci": [
+      0.2116028,
+      0.2173049
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2166011,
+     "ci": [
+      0.2136201,
+      0.2193961
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.2138858,
+     "ci": [
+      0.210916,
+      0.2166876
+     ],
+     "seed_values": [
+      0.2147584,
+      0.213524,
+      0.2133751
+     ],
+     "seed_sd": 0.0007593,
+     "seed_t_ci": [
+      0.2119996,
+      0.2157721
+     ]
+    },
+    "RAW+fix": {
+     "arms": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.2153127,
+     "ci": [
+      0.2123479,
+      0.2180241
+     ],
+     "seed_values": [
+      0.2162109,
+      0.2151881,
+      0.2145391
+     ],
+     "seed_sd": 0.0008429,
+     "seed_t_ci": [
+      0.2132189,
+      0.2174065
+     ]
+    }
+   },
+   "pairs": {
+    "RAW:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.0014268,
+     "ci": [
+      0.0001632,
+      0.0027135
+     ],
+     "seed_values": [
+      0.0014525,
+      0.0016641,
+      0.0011639
+     ],
+     "seed_sd": 0.0002511,
+     "seed_t_ci": [
+      0.0008032,
+      0.0020505
+     ],
+     "delta": "RAW+fix minus RAW",
+     "seed_pairing": "by position (seed s of A with seed s of B)",
+     "verdict": "B higher",
+     "verdict_seed_t": "B higher"
+    },
+    "plain:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0012884,
+     "ci": [
+      -0.0029246,
+      0.0005217
+     ],
+     "seed_values": [
+      -0.0003902,
+      -0.001413,
+      -0.0020621
+     ],
+     "seed_sd": 0.0008429,
+     "seed_t_ci": [
+      -0.0033822,
+      0.0008053
+     ],
+     "delta": "RAW+fix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable"
+    }
+   }
+  },
+  "contraction": {
+   "arms": {
+    "pretrain_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2875566,
+     "ci": [
+      0.2838269,
+      0.2911209
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2863447,
+     "ci": [
+      0.2827323,
+      0.2901191
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2846474,
+     "ci": [
+      0.2807831,
+      0.2882435
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2842179,
+     "ci": [
+      0.2804781,
+      0.2878041
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2883926,
+     "ci": [
+      0.2847098,
+      0.2919302
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed2_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2839372,
+     "ci": [
+      0.2804491,
+      0.2872865
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "surgery_raw_dispersion_seed3_encoder": {
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2904413,
+     "ci": [
+      0.2864725,
+      0.2941953
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    }
+   },
+   "methods": {
+    "plain": {
+     "arms": [
+      "pretrain_encoder"
+     ],
+     "n_seeds": 1,
+     "interval_method": "BCa",
+     "mean": 0.2875566,
+     "ci": [
+      0.2838269,
+      0.2911209
+     ],
+     "seed_term": "not estimable (one seed): the interval resamples source videos only"
+    },
+    "RAW": {
+     "arms": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.28507,
+     "ci": [
+      0.2812412,
+      0.2887485
+     ],
+     "seed_values": [
+      0.2863447,
+      0.2846474,
+      0.2842179
+     ],
+     "seed_sd": 0.0011246,
+     "seed_t_ci": [
+      0.2822763,
+      0.2878637
+     ]
+    },
+    "RAW+fix": {
+     "arms": [
+      "surgery_raw_dispersion_encoder",
+      "surgery_raw_dispersion_seed2_encoder",
+      "surgery_raw_dispersion_seed3_encoder"
+     ],
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.2875904,
+     "ci": [
+      0.2826372,
+      0.2919994
+     ],
+     "seed_values": [
+      0.2883926,
+      0.2839372,
+      0.2904413
+     ],
+     "seed_sd": 0.0033254,
+     "seed_t_ci": [
+      0.2793296,
+      0.2958511
+     ]
+    }
+   },
+   "pairs": {
+    "RAW:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.0025204,
+     "ci": [
+      -0.0007442,
+      0.0063529
+     ],
+     "seed_values": [
+      0.0020479,
+      -0.0007102,
+      0.0062234
+     ],
+     "seed_sd": 0.0034908,
+     "seed_t_ci": [
+      -0.0061514,
+      0.0111921
+     ],
+     "delta": "RAW+fix minus RAW",
+     "seed_pairing": "by position (seed s of A with seed s of B)",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable"
+    },
+    "plain:RAW+fix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 3.37e-05,
+     "ci": [
+      -0.0039283,
+      0.003482
+     ],
+     "seed_values": [
+      0.0008359,
+      -0.0036194,
+      0.0028846
+     ],
+     "seed_sd": 0.0033254,
+     "seed_t_ci": [
+      -0.008227,
+      0.0082945
+     ],
+     "delta": "RAW+fix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of RAW+fix",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable"
+    }
+   }
+  }
+ }
+}

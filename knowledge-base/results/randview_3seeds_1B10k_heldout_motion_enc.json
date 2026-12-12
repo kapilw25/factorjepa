@@ -1,0 +1,238 @@
+{
+  "root": "outputs/heldout_video_motion_enc",
+  "ci_level": 0.95,
+  "n_resamples": 10000,
+  "bootstrap_seed": 42,
+  "families": {
+    "RandView": [
+      "surgical_3stage_DI_randview_encoder",
+      "surgical_3stage_DI_randview_seed2_encoder",
+      "surgical_3stage_DI_randview_seed3_encoder"
+    ],
+    "FactorJEPA": [
+      "surgical_3stage_DI_diheavy_encoder",
+      "surgical_3stage_DI_diheavy_seed2_encoder",
+      "surgical_3stage_DI_diheavy_seed3_encoder"
+    ],
+    "RAW": [
+      "surgery_raw_encoder",
+      "surgery_raw_seed2_encoder",
+      "surgery_raw_seed3_encoder"
+    ]
+  },
+  "metrics": {
+    "motion_cos_encoder": {
+      "direction": "higher",
+      "n_clips": 1702,
+      "n_videos": 136,
+      "families": {
+        "RandView": {
+          "seed_means": [
+            0.0328572,
+            0.0334101,
+            0.0359058
+          ],
+          "mean": 0.0340577,
+          "seed_sd": 0.0016242,
+          "one_run_clip_se": 0.0007043
+        },
+        "FactorJEPA": {
+          "seed_means": [
+            0.033824,
+            0.031924,
+            0.035254
+          ],
+          "mean": 0.0336673,
+          "seed_sd": 0.0016705,
+          "one_run_clip_se": 0.0006999
+        },
+        "RAW": {
+          "seed_means": [
+            0.0381622,
+            0.0360655,
+            0.0366353
+          ],
+          "mean": 0.0369543,
+          "seed_sd": 0.0010841,
+          "one_run_clip_se": 0.000746
+        }
+      },
+      "pairs": {
+        "RandView:FactorJEPA": {
+          "delta": "FactorJEPA minus RandView",
+          "per_seed": [
+            {
+              "arm_a": "surgical_3stage_DI_randview_encoder",
+              "arm_b": "surgical_3stage_DI_diheavy_encoder",
+              "delta_mean": 0.0009667,
+              "clip_bca": [
+                0.000877,
+                0.001056
+              ],
+              "video_clustered": [
+                0.000793,
+                0.001149
+              ]
+            },
+            {
+              "arm_a": "surgical_3stage_DI_randview_seed2_encoder",
+              "arm_b": "surgical_3stage_DI_diheavy_seed2_encoder",
+              "delta_mean": -0.0014861,
+              "clip_bca": [
+                -0.001597,
+                -0.001377
+              ],
+              "video_clustered": [
+                -0.00171,
+                -0.001272
+              ]
+            },
+            {
+              "arm_a": "surgical_3stage_DI_randview_seed3_encoder",
+              "arm_b": "surgical_3stage_DI_diheavy_seed3_encoder",
+              "delta_mean": -0.0006518,
+              "clip_bca": [
+                -0.000716,
+                -0.00059
+              ],
+              "video_clustered": [
+                -0.000809,
+                -0.000508
+              ]
+            }
+          ],
+          "seed_level": {
+            "mean": -0.0003904,
+            "sd": 0.0012472,
+            "df": 2,
+            "t_ci": [
+              -0.0034885,
+              0.0027077
+            ]
+          },
+          "one_seed_view": {
+            "video_se_one_seed": 9.31e-05,
+            "seed_sd_of_delta": 0.0012472,
+            "seed_sd_over_video_se": 13.3939472,
+            "share_left_out_by_one_seed": 0.9944567
+          },
+          "anova": {
+            "anova_grand_mean": -0.0003879,
+            "components": {
+              "seed": 1.609e-06,
+              "video": 0.0,
+              "seed_x_video": 1.971e-06
+            },
+            "truncated": [
+              "video"
+            ],
+            "var_grand_mean": 5.384e-07,
+            "df_satterthwaite": 1.98,
+            "ci_seeds_and_videos_random": [
+              -0.0035776,
+              0.0028018
+            ],
+            "shares_of_var_grand_mean": {
+              "seed": 0.9911,
+              "video": 0.0,
+              "seed_x_video": 0.0089
+            }
+          },
+          "half_width_at_seeds": {
+            "3": 0.0031655,
+            "5": 0.0015822,
+            "10": 0.0009116
+          },
+          "seeds_needed_to_exclude_zero": 44,
+          "max_seeds_searched": 200
+        },
+        "RAW:RandView": {
+          "delta": "RandView minus RAW",
+          "per_seed": [
+            {
+              "arm_a": "surgery_raw_encoder",
+              "arm_b": "surgical_3stage_DI_randview_encoder",
+              "delta_mean": -0.0053049,
+              "clip_bca": [
+                -0.005533,
+                -0.005083
+              ],
+              "video_clustered": [
+                -0.005879,
+                -0.004769
+              ]
+            },
+            {
+              "arm_a": "surgery_raw_seed2_encoder",
+              "arm_b": "surgical_3stage_DI_randview_seed2_encoder",
+              "delta_mean": -0.0026553,
+              "clip_bca": [
+                -0.002793,
+                -0.002526
+              ],
+              "video_clustered": [
+                -0.002989,
+                -0.002349
+              ]
+            },
+            {
+              "arm_a": "surgery_raw_seed3_encoder",
+              "arm_b": "surgical_3stage_DI_randview_seed3_encoder",
+              "delta_mean": -0.0007295,
+              "clip_bca": [
+                -0.000804,
+                -0.000654
+              ],
+              "video_clustered": [
+                -0.000894,
+                -0.00057
+              ]
+            }
+          ],
+          "seed_level": {
+            "mean": -0.0028966,
+            "sd": 0.0022972,
+            "df": 2,
+            "t_ci": [
+              -0.0086032,
+              0.0028101
+            ]
+          },
+          "one_seed_view": {
+            "video_se_one_seed": 0.0001764,
+            "seed_sd_of_delta": 0.0022972,
+            "seed_sd_over_video_se": 13.0255714,
+            "share_left_out_by_one_seed": 0.9941406
+          },
+          "anova": {
+            "anova_grand_mean": -0.0029639,
+            "components": {
+              "seed": 5.426e-06,
+              "video": 2.551e-06,
+              "seed_x_video": 3.022e-06
+            },
+            "truncated": [],
+            "var_grand_mean": 1.835e-06,
+            "df_satterthwaite": 2.04,
+            "ci_seeds_and_videos_random": [
+              -0.00868,
+              0.0027522
+            ],
+            "shares_of_var_grand_mean": {
+              "seed": 0.9857,
+              "video": 0.0102,
+              "seed_x_video": 0.004
+            }
+          },
+          "half_width_at_seeds": {
+            "3": 0.0058282,
+            "5": 0.0029231,
+            "10": 0.0016982
+          },
+          "seeds_needed_to_exclude_zero": 6,
+          "max_seeds_searched": 200
+        }
+      }
+    }
+  }
+}

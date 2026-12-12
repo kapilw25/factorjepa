@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Wed Dec 9 2026 12:28 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Fri Dec 11 2026 10:30 PM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -27,19 +27,19 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | N15 115k and 2B effects clustered by video (T2) | ✅ done | ❌ missing | ✅ text | ✅ table |
 | M2 tests (shrinkage failed; restated as feature contraction) | ✅ done | ✅ text | ✅ text | ✅ table |
 | N32 Motion cosine on encoder features only | ✅ done | ❌ missing | ✅ table | ✅ table |
-| G6 horizon curve and M2 outputs (eval only) | ✅ done | ✅ figure | ❌ missing | ✅ text |
+| G6 horizon curve and M2 outputs (eval only) | ✅ done | ✅ figure | ❌ missing | ❌ missing |
 | Road-user forecasting probe | ✅ done | ❌ missing | ✅ text | ✅ table |
 | City held-out retrain | ⏳ queued | ⏳ not yet | 🟡 early (text) | 🟡 early (text) |
 | Full fine-tuning, 115k | ⛔ blocked | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | CaSSLe and EWC baselines | ⛔ blocked | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
-| Evaluation pass on every arm, common target (G9) | ✅ done | ❌ missing | ❌ missing | ❌ missing |
+| Evaluation pass on every arm, common target (G9) | ✅ done | ❌ missing | ❌ missing | ✅ text |
 | Unstaged RAW control (G10) | ⏳ queued | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | Random views seeds 2 and 3 (G11) | ✅ done | ❌ missing | ❌ missing | ❌ missing |
 | Trajectory forecasting on human tracks (G12) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | Independent world-model family (G13) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | After-ICML runs: 2B seeds, sequential updates, powered view study (G14) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | A fix for the cost: dispersion-preserving update (G15) | ⏳ queued | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
-| Forecasting head against persistence (G16) | ⏳ queued | ⏳ not yet | ⏳ not yet | ⏳ not yet |
+| Forecasting head against persistence (G16) | ⏳ queued | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 
 🧒 ELI5: 24 ablations are finished; 14 of them appear in Continual, 19 of them appear in Human-Centric, 22 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
@@ -58,10 +58,10 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | N15 115k and 2B effects clustered by video (T2) | Continual |
 | N32 Motion cosine on encoder features only | Continual |
 | G6 horizon curve and M2 outputs (eval only) | Human-Centric |
+| G6 horizon curve and M2 outputs (eval only) | ICML 2027 |
 | Road-user forecasting probe | Continual |
 | Evaluation pass on every arm, common target (G9) | Continual |
 | Evaluation pass on every arm, common target (G9) | Human-Centric |
-| Evaluation pass on every arm, common target (G9) | ICML 2027 |
 | Random views seeds 2 and 3 (G11) | Continual |
 | Random views seeds 2 and 3 (G11) | Human-Centric |
 | Random views seeds 2 and 3 (G11) | ICML 2027 |

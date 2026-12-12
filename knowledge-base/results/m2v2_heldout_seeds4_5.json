@@ -1,0 +1,1386 @@
+{
+  "scale": "1B 10k arms, G2 seed pairs 4 and 5 (plain has one seed), on the 1,702 unseen-video clips",
+  "root": "outputs/heldout_video",
+  "arm_prefix": "vjepa_2_1_vitg_",
+  "ci_level": 0.95,
+  "n_resamples": 10000,
+  "bootstrap_seed": 42,
+  "bca_max_n": 50000,
+  "preregistered": {
+    "written": "Thu Dec 3 2026 8:25 PM PST, before any Western per-clip array, pooled feature or label was downloaded or opened by this analysis",
+    "owner_decision": "Thu Dec 3 2026 ~8:20 PM PST: restate M2 after the first preregistration failed its gate (m2_shrinkage_preregistration.json: P1 contradicted, P2 mixed); Motion cosine is reported on encoder features only from now on",
+    "claim": "Continual adaptation of the V-JEPA encoder (L1 latent objective plus the motion-aux loss, every arm) contracts the encoder's pooled feature distribution and lowers the motion-class structure of the encoder features. Formed from P3 and P4 of the first M2 test on the 1B 10k unseen-video clips (3 seeds), the 2B 10k clips and the 1B 115k clips; none of those data are used to test it here.",
+    "what_is_already_known_about_the_test_sets": {
+      "western": "western_1B10k_paired.json (in this folder) holds aggregate Future-frame L1, Forward L1, Mask-ratio slope and full-vector Motion cosine deltas for the 4 Western arms. This analysis has not opened it. Neither encoder-only Motion cosine nor feature dispersion has been computed on Western by anyone in this analysis.",
+      "g2_seeds_4_5": "not trained yet",
+      "g4_city_heldout": "not run yet",
+      "g6_eval_only": "not run yet"
+    },
+    "definitions": {
+      "encoder_features": "the first model.embed_dim columns of probe_motion_cos/<arm>/pooled_features_test.npy (mean-pooled encoder tokens; the motion-aux head outputs that follow them are dropped), L2-normalised per clip",
+      "dispersion": "per clip, squared distance of its normalised encoder feature to the arm centroid; the arm value is the mean (1 - |centroid|^2)",
+      "motion_cos_encoder_only": "m12b_motion_cos formula on the encoder features over the arm's whole test set: mean cosine to other clips of the same motion class minus mean cosine to clips of other classes",
+      "motion_magnitude": "fg_mean_mag from the m04d RAFT motion features of the same clips (overall optical-flow speed)",
+      "gain": "per clip, L1_A - L1_B (positive = B predicts better)",
+      "pairs": "A:B, delta = B minus A; core pairs plain:RAW, plain:FactorJEPA, RAW:FactorJEPA, LoRA:FactorJEPA (B is the more contracted arm in every first-test result); plain = continued pretraining (pretrain_encoder)"
+    },
+    "intervals_and_pass_rule": {
+      "intervals": "95%, clip BCa (utils.bootstrap.paired_bca, or scipy BCa for rank statistics) and video-clustered (whole source videos resampled, utils.paired_ladder.video_clustered_ci or the same draw scheme)",
+      "per_pair": "held = both intervals on the predicted side of 0; contradicted = the video-clustered interval wholly on the other side; otherwise not separable",
+      "per_data_set_for_the_claim": "survives = no core pair contradicts C1 or C2, and each of C1 and C2 holds in at least 3 of the 4 core pairs (in every seed pair where there are several); fails = any core pair contradicts C1 or C2, or C1 or C2 holds in fewer than 2 of the 4 core pairs; otherwise weak",
+      "paper_gate": "the claim goes into a paper only if it survives Western and at least one of G2 seeds 4-5 or G4; G6 decides whether the paper may also say that part of the L1 gain is contraction (G6b)"
+    },
+    "predictions": {
+      "C1_contraction": {
+        "statement": "B's encoder features are less dispersed than A's.",
+        "test": "mean per-clip delta of dispersion, B - A < 0",
+        "pairs": "core pairs plus plain:LoRA",
+        "failure": "video-clustered interval wholly above 0 in a core pair",
+        "data_sets": {
+          "western": "runnable now on CPU",
+          "g2_seeds_4_5": "waits for GPU (seed pairs 4 and 5; plain has one seed)",
+          "g4_city_heldout": "waits for GPU (the pairs among plain, RAW, FactorJEPA, LoRA that G4 trains, on the held-out city's clips)"
+        }
+      },
+      "C2_motion_structure": {
+        "statement": "B's encoder features carry less motion-class structure than A's.",
+        "test": "mean per-clip delta of encoder-only Motion cosine, B - A < 0",
+        "pairs": "core pairs; plain:LoRA reported without a prediction (on the 1B 10k unseen-video clips LoRA's encoder-only Motion cosine was above plain's while its dispersion was below)",
+        "failure": "video-clustered interval wholly above 0 in a core pair",
+        "data_sets": {
+          "western": "runnable now on CPU",
+          "g2_seeds_4_5": "waits for GPU",
+          "g4_city_heldout": "waits for GPU"
+        }
+      },
+      "S1_motion_gradient": {
+        "statement": "Secondary, not part of the gate: B's prediction gain over A rises with motion magnitude (the direction the first test found, opposite to its P1).",
+        "test": "Spearman rho(gain, motion magnitude) > 0 for Future-frame L1 and Forward L1",
+        "pairs": "core pairs",
+        "failure": "video-clustered interval wholly below 0",
+        "data_sets": {
+          "western": "runnable now on CPU",
+          "g2_seeds_4_5": "waits for GPU",
+          "g4_city_heldout": "waits for GPU"
+        }
+      },
+      "S2_arm_ordering": {
+        "statement": "Secondary: across arms, lower mean Future-frame L1 goes with lower dispersion.",
+        "test": "Spearman across arms rho(mean Future-frame L1, dispersion) > 0, arm-level Fieller-Hartley-Pearson interval",
+        "pairs": "arms, not pairs",
+        "failure": "arm-level interval wholly below 0",
+        "data_sets": {
+          "western": "not testable (4 arms; an arm-level interval needs more)",
+          "g2_seeds_4_5": "waits for GPU (RAW, FactorJEPA, LoRA seeds 4 and 5 plus plain: 7 arms)"
+        }
+      },
+      "G6a_target_spread": {
+        "statement": "B's target tokens are spread less within a clip than A's.",
+        "test": "mean per-clip delta of target-token spread (G6 output), B - A < 0",
+        "pairs": "core pairs",
+        "failure": "video-clustered interval wholly above 0 in a core pair",
+        "data_sets": {
+          "g6_eval_only": "waits for GPU"
+        }
+      },
+      "G6b_gain_share_from_contraction": {
+        "statement": "Part of B's Future-frame L1 gain is contraction: the L1 of a per-clip token-median predictor (a predictor that knows nothing about the future) also falls for B.",
+        "test": "mean per-clip log(tokenmedianL1_B / tokenmedianL1_A) < 0; reported with the share mean log(tokenmedianL1_B/tokenmedianL1_A) / mean log(L1_B/L1_A)",
+        "pairs": "core pairs where B has the lower mean Future-frame L1",
+        "failure": "video-clustered interval wholly above 0",
+        "data_sets": {
+          "g6_eval_only": "waits for GPU"
+        }
+      },
+      "G6c_prediction_spread": {
+        "statement": "B's predictor outputs are spread less within a clip than A's.",
+        "test": "mean per-clip delta of predictor-output spread (G6 output), B - A < 0",
+        "pairs": "core pairs",
+        "failure": "video-clustered interval wholly above 0 in a core pair",
+        "data_sets": {
+          "g6_eval_only": "waits for GPU"
+        }
+      },
+      "not_used": "G6 per-clip squared error and per-step errors are not part of this claim (the squared-error median signature belonged to the failed first account)"
+    }
+  },
+  "inputs": {
+    "families": {
+      "plain": [
+        "pretrain_encoder"
+      ],
+      "RAW": [
+        "surgery_raw_seed4_encoder",
+        "surgery_raw_seed5_encoder"
+      ],
+      "FactorJEPA": [
+        "surgical_3stage_DI_diheavy_seed4_encoder",
+        "surgical_3stage_DI_diheavy_seed5_encoder"
+      ],
+      "LoRA": [
+        "peft_lora_encoder",
+        "peft_lora_seed2_encoder",
+        "peft_lora_seed3_encoder"
+      ]
+    },
+    "core_pairs": [
+      "plain:RAW",
+      "plain:FactorJEPA",
+      "RAW:FactorJEPA"
+    ],
+    "c1_only_pairs": [
+      "plain:LoRA"
+    ],
+    "l1_metrics": [
+      "future=probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower",
+      "forward=predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower"
+    ],
+    "pooled": "probe_motion_cos/{arm}/pooled_features_test.npy:probe_motion_cos/{arm}/clip_keys_test.npy",
+    "action_labels": "outputs/heldout_video/probe_action/action_labels.json",
+    "model_config": "configs/model/vjepa2_1_vitg.yaml",
+    "embed_dim": 1408,
+    "motion_features": "data/full_local/m04d_motion_features/motion_features.npy",
+    "motion_feature": "fg_mean_mag",
+    "survive_min_held": 3,
+    "fail_below_held": 2
+  },
+  "n_clips": 1702,
+  "n_videos": 136,
+  "pooled_check": {
+    "peft_lora_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.54e-07
+    },
+    "peft_lora_seed2_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.61e-07
+    },
+    "peft_lora_seed3_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.85e-07
+    },
+    "pretrain_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.63e-07
+    },
+    "surgery_raw_seed4_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.92e-07
+    },
+    "surgery_raw_seed5_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 2.17e-07
+    },
+    "surgical_3stage_DI_diheavy_seed4_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.75e-07
+    },
+    "surgical_3stage_DI_diheavy_seed5_encoder": {
+      "pooled_shape": [
+        1702,
+        1456
+      ],
+      "encoder_dims": 1408,
+      "full_vector_recompute_max_abs_diff": 1.67e-07
+    }
+  },
+  "arm_means": {
+    "peft_lora_encoder": {
+      "future": 0.5944936,
+      "forward": 0.616325,
+      "dispersion": 0.1574904,
+      "motion_cos_encoder_only": 0.0442364
+    },
+    "peft_lora_seed2_encoder": {
+      "future": 0.5961896,
+      "forward": 0.6175799,
+      "dispersion": 0.156417,
+      "motion_cos_encoder_only": 0.0425339
+    },
+    "peft_lora_seed3_encoder": {
+      "future": 0.5928259,
+      "forward": 0.6156753,
+      "dispersion": 0.1535756,
+      "motion_cos_encoder_only": 0.0413523
+    },
+    "pretrain_encoder": {
+      "future": 0.605649,
+      "forward": 0.6271371,
+      "dispersion": 0.1732046,
+      "motion_cos_encoder_only": 0.0405425
+    },
+    "surgery_raw_seed4_encoder": {
+      "future": 0.5876929,
+      "forward": 0.6116778,
+      "dispersion": 0.1492232,
+      "motion_cos_encoder_only": 0.0369488
+    },
+    "surgery_raw_seed5_encoder": {
+      "future": 0.5841775,
+      "forward": 0.6079731,
+      "dispersion": 0.1471319,
+      "motion_cos_encoder_only": 0.0351086
+    },
+    "surgical_3stage_DI_diheavy_seed4_encoder": {
+      "future": 0.5864243,
+      "forward": 0.6134027,
+      "dispersion": 0.1475504,
+      "motion_cos_encoder_only": 0.0326373
+    },
+    "surgical_3stage_DI_diheavy_seed5_encoder": {
+      "future": 0.5881701,
+      "forward": 0.614417,
+      "dispersion": 0.1458597,
+      "motion_cos_encoder_only": 0.0342679
+    }
+  },
+  "statistics": [
+    {
+      "pair": "plain:RAW",
+      "seed": 1,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed4_encoder",
+      "value": -0.0239814,
+      "clip_bca": [
+        -0.025444,
+        -0.02258
+      ],
+      "video_clustered": [
+        -0.027431,
+        -0.020875
+      ],
+      "verdict": "held",
+      "seconds": 0.4
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 1,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed4_encoder",
+      "value": -0.0035937,
+      "clip_bca": [
+        -0.004034,
+        -0.003159
+      ],
+      "video_clustered": [
+        -0.004432,
+        -0.002786
+      ],
+      "verdict": "held",
+      "seconds": 0.8
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 1,
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed4_encoder",
+      "value": 0.0986741,
+      "clip_bca": [
+        0.0466938,
+        0.1503474
+      ],
+      "video_clustered": [
+        0.0013625,
+        0.1942768
+      ],
+      "verdict": "held",
+      "seconds": 11.7
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 1,
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed4_encoder",
+      "value": 0.1933396,
+      "clip_bca": [
+        0.1357064,
+        0.2471948
+      ],
+      "video_clustered": [
+        0.0499077,
+        0.3296393
+      ],
+      "verdict": "held",
+      "seconds": 12.3
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 2,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed5_encoder",
+      "value": -0.0260727,
+      "clip_bca": [
+        -0.027529,
+        -0.024693
+      ],
+      "video_clustered": [
+        -0.029547,
+        -0.022888
+      ],
+      "verdict": "held",
+      "seconds": 0.7
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 2,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed5_encoder",
+      "value": -0.0054339,
+      "clip_bca": [
+        -0.005886,
+        -0.005004
+      ],
+      "video_clustered": [
+        -0.006346,
+        -0.004577
+      ],
+      "verdict": "held",
+      "seconds": 0.7
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 2,
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed5_encoder",
+      "value": 0.1338402,
+      "clip_bca": [
+        0.083176,
+        0.1828904
+      ],
+      "video_clustered": [
+        0.0438354,
+        0.2180605
+      ],
+      "verdict": "held",
+      "seconds": 12.1
+    },
+    {
+      "pair": "plain:RAW",
+      "seed": 2,
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed5_encoder",
+      "value": 0.2864436,
+      "clip_bca": [
+        0.2313476,
+        0.3387078
+      ],
+      "video_clustered": [
+        0.1487525,
+        0.4140891
+      ],
+      "verdict": "held",
+      "seconds": 12.4
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 1,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": -0.0256542,
+      "clip_bca": [
+        -0.027175,
+        -0.024204
+      ],
+      "video_clustered": [
+        -0.029301,
+        -0.02228
+      ],
+      "verdict": "held",
+      "seconds": 0.3
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 1,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": -0.0079052,
+      "clip_bca": [
+        -0.00841,
+        -0.007424
+      ],
+      "video_clustered": [
+        -0.009017,
+        -0.006858
+      ],
+      "verdict": "held",
+      "seconds": 0.3
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 1,
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": 0.2058677,
+      "clip_bca": [
+        0.1554058,
+        0.2555464
+      ],
+      "video_clustered": [
+        0.1093207,
+        0.2959763
+      ],
+      "verdict": "held",
+      "seconds": 11.8
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 1,
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": 0.3145145,
+      "clip_bca": [
+        0.2606094,
+        0.3663395
+      ],
+      "video_clustered": [
+        0.1720997,
+        0.4454812
+      ],
+      "verdict": "held",
+      "seconds": 12.5
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 2,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": -0.0273449,
+      "clip_bca": [
+        -0.028825,
+        -0.025934
+      ],
+      "video_clustered": [
+        -0.030945,
+        -0.024071
+      ],
+      "verdict": "held",
+      "seconds": 0.3
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 2,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": -0.0062746,
+      "clip_bca": [
+        -0.006749,
+        -0.00583
+      ],
+      "video_clustered": [
+        -0.007243,
+        -0.005356
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 2,
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": 0.2100472,
+      "clip_bca": [
+        0.159049,
+        0.2578457
+      ],
+      "video_clustered": [
+        0.1109337,
+        0.3026268
+      ],
+      "verdict": "held",
+      "seconds": 11.0
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 2,
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": 0.2759659,
+      "clip_bca": [
+        0.2218572,
+        0.3283282
+      ],
+      "video_clustered": [
+        0.1326722,
+        0.4081452
+      ],
+      "verdict": "held",
+      "seconds": 10.6
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 1,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "surgery_raw_seed4_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": -0.0016728,
+      "clip_bca": [
+        -0.002111,
+        -0.001265
+      ],
+      "video_clustered": [
+        -0.002878,
+        -0.000567
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 1,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": -1,
+      "arm_a": "surgery_raw_seed4_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": -0.0043115,
+      "clip_bca": [
+        -0.004521,
+        -0.004116
+      ],
+      "video_clustered": [
+        -0.004866,
+        -0.003805
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 1,
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "surgery_raw_seed4_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": 0.1472855,
+      "clip_bca": [
+        0.1000036,
+        0.1928862
+      ],
+      "video_clustered": [
+        0.095227,
+        0.1943108
+      ],
+      "verdict": "held",
+      "seconds": 11.1
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 1,
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "surgery_raw_seed4_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed4_encoder",
+      "value": 0.5242117,
+      "clip_bca": [
+        0.4850496,
+        0.5601646
+      ],
+      "video_clustered": [
+        0.4530943,
+        0.5877452
+      ],
+      "verdict": "held",
+      "seconds": 10.4
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 2,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "surgery_raw_seed5_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": -0.0012722,
+      "clip_bca": [
+        -0.001496,
+        -0.001052
+      ],
+      "video_clustered": [
+        -0.001815,
+        -0.00077
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 2,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": -1,
+      "arm_a": "surgery_raw_seed5_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": -0.0008408,
+      "clip_bca": [
+        -0.000933,
+        -0.000754
+      ],
+      "video_clustered": [
+        -0.00105,
+        -0.000645
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 2,
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "surgery_raw_seed5_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": 0.0921843,
+      "clip_bca": [
+        0.0433957,
+        0.1394104
+      ],
+      "video_clustered": [
+        0.0439434,
+        0.140189
+      ],
+      "verdict": "held",
+      "seconds": 10.5
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 2,
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "sign": 1,
+      "arm_a": "surgery_raw_seed5_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_seed5_encoder",
+      "value": 0.0618212,
+      "clip_bca": [
+        0.0114079,
+        0.1100906
+      ],
+      "video_clustered": [
+        -0.0342179,
+        0.1579068
+      ],
+      "verdict": "not separable",
+      "seconds": 10.4
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 1,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_encoder",
+      "value": -0.0157142,
+      "clip_bca": [
+        -0.017111,
+        -0.014264
+      ],
+      "video_clustered": [
+        -0.018942,
+        -0.012763
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 1,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": 0,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_encoder",
+      "value": 0.0036939,
+      "clip_bca": [
+        0.00321,
+        0.004212
+      ],
+      "video_clustered": [
+        0.00279,
+        0.00463
+      ],
+      "verdict": "context",
+      "seconds": 0.3
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 2,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_seed2_encoder",
+      "value": -0.0167875,
+      "clip_bca": [
+        -0.018193,
+        -0.015384
+      ],
+      "video_clustered": [
+        -0.020053,
+        -0.013887
+      ],
+      "verdict": "held",
+      "seconds": 0.3
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 2,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": 0,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_seed2_encoder",
+      "value": 0.0019914,
+      "clip_bca": [
+        0.001527,
+        0.002472
+      ],
+      "video_clustered": [
+        0.001157,
+        0.002829
+      ],
+      "verdict": "context",
+      "seconds": 0.3
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 3,
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_seed3_encoder",
+      "value": -0.019629,
+      "clip_bca": [
+        -0.021025,
+        -0.018255
+      ],
+      "video_clustered": [
+        -0.022757,
+        -0.016741
+      ],
+      "verdict": "held",
+      "seconds": 0.2
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 3,
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "sign": 0,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_seed3_encoder",
+      "value": 0.0008098,
+      "clip_bca": [
+        0.000362,
+        0.00127
+      ],
+      "video_clustered": [
+        1.9e-05,
+        0.001628
+      ],
+      "verdict": "context",
+      "seconds": 0.2
+    }
+  ],
+  "summary": [
+    {
+      "pair": "RAW:FactorJEPA",
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0016728,
+        -0.0012722
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.002111,
+          -0.001265
+        ],
+        [
+          -0.001496,
+          -0.001052
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.002878,
+          -0.000567
+        ],
+        [
+          -0.001815,
+          -0.00077
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0043115,
+        -0.0008408
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.004521,
+          -0.004116
+        ],
+        [
+          -0.000933,
+          -0.000754
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.004866,
+          -0.003805
+        ],
+        [
+          -0.00105,
+          -0.000645
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "> 0",
+      "per_seed_value": [
+        0.5242117,
+        0.0618212
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.4850496,
+          0.5601646
+        ],
+        [
+          0.0114079,
+          0.1100906
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.4530943,
+          0.5877452
+        ],
+        [
+          -0.0342179,
+          0.1579068
+        ]
+      ],
+      "verdict": "partial (held 1/2, contradicted 0/2)"
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "> 0",
+      "per_seed_value": [
+        0.1472855,
+        0.0921843
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.1000036,
+          0.1928862
+        ],
+        [
+          0.0433957,
+          0.1394104
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.095227,
+          0.1943108
+        ],
+        [
+          0.0439434,
+          0.140189
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0256542,
+        -0.0273449
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.027175,
+          -0.024204
+        ],
+        [
+          -0.028825,
+          -0.025934
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.029301,
+          -0.02228
+        ],
+        [
+          -0.030945,
+          -0.024071
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0079052,
+        -0.0062746
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.00841,
+          -0.007424
+        ],
+        [
+          -0.006749,
+          -0.00583
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.009017,
+          -0.006858
+        ],
+        [
+          -0.007243,
+          -0.005356
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "> 0",
+      "per_seed_value": [
+        0.3145145,
+        0.2759659
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.2606094,
+          0.3663395
+        ],
+        [
+          0.2218572,
+          0.3283282
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.1720997,
+          0.4454812
+        ],
+        [
+          0.1326722,
+          0.4081452
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "> 0",
+      "per_seed_value": [
+        0.2058677,
+        0.2100472
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.1554058,
+          0.2555464
+        ],
+        [
+          0.159049,
+          0.2578457
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.1093207,
+          0.2959763
+        ],
+        [
+          0.1109337,
+          0.3026268
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:LoRA",
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0157142,
+        -0.0167875,
+        -0.019629
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.017111,
+          -0.014264
+        ],
+        [
+          -0.018193,
+          -0.015384
+        ],
+        [
+          -0.021025,
+          -0.018255
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.018942,
+          -0.012763
+        ],
+        [
+          -0.020053,
+          -0.013887
+        ],
+        [
+          -0.022757,
+          -0.016741
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:LoRA",
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "predicted": "none (reported only)",
+      "per_seed_value": [
+        0.0036939,
+        0.0019914,
+        0.0008098
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.00321,
+          0.004212
+        ],
+        [
+          0.001527,
+          0.002472
+        ],
+        [
+          0.000362,
+          0.00127
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.00279,
+          0.00463
+        ],
+        [
+          0.001157,
+          0.002829
+        ],
+        [
+          1.9e-05,
+          0.001628
+        ]
+      ],
+      "verdict": "context"
+    },
+    {
+      "pair": "plain:RAW",
+      "test": "C1",
+      "metric": "encoder features",
+      "stat": "mean delta B-A dispersion",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0239814,
+        -0.0260727
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.025444,
+          -0.02258
+        ],
+        [
+          -0.027529,
+          -0.024693
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.027431,
+          -0.020875
+        ],
+        [
+          -0.029547,
+          -0.022888
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:RAW",
+      "test": "C2",
+      "metric": "Motion cosine, encoder only",
+      "stat": "mean delta B-A",
+      "predicted": "< 0",
+      "per_seed_value": [
+        -0.0035937,
+        -0.0054339
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.004034,
+          -0.003159
+        ],
+        [
+          -0.005886,
+          -0.005004
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.004432,
+          -0.002786
+        ],
+        [
+          -0.006346,
+          -0.004577
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:RAW",
+      "test": "S1",
+      "metric": "forward",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "> 0",
+      "per_seed_value": [
+        0.1933396,
+        0.2864436
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.1357064,
+          0.2471948
+        ],
+        [
+          0.2313476,
+          0.3387078
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.0499077,
+          0.3296393
+        ],
+        [
+          0.1487525,
+          0.4140891
+        ]
+      ],
+      "verdict": "held"
+    },
+    {
+      "pair": "plain:RAW",
+      "test": "S1",
+      "metric": "future",
+      "stat": "rho(gain, motion magnitude)",
+      "predicted": "> 0",
+      "per_seed_value": [
+        0.0986741,
+        0.1338402
+      ],
+      "per_seed_clip_bca": [
+        [
+          0.0466938,
+          0.1503474
+        ],
+        [
+          0.083176,
+          0.1828904
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          0.0013625,
+          0.1942768
+        ],
+        [
+          0.0438354,
+          0.2180605
+        ]
+      ],
+      "verdict": "held"
+    }
+  ],
+  "claim": {
+    "C1": {
+      "core_pairs": {
+        "RAW:FactorJEPA": "held",
+        "plain:FactorJEPA": "held",
+        "plain:RAW": "held"
+      },
+      "verdict": "survives (held in 3/3 core pairs)"
+    },
+    "C2": {
+      "core_pairs": {
+        "RAW:FactorJEPA": "held",
+        "plain:FactorJEPA": "held",
+        "plain:RAW": "held"
+      },
+      "verdict": "survives (held in 3/3 core pairs)"
+    },
+    "data_set_verdict": "survives",
+    "S2_arm_ordering": "not testable here: 8 arms"
+  },
+  "seconds": 25.4
+}

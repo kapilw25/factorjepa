@@ -1,0 +1,1587 @@
+{
+ "what": "crossed seed x source-video intervals, shares and dispersion D (scratch helper agent_interv/crossed_and_dispersion.py; interval function utils.g6_horizon_report.seed_video_interval)",
+ "roots": {
+  "H": "outputs/heldout_video",
+  "M": "outputs/heldout_video_motion_enc",
+  "G6": "outputs/heldout_video_g6"
+ },
+ "arm_prefix": "vjepa_2_1_vitg_",
+ "families": {
+  "frozen": [
+   "frozen"
+  ],
+  "plain": [
+   "pretrain_encoder"
+  ],
+  "RAW": [
+   "surgery_raw_encoder",
+   "surgery_raw_seed2_encoder",
+   "surgery_raw_seed3_encoder"
+  ],
+  "RAWfix": [
+   "surgery_raw_dispersion_encoder",
+   "surgery_raw_dispersion_seed2_encoder",
+   "surgery_raw_dispersion_seed3_encoder"
+  ]
+ },
+ "n_resamples": 10000,
+ "ci_level": 0.95,
+ "bootstrap_seed": 42,
+ "metrics": {
+  "future": {
+   "root": "outputs/heldout_video",
+   "spec": "probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower",
+   "direction": "lower",
+   "n_clips": 1702,
+   "n_videos": 136,
+   "family_means": {
+    "RAW": [
+     0.5848602,
+     0.5849933,
+     0.5866754
+    ],
+    "RAWfix": [
+     0.584971,
+     0.5912483,
+     0.5760806
+    ],
+    "plain": [
+     0.605649
+    ]
+   },
+   "pairs": {
+    "plain:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.021549,
+     "ci": [
+      -0.029491,
+      -0.0150464
+     ],
+     "seed_values": [
+      -0.0206779,
+      -0.0144007,
+      -0.0295684
+     ],
+     "seed_sd": 0.0076213,
+     "seed_t_ci": [
+      -0.0404813,
+      -0.0026167
+     ],
+     "delta": "RAWfix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.0206779,
+       "clip_bca": [
+        -0.021542,
+        -0.019775
+       ],
+       "video_clustered": [
+        -0.022077,
+        -0.019331
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": -0.0144007,
+       "clip_bca": [
+        -0.015267,
+        -0.013544
+       ],
+       "video_clustered": [
+        -0.015775,
+        -0.013068
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0295684,
+       "clip_bca": [
+        -0.03042,
+        -0.028716
+       ],
+       "video_clustered": [
+        -0.031039,
+        -0.028113
+       ]
+      }
+     ]
+    },
+    "RAW:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0014097,
+     "ci": [
+      -0.0106346,
+      0.0048171
+     ],
+     "seed_values": [
+      0.0001108,
+      0.006255,
+      -0.0105948
+     ],
+     "seed_sd": 0.0085272,
+     "seed_t_ci": [
+      -0.0225924,
+      0.0197731
+     ],
+     "delta": "RAWfix minus RAW",
+     "seed_pairing": "by position",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "surgery_raw_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": 0.0001108,
+       "clip_bca": [
+        -0.000674,
+        0.00089
+       ],
+       "video_clustered": [
+        -0.000767,
+        0.000984
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed2_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": 0.006255,
+       "clip_bca": [
+        0.005477,
+        0.007003
+       ],
+       "video_clustered": [
+        0.005435,
+        0.007064
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed3_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0105948,
+       "clip_bca": [
+        -0.011347,
+        -0.009826
+       ],
+       "video_clustered": [
+        -0.011492,
+        -0.00971
+       ]
+      }
+     ]
+    },
+    "plain:RAW": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0201393,
+     "ci": [
+      -0.0215291,
+      -0.0185418
+     ],
+     "seed_values": [
+      -0.0207887,
+      -0.0206557,
+      -0.0189735
+     ],
+     "seed_sd": 0.0010118,
+     "seed_t_ci": [
+      -0.0226527,
+      -0.0176259
+     ],
+     "delta": "RAW minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_encoder",
+       "delta_mean": -0.0207887,
+       "clip_bca": [
+        -0.021632,
+        -0.019941
+       ],
+       "video_clustered": [
+        -0.022022,
+        -0.019586
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed2_encoder",
+       "delta_mean": -0.0206557,
+       "clip_bca": [
+        -0.021489,
+        -0.019832
+       ],
+       "video_clustered": [
+        -0.021893,
+        -0.019442
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed3_encoder",
+       "delta_mean": -0.0189735,
+       "clip_bca": [
+        -0.019812,
+        -0.018183
+       ],
+       "video_clustered": [
+        -0.020206,
+        -0.01776
+       ]
+      }
+     ]
+    }
+   },
+   "shares": {
+    "RAWfix_kept_of_RAW_gain_over_plain": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 1.0834167,
+     "ci": [
+      0.7678751,
+      1.5640065
+     ],
+     "seed_values": [
+      0.9946718,
+      0.6971773,
+      1.558401
+     ],
+     "seed_sd": 0.4374166,
+     "seed_t_ci": [
+      -0.0031865,
+      2.1700198
+     ],
+     "definition": "per seed s: (sum plain - sum RAWfix_s) / (sum plain - sum RAW_s) over the drawn videos' clips; mean over drawn seeds; seeds of RAWfix and RAW paired by position"
+    }
+   }
+  },
+  "forward": {
+   "root": "outputs/heldout_video",
+   "spec": "predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower",
+   "direction": "lower",
+   "n_clips": 1702,
+   "n_videos": 136,
+   "family_means": {
+    "RAW": [
+     0.6090856,
+     0.6088973,
+     0.6113637
+    ],
+    "RAWfix": [
+     0.6093895,
+     0.6170171,
+     0.6028886
+    ],
+    "plain": [
+     0.6271371
+    ]
+   },
+   "pairs": {
+    "plain:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0173721,
+     "ci": [
+      -0.0235524,
+      -0.0101762
+     ],
+     "seed_values": [
+      -0.0177476,
+      -0.01012,
+      -0.0242485
+     ],
+     "seed_sd": 0.0070717,
+     "seed_t_ci": [
+      -0.0349392,
+      0.0001951
+     ],
+     "delta": "RAWfix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "not separable",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.0177476,
+       "clip_bca": [
+        -0.018288,
+        -0.017247
+       ],
+       "video_clustered": [
+        -0.019036,
+        -0.016538
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": -0.01012,
+       "clip_bca": [
+        -0.010636,
+        -0.009641
+       ],
+       "video_clustered": [
+        -0.011373,
+        -0.008947
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0242485,
+       "clip_bca": [
+        -0.02476,
+        -0.023763
+       ],
+       "video_clustered": [
+        -0.025499,
+        -0.023064
+       ]
+      }
+     ]
+    },
+    "RAW:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -1.72e-05,
+     "ci": [
+      -0.0084752,
+      0.0079219
+     ],
+     "seed_values": [
+      0.0003038,
+      0.0081198,
+      -0.0084751
+     ],
+     "seed_sd": 0.0083021,
+     "seed_t_ci": [
+      -0.0206406,
+      0.0206063
+     ],
+     "delta": "RAWfix minus RAW",
+     "seed_pairing": "by position",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "surgery_raw_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": 0.0003038,
+       "clip_bca": [
+        0.00013,
+        0.000472
+       ],
+       "video_clustered": [
+        -5.2e-05,
+        0.000647
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed2_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": 0.0081198,
+       "clip_bca": [
+        0.007951,
+        0.00828
+       ],
+       "video_clustered": [
+        0.007764,
+        0.008462
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed3_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0084751,
+       "clip_bca": [
+        -0.008681,
+        -0.00827
+       ],
+       "video_clustered": [
+        -0.008932,
+        -0.008026
+       ]
+      }
+     ]
+    },
+    "plain:RAW": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0173549,
+     "ci": [
+      -0.0187847,
+      -0.0155014
+     ],
+     "seed_values": [
+      -0.0180515,
+      -0.0182398,
+      -0.0157735
+     ],
+     "seed_sd": 0.0013728,
+     "seed_t_ci": [
+      -0.0207651,
+      -0.0139447
+     ],
+     "delta": "RAW minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_encoder",
+       "delta_mean": -0.0180515,
+       "clip_bca": [
+        -0.018532,
+        -0.017602
+       ],
+       "video_clustered": [
+        -0.019151,
+        -0.017013
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed2_encoder",
+       "delta_mean": -0.0182398,
+       "clip_bca": [
+        -0.018706,
+        -0.017795
+       ],
+       "video_clustered": [
+        -0.019346,
+        -0.017204
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed3_encoder",
+       "delta_mean": -0.0157735,
+       "clip_bca": [
+        -0.016206,
+        -0.015353
+       ],
+       "video_clustered": [
+        -0.016785,
+        -0.014808
+       ]
+      }
+     ]
+    }
+   },
+   "shares": {}
+  },
+  "maskratio": {
+   "root": "outputs/heldout_video",
+   "spec": "predictor_temporal/{arm}/per_clip_maskratio.npy:predictor_temporal/{arm}/clip_keys_maskratio.npy:lower",
+   "direction": "lower",
+   "n_clips": 1702,
+   "n_videos": 136,
+   "family_means": {
+    "RAW": [
+     0.0523069,
+     0.0539368,
+     0.0574829
+    ],
+    "RAWfix": [
+     0.0511894,
+     0.0566212,
+     0.049497
+    ],
+    "plain": [
+     0.0579178
+    ]
+   },
+   "pairs": {
+    "plain:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.005482,
+     "ci": [
+      -0.0080679,
+      -0.0012073
+     ],
+     "seed_values": [
+      -0.0067284,
+      -0.0012967,
+      -0.0084208
+     ],
+     "seed_sd": 0.0037221,
+     "seed_t_ci": [
+      -0.014728,
+      0.0037641
+     ],
+     "delta": "RAWfix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "not separable",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.0067284,
+       "clip_bca": [
+        -0.006862,
+        -0.006597
+       ],
+       "video_clustered": [
+        -0.006979,
+        -0.006479
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": -0.0012967,
+       "clip_bca": [
+        -0.001442,
+        -0.001149
+       ],
+       "video_clustered": [
+        -0.001652,
+        -0.000951
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0084208,
+       "clip_bca": [
+        -0.008604,
+        -0.008245
+       ],
+       "video_clustered": [
+        -0.008752,
+        -0.008098
+       ]
+      }
+     ]
+    },
+    "RAW:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0021396,
+     "ci": [
+      -0.0080372,
+      0.0016357
+     ],
+     "seed_values": [
+      -0.0011174,
+      0.0026843,
+      -0.0079859
+     ],
+     "seed_sd": 0.0054081,
+     "seed_t_ci": [
+      -0.015574,
+      0.0112947
+     ],
+     "delta": "RAWfix minus RAW",
+     "seed_pairing": "by position",
+     "verdict": "not separable",
+     "verdict_seed_t": "not separable",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "surgery_raw_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.0011174,
+       "clip_bca": [
+        -0.001223,
+        -0.001013
+       ],
+       "video_clustered": [
+        -0.001347,
+        -0.00089
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed2_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": 0.0026843,
+       "clip_bca": [
+        0.002547,
+        0.002823
+       ],
+       "video_clustered": [
+        0.00238,
+        0.002987
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed3_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0079859,
+       "clip_bca": [
+        -0.008197,
+        -0.007777
+       ],
+       "video_clustered": [
+        -0.008452,
+        -0.007526
+       ]
+      }
+     ]
+    },
+    "plain:RAW": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0033423,
+     "ci": [
+      -0.0052511,
+      -0.0003939
+     ],
+     "seed_values": [
+      -0.005611,
+      -0.003981,
+      -0.000435
+     ],
+     "seed_sd": 0.0026465,
+     "seed_t_ci": [
+      -0.0099165,
+      0.0032318
+     ],
+     "delta": "RAW minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "not separable",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_encoder",
+       "delta_mean": -0.005611,
+       "clip_bca": [
+        -0.005736,
+        -0.00549
+       ],
+       "video_clustered": [
+        -0.005848,
+        -0.005371
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed2_encoder",
+       "delta_mean": -0.003981,
+       "clip_bca": [
+        -0.004088,
+        -0.003876
+       ],
+       "video_clustered": [
+        -0.004185,
+        -0.003779
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed3_encoder",
+       "delta_mean": -0.000435,
+       "clip_bca": [
+        -0.000548,
+        -0.000318
+       ],
+       "video_clustered": [
+        -0.000694,
+        -0.000175
+       ]
+      }
+     ]
+    }
+   },
+   "shares": {}
+  },
+  "motion_cos_encoder": {
+   "root": "outputs/heldout_video_motion_enc",
+   "spec": "probe_motion_cos/{arm}/per_clip_motion_cos.npy:probe_motion_cos/{arm}/clip_keys_test.npy:higher",
+   "direction": "higher",
+   "n_clips": 1702,
+   "n_videos": 136,
+   "family_means": {
+    "RAW": [
+     0.0381622,
+     0.0360655,
+     0.0366353
+    ],
+    "RAWfix": [
+     0.0274361,
+     0.0281169,
+     0.0228215
+    ],
+    "plain": [
+     0.0405425
+    ]
+   },
+   "pairs": {
+    "plain:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0144177,
+     "ci": [
+      -0.0182168,
+      -0.0119978
+     ],
+     "seed_values": [
+      -0.0131064,
+      -0.0124257,
+      -0.017721
+     ],
+     "seed_sd": 0.0028809,
+     "seed_t_ci": [
+      -0.0215743,
+      -0.0072611
+     ],
+     "delta": "RAWfix minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.0131064,
+       "clip_bca": [
+        -0.013715,
+        -0.012519
+       ],
+       "video_clustered": [
+        -0.014586,
+        -0.011731
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": -0.0124257,
+       "clip_bca": [
+        -0.012994,
+        -0.011855
+       ],
+       "video_clustered": [
+        -0.013776,
+        -0.011152
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.017721,
+       "clip_bca": [
+        -0.01844,
+        -0.017025
+       ],
+       "video_clustered": [
+        -0.019544,
+        -0.016037
+       ]
+      }
+     ]
+    },
+    "RAW:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0108295,
+     "ci": [
+      -0.0138437,
+      -0.0081091
+     ],
+     "seed_values": [
+      -0.0107261,
+      -0.0079486,
+      -0.0138138
+     ],
+     "seed_sd": 0.002934,
+     "seed_t_ci": [
+      -0.0181178,
+      -0.0035411
+     ],
+     "delta": "RAWfix minus RAW",
+     "seed_pairing": "by position",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "surgery_raw_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.0107261,
+       "clip_bca": [
+        -0.011174,
+        -0.010297
+       ],
+       "video_clustered": [
+        -0.011917,
+        -0.009662
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed2_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": -0.0079486,
+       "clip_bca": [
+        -0.008298,
+        -0.007604
+       ],
+       "video_clustered": [
+        -0.008792,
+        -0.007185
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed3_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0138138,
+       "clip_bca": [
+        -0.014372,
+        -0.013288
+       ],
+       "video_clustered": [
+        -0.01524,
+        -0.012547
+       ]
+      }
+     ]
+    },
+    "plain:RAW": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0035882,
+     "ci": [
+      -0.004804,
+      -0.0022124
+     ],
+     "seed_values": [
+      -0.0023803,
+      -0.004477,
+      -0.0039072
+     ],
+     "seed_sd": 0.0010841,
+     "seed_t_ci": [
+      -0.0062814,
+      -0.0008951
+     ],
+     "delta": "RAW minus plain",
+     "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_encoder",
+       "delta_mean": -0.0023803,
+       "clip_bca": [
+        -0.002814,
+        -0.001953
+       ],
+       "video_clustered": [
+        -0.003186,
+        -0.001592
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed2_encoder",
+       "delta_mean": -0.004477,
+       "clip_bca": [
+        -0.004922,
+        -0.004047
+       ],
+       "video_clustered": [
+        -0.005352,
+        -0.003639
+       ]
+      },
+      {
+       "arm_a": "pretrain_encoder",
+       "arm_b": "surgery_raw_seed3_encoder",
+       "delta_mean": -0.0039072,
+       "clip_bca": [
+        -0.004359,
+        -0.003469
+       ],
+       "video_clustered": [
+        -0.004773,
+        -0.003087
+       ]
+      }
+     ]
+    }
+   },
+   "shares": {}
+  },
+  "tdist_g6": {
+   "root": "outputs/heldout_video_g6",
+   "spec": "predictor_temporal/{arm}/per_clip_tdist.npy:predictor_temporal/{arm}/clip_keys_tdist.npy:lower",
+   "direction": "lower",
+   "n_clips": 651,
+   "n_videos": 136,
+   "family_means": {
+    "RAW": [
+     0.0089205,
+     0.0090279,
+     0.0091634
+    ],
+    "RAWfix": [
+     0.0086455,
+     0.008622,
+     0.0085976
+    ],
+    "frozen": [
+     0.0069225
+    ]
+   },
+   "pairs": {
+    "frozen:RAW": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.0021147,
+     "ci": [
+      0.0018671,
+      0.0024073
+     ],
+     "seed_values": [
+      0.0019979,
+      0.0021053,
+      0.0022409
+     ],
+     "seed_sd": 0.0001217,
+     "seed_t_ci": [
+      0.0018123,
+      0.0024171
+     ],
+     "delta": "RAW minus frozen",
+     "seed_pairing": "frozen has one seed, held fixed against each seed of the other",
+     "verdict": "B higher",
+     "verdict_seed_t": "B higher",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "frozen",
+       "arm_b": "surgery_raw_encoder",
+       "delta_mean": 0.0019979,
+       "clip_bca": [
+        0.001782,
+        0.002236
+       ],
+       "video_clustered": [
+        0.001764,
+        0.002238
+       ]
+      },
+      {
+       "arm_a": "frozen",
+       "arm_b": "surgery_raw_seed2_encoder",
+       "delta_mean": 0.0021053,
+       "clip_bca": [
+        0.001879,
+        0.00235
+       ],
+       "video_clustered": [
+        0.001855,
+        0.002357
+       ]
+      },
+      {
+       "arm_a": "frozen",
+       "arm_b": "surgery_raw_seed3_encoder",
+       "delta_mean": 0.0022409,
+       "clip_bca": [
+        0.002008,
+        0.002491
+       ],
+       "video_clustered": [
+        0.001982,
+        0.002498
+       ]
+      }
+     ]
+    },
+    "frozen:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": 0.0016992,
+     "ci": [
+      0.0014914,
+      0.0019314
+     ],
+     "seed_values": [
+      0.001723,
+      0.0016994,
+      0.0016751
+     ],
+     "seed_sd": 2.39e-05,
+     "seed_t_ci": [
+      0.0016397,
+      0.0017586
+     ],
+     "delta": "RAWfix minus frozen",
+     "seed_pairing": "frozen has one seed, held fixed against each seed of the other",
+     "verdict": "B higher",
+     "verdict_seed_t": "B higher",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "frozen",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": 0.001723,
+       "clip_bca": [
+        0.001528,
+        0.001929
+       ],
+       "video_clustered": [
+        0.001505,
+        0.001942
+       ]
+      },
+      {
+       "arm_a": "frozen",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": 0.0016994,
+       "clip_bca": [
+        0.001496,
+        0.001915
+       ],
+       "video_clustered": [
+        0.001482,
+        0.001913
+       ]
+      },
+      {
+       "arm_a": "frozen",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": 0.0016751,
+       "clip_bca": [
+        0.001479,
+        0.001889
+       ],
+       "video_clustered": [
+        0.001444,
+        0.001909
+       ]
+      }
+     ]
+    },
+    "RAW:RAWfix": {
+     "n_seeds": 3,
+     "interval_method": "BCa",
+     "mean": -0.0004156,
+     "ci": [
+      -0.0006038,
+      -0.00027
+     ],
+     "seed_values": [
+      -0.000275,
+      -0.0004059,
+      -0.0005658
+     ],
+     "seed_sd": 0.0001456,
+     "seed_t_ci": [
+      -0.0007773,
+      -5.38e-05
+     ],
+     "delta": "RAWfix minus RAW",
+     "seed_pairing": "by position",
+     "verdict": "B lower",
+     "verdict_seed_t": "B lower",
+     "per_seed_one_seed_intervals": [
+      {
+       "arm_a": "surgery_raw_encoder",
+       "arm_b": "surgery_raw_dispersion_encoder",
+       "delta_mean": -0.000275,
+       "clip_bca": [
+        -0.000362,
+        -0.000191
+       ],
+       "video_clustered": [
+        -0.000361,
+        -0.00019
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed2_encoder",
+       "arm_b": "surgery_raw_dispersion_seed2_encoder",
+       "delta_mean": -0.0004059,
+       "clip_bca": [
+        -0.000493,
+        -0.000321
+       ],
+       "video_clustered": [
+        -0.000501,
+        -0.000312
+       ]
+      },
+      {
+       "arm_a": "surgery_raw_seed3_encoder",
+       "arm_b": "surgery_raw_dispersion_seed3_encoder",
+       "delta_mean": -0.0005658,
+       "clip_bca": [
+        -0.000696,
+        -0.00044
+       ],
+       "video_clustered": [
+        -0.000709,
+        -0.000425
+       ]
+      }
+     ]
+    }
+   },
+   "shares": {}
+  }
+ },
+ "dispersion_D": {
+  "definition": "D = mean over test clips of utils.contraction_tests.per_clip_dispersion (squared distance of the L2-normalised mean-pooled encoder feature to the arm's centroid) = 1 - |mean unit vector|^2; encoder columns [:embed_dim] only; centroid fixed on the full clip set",
+  "pooled": "outputs/heldout_video:probe_motion_cos/{arm}/pooled_features_test.npy:probe_motion_cos/{arm}/clip_keys_test.npy",
+  "frozen_npz": "frozen=/tmp/claude-0/-workspace-factorjepa/b6e15c7a-b9ef-47df-a199-69e2a8d1e88c/scratchpad/hf_dl/outputs/heldout_video/frozen_leaderboard/vjepa_2_1_vitg_frozen/features_heldout.npz",
+  "embed_dim": 1408,
+  "n_clips": 1702,
+  "n_videos": 136,
+  "arm_D": {
+   "frozen": {
+    "D": 0.1503698,
+    "one_minus_norm_mean_sq": 0.1503698
+   },
+   "pretrain_encoder": {
+    "D": 0.1732046,
+    "one_minus_norm_mean_sq": 0.1732046
+   },
+   "surgery_raw_dispersion_encoder": {
+    "D": 0.1385313,
+    "one_minus_norm_mean_sq": 0.1385313
+   },
+   "surgery_raw_dispersion_seed2_encoder": {
+    "D": 0.1394233,
+    "one_minus_norm_mean_sq": 0.1394233
+   },
+   "surgery_raw_dispersion_seed3_encoder": {
+    "D": 0.1310983,
+    "one_minus_norm_mean_sq": 0.1310983
+   },
+   "surgery_raw_encoder": {
+    "D": 0.1516814,
+    "one_minus_norm_mean_sq": 0.1516814
+   },
+   "surgery_raw_seed2_encoder": {
+    "D": 0.1479964,
+    "one_minus_norm_mean_sq": 0.1479964
+   },
+   "surgery_raw_seed3_encoder": {
+    "D": 0.1492957,
+    "one_minus_norm_mean_sq": 0.1492957
+   }
+  },
+  "family_D": {
+   "RAW": {
+    "seed_D": [
+     0.1516814,
+     0.1479964,
+     0.1492957
+    ],
+    "mean": 0.1496579,
+    "seed_sd": 0.001869
+   },
+   "RAWfix": {
+    "seed_D": [
+     0.1385313,
+     0.1394233,
+     0.1310983
+    ],
+    "mean": 0.136351,
+    "seed_sd": 0.0045708
+   },
+   "frozen": {
+    "seed_D": [
+     0.1503698
+    ],
+    "mean": 0.1503698,
+    "seed_sd": null
+   },
+   "plain": {
+    "seed_D": [
+     0.1732046
+    ],
+    "mean": 0.1732046,
+    "seed_sd": null
+   }
+  },
+  "pairs": {
+   "frozen:plain": {
+    "n_seeds": 1,
+    "interval_method": "BCa",
+    "mean": 0.0228347,
+    "ci": [
+     0.0153189,
+     0.0315035
+    ],
+    "seed_term": "not estimable (one seed): the interval resamples source videos only",
+    "delta": "plain minus frozen",
+    "seed_pairing": "one arm each",
+    "verdict": "B higher",
+    "per_seed_one_seed_intervals": [
+     {
+      "arm_a": "frozen",
+      "arm_b": "pretrain_encoder",
+      "delta_mean": 0.0228347,
+      "clip_bca": [
+       0.019644,
+       0.026257
+      ],
+      "video_clustered": [
+       0.014979,
+       0.031184
+      ]
+     }
+    ]
+   },
+   "plain:RAW": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": -0.0235467,
+    "ci": [
+     -0.0275789,
+     -0.0201745
+    ],
+    "seed_values": [
+     -0.0215232,
+     -0.0252081,
+     -0.0239089
+    ],
+    "seed_sd": 0.001869,
+    "seed_t_ci": [
+     -0.0281896,
+     -0.0189039
+    ],
+    "delta": "RAW minus plain",
+    "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+    "verdict": "B lower",
+    "verdict_seed_t": "B lower",
+    "per_seed_one_seed_intervals": [
+     {
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_encoder",
+      "delta_mean": -0.0215232,
+      "clip_bca": [
+       -0.022957,
+       -0.020121
+      ],
+      "video_clustered": [
+       -0.024938,
+       -0.018445
+      ]
+     },
+     {
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed2_encoder",
+      "delta_mean": -0.0252081,
+      "clip_bca": [
+       -0.026678,
+       -0.023821
+      ],
+      "video_clustered": [
+       -0.02872,
+       -0.022011
+      ]
+     },
+     {
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_seed3_encoder",
+      "delta_mean": -0.0239089,
+      "clip_bca": [
+       -0.025369,
+       -0.022492
+      ],
+      "video_clustered": [
+       -0.027361,
+       -0.020722
+      ]
+     }
+    ]
+   },
+   "plain:RAWfix": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": -0.0368536,
+    "ci": [
+     -0.0441369,
+     -0.0318212
+    ],
+    "seed_values": [
+     -0.0346733,
+     -0.0337813,
+     -0.0421063
+    ],
+    "seed_sd": 0.0045708,
+    "seed_t_ci": [
+     -0.048208,
+     -0.0254993
+    ],
+    "delta": "RAWfix minus plain",
+    "seed_pairing": "plain has one seed, held fixed against each seed of the other",
+    "verdict": "B lower",
+    "verdict_seed_t": "B lower",
+    "per_seed_one_seed_intervals": [
+     {
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_dispersion_encoder",
+      "delta_mean": -0.0346733,
+      "clip_bca": [
+       -0.036451,
+       -0.033002
+      ],
+      "video_clustered": [
+       -0.039173,
+       -0.030551
+      ]
+     },
+     {
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_dispersion_seed2_encoder",
+      "delta_mean": -0.0337813,
+      "clip_bca": [
+       -0.035523,
+       -0.032206
+      ],
+      "video_clustered": [
+       -0.038083,
+       -0.029855
+      ]
+     },
+     {
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_dispersion_seed3_encoder",
+      "delta_mean": -0.0421063,
+      "clip_bca": [
+       -0.044123,
+       -0.040214
+      ],
+      "video_clustered": [
+       -0.047356,
+       -0.037302
+      ]
+     }
+    ]
+   },
+   "RAW:RAWfix": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": -0.0133069,
+    "ci": [
+     -0.0187246,
+     -0.0086899
+    ],
+    "seed_values": [
+     -0.0131501,
+     -0.0085732,
+     -0.0181974
+    ],
+    "seed_sd": 0.004814,
+    "seed_t_ci": [
+     -0.0252657,
+     -0.0013482
+    ],
+    "delta": "RAWfix minus RAW",
+    "seed_pairing": "by position",
+    "verdict": "B lower",
+    "verdict_seed_t": "B lower",
+    "per_seed_one_seed_intervals": [
+     {
+      "arm_a": "surgery_raw_encoder",
+      "arm_b": "surgery_raw_dispersion_encoder",
+      "delta_mean": -0.0131501,
+      "clip_bca": [
+       -0.014091,
+       -0.012273
+      ],
+      "video_clustered": [
+       -0.015601,
+       -0.011014
+      ]
+     },
+     {
+      "arm_a": "surgery_raw_seed2_encoder",
+      "arm_b": "surgery_raw_dispersion_seed2_encoder",
+      "delta_mean": -0.0085732,
+      "clip_bca": [
+       -0.009413,
+       -0.007792
+      ],
+      "video_clustered": [
+       -0.010545,
+       -0.006782
+      ]
+     },
+     {
+      "arm_a": "surgery_raw_seed3_encoder",
+      "arm_b": "surgery_raw_dispersion_seed3_encoder",
+      "delta_mean": -0.0181974,
+      "clip_bca": [
+       -0.019591,
+       -0.016937
+      ],
+      "video_clustered": [
+       -0.021569,
+       -0.015089
+      ]
+     }
+    ]
+   },
+   "frozen:RAW": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": -0.000712,
+    "ci": [
+     -0.0078297,
+     0.0072714
+    ],
+    "seed_values": [
+     0.0013116,
+     -0.0023734,
+     -0.0010741
+    ],
+    "seed_sd": 0.001869,
+    "seed_t_ci": [
+     -0.0053548,
+     0.0039309
+    ],
+    "delta": "RAW minus frozen",
+    "seed_pairing": "frozen has one seed, held fixed against each seed of the other",
+    "verdict": "not separable",
+    "verdict_seed_t": "not separable",
+    "per_seed_one_seed_intervals": [
+     {
+      "arm_a": "frozen",
+      "arm_b": "surgery_raw_encoder",
+      "delta_mean": 0.0013116,
+      "clip_bca": [
+       -0.001671,
+       0.004542
+      ],
+      "video_clustered": [
+       -0.005932,
+       0.008847
+      ]
+     },
+     {
+      "arm_a": "frozen",
+      "arm_b": "surgery_raw_seed2_encoder",
+      "delta_mean": -0.0023734,
+      "clip_bca": [
+       -0.005319,
+       0.000827
+      ],
+      "video_clustered": [
+       -0.009346,
+       0.00491
+      ]
+     },
+     {
+      "arm_a": "frozen",
+      "arm_b": "surgery_raw_seed3_encoder",
+      "delta_mean": -0.0010741,
+      "clip_bca": [
+       -0.004036,
+       0.002153
+      ],
+      "video_clustered": [
+       -0.008174,
+       0.006376
+      ]
+     }
+    ]
+   },
+   "frozen:RAWfix": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": -0.0140189,
+    "ci": [
+     -0.0210264,
+     -0.0071491
+    ],
+    "seed_values": [
+     -0.0118385,
+     -0.0109466,
+     -0.0192716
+    ],
+    "seed_sd": 0.0045708,
+    "seed_t_ci": [
+     -0.0253733,
+     -0.0026645
+    ],
+    "delta": "RAWfix minus frozen",
+    "seed_pairing": "frozen has one seed, held fixed against each seed of the other",
+    "verdict": "B lower",
+    "verdict_seed_t": "B lower",
+    "per_seed_one_seed_intervals": [
+     {
+      "arm_a": "frozen",
+      "arm_b": "surgery_raw_dispersion_encoder",
+      "delta_mean": -0.0118385,
+      "clip_bca": [
+       -0.01424,
+       -0.009266
+      ],
+      "video_clustered": [
+       -0.01753,
+       -0.006018
+      ]
+     },
+     {
+      "arm_a": "frozen",
+      "arm_b": "surgery_raw_dispersion_seed2_encoder",
+      "delta_mean": -0.0109466,
+      "clip_bca": [
+       -0.013329,
+       -0.008411
+      ],
+      "video_clustered": [
+       -0.016618,
+       -0.00512
+      ]
+     },
+     {
+      "arm_a": "frozen",
+      "arm_b": "surgery_raw_dispersion_seed3_encoder",
+      "delta_mean": -0.0192716,
+      "clip_bca": [
+       -0.021349,
+       -0.017091
+      ],
+      "video_clustered": [
+       -0.024091,
+       -0.014394
+      ]
+     }
+    ]
+   }
+  },
+  "held_back": {
+   "fix_holds_back_RAW_D_change": {
+    "n_seeds": 3,
+    "interval_method": "BCa",
+    "mean": -0.5707291,
+    "ci": [
+     -0.7986053,
+     -0.3365596
+    ],
+    "seed_values": [
+     -0.6109756,
+     -0.3400955,
+     -0.7611163
+    ],
+    "seed_sd": 0.2133763,
+    "seed_t_ci": [
+     -1.1007853,
+     -0.0406729
+    ],
+    "definition": "per seed s: (D_RAWfix_s - D_RAW_s) / (D_plain - D_RAW_s), clip sums over the drawn videos; 1 = RAWfix sits at plain's D, 0 = no change from RAW"
+   }
+  }
+ },
+ "seconds": 10.9
+}

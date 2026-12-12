@@ -15,8 +15,6 @@
 \newcommand{\nIcFullMotPct}{7.6\%}  % common/results/motion_cos_encoder_only.json same pair .new.relative_pct
 \newcommand{\nIcFullMotCI}{$-$0.0070 to $-$0.0047}  % common/results/motion_cos_encoder_only.json same pair .new.video_clustered (141 source videos)
 \newcommand{\nIcWestOursPlainMotPct}{16.5\%}  % common/results/motion_cos_encoder_only.json pairs[western pretrain_encoder -> surgical_3stage_DI_diheavy_encoder].new.relative_pct
-\newcommand{\nIcPairMot}{$-$0.0033}  % common/results/motion_cos_encoder_only.json seed_pairs.Ours_minus_RAW.new.mean
-\newcommand{\nIcPairMotCI}{$-$0.0074 to +0.0008}  % common/results/motion_cos_encoder_only.json seed_pairs.Ours_minus_RAW.new.seed_t_interval (t, 2 df)
 \newcommand{\nIcRhoMot}{0.960}  % common/results/motion_cos_encoder_only.json rank_corr.2B_vs_1B.new.spearman_rho
 \newcommand{\nIcDiagFutTwoBOurs}{0.496}  % data/diag13_eval_metrics.json values.TwoB.<arm>.fut (best of 7 rivals: peft_lora_encoder)
 \newcommand{\nIcDiagFutTwoBRiv}{0.504}  % data/diag13_eval_metrics.json values.TwoB.<arm>.fut (best of 7 rivals: peft_lora_encoder)
@@ -136,21 +134,23 @@
 \newcommand{\nIcLadRandHeldFwd}{0.612}  % common/results/randview_heldout_1B10k_paired.json means.forward.surgical_3stage_DI_randview_encoder
 \newcommand{\nIcLadRandHeldMask}{0.05373}  % common/results/randview_heldout_1B10k_paired.json means.maskratio.surgical_3stage_DI_randview_encoder
 \newcommand{\nIcLadRandHeldMot}{0.033}  % common/results/motion_cos_encoder_only.json sets.heldout.arms.surgical_3stage_DI_randview_encoder.encoder_only.mean
-\newcommand{\nIcLadRawMeanFut}{0.586}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.families.RAW.mean
-\newcommand{\nIcLadRawMeanFwd}{0.610}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.families.RAW.mean
-\newcommand{\nIcLadRawMeanMask}{0.05458}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.families.RAW.mean
-\newcommand{\nIcLadRawMeanMot}{0.037}  % common/results/motion_cos_encoder_only.json seed_families.RAW.new.mean
-\newcommand{\nIcLadOursMeanFut}{0.589}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.families.FactorJEPA.mean
-\newcommand{\nIcLadOursMeanFwd}{0.613}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.families.FactorJEPA.mean
-\newcommand{\nIcLadOursMeanMask}{0.05282}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.families.FactorJEPA.mean
-\newcommand{\nIcLadOursMeanMot}{0.034}  % common/results/motion_cos_encoder_only.json seed_families.Ours.new.mean
-\newcommand{\nIcLadLoraMeanFut}{0.595}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.families.LoRA.mean
-\newcommand{\nIcLadLoraMeanFwd}{0.617}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.families.LoRA.mean
-\newcommand{\nIcLadLoraMeanMask}{0.05344}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.families.LoRA.mean
-\newcommand{\nIcLadLoraMeanMot}{0.043}  % common/results/motion_cos_encoder_only.json seed_families.LoRA.new.mean
-\newcommand{\nIcPairFut}{+0.0030}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.pairs."RAW:FactorJEPA".seed_level.mean
-\newcommand{\nIcPairFwd}{+0.0037}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.pairs."RAW:FactorJEPA".seed_level.mean
-\newcommand{\nIcPairMask}{$-$0.0018}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".seed_level.mean
+\newcommand{\nIcLadRawMeanFut}{0.586}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.families.RAW.mean
+\newcommand{\nIcLadRawMeanFwd}{0.610}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.families.RAW.mean
+\newcommand{\nIcLadRawMeanMask}{0.05494}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.families.RAW.mean
+\newcommand{\nIcLadRawMeanMot}{0.037}  % common/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json metrics.motion_cos_encoder.families.RAW.mean
+\newcommand{\nIcLadOursMeanFut}{0.588}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.families.FactorJEPA.mean
+\newcommand{\nIcLadOursMeanFwd}{0.614}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.families.FactorJEPA.mean
+\newcommand{\nIcLadOursMeanMask}{0.05334}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.families.FactorJEPA.mean
+\newcommand{\nIcLadOursMeanMot}{0.034}  % common/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json metrics.motion_cos_encoder.families.FactorJEPA.mean
+\newcommand{\nIcLadLoraMeanFut}{0.595}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.families.LoRA.mean
+\newcommand{\nIcLadLoraMeanFwd}{0.617}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.families.LoRA.mean
+\newcommand{\nIcLadLoraMeanMask}{0.05344}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.families.LoRA.mean
+\newcommand{\nIcLadLoraMeanMot}{0.043}  % common/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json metrics.motion_cos_encoder.families.LoRA.mean
+\newcommand{\nIcOursSeeds}{5}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.families.FactorJEPA.seed_means (count)
+\newcommand{\nIcLoraSeeds}{3}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.families.LoRA.seed_means (count)
+\newcommand{\nIcPairFut}{+0.0024}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.pairs."RAW:FactorJEPA".seed_level.mean
+\newcommand{\nIcPairFwd}{+0.0038}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.pairs."RAW:FactorJEPA".seed_level.mean
+\newcommand{\nIcPairMask}{$-$0.0016}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".seed_level.mean
 \newcommand{\nIcDensLowFut}{+0.0031}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.future."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
 \newcommand{\nIcDensLowFwd}{+0.0032}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.forward."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
 \newcommand{\nIcDensLowMask}{$-$0.0008}  % common/results/density_split_1B10k_heldout.json fields.crowd_density.pairs.maskratio."surgery_raw_encoder:surgical_3stage_DI_diheavy_encoder".per_bin.low.cluster_bca.mean (excludes_zero True)
@@ -183,20 +183,47 @@
 \newcommand{\nIcLadLoraWestFwd}{0.614}  % common/results/western_1B10k_paired.json means.western.forward.peft_lora_encoder
 \newcommand{\nIcLadLoraWestMask}{0.05133}  % common/results/western_1B10k_paired.json means.western.maskratio.peft_lora_encoder
 \newcommand{\nIcLadLoraWestMot}{0.021}  % common/results/motion_cos_encoder_only.json sets.western.arms.peft_lora_encoder.encoder_only.mean
-\newcommand{\nIcMOneSeedSD}{0.0031}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_of_delta
-\newcommand{\nIcMOneVideoSE}{0.00014}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.video_se_one_seed
-\newcommand{\nIcMOneSeedShare}{99.5\%}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".anova.shares_of_var_grand_mean.seed
-\newcommand{\nIcMOneLeftOut}{99.8\%}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.share_left_out_by_one_seed
-\newcommand{\nIcMOneHalfFive}{0.0038}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".half_width_at_seeds.5
-\newcommand{\nIcMOneHalfTen}{0.0022}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".half_width_at_seeds.10
-\newcommand{\nIcMOneAnovaCI}{$-$0.0092 to +0.0058}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".anova.ci_seeds_and_videos_random
-\newcommand{\nIcMOneFutRatio}{1.0}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_over_video_se
-\newcommand{\nIcMOneFutCI}{+0.0021 to +0.0040}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.pairs."RAW:FactorJEPA".seed_level.t_ci
-\newcommand{\nIcMOneFutSeeds}{3}  % common/results/m1_variance_split_1B10k_heldout.json metrics.future.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero
-\newcommand{\nIcMOneFwdRatio}{4.6}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_over_video_se
-\newcommand{\nIcMOneFwdCI}{+0.0020 to +0.0053}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.pairs."RAW:FactorJEPA".seed_level.t_ci
-\newcommand{\nIcMOneFwdSeeds}{3}  % common/results/m1_variance_split_1B10k_heldout.json metrics.forward.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero
-\newcommand{\nIcMOneLoraSeeds}{37}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."LoRA:FactorJEPA".seeds_needed_to_exclude_zero
+\newcommand{\nIcMOneSeedSD}{0.0030}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_of_delta
+\newcommand{\nIcMOneVideoSE}{0.00014}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.video_se_one_seed
+\newcommand{\nIcMOneSeedShare}{99.3\%}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".anova.shares_of_var_grand_mean.seed
+\newcommand{\nIcMOneLeftOut}{99.8\%}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.share_left_out_by_one_seed
+\newcommand{\nIcMOneHalfTen}{0.0022}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".half_width_at_seeds.10
+\newcommand{\nIcMOneAnovaCI}{$-$0.0053 to +0.0022}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".anova.ci_seeds_and_videos_random
+\newcommand{\nIcMOneRatio}{22}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_over_video_se
+\newcommand{\nIcMOneSeeds}{17}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero
+\newcommand{\nIcMOneMaskCI}{$-$0.0054 to +0.0022}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".seed_level.t_ci
+\newcommand{\nIcMOneHalfMeas}{0.0038}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".seed_level.t_ci (half its width)
+\newcommand{\nIcMOneHalfFivePred}{0.0038}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".half_width_at_seeds.5 (projected from 3 seeds)
+\newcommand{\nIcMOneSeedsPred}{15}  % common/results/m1_variance_split_1B10k_heldout.json metrics.maskratio.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero (from 3 seeds)
+\newcommand{\nIcSeedMaskOne}{$-$0.0013}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[0].delta_mean
+\newcommand{\nIcSeedMaskTwo}{+0.0011}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[1].delta_mean
+\newcommand{\nIcSeedMaskThree}{$-$0.0051}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[2].delta_mean
+\newcommand{\nIcSeedMaskFour}{$-$0.0043}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[3].delta_mean
+\newcommand{\nIcSeedMaskFive}{+0.0016}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[4].delta_mean
+\newcommand{\nIcSeedMaskOneCI}{$-$0.0016 to $-$0.0010}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[0].video_clustered
+\newcommand{\nIcSeedMaskNeg}{three}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[*].delta_mean < 0 (count)
+\newcommand{\nIcSeedMaskPos}{two}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."RAW:FactorJEPA".per_seed[*].delta_mean > 0 (count)
+\newcommand{\nIcMOneFutRatio}{5.3}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_over_video_se
+\newcommand{\nIcMOneFutCI}{$-$0.0002 to +0.0049}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.pairs."RAW:FactorJEPA".seed_level.t_ci
+\newcommand{\nIcMOneFutSeeds}{6}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero
+\newcommand{\nIcMOneFutWorse}{four}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.future.pairs."RAW:FactorJEPA".per_seed[*].delta_mean > 0 (count)
+\newcommand{\nIcMOneFwdRatio}{9.9}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.pairs."RAW:FactorJEPA".one_seed_view.seed_sd_over_video_se
+\newcommand{\nIcMOneFwdCI}{+0.0017 to +0.0060}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.pairs."RAW:FactorJEPA".seed_level.t_ci
+\newcommand{\nIcMOneFwdSeeds}{4}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.pairs."RAW:FactorJEPA".seeds_needed_to_exclude_zero
+\newcommand{\nIcMOneFwdWorse}{five}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.forward.pairs."RAW:FactorJEPA".per_seed[*].delta_mean > 0 (count)
+\newcommand{\nIcMOneLoraSeeds}{37}  % common/results/m1_variance_split_1B10k_heldout_5seeds.json metrics.maskratio.pairs."LoRA:FactorJEPA_seeds1to3".seeds_needed_to_exclude_zero
+\newcommand{\nIcPairMot}{$-$0.0030}  % common/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json metrics.motion_cos_encoder.pairs."RAW:FactorJEPA".seed_level.mean
+\newcommand{\nIcPairMotCI}{$-$0.0052 to $-$0.0008}  % common/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json metrics.motion_cos_encoder.pairs."RAW:FactorJEPA".seed_level.t_ci
+\newcommand{\nIcRvOursRandMaskPcts}{$-$5.1\%, $-$0.7\%, $-$7.5\%}  % common/results/randview_3seeds_1B10k_heldout.json metrics.maskratio.pairs."RandView:FactorJEPA".per_seed[*].delta_mean / families.RandView.seed_means (percent)
+\newcommand{\nIcRvOursRandMaskPct}{$-$4.4\%}  % common/results/randview_3seeds_1B10k_heldout.json metrics.maskratio.pairs."RandView:FactorJEPA".seed_level.mean / families.RandView.mean (percent)
+\newcommand{\nIcRvOursRandMaskCI}{$-$0.0073 to +0.0024}  % common/results/randview_3seeds_1B10k_heldout.json metrics.maskratio.pairs."RandView:FactorJEPA".seed_level.t_ci
+\newcommand{\nIcRvRandRawMaskPcts}{+2.7\%, +2.7\%, $-$1.5\%}  % common/results/randview_3seeds_1B10k_heldout.json metrics.maskratio.pairs."RAW:RandView".per_seed[*].delta_mean / families.RAW.seed_means (percent)
+\newcommand{\nIcRvRandRawMaskPct}{+1.3\%}  % common/results/randview_3seeds_1B10k_heldout.json metrics.maskratio.pairs."RAW:RandView".seed_level.mean / families.RAW.mean (percent)
+\newcommand{\nIcRvRandRawMaskCI}{$-$0.0026 to +0.0040}  % common/results/randview_3seeds_1B10k_heldout.json metrics.maskratio.pairs."RAW:RandView".seed_level.t_ci
+\newcommand{\nIcRvRandRawFwdCI}{+0.0009 to +0.0040}  % common/results/randview_3seeds_1B10k_heldout.json metrics.forward.pairs."RAW:RandView".seed_level.t_ci
+\newcommand{\nIcMTwoSeedCOne}{3}  % common/results/m2v2_heldout_seeds4_5.json claim.C1.core_pairs (held count)
+\newcommand{\nIcMTwoSeedCTwo}{3}  % common/results/m2v2_heldout_seeds4_5.json claim.C2.core_pairs (held count)
+\newcommand{\nIcMTwoSeedPairs}{3}  % common/results/m2v2_heldout_seeds4_5.json claim.C1.core_pairs (count)
 \newcommand{\nIcTwoBMaskCI}{$-$0.0035 to $-$0.0032}  % common/results/m1_one_seed_2B10k.json metrics.maskratio.pairs."RAW:FactorJEPA".video_clustered
 \newcommand{\nIcTwoBMaskProjCI}{$-$0.0095 to +0.0027}  % common/results/m1_one_seed_2B10k.json same pair .seed_reference_1B10k.projected_interval_with_seed_term
 \newcommand{\nIcFullClips}{23,106}  % common/results/m1_one_seed_1B115k.json metrics.future.arm_n_clips.FactorJEPA
@@ -261,6 +288,85 @@
 \newcommand{\nIcTenKValClips}{451}  % v6_ICML_2027/release/city_heldout/city_heldout_split.json training_pool_1B10k.val_clips (the 10k set's validation clips; G15 picks lambda on them)
 \newcommand{\nIcGfifteenGrid}{0, 10, 100 and 1,000}  % configs/train/surgery_raw_dispersion_encoder.yaml dispersion.sweep.lambdas
 \newcommand{\nIcGfifteenTol}{0.002}  % configs/train/surgery_raw_dispersion_encoder.yaml dispersion.sweep.select.max_future_l1_increase (a tenth of \nRawFutOneB)
+\newcommand{\nIcGtenKeptFut}{97\%}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.shares.RAW1stage_kept_of_RAW_gain_over_plain.mean
+\newcommand{\nIcGtenKeptFutCI}{83 to 119\%}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.shares.RAW1stage_kept_of_RAW_gain_over_plain.ci (crossed seed x video BCa)
+\newcommand{\nIcGtenKeptFutLo}{51\%}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.shares.RAW1stage_kept_of_RAW_gain_over_plain.seed_t_ci[0]
+\newcommand{\nIcGtenGapFut}{$-$0.0006}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.pairs."RAW1stage:RAW".mean (staged minus one-stage)
+\newcommand{\nIcGtenGapFutCI}{$-$0.0035 to +0.0035}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.pairs."RAW1stage:RAW".ci (crossed seed x video BCa)
+\newcommand{\nIcGtenGapFutSeeds}{$-$0.0038, $-$0.0015, +0.0034}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.pairs."RAW1stage:RAW".seed_values
+\newcommand{\nIcGtenStagedFut}{$-$0.0201}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.pairs."plain:RAW".mean
+\newcommand{\nIcGtenOneFut}{$-$0.0195}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.future.pairs."plain:RAW1stage".mean
+\newcommand{\nIcGtenKeptFwd}{90\%}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.forward.shares.RAW1stage_kept_of_RAW_gain_over_plain.mean
+\newcommand{\nIcGtenKeptFwdCI}{76 to 114\%}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.forward.shares.RAW1stage_kept_of_RAW_gain_over_plain.ci (crossed seed x video BCa)
+\newcommand{\nIcGtenKeptFwdLo}{38\%}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.forward.shares.RAW1stage_kept_of_RAW_gain_over_plain.seed_t_ci[0]
+\newcommand{\nIcGtenGapFwd}{$-$0.0019}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.forward.pairs."RAW1stage:RAW".mean (staged minus one-stage)
+\newcommand{\nIcGtenGapFwdCI}{$-$0.0043 to +0.0023}  % common/results/g10_onestage_1B10k_heldout_crossed.json metrics.forward.pairs."RAW1stage:RAW".ci (crossed seed x video BCa)
+\newcommand{\nIcGfifFutPlain}{$-$0.0215}  % common/results/g15_dispersion_fix_1B10k_heldout.json metrics.future.pairs."plain:RAWfix".seed_level.mean
+\newcommand{\nIcGfifFutPlainCI}{$-$0.0405 to $-$0.0026}  % common/results/g15_dispersion_fix_1B10k_heldout.json metrics.future.pairs."plain:RAWfix".seed_level.t_ci
+\newcommand{\nIcGfifFutRawCI}{$-$0.0226 to +0.0198}  % common/results/g15_dispersion_fix_1B10k_heldout.json metrics.future.pairs."RAW:RAWfix".seed_level.t_ci
+\newcommand{\nIcGfifMotRaw}{$-$0.0108}  % common/results/g15_dispersion_fix_1B10k_heldout_motion_enc.json metrics.motion_cos_encoder.pairs."RAW:RAWfix".seed_level.mean
+\newcommand{\nIcGfifMotRawCI}{$-$0.0181 to $-$0.0035}  % common/results/g15_dispersion_fix_1B10k_heldout_motion_enc.json metrics.motion_cos_encoder.pairs."RAW:RAWfix".seed_level.t_ci
+\newcommand{\nIcGfifDFrozen}{0.150}  % common/results/g15_dispersion_fix_1B10k_heldout_crossed.json dispersion_D.family_D.frozen.mean
+\newcommand{\nIcGfifDPlain}{0.173}  % common/results/g15_dispersion_fix_1B10k_heldout_crossed.json dispersion_D.family_D.plain.mean
+\newcommand{\nIcGfifDRaw}{0.150}  % common/results/g15_dispersion_fix_1B10k_heldout_crossed.json dispersion_D.family_D.RAW.mean
+\newcommand{\nIcGfifDFix}{0.136}  % common/results/g15_dispersion_fix_1B10k_heldout_crossed.json dispersion_D.family_D.RAWfix.mean
+\newcommand{\nIcGfifDFixRawCI}{$-$0.0253 to $-$0.0013}  % common/results/g15_dispersion_fix_1B10k_heldout_crossed.json dispersion_D.pairs."RAW:RAWfix".seed_t_ci
+\newcommand{\nIcGfifTdistShrink}{20\%}  % common/results/g15_dispersion_fix_1B10k_heldout_g6_tdist.json metrics.tdist.pairs."RAW:RAWfix".seed_level.mean / pairs."frozen:RAW".seed_level.mean
+\newcommand{\nIcGfifTdistCI}{$-$0.00078 to $-$0.00005}  % common/results/g15_dispersion_fix_1B10k_heldout_g6_tdist.json metrics.tdist.pairs."RAW:RAWfix".seed_level.t_ci
+\newcommand{\nIcGfifRowsScored}{one}  % G15 part (ii): only L1 vs delta t has outputs for the RAW+fix arms (eval plans run on them)
+\newcommand{\nIcGfourClips}{1,964}  % common/results/g4_city_heldout_1B10k.json city_set.n_clips
+\newcommand{\nIcGfourVideos}{143}  % common/results/g4_city_heldout_1B10k.json city_set.n_videos
+\newcommand{\nIcGfourPlainFrozenFut}{$-$0.0271}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.future."frozen:plain".delta_mean (video verdict B better)
+\newcommand{\nIcGfourPlainFrozenFwd}{$-$0.0229}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.forward."frozen:plain".delta_mean (video verdict B better)
+\newcommand{\nIcGfourPlainFrozenMask}{$-$0.0096}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.maskratio."frozen:plain".delta_mean (video verdict B better)
+\newcommand{\nIcGfourPlainFrozenMot}{+0.0257}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.motion_cos_encoder."frozen:plain".delta_mean (video verdict B better)
+\newcommand{\nIcGfourRawPlainFut}{$-$0.0131}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.future."plain:RAW".delta_mean (video verdict B better)
+\newcommand{\nIcGfourRawPlainFwd}{$-$0.0113}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.forward."plain:RAW".delta_mean (video verdict B better)
+\newcommand{\nIcGfourRawPlainMask}{$-$0.0012}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.maskratio."plain:RAW".delta_mean (video verdict B better)
+\newcommand{\nIcGfourRawPlainMot}{$-$0.0065}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.motion_cos_encoder."plain:RAW".delta_mean (video verdict B worse)
+\newcommand{\nIcGfourOursRawFut}{+0.0000$^{\circ}$}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.future."RAW:FactorJEPA".delta_mean (video verdict not separable)
+\newcommand{\nIcGfourOursRawFwd}{+0.0008}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.forward."RAW:FactorJEPA".delta_mean (video verdict B worse)
+\newcommand{\nIcGfourOursRawMask}{$-$0.0003}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.maskratio."RAW:FactorJEPA".delta_mean (video verdict B better)
+\newcommand{\nIcGfourOursRawMot}{$-$0.0024}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.motion_cos_encoder."RAW:FactorJEPA".delta_mean (video verdict B worse)
+\newcommand{\nIcGfourOursLoraFut}{$-$0.0161}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.future."LoRA:FactorJEPA".delta_mean (video verdict B better)
+\newcommand{\nIcGfourOursLoraFwd}{$-$0.0127}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.forward."LoRA:FactorJEPA".delta_mean (video verdict B better)
+\newcommand{\nIcGfourOursLoraMask}{+0.0033}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.maskratio."LoRA:FactorJEPA".delta_mean (video verdict B worse)
+\newcommand{\nIcGfourOursLoraMot}{$-$0.0047}  % common/results/g4_city_heldout_1B10k.json a_ladder_cityout_on_city.motion_cos_encoder."LoRA:FactorJEPA".delta_mean (video verdict B worse)
+\newcommand{\nIcGfourLOneCitySep}{none}  % common/results/g4_city_heldout_1B10k.json b_city_specificity.{future,forward}.*.heldout_cities_minus_training_cities_within_unseen_video (separable count of 8)
+\newcommand{\nIcGfourMotCityRaw}{+0.0041}  % common/results/g4_city_heldout_1B10k.json b_city_specificity.motion_cos_encoder.RAW...mean
+\newcommand{\nIcGfourMotCityRawCI}{+0.0011 to +0.0072}  % common/results/g4_city_heldout_1B10k.json b_city_specificity.motion_cos_encoder.RAW...video_clustered_independent_groups
+\newcommand{\nIcGfourTwinRawFut}{$-$0.0091}  % common/results/g4_city_heldout_1B10k.json b_twin_gap_on_city.future."RAW:RAW_allcities".delta_mean
+\newcommand{\nIcGfourTwinRawFutUnseen}{$-$0.0081}  % common/results/g4_city_heldout_1B10k.json b_twin_gap_on_unseen_video.future."RAW:RAW_allcities".delta_mean
+\newcommand{\nIcMTwoCityCOne}{4}  % common/results/m2v2_city_heldout.json claim.C1.core_pairs (held count)
+\newcommand{\nIcMTwoCityCTwo}{4}  % common/results/m2v2_city_heldout.json claim.C2.core_pairs (held count)
+\newcommand{\nIcMTwoCityPairs}{4}  % common/results/m2v2_city_heldout.json claim.C1.core_pairs (count)
+\newcommand{\nIcLbEncoders}{six}  % common/results/frozen_leaderboard_1B_heldout.json rows (count)
+\newcommand{\nIcLbActRef}{0.426}  % common/results/frozen_leaderboard_1B_heldout.json rows.vjepa_2_1_vitg_frozen.metrics.action_top1.mean
+\newcommand{\nIcLbMotLead}{DINOv2 g}  % common/results/frozen_leaderboard_1B_heldout.json rows.*.metrics.motion_cos (best)
+\newcommand{\nIcLbSkillLead}{V-JEPA 2 H}  % common/results/frozen_leaderboard_1B_heldout.json rows.*.metrics.skill (best)
+\newcommand{\nIcLbEntrySep}{none}  % common/results/frozen_leaderboard_1B_heldout.json minus_reference.*.entry[horizon_s=1].entry_auroc.ci_lo > 0 (count)
+\newcommand{\nIcLbNotRun}{four}  % common/results/frozen_leaderboard_1B_heldout.json disabled + not_run (count)
+\newcommand{\nIcFhArms}{14}  % common/results/g16_forecast_head_summary_1B10k_heldout.json arms (count)
+\newcommand{\nIcFhBeatOne}{none}  % common/results/g16_forecast_head_summary_1B10k_heldout.json arms.*.occupancy.occ_1s.minus_persistence.video_clustered.ci_hi < 0 (count)
+\newcommand{\nIcFhBeatTwo}{eight}  % common/results/g16_forecast_head_summary_1B10k_heldout.json arms.*.occupancy.occ_2s.minus_persistence.video_clustered.ci_hi < 0 (count)
+\newcommand{\nIcFhGainTwoMax}{0.0028}  % common/results/g16_forecast_head_summary_1B10k_heldout.json arms.*.occupancy.occ_2s.minus_persistence.mean (largest gain)
+\newcommand{\nIcFhPairTests}{60}  % common/results/g16_forecast_head_method_pairs_1B10k_heldout.json pairs.*.* (count)
+\newcommand{\nIcFhPairSep}{none}  % common/results/g16_forecast_head_method_pairs_1B10k_heldout.json pairs.*.*.verdict_video separable (count)
+\newcommand{\nIcGsixClips}{651}  % common/results/g6_horizon_1B10k_heldout_v2.json clips.n_shared
+\newcommand{\nIcGsixSkillRaw}{+0.021}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.RAW.mean
+\newcommand{\nIcGsixSkillRawCI}{+0.016 to +0.026}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.RAW.ci
+\newcommand{\nIcGsixSkillOurs}{+0.023}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.FactorJEPA.mean
+\newcommand{\nIcGsixSkillOursCI}{+0.017 to +0.028}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.FactorJEPA.ci
+\newcommand{\nIcGsixSkillLora}{+0.012}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.LoRA.mean
+\newcommand{\nIcGsixSkillLoraCI}{+0.006 to +0.017}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.LoRA.ci
+\newcommand{\nIcGsixSkillPlain}{$-$0.004}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.plain.mean
+\newcommand{\nIcGsixSkillPlainCI}{$-$0.010 to +0.001}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.plain.ci
+\newcommand{\nIcGsixSkillFrozen}{$-$0.002}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.frozen.mean
+\newcommand{\nIcGsixSkillFrozenCI}{$-$0.006 to +0.001}  % common/results/g6_horizon_1B10k_heldout_v2.json skill_vs_token_median.methods.frozen.ci
+\newcommand{\nIcGsixOursFirst}{$-$0.0150}  % common/results/g6_horizon_1B10k_heldout_v2.json horizon.causal.pairs."plain:FactorJEPA".mean[0]
+\newcommand{\nIcGsixOursLast}{$-$0.0121}  % common/results/g6_horizon_1B10k_heldout_v2.json horizon.causal.pairs."plain:FactorJEPA".mean[-1]
+\newcommand{\nIcGsixContrOursRaw}{$-$0.0049}  % common/results/g6_horizon_1B10k_heldout_v2.json m2_spread.contraction.pairs."RAW:FactorJEPA".mean
+\newcommand{\nIcGsixContrOursRawCI}{$-$0.0073 to $-$0.0025}  % common/results/g6_horizon_1B10k_heldout_v2.json m2_spread.contraction.pairs."RAW:FactorJEPA".ci
 \newcommand{\nIcEntryLo}{0.81}  % common/results/road_user_forecast_1B10k_heldout.json arms.*.entry[horizon_s=1].auroc_video.value (min over 5 models)
 \newcommand{\nIcEntryHi}{0.83}  % common/results/road_user_forecast_1B10k_heldout.json arms.*.entry[horizon_s=1].auroc_video.value (max)
 \newcommand{\nIcEntryLabel}{0.66}  % common/results/road_user_forecast_1B10k_heldout.json reference.entry[horizon_s=1].label_probe_auroc.value
