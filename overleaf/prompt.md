@@ -50,8 +50,8 @@ Official reviews of earlier versions (attach in Step 1):
 
 | Venue | Decision | Official review | Submission |
 |---|---|---|---|
-| AAAI-27 main track, submission 43837 (several reviewers and an AI reviewer) | Reject (Phase 1), Thu Sep 24 2026 | [AAAI reviews](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI_2027_conference.md) | [AAAI paper](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v1_AAAI27_main_draft/legacy/SUBMIT_main_paper.pdf) |
-| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [abstract reviews](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI_2027_student_abstract.md) | [abstract paper](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v3_AAAI27_student_abstract/0_main_AAAI.pdf) |
+| AAAI-27 main track, submission 43837 (several reviewers and an AI reviewer) | Reject (Phase 1), Thu Sep 24 2026 | [AAAI reviews](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v1_AAAI27_main.md) | [AAAI paper](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v1_AAAI27_main_draft/legacy/SUBMIT_main_paper.pdf) |
+| AAAI-27 student abstract, submission 30 | Reject, reviews released Wed Nov 18 2026 | [abstract reviews](https://github.com/kapilw25/factorjepa/blob/main/overleaf/official_review/v3_AAAI27_student_abstract.md) | [abstract paper](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v3_AAAI27_student_abstract/0_main_AAAI.pdf) |
 
 Each venue box names where to save the answers (step1.md to step5.md).
 
