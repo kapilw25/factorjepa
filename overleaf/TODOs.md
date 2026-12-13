@@ -94,6 +94,23 @@ ETAs are PST, updated Tue Dec 8 1:00 AM from tonight's logs. A task that misses 
 | N15 | ✏️ 📐 M1 at 115k and 2B, effects clustered by source video | ✅ Dec 3 ([2B](../knowledge-base/results/m1_one_seed_2B10k.json), [115k](../knowledge-base/results/m1_one_seed_1B115k.json)); Dec 7: Table 12; sensitivity labels in N36 | 🟢 |
 | N17 | 🧪 Datasheet and release list of video IDs and timestamps | ✅ Dec 3: [datasheet](v6_ICML_2027/release/datasheet.md); 12 owner questions in N23 | 🟢 |
 
+## 📝 Official review critiques: Cog2Soc (rejected Thu Dec 10 2026)
+
+Every reviewer and chair point of the [Cog2Soc reviews](official_review/v4_AAAI_2027_Bridge_workshop_Cog2Soc.md), one row each, for the ACL 2027 and ICML 2027 drafts (owner pick Sat Dec 12 2026 ~10:10 PM PST).
+
+**Legend:** 🔴 open · 🟡 partly answered · ⚪ venue lesson · ⛔ dropped by an owner rule
+
+| # | 🧩 Critique (who) | 🔗 Answered by | 🚦 Status |
+|---|---|---|---|
+| R1 | Weak fit: the paper models no human behaviour (chairs, 62Pn) | N33, N41 | ⚪ the ICML story is representation diagnosis, not behaviour modelling |
+| R2 | No downstream behaviour task: yielding, gap acceptance or trajectory forecasting (62Pn, HtSd) | G16, G12 | 🟡 G16 code built; G12 after ICML |
+| R3 | Structured views cost Motion cosine, 1B Future-frame and temporal coherence (62Pn) | G15, N39 | 🟡 G15 is the planned fix for the cost |
+| R4 | Only 2 of 3 seeds improve; add seeds (62Pn, HtSd) | G2 | 🟡 seed 4 trained, seed 5 queued |
+| R5 | No RAW baseline at 115k (62Pn, HtSd) | G3 | ⛔ no 115k runs (owner rule Tue Dec 8); say so in Limitations |
+| R6 | Interaction labels come from 2D proximity; far pairs still 31% interacting (62Pn) | H1, H2 | 🟡 H2 takes labels to about 1,000 |
+| R7 | Random block masking is a weak stand-in for real occlusion (62Pn) | N28, N35 | 🔴 occlusion check by people first |
+| R8 | Cross-source test with human "yielding" labels, plus close passes with no reaction as negatives (HtSd) | H2, G12 | 🔴 add the yielding question and the negatives to H2 |
+
 ## 👥 Human labels
 
 | # | 🧩 Task | 🚦 Status | 💰 |
