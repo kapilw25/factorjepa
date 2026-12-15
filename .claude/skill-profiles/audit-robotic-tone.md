@@ -1,6 +1,6 @@
 # FactorJEPA profile for /audit-robotic-tone
 
-Read by `.claude/skills/audit-robotic-tone/check_tone.py` (the ```json block) and by the skill (the table). Everything specific to
+Read by the shared research-skills `skills/audit-robotic-tone/check_tone.py` (the ```json block) and by the skill (the table). Everything specific to
 FactorJEPA lives here; the skill itself stays the same in every project.
 
 | Key | FactorJEPA value | Why |
