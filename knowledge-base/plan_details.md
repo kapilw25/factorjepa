@@ -82,7 +82,7 @@ The 115k run of July cost about 313 GPU-h (~$456): mask prep ~125, training 77 (
 
 ## ❓ Reviewer concerns
 
-From the [main track](../overleaf/official_review/v1_AAAI_2027_conference.md) and [student abstract](../overleaf/official_review/v3_AAAI_2027_student_abstract.md) reviews: 1 RAW does about as well (G2) · 2 evidence only in the latent space (road-user probe done) · 3 density on 2 of 5 axes (N14, N28, N35) · 4 no failure analysis by scene type (N3) · 5 no full fine-tuning at 115k (G3 or G8) · 6 rivals win the temporal rows (G6) · 7 audit set and clip-level split (G4, H1, H2) · 9 positioning against evaluation suites (N4).
+From the [main track](../overleaf/official_review/v1_AAAI_2027_conference_review.md) and [student abstract](../overleaf/official_review/v3_AAAI_2027_student_abstract_review.md) reviews: 1 RAW does about as well (G2) · 2 evidence only in the latent space (road-user probe done) · 3 density on 2 of 5 axes (N14, N28, N35) · 4 no failure analysis by scene type (N3) · 5 no full fine-tuning at 115k (G3 or G8) · 6 rivals win the temporal rows (G6) · 7 audit set and clip-level split (G4, H1, H2) · 9 positioning against evaluation suites (N4).
 
 ## 🧰 Closed engineering and text tasks
 
@@ -103,4 +103,4 @@ From the [main track](../overleaf/official_review/v1_AAAI_2027_conference.md) an
 | T2 | 📏 115k effects clustered by source video | ✅ Continual and Human-Centric (Dec 3); the ICML skeleton uses video intervals |
 | Fig 3 | 🟡 Temporal-order label 0.98, not 1.0 (Continual) | ✅ Dec 4 (owner pick) |
 
-Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](../overleaf/official_review/v1_AAAI_2027_conference.md), [student abstract](../overleaf/official_review/v3_AAAI_2027_student_abstract.md)), the ICML kit ([kit.json](../overleaf/v6_ICML_2027/feedback/input/kit.json)) and [venues.md](../overleaf/v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [workshop TODOs](../overleaf/v4_AAAI_workshop/TODOs.md).
+Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](../overleaf/official_review/v1_AAAI_2027_conference_review.md), [student abstract](../overleaf/official_review/v3_AAAI_2027_student_abstract_review.md)), the ICML kit ([kit.json](../overleaf/v6_ICML_2027/feedback/input/kit.json)) and [venues.md](../overleaf/v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [workshop TODOs](../overleaf/v4_AAAI_workshop/TODOs.md).

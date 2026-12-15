@@ -96,7 +96,7 @@ ETAs are PST, updated Tue Dec 8 1:00 AM from tonight's logs. A task that misses 
 
 ## 📝 Official review critiques: Cog2Soc (rejected Thu Dec 10 2026)
 
-Every reviewer and chair point of the [Cog2Soc reviews](official_review/v4_AAAI_2027_Bridge_workshop_Cog2Soc.md), one row each, for the ACL 2027 and ICML 2027 drafts (owner pick Sat Dec 12 2026 ~10:10 PM PST).
+Every reviewer and chair point of the [Cog2Soc reviews](official_review/v4_AAAI_2027_Bridge_workshop_Cog2Soc_review.md), one row each, for the ACL 2027 and ICML 2027 drafts (owner pick Sat Dec 12 2026 ~10:10 PM PST).
 
 **Legend:** 🔴 open · 🟡 partly answered · ⚪ venue lesson · ⛔ dropped by an owner rule
 
