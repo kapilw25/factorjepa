@@ -1,7 +1,7 @@
 # 🧳 Handover: Mac chat → devbox (Sun Nov 29 2026, 12:17 PM PST)
 
 Owner order (~12 PM PST): this chat moves from the MacBook to the CPU devbox `root@159.195.236.123` (repo at
-`/workspace/factorjepa`, secrets in `/root/.repo_env`, never printed). Everything below is pushed to `main`.
+`/workspace/factorjepa`, secrets in `/workspace/.env`, never printed). Everything below is pushed to `main`.
 
 ## ⏰ Open deadlines (PST)
 
