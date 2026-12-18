@@ -362,20 +362,20 @@
    "bytes": 22737
   },
   "tables/numbers_icml.pdf": {
-   "sha256": "e0b3d3acb3b11abbc860282f33d288680bf2889fa779a24c7304f98ab28b3799",
-   "bytes": 114776
+   "sha256": "4c159c814aeb25597ce329b3312ffec4092f58569c837f16f4a1008481a5bd23",
+   "bytes": 114955
   },
   "tables/numbers_icml.tex": {
-   "sha256": "b9acfb349fa7af9cadcf8d22ac8b19d34b011419b71874237fd444350b1c0b92",
-   "bytes": 54166
+   "sha256": "25f053c01c02e54d216ece698066e2fd5c9346385d8c15ed919d8d951acbb240",
+   "bytes": 54172
   },
   "tables/tab_ablations.pdf": {
-   "sha256": "57b38935b745f095e18131ffb16786bee925ad3a364961a3e251fd832d0a50df",
-   "bytes": 118012
+   "sha256": "58f6311a7c64ba510d62d32d5301a352d4b0d85dab9fa4bc48ba13bfdb751416",
+   "bytes": 117994
   },
   "tables/tab_ablations.tex": {
-   "sha256": "2f1fd1f5877dea715721a8823947e0b38ffa4e1af6a97ca71b945a6f99d721ad",
-   "bytes": 4246
+   "sha256": "9c467321e010db7084688db2cc3e8bd5b655fb2850f82b59f14425a33f370362",
+   "bytes": 4318
   },
   "tables/tab_cities.pdf": {
    "sha256": "c83e682640863aab08f0c354af01fa77e6cc9ab667b55a92b9ba5e3437f73603",

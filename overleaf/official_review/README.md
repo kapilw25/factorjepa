@@ -8,10 +8,11 @@
 | 🗂️ Format | Headings, sub-headings, bullets and emojis only; every review word kept |
 | ➗ Math | `[math lost in copy]` where the paste dropped a symbol |
 | 🧪 Word check | the word check script (below): removed runs are only menus, names, e-mails |
-| 📝 TODOs | One row per critique in the TODOs file, linked to the row that answers it |
+| 🖼️ Cards | One ELI5 card per reviewer point in the [cards file](visuals/cards.json), rendered and inserted by the research-skills skill for syncing official reviews |
+| 📝 TODOs | One row per issue in the [review TODOs](TODOs.md), and an R row in the living [TODOs](../TODOs.md) for a critique no task answers |
 | 🏁 Venue | Record the decision and a link to the review in the venue table |
 
-Names: `<venue>.md` and `<venue>_submitted_frozen.pdf`. Word check: `python3 -I overleaf/official_review/check_review_words.py <raw paste> <formatted .md>`. TODOs: [overleaf/TODOs.md](../TODOs.md).
+Names: `<venue>_review.md` and `<venue>_submitted_frozen.pdf`. Word check: `python3 -I overleaf/official_review/check_review_words.py <raw paste> <formatted .md>`. TODOs: [overleaf/TODOs.md](../TODOs.md).
 
 🧒 ELI5: copy the reviews, tidy them without changing a word, then give every complaint its own to-do line.
 

@@ -4,7 +4,7 @@
 
 **Target venue:** 👥 [Cog2Soc (bridge)](https://cog2soc.github.io/) · [OpenReview](https://openreview.net/group?id=AAAI.org/2027/Bridge/Cog2Soc) · ⏰ **Mon Nov 30, 3:59 AM PST** (Sun Nov 29 AoE) · 📬 Thu Dec 10 · 📄 ≤4 p excl. refs, double-blind · 🟢 collective street behaviour
 
-**Built from:** the fresh Claude judge, round 1 on the [v2 paper](../../v2_Cog2Soc/0_main.pdf): **51/100**, acceptance 55% ([review](../../feedback/output/v2_Cog2Soc/by_claude_fresh/round1_step2.md), [calibration](../../feedback/output/v2_Cog2Soc/by_claude_fresh/round1_step1.md)), plus the official reviews: [AAAI-27 main track](../../../official_review/v1_AAAI27_main.md) (reject: 5, 2) and [student abstract](../../../official_review/v3_AAAI27_student_abstract.md) (weak accept, borderline). Written Fri Nov 27, 2026.
+**Built from:** the fresh Claude judge, round 1 on the [v2 paper](../../v2_Cog2Soc/0_main.pdf): **51/100**, acceptance 55% ([review](../../feedback/output/v2_Cog2Soc/by_claude_fresh/round1_step2.md), [calibration](../../feedback/output/v2_Cog2Soc/by_claude_fresh/round1_step1.md)), plus the official reviews: [AAAI-27 main track](../../../official_review/AAAI_2027_conference_review.md) (reject: 5, 2) and [student abstract](../../../official_review/AAAI_2027_student_abstract_review.md) (weak accept, borderline). Written Fri Nov 27, 2026.
 
 **Working copy:** [v3 fixes paper](../../v3_Cog2Soc_fixes/0_main.tex). v2 stays unchanged as the "before" the judge scored.
 
