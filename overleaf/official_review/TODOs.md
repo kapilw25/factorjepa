@@ -61,8 +61,8 @@ interventions · ✍️ writing · 🚫 outside the ICML paper
 
 | ❓ Issue | 🔧 Fix asked by reviewer | 🧭 Modified fix (new direction) | 🧰 Needs |
 |---|---|---|---|
-| **O11** One adaptation step from a pretrained checkpoint is domain adaptation, with no sequence of shifts (WdNp, Continual chairs) | 🔴 Clarify how a single adaptation step relates to sequential continual learning (camera-ready) | 🔴 ✍️ A camera-ready paragraph (R15); sequential updates with CaSSLe and EWC after ICML (R16) | ✍️ CPU |
-| **O12** The link to causality is empirical, not conceptual (yUCb, Continual chairs) | 🔴 Discuss whether the staged views lead to representations that capture invariant mechanisms | 🔴 ✍️ A camera-ready discussion (R15) | ✍️ CPU |
+| **O11** One adaptation step from a pretrained checkpoint is domain adaptation, with no sequence of shifts (WdNp, Continual chairs) | 🔴 Clarify how a single adaptation step relates to sequential continual learning (camera-ready) | 🔴 ✍️ A paragraph in the Human-Centric and ICML drafts, no Continual camera-ready (R15); sequential updates with CaSSLe and EWC after ICML (R16) | ✍️ CPU |
+| **O12** The link to causality is empirical, not conceptual (yUCb, Continual chairs) | 🔴 Discuss whether the staged views lead to representations that capture invariant mechanisms | 🔴 ✍️ A discussion in the Human-Centric and ICML drafts (R15) | ✍️ CPU |
 | **O13** Weak fit with a behaviour bridge: the paper models no human behaviour (Cog2Soc chairs, 62Pn) | ⚪ A computer vision or representation learning venue, if the scope stays on representation diagnostics | ⚪ ICML 2027 with a representation-diagnosis story (R1) | ⚪ dropped |
 
 ## 📊 Benchmark claims

@@ -4,7 +4,7 @@
 
 **Data rule (owner Tue Dec 8 2026 ~7:10 PM PST):** no experiment trains on or runs inference over the 115k clips. Every GPU run uses only the 10k stratified subset (its training clips, its 451 validation clips and the 1,702 unseen-video test clips). G3 is dropped and G14 keeps only its 10k runs.
 
-**Due (PST):** 🔁 Continual Tue Dec 8 (freeze Sun Dec 6; accepted Mon Dec 14, camera-ready in R15) · 🚗 Human-Centric Fri Dec 25 (freeze Tue Dec 22) · 🏛️ ICML abstract Fri Jan 15, paper Sat Jan 23 (freeze Sun Jan 10; math gate Sun Dec 20).
+**Due (PST):** 🔁 Continual Tue Dec 8 (freeze Sun Dec 6; accepted Mon Dec 14; website listing only, no poster or camera-ready, owner Fri Dec 18 2026) · 🚗 Human-Centric Fri Dec 25 (freeze Tue Dec 22) · 🏛️ ICML abstract Fri Jan 15, paper Sat Jan 23 (freeze Sun Jan 10; math gate Sun Dec 20).
 
 🔴 open · ⏳ queued · 🏃 running · ✅ done · ⛔ blocked · ⚪ waiting · 👤 owner · stage 🔬 diagnose, 📐 math, 🧪 benchmark, 🎯 interventions · 💰 🔥 high, 🟢 medium, 🟡 optional, 🔵 deferred
 
@@ -123,7 +123,7 @@ Every point of the [main track](official_review/AAAI_2027_conference_review.md),
 | R12 | Evidence from India, claims about the Global South (AI review) | N10 | ✅ the ICML draft (7fc69419) says Indian cities, never Global South |
 | R13 | Positioning: SlotFormer and DriveWorld missing; V-JEPA 2.1 provenance (AI review, E856) | N4, N10 | 🔴 neither paper is cited in the ICML draft (7fc69419) |
 | R14 | Natural occlusion: reappearance after a real occlusion against a synthetic mask of the same length (WdNp, sU58; extends R7) | N28, H2 | 🔴 👥 needs occlusion labels with times; no task yet |
-| R15 | Continual camera-ready: do staged views capture invariant mechanisms, and how does one adaptation step relate to sequential continual learning? (chairs, yUCb, WdNp) | N11 | 🔴 camera-ready text not started |
+| R15 | Do staged views capture invariant mechanisms, and how does one adaptation step relate to sequential continual learning? (Continual chairs, yUCb, WdNp) | N10, N33 | 🔴 answer in the Human-Centric and ICML drafts; no Continual camera-ready (owner Fri Dec 18 2026) |
 | R16 | One adaptation step, no sequence of shifts (WdNp, chairs) | G14, G5 | ⚪ sequential updates with CaSSLe and EWC after ICML |
 | R17 | RGB decoding results were placeholders; Cosmos decoder only in the conclusion (student abstract W4, Csju, AI review) | G16 | ✅ dropped from the ICML draft (7fc69419); the outside test is the forecasting head |
 

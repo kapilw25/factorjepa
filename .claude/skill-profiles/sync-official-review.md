@@ -157,6 +157,6 @@ ELI5: where the reviews are, and where the to-do dots get their colors.
   "overleaf/v4_AAAI_workshop/venues.md (status row)",
   "overleaf/TODOs.md (Due line; new R rows for critiques no task answers)"
  ],
- "notes": "Raw pastes carry author names and the logged-in user: back them up to raw_backup_dir, never commit them. Submitted drafts (Cog2Soc, Data2AgentEx, Continual) are frozen and never rebuilt; the Continual camera-ready is new work (R15). The method is the 3-stage clip curriculum; never describe a factorized predictor when answering a review."
+ "notes": "Raw pastes carry author names and the logged-in user: back them up to raw_backup_dir, never commit them. Submitted drafts (Cog2Soc, Data2AgentEx, Continual) are frozen and never rebuilt; Continual gets no camera-ready and no poster (owner Fri Dec 18 2026: focus on the next submissions; use the reviews there). The method is the 3-stage clip curriculum; never describe a factorized predictor when answering a review."
 }
 ```
