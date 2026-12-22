@@ -5,9 +5,10 @@ different real road users?" (real) and "Do red and blue interact?" (interact). T
 scorer (src/utils/human_label_check.py) for that format; v1 answers are never mixed in.
 
 Kit v1 round H1 (owner ask Mon Dec 21 2026): 300 blinded clips c001..c300 and a third question, "Is part of red or blue
-hidden behind another road user?" (occluded, TODOs N28). The page's owner export is already in the v3 shape below with
-questions [real, interact, occluded]; the occlusion yes-share is reported per stratum, per density level and per pair
-overlap bin (render.pair_mean_iou at or above --occlusion-iou-split versus below, where N28 saw duplicate and group boxes).
+hidden behind another road user?" (occluded, TODOs N28). The rating page now has round tabs (R1 = the Nov 30 trial,
+closed and read-only; H1 = this round) and its owner export is human-rating-yesno/v5, every round in one file: pick the
+round with --round. The occlusion yes-share is reported per stratum, per density level and per pair overlap bin
+(render.pair_mean_iou at or above --occlusion-iou-split versus below, where N28 saw duplicate and group boxes).
 
 Inputs: --answers, the rater export in the human-rating-yesno/v3 shape (format, questions, item_ids, raters[{rater,
 answers[{item_id, answers{real, interact[, occluded]}}]}]), assembled from the Artifact export or ArtifactData reads;
@@ -29,8 +30,8 @@ USAGE (--occlusion-iou-split = configs/human_label_check.yaml analysis.occlusion
         --manifest data/human_label_check/kit/manifest_private.json --n-boot 10000 --seed 20261128 \\
         --occlusion-iou-split 0.5 --out knowledge-base/results/human_label_check_yesno.json \\
         2>&1 | tee logs/human_label_check_yesno_$(date +%Y%m%d_%H%M%S).log
-    /usr/bin/python3 -I src/utils/human_label_check_yesno.py --answers data/human_check_v1_local/human_check_v1_answers.json \\
-        --manifest data/human_check_v1_local/manifest_private_blinded.json --n-boot 10000 --seed 20261221 \\
+    /usr/bin/python3 -I src/utils/human_label_check_yesno.py --answers data/human_check_v1_local/factorjepa_roaduser_check_answers.json \\
+        --round H1 --manifest data/human_check_v1_local/manifest_private_blinded.json --n-boot 10000 --seed 20261221 \\
         --occlusion-iou-split 0.5 --out knowledge-base/results/human_check_v1_yesno.json \\
         2>&1 | tee logs/human_check_v1_yesno_$(date +%Y%m%d_%H%M%S).log
 """
@@ -92,6 +93,38 @@ def share(key, weighted=False):
     return f
 
 
+def load_answers(ans, rnd):
+    """(questions, item ids, rater names, rater -> item -> answers) from a v3 export, or from one round of a v5 export
+    (the rating page with round tabs: every round in one file, answers to other rounds and practice answers left out, a
+    rater with no answer in the round left out, a rater button used under two accounts named rater@account)."""
+    if ans["format"] == "human-rating-yesno/v3":
+        if rnd is not None:
+            raise RuntimeError("--round is only for human-rating-yesno/v5 exports")
+        qs = tuple(ans["questions"])
+        if qs not in QUESTION_SETS:
+            raise RuntimeError(f"unexpected questions {ans['questions']}")
+        return qs, ans["item_ids"], [r["rater"] for r in ans["raters"]], \
+            {r["rater"]: {x["item_id"]: x["answers"] for x in r["answers"]} for r in ans["raters"]}
+    if ans["format"] != "human-rating-yesno/v5":
+        raise RuntimeError(f"unexpected answers format {ans['format']}")
+    if rnd not in ans["rounds"]:
+        raise RuntimeError(f"pick a round with --round: {list(ans['rounds'])} (got {rnd!r})")
+    spec = ans["rounds"][rnd]
+    qs = tuple(spec["questions"])
+    if qs not in QUESTION_SETS or spec["question_sets"]:
+        raise RuntimeError(f"round {rnd}: unexpected questions {spec['questions']} / question sets {list(spec['question_sets'])}")
+    in_round = set(spec["item_ids"])
+    names = [r["rater"] for r in ans["raters"]]
+    lab = {}
+    for r in ans["raters"]:
+        got = {x["item_id"]: x["answers"] for x in r["answers"] if x["item_id"] in in_round and not x["practice"]}
+        if got:
+            lab[r["rater"] if names.count(r["rater"]) == 1 else f'{r["rater"]}@{r["account"][:6]}'] = got
+    if not lab:
+        raise RuntimeError(f"round {rnd}: no rater answered any item")
+    return qs, spec["item_ids"], sorted(lab), lab
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--answers", required=True)
@@ -100,17 +133,14 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--occlusion-iou-split", type=float, required=True,
                     help="configs/human_label_check.yaml analysis.occlusion_iou_split")
+    ap.add_argument("--round", help="round key of a human-rating-yesno/v5 export (the page with round tabs); not used for v3")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ans = json.load(open(a.answers))
-    qs = tuple(ans["questions"])
-    if ans["format"] != "human-rating-yesno/v3" or qs not in QUESTION_SETS:
-        raise RuntimeError(f"unexpected answers format {ans['format']} / questions {ans['questions']}")
+    qs, item_ids, raters, lab = load_answers(ans, a.round)
     man = {x["id"]: x for x in json.load(open(a.manifest))["items"]}
-    raters = [r["rater"] for r in ans["raters"]]
-    lab = {r["rater"]: {x["item_id"]: x["answers"] for x in r["answers"]} for r in ans["raters"]}
     ids = sorted(set.intersection(*(set(v) for v in lab.values())))
-    missing = [i for i in ans["item_ids"] if i not in ids]
+    missing = [i for i in item_ids if i not in ids]
     if missing:
         raise RuntimeError(f"{len(missing)} items not rated by every rater, e.g. {missing[:5]}")
     unknown = [i for i in ids if i not in man]
