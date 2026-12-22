@@ -4,10 +4,15 @@ Kit v2 (owner pick Sun Nov 29 2026 ~9:45 PM PST): raters answered two yes/no que
 different real road users?" (real) and "Do red and blue interact?" (interact). This scorer replaces the v1 multi-part
 scorer (src/utils/human_label_check.py) for that format; v1 answers are never mixed in.
 
+Kit v1 round H1 (owner ask Mon Dec 21 2026): 300 blinded clips c001..c300 and a third question, "Is part of red or blue
+hidden behind another road user?" (occluded, TODOs N28). The page's owner export is already in the v3 shape below with
+questions [real, interact, occluded]; the occlusion yes-share is reported per stratum, per density level and per pair
+overlap bin (render.pair_mean_iou at or above --occlusion-iou-split versus below, where N28 saw duplicate and group boxes).
+
 Inputs: --answers, the rater export in the human-rating-yesno/v3 shape (format, questions, item_ids, raters[{rater,
-answers[{item_id, answers{real, interact}}]}]), assembled from the Artifact export or ArtifactData reads; --manifest,
-the private sampling manifest of src/utils/human_label_kit.py (stratum, density, sampling cell, design weight per item;
-never shown to raters).
+answers[{item_id, answers{real, interact[, occluded]}}]}]), assembled from the Artifact export or ArtifactData reads;
+--manifest, the private sampling manifest of src/utils/human_label_kit.py (stratum, density, sampling cell, design weight
+per item; never shown to raters; for H1 the blinded manifest, whose ids are the page ids).
 
 Per item the consensus is the strict majority of the raters. Reported with BCa bootstrap 95% intervals (items
 resampled within their stratum x density cell, --n-boot resamples, jackknife acceleration):
@@ -19,11 +24,15 @@ resampled within their stratum x density cell, --n-boot resamples, jackknife acc
   recall      detection-conditional recall T_cand / (T_cand + T_near + T_far), T_s = sum of design weight x consensus
               yes over the sampled items of stratum s
 
-USAGE:
+USAGE (--occlusion-iou-split = configs/human_label_check.yaml analysis.occlusion_iou_split):
     /usr/bin/python3 -I src/utils/human_label_check_yesno.py --answers <answers_v3.json> \\
         --manifest data/human_label_check/kit/manifest_private.json --n-boot 10000 --seed 20261128 \\
-        --out overleaf/v4_AAAI_workshop/common/results/human_label_check_yesno.json \\
+        --occlusion-iou-split 0.5 --out knowledge-base/results/human_label_check_yesno.json \\
         2>&1 | tee logs/human_label_check_yesno_$(date +%Y%m%d_%H%M%S).log
+    /usr/bin/python3 -I src/utils/human_label_check_yesno.py --answers data/human_check_v1_local/human_check_v1_answers.json \\
+        --manifest data/human_check_v1_local/manifest_private_blinded.json --n-boot 10000 --seed 20261221 \\
+        --occlusion-iou-split 0.5 --out knowledge-base/results/human_check_v1_yesno.json \\
+        2>&1 | tee logs/human_check_v1_yesno_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import json
@@ -32,6 +41,8 @@ from collections import defaultdict
 from statistics import NormalDist
 
 STRATA = ("candidate", "near_negative", "far_negative")
+DENSITIES = ("low", "med", "high")
+QUESTION_SETS = (("real", "interact"), ("real", "interact", "occluded"))
 ND = NormalDist()
 
 
@@ -87,10 +98,13 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--n-boot", type=int, required=True)
     ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--occlusion-iou-split", type=float, required=True,
+                    help="configs/human_label_check.yaml analysis.occlusion_iou_split")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ans = json.load(open(a.answers))
-    if ans["format"] != "human-rating-yesno/v3" or set(ans["questions"]) != {"real", "interact"}:
+    qs = tuple(ans["questions"])
+    if ans["format"] != "human-rating-yesno/v3" or qs not in QUESTION_SETS:
         raise RuntimeError(f"unexpected answers format {ans['format']} / questions {ans['questions']}")
     man = {x["id"]: x for x in json.load(open(a.manifest))["items"]}
     raters = [r["rater"] for r in ans["raters"]]
@@ -105,17 +119,22 @@ def main():
     rng = random.Random(a.seed)
     items = []
     for i in ids:
-        votes = {q: [int(lab[r][i][q] == "yes") for r in raters] for q in ("real", "interact")}
+        bad = [(r, q, lab[r][i][q]) for r in raters for q in qs if lab[r][i][q] not in ("yes", "no")]
+        if bad:
+            raise RuntimeError(f"item {i}: answers that are not yes or no: {bad}")
+        votes = {q: [int(lab[r][i][q] == "yes") for r in raters] for q in qs}
         m = man[i]
-        items.append({"id": i, "stratum": m["stratum"], "density": m["density"], "weight": float(m["weight"]),
-                      "cell": f'{m["stratum"]}|{m["density"]}', "votes": votes,
-                      "real": int(sum(votes["real"]) * 2 > len(raters)),
-                      "interact": int(sum(votes["interact"]) * 2 > len(raters))})
+        x = {"id": i, "stratum": m["stratum"], "density": m["density"], "weight": float(m["weight"]),
+             "cell": f'{m["stratum"]}|{m["density"]}', "votes": votes,
+             "overlap": "iou_at_or_above_split" if m["render"]["pair_mean_iou"] >= a.occlusion_iou_split else "iou_below_split"}
+        for q in qs:
+            x[q] = int(sum(votes[q]) * 2 > len(raters))
+        items.append(x)
     for x in items:
         x["both"] = x["real"] * x["interact"]
-    rep = {"raters": raters, "n_items": len(items), "n_boot": a.n_boot,
+    rep = {"raters": raters, "questions": list(qs), "n_items": len(items), "n_boot": a.n_boot,
            "n_by_stratum": {s: sum(x["stratum"] == s for x in items) for s in STRATA}, "agreement": {}}
-    for q in ("real", "interact"):
+    for q in qs:
         rows = [x["votes"][q] for x in items]
         rep["agreement"][q] = {"fleiss_kappa": round(fleiss(rows), 3),
                                "all_agree": round(sum(len(set(r)) == 1 for r in rows) / len(rows), 3)}
@@ -123,13 +142,22 @@ def main():
     cells = lambda s: [x["cell"] for x in s]  # noqa: E731
     rep["real_by_stratum"] = {s: bca(v, share("real"), cells(v), a.n_boot, rng) for s, v in by_s.items()}
     rep["interact_by_stratum"] = {s: bca(v, share("interact"), cells(v), a.n_boot, rng) for s, v in by_s.items()}
+    if "occluded" in qs:
+        by_d = {d: [x for x in items if x["density"] == d] for d in DENSITIES}
+        by_o = {o: [x for x in items if x["overlap"] == o] for o in ("iou_at_or_above_split", "iou_below_split")}
+        rep["occluded"] = {
+            "iou_split": a.occlusion_iou_split,
+            "overall": bca(items, share("occluded"), cells(items), a.n_boot, rng),
+            "by_stratum": {s: bca(v, share("occluded"), cells(v), a.n_boot, rng) for s, v in by_s.items() if v},
+            "by_density": {d: bca(v, share("occluded"), cells(v), a.n_boot, rng) for d, v in by_d.items() if v},
+            "by_pair_overlap": {o: bca(v, share("occluded"), cells(v), a.n_boot, rng) for o, v in by_o.items() if v}}
     cand = by_s["candidate"]
     rep["precision"] = {
         "plain": bca(cand, share("interact"), cells(cand), a.n_boot, rng),
         "design_weighted": bca(cand, share("interact", True), cells(cand), a.n_boot, rng),
         "strict_real_and_interact": bca(cand, share("both"), cells(cand), a.n_boot, rng),
         "by_density": {d: bca(v, share("interact"), cells(v), a.n_boot, rng)
-                       for d in ("low", "med", "high") for v in [[x for x in cand if x["density"] == d]] if v}}
+                       for d in DENSITIES for v in [[x for x in cand if x["density"] == d]] if v}}
     pool = cand + by_s["near_negative"]
     rep["candidate_minus_near"] = bca(
         pool, lambda s: (sum(x["interact"] for x in s if x["stratum"] == "candidate") / max(1, sum(x["stratum"] == "candidate" for x in s))

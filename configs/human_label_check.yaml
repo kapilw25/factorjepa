@@ -77,3 +77,4 @@ analysis:
   ci: 0.95
   seed: 0
   n_raters_expected: 3
+  occlusion_iou_split: 0.5                # N28: H1 occlusion yes-share reported for pair mean IoU >= this vs below (duplicate and group boxes sit above)

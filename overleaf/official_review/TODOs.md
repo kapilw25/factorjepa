@@ -51,7 +51,7 @@ interventions · ✍️ writing · 🚫 outside the ICML paper
 
 | ❓ Issue | 🔧 Fix asked by reviewer | 🧭 Modified fix (new direction) | 🧰 Needs |
 |---|---|---|---|
-| **O8** Random block masking is a weak stand-in for natural occlusion (62Pn, WdNp) | 🔴 Show how adaptation changes predictions under natural occlusion | 🔴 🧪 Occlusion check by people (N28), then occlusion labels at scale (H2, R7) | 👥 raters |
+| **O8** Random block masking is a weak stand-in for natural occlusion (62Pn, WdNp) | 🟡 Show how adaptation changes predictions under natural occlusion | 🟡 🧪 Occlusion check by people (N28), then occlusion labels at scale (H2, R7) | 👥 raters |
 | **O9** Prediction of a road user's reappearance after a natural occlusion is untested (WdNp, sU58) | 🔴 Compare reappearance after natural occlusion with a synthetic mask of comparable duration | 🔴 🧪 Needs occlusion labels with times (R14) | 👥 raters |
 | **O10** Interaction pairs come from 2D proximity: about 30% noise, and far pairs are still 31% interacting (62Pn) | 🟡 (implied) interaction labels that do not rest on proximity | 🟡 🧪 Human check of 300 clips (H1), labels to about 1,000 (H2), as in R6 | 👥 raters |
 
