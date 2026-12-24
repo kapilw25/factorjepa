@@ -136,11 +136,12 @@ def gates(d: Path, info: dict) -> list:
     named = [n for n in VENUE_NAMES.values() if m and flat(n) in flat(m.group(1))]
     body = re.split(r"\n\s*References\s*\n", text)[0]  # reference entries say "arXiv preprint"; check the body only
     low = flat(body).lower()
-    cue = any(k in low for k in ("preprint", "studentabstract", "nonarchivalversions"))
-    if info["disclosure"]:
-        ok = uses == 1 and m is not None and info["venue"] not in named and len(named) == 3 and not cue
-    else:  # no footnote by owner pick: none used, no note text in the PDF, still no preprint cue
-        ok = uses == 0 and m is None and not cue
+    # owner Wed Dec 23 2026 ~5:00 PM PST: "NEVER, i repeat NEVER, mention any other submissions". No open draft may use the
+    # footnote or say anything about another version, whatever its venue.tex says (the plugin's other_submission_gate.py
+    # refuses the same at commit and push in every repo).
+    cue = any(k in low for k in ("preprint", "studentabstract", "nonarchival", "concurrently", "underreviewat",
+                                 "submittedto", "earlierversion", "previousversion", "acceptedat"))
+    ok = uses == 0 and m is None and not cue
     R.append(("disclosure", ok, f"footnote used {uses}x; names {', '.join(named) or 'nothing'}; "
               f"preprint or other-version mention in PDF: {'yes' if cue else 'no'}"))
     dr = drift(d)
