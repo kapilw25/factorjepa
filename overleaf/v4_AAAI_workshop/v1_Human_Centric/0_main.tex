@@ -29,7 +29,7 @@
 % 2026-11-27 (owner picks): moved onto ../common/, so this draft now carries the Cog2Soc v3 fixes: the method is the
 % 3-stage layout, agent, interaction clip curriculum that src/m09c1_surgery_encoder.py trains (the earlier text described
 % a factorized predictor that was never implemented), Table 2 attribution ladder, release paragraph, one-column Figure 2,
-% scope section. Own venue title; anonymous concurrent-submission footnote (common/disclosure.tex).
+% scope section. Own venue title. No other-submission footnote (owner Wed Dec 23 2026: never mention other submissions).
 
 \title{Can a World Model of Traffic Scenes Predict Crowded South Asian Streets?}  % owner pick Fri Nov 27 2026 ~6:30 AM PST: one title per venue (the arXiv and student-abstract title stays 'FactorJEPA on DENSEWORLD-115k: ...')
 
@@ -52,7 +52,7 @@ We diagnose, scene by scene, what one update of a video world model to crowded S
 
 \input{../common/fig_hook}
 
-Agentic mobility services, from driver assistants to delivery robots and fleet dispatchers, act among road users whose next move they must predict, and world models of traffic scenes supply that prediction. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn it without labels by predicting masked or future video content as embeddings rather than pixels. A traffic scene has layers that matter differently to such an agent: the road layout, the individual road users, and the interactions between them, and crowded mixed traffic couples all three tightly.\footnote{\disclosure}
+Agentic mobility services, from driver assistants to delivery robots and fleet dispatchers, act among road users whose next move they must predict, and world models of traffic scenes supply that prediction. Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn it without labels by predicting masked or future video content as embeddings rather than pixels. A traffic scene has layers that matter differently to such an agent: the road layout, the individual road users, and the interactions between them, and crowded mixed traffic couples all three tightly.
 
 South Asian streets are such a regime. Road edges are negotiated rather than painted, pedestrians and vehicles of very different speeds share one right of way, clutter keeps road users partly hidden, and who goes first is settled by local norms more than by lane rules. Driving benchmarks such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} sample this regime rarely. We adapt V-JEPA 2.1 to it layer by layer and ask, scene by scene, what the adaptation gains and costs (Figure~\ref{fig:hook}). We contribute:
 \begin{itemize}
