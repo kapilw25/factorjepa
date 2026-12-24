@@ -24,7 +24,7 @@ ETAs are PST, updated Tue Dec 8 1:00 AM from tonight's logs. A task that misses 
 | G7 | 🧪 Cut the 300 H1 clips | ✅ 10:30 PM: blinded kit, verify PASS, on the devbox | ❌ for H1 (🚗 🏛️) |
 | G11 | 🎯 Random views seeds 2 and 3 | ⏸️ paused 9:00 PM (four jobs ran it 3× slower); needs ~4.4 h alone, so it lands after 3:45 AM only if the box keeps running | ❌ 🚗 🏛️ |
 | N31 | 🎯 Stage checkpoints' Motion cosine with the right encoder | ⏸️ dropped tonight for the retention rivals (more value for Continual) | ❌ later |
-| N43 | ➕ ✍️ Human-Centric: retention and Western sentences | ⏸️ one sentence overflowed its 4 pages; after Continual (due Dec 25) | ❌ 🚗 |
+| N43 | ➕ ✍️ Human-Centric: retention and Western sentences | ✅ Wed Dec 23 4:52 PM: both in the 4 pages, with the other Dec 9 to 11 results (yes/no Table 4) | ❌ 🚗 |
 | N42 | ➕ ✍️ Build, gates, before/after images, push, commit-pinned links | ⏳ 2:30 to 3:00 AM | ✅ |
 | N7 | 👤 Tell the Continual chairs about the preprint | 👤 before 3:59 AM (Dec 7 AoE) | ✅ |
 | T7 | ➕ 👤 Upload the final PDF on OpenReview | 👤 3:00 to 3:45 AM | ✅ |
@@ -123,7 +123,7 @@ Every point of the [main track](official_review/AAAI_2027_conference_review.md),
 | R12 | Evidence from India, claims about the Global South (AI review) | N10 | ✅ the ICML draft (7fc69419) says Indian cities, never Global South |
 | R13 | Positioning: SlotFormer and DriveWorld missing; V-JEPA 2.1 provenance (AI review, E856) | N4, N10 | 🔴 neither paper is cited in the ICML draft (7fc69419) |
 | R14 | Natural occlusion: reappearance after a real occlusion against a synthetic mask of the same length (WdNp, sU58; extends R7) | N28, H2 | 🔴 👥 needs occlusion labels with times; no task yet |
-| R15 | Do staged views capture invariant mechanisms, and how does one adaptation step relate to sequential continual learning? (Continual chairs, yUCb, WdNp) | N10, N33 | 🔴 answer in the Human-Centric and ICML drafts; no Continual camera-ready (owner Fri Dec 18 2026) |
+| R15 | Do staged views capture invariant mechanisms, and how does one adaptation step relate to sequential continual learning? (Continual chairs, yUCb, WdNp) | N10, N33 | 🟡 Human-Centric answers it (paragraph "One update, not yet continual learning", Wed Dec 23); the ICML draft still to do; no Continual camera-ready (owner Fri Dec 18 2026) |
 | R16 | One adaptation step, no sequence of shifts (WdNp, chairs) | G14, G5 | ⚪ sequential updates with CaSSLe and EWC after ICML |
 | R17 | RGB decoding results were placeholders; Cosmos decoder only in the conclusion (student abstract W4, Csju, AI review) | G16 | ✅ dropped from the ICML draft (7fc69419); the outside test is the forecasting head |
 

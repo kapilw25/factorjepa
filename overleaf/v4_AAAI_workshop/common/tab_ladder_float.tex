@@ -5,7 +5,7 @@
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
-\ifvenueData\newcommand{\ladderwest}{}\else\newcommand{\ladderwest}{\midrule\westrows}\fi
+\ifvenueData\newcommand{\ladderwest}{}\else\ifvenueAgms\newcommand{\ladderwest}{\midrule\westrowsabs}\else\newcommand{\ladderwest}{\midrule\westrows}\fi\fi
 % Continual only (owner pick Mon Nov 30 ~11:05 PM PST): FactorJEPA minus plain on Western clips as a stand-in retention
 % row, western_1B10k_paired.json comparison.*.pretrain_encoder:surgical_3stage_DI_diheavy_encoder.western.delta_mean
 \ifvenueCausal\newcommand{\ladderwestret}{ & Ours$-$plain$^{\dagger}$ & $-$.0144 & $-$.0126 & $-$.0065 & \nMotOursPlainWest \\}\else\newcommand{\ladderwestret}{}\fi
@@ -26,11 +26,14 @@
 1B$^{\ast}$ & RAW & \textbf{0.585} & \textbf{0.609} & 0.05231 & \textbf{\opencell{\nMotRawHeld}{0.066}} \\
  & Ours & 0.587 & 0.612 & \textbf{0.05099} & \opencell{\nMotOursHeld}{0.053} \\
  & random views & 0.587 & 0.612 & 0.05373 & \opencell{\nMotRandHeld}{0.055} \\
+% Human-Centric drops the three-seed means (Wed Dec 23 2026): Table tab:abl answers the seed questions over five seeds.
+\ifvenueAgms\else
 \cmidrule(l){2-6}
  & RAW, mean & \nRawSeedMeanFut & \nRawSeedMeanFwd & \nRawSeedMeanMask & \opencell{\nMotRawSeedMean}{\nRawSeedMeanMot} \\
  & Ours, mean & 0.589 & 0.613 & 0.0528 & \opencell{\nMotOursSeedMean}{0.053} \\
 \ladderlora
  & Ours$-$RAW$^{\ddagger}$ & \nPairFut & \nPairFwd & \nPairMask & \opencell{\nMotPair}{\nPairMot} \\
+\fi
 % density rows (owner pick Mon Nov 30 ~12:55 AM PST, reviewer Improvement 3): Ours minus RAW by tagged crowd density,
 % from density_split_1B10k_heldout.json per_bin cluster_bca / did_high_minus_low, ° = video interval includes zero;
 % Motion column in the open drafts: encoder only, \nMotDens* in numbers.tex. Human-Centric drops them (N8, Thu Dec 3
@@ -46,6 +49,10 @@
 \ladderwestret
 \bottomrule
 \end{tabular}
+\ifvenueAgms
+\caption{Where the gain comes from (10k, 1,825 test clips, seed 1). Plain: continued pretraining, the start of both. RAW: the same staged adaptation as Ours on raw clips only. Ours: the same on the curriculum's clips. All RAW$-$plain and Ours$-$RAW differences exclude zero (95\%, clip and video resampling) except Ours$-$RAW Future-frame L1 at 2B. 1B$^{\ast}$: \nHeldoutClips{} clips from \nHeldoutVideos{} unseen videos. Random views: another clip's masks. 1B$^{\dagger}$: \nWestClips{} Western clips, \nWestVideos{} videos, \nWestCities{} cities. Bold: the best value of each block in each column.}
+\else
 \caption{Where the gain comes from\ifvenueCog, 10k clips, 1,825 test clips\else{} (10k, 1,825 test clips)\fi. Plain: \ifvenueCog plain continued pretraining (C in Table~\ref{tab:headline})\else continued pretraining\fi{}, \ifvenueCog the \fi start of both. RAW: the same staged adaptation as Ours on raw clips only. Ours: the same on the curriculum's clips. \ifvenueCog All RAW-minus-plain and Ours-minus-RAW differences exclude zero (95\%, clip and video resampling) except Ours-minus-RAW Future-frame L1 at 2B.\else All RAW$-$plain and Ours$-$RAW differences exclude zero (95\%, clip and video resampling) except Ours$-$RAW Future-frame L1 at 2B.\fi{} \ifvenueCog 1B$^{\ast}$: the video-disjoint evaluation, \nHeldoutClips{} clips from \nHeldoutVideos{} unseen videos. Seed 1 except means (\nOursSeeds{} seeds each) and $^{\ddagger}$, the mean of the seed- and code-matched pairs, one sign except Mask in seed 2\else 1B$^{\ast}$: \nHeldoutClips{} clips from \nHeldoutVideos{} unseen videos, seed 1 except means (\nOursSeeds{} seeds each) and $^{\ddagger}$: mean of the seed- and code-matched pairs, one sign except Mask in seed 2\fi{}\ifvenueCog. Random\else. Random\fi{} views: \ifvenueCog built from \fi another clip's masks\ifvenueCog. $^{\S}$By crowd-density tag. High minus low: \nDensDiffPP{} points of RAW's slope (95\% CI \nDensDiffCI{}). $^{\circ}$: interval includes zero.\else\ifvenueAgms\else. $^{\S}$By crowd-density tag: the Mask gap grows \nDensDiffPP{} points of RAW's slope (95\% CI \nDensDiffCI{})\ifvenueCausal\else, also within \nDensWithinVideos{} videos, scene types (\nDensSceneShare{}) and with road users' pixel share. RAW$-$plain shows no trend\fi\fi. $^{\circ}$: interval includes zero.\fi{}\ifvenueData\else{} 1B$^{\dagger}$: \nWestClips{} Western clips, \nWestVideos{} videos, \nWestCities{} cities. Last rows: paired differences, Indian ($^{\ast}$), Western ($^{\dagger}$).\fi\ifvenueCausal{} Bold: the best value of each block in each column.\fi}
+\fi
 \label{tab:ladder}
 \end{table}

@@ -1,0 +1,32 @@
+% Human-Centric only (owner pick Wed Dec 23 2026: "Port all 10 + new story"): the Dec 9 to 11 ablations as yes/no rows,
+% the rows of the ICML table (knowledge-base/tables/tab_ablations.tex, generated) that this 4-page draft discusses,
+% each shortened to one line. Every value is a macro from common/numbers.tex or common/numbers_icml.tex
+% (knowledge-base/tables/numbers_icml.tex).
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.95in}c>{\raggedright\arraybackslash}p{3.55in}@{}}
+\toprule
+Check & Answer & Evidence \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Where the predictive gain comes from (Section~4)}} \\
+Does a one-stage update keep most of the predictive gain? & \textbf{Yes} & \nIcGtenKeptFut{} of RAW's Future-frame L1 gain (\nIcGtenKeptFutCI{}), three seeds \\
+Do the views flatten the Mask-ratio slope across seeds? & No & five seeds split \nIcSeedMaskNeg{} to \nIcSeedMaskPos{} in sign (\nIcMOneMaskCI{}) \\
+Do the views lower encoder Motion cosine in every seed? & \textbf{Yes} & five of five seeds, mean \nIcPairMot{} (\nIcPairMotCI{}) \\
+Are the views flatter than random views in every seed? & \textbf{Yes} & \nIcRvOursRandMaskPcts{}, mean interval \nIcRvOursRandMaskCI{} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Feature contraction and a preregistered fix}} \\
+Do adapted encoders contract on unseen cities? & \textbf{Yes} & feature spread and Motion cosine fall in \nIcMTwoCityCOne{} of \nIcMTwoCityPairs{} pairs (\nIcGfourClips{} clips) \\
+Does a dispersion penalty keep the predictive gain? & \textbf{Yes} & Future-frame L1 \nIcGfifFutPlain{} against plain (\nIcGfifFutPlainCI{}) \\
+Does the penalty stop contraction on test clips? & No & feature spread \nIcGfifDFix{} against \nIcGfifDRaw{} for RAW (\nIcGfifDFixRawCI{}) \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Unseen cities, horizon and road users (Section~5)}} \\
+Do the methods rank alike on unseen cities and videos? & \textbf{Yes} & same order on Table~\ref{tab:headline}'s upper four rows (\nIcGfourClips{} clips, \nIcGfourVideos{} videos) \\
+Do gains over plain grow with the prediction horizon? & No & Ours minus plain \nIcGsixOursFirst{} at the first slot, \nIcGsixOursLast{} at the fourth \\
+Does any forecasting head beat persistence at one second? & No & \nIcFhBeatOne{} of \nIcFhArms{} models, \nIcFhPairSep{} of \nIcFhPairTests{} method pairs separate \\
+Does V-JEPA 2.1 beat five frozen encoders on action top-1? & \textbf{Yes} & \nIcLbActRef{}, every other encoder's interval below it \\
+Do RAW and FactorJEPA keep skill on Kinetics-700 clips? & \textbf{Yes} & skill $\times 10^3$: plain \nRetSkillPlain{}, LoRA \nRetSkillLora{}, RAW and Ours span zero \\
+\bottomrule
+\end{tabular}
+\caption{The ablations behind Sections~4 and~5 as yes/no questions, with the evidence. 1B, 10k set, unseen-video clips unless the row names another set. Intervals are 95\%, over seeds when a method has several and over source videos otherwise.}
+\label{tab:abl}
+\end{table*}
