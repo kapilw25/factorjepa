@@ -103,6 +103,9 @@ outputs/
 !docs/static/videos/**/*.mp4
 !iter/iter8/outputs/poc/m11_factor_datasets/m11_per_Videoclip_verify/*.mp4
 
+# Daily X video folders: their images can hold frames of blinded H1 clips, which stay off the public repo; the posting session reads them locally
+social-media/
+
 # secrets
 cookies.txt
 YT_cookies_2.txtoutputs/
