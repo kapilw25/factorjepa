@@ -1,0 +1,355 @@
+{
+ "draft_sha256": "e3e17db88999e6edcef4a370662dcd502877f2e2ed42b201668d1549f0143345",
+ "verdicts": [
+  {
+   "id": "OrgL5DsU0f",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "combines a diverse evaluation dataset",
+   "our_quote": "own latent space on real street video",
+   "shares": "an evaluation set of varied street video for scoring video world models, built to fill gaps in driving data",
+   "difference": "it scores generated video for realism and controllability; ours scores latent prediction of an adapted encoder"
+  },
+  {
+   "id": "1E6pburMKc",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "130 real-world videos capturing physical phenomena",
+   "our_quote": "real video comes from filmed lab scenes, public action",
+   "shares": "a benchmark of real video that tests video world models",
+   "difference": "it asks whether generated clips obey conservation laws; ours has no physics test and no generation"
+  },
+  {
+   "id": "eCx0fOWiSA",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "quantify the number of test points needed for a certifiable evaluation",
+   "our_quote": "term is the only one that more test clips cannot shrink",
+   "shares": "both derive how large an evaluation must be before its interval supports a claim",
+   "difference": "it counts test points for LLM evaluation; ours shows the missing term is training seeds, which it does not model"
+  },
+  {
+   "id": "qvVrAMdK2F",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "the average pairwise cosine distance among hidden vectors",
+   "our_quote": "falls when the features crowd toward one direction",
+   "shares": "the same spread-of-features quantity, linked to prediction quality and then changed by an added training loss",
+   "difference": "language models, where more spread goes with better prediction; in ours prediction improves while spread falls"
+  },
+  {
+   "id": "26aiOdbzEW",
+   "relevant": "no",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "",
+   "our_quote": "",
+   "shares": "",
+   "difference": "offline RL controllers for tokamak plasma; no pretrained model, no video, no gain-versus-cost question, only the word benchmark is shared"
+  },
+  {
+   "id": "oTh8kgWCUO",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "auxiliary views of the underlying knowledge",
+   "our_quote": "further gain from scene-structured training views",
+   "shares": "controlled continued-pretraining runs that ask whether restructured views of the same data add learning",
+   "difference": "text and factual knowledge in LLMs; it finds the views help, ours finds no gain that holds across seeds"
+  },
+  {
+   "id": "k9wJGm2f4P",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "identify true motion from a fake one",
+   "our_quote": "the motion class (action top-1) and the arrow of time",
+   "shares": "probes that test whether a video model really uses motion and temporal order",
+   "difference": "it tests language-guided segmentation in video MLLMs; ours tracks what an encoder update loses"
+  },
+  {
+   "id": "IJAPVmxQYU",
+   "relevant": "no",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "",
+   "our_quote": "",
+   "shares": "",
+   "difference": "a loss and architecture for wind-speed forecasting; no dataset release, no video, no split or label question"
+  },
+  {
+   "id": "tV0S5T2Cz8",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "an epoch-matched stage with uniform weights does the same",
+   "our_quote": "same start, total samples, teacher, optimizer budget and",
+   "shares": "a budget-matched control that shows a training stage, not its special content, carries the effect, with seeds and paired intervals",
+   "difference": "its question is which training policy to pick per PDE; no pretrained model, data shift or retention cost"
+  },
+  {
+   "id": "0mUiXz1TNq",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "suffer performance degradation under domain shifts",
+   "our_quote": "Two stricter splits test generalization",
+   "shares": "a video dataset built to measure how models hold up under domain shift, with its own annotation pipeline",
+   "difference": "question answering with vision-language models over 11 domains; ours scores latent prediction across cities and source videos"
+  },
+  {
+   "id": "evfQpBoI8s",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "random variation must be considered when predicting",
+   "our_quote": "one training run: comparisons between adaptation methods",
+   "shares": "many training seeds used to show that conclusions from single runs mislead",
+   "difference": "it explains sudden jumps with model scale; ours splits a method gap into seed, video and clip variance"
+  },
+  {
+   "id": "KtUEMPCuTD",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "in-the-wild videos from YouTube",
+   "our_quote": "detection from 714 public walk-through, drive-through, rain",
+   "shares": "a large street-video clip set from public sources with road-user behaviour labels and people in the labelling loop",
+   "difference": "it benchmarks human motion prediction, generation and QA; no held-out cities and no world-model scoring"
+  },
+  {
+   "id": "vBTzW3UHen",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "isolating the forecasting capacity of the backbone itself",
+   "our_quote": "forecasting head on the first-half token grid",
+   "shares": "frozen video backbones scored on forecasting future features with light readouts, compared across encoders",
+   "difference": "it compares off-the-shelf backbones; ours compares one backbone before and after an update"
+  },
+  {
+   "id": "f5lIozG83H",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "probe core capabilities: temporal, spatial, and intent understanding",
+   "our_quote": "predicting whether a road user",
+   "shares": "real traffic video used to test temporal understanding of road users",
+   "difference": "human-written question answering on accidents for multimodal LLMs; no density shift, disjoint splits or latent prediction"
+  },
+  {
+   "id": "u9gE59Ib8J",
+   "relevant": "no",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "",
+   "our_quote": "",
+   "shares": "",
+   "difference": "a graph anomaly detection method; frozen teacher and distillation are only shared words, with no variance or feature-contraction analysis"
+  },
+  {
+   "id": "z5A8jZ5vWE",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "variance decomposition of model responses into three components",
+   "our_quote": "estimate the four components with a two-way",
+   "shares": "variance decomposition used as the evaluation tool",
+   "difference": "it splits output variance into intent, phrasing and model noise to score comprehension; ours splits a method gap to judge if it is real"
+  },
+  {
+   "id": "jUrzOPgzZq",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "adaptation gains are primarily driven by test-time evidence",
+   "our_quote": "The update on raw clips carries most",
+   "shares": "a controlled study of which part of an adaptation recipe produces the gain under distribution shift",
+   "difference": "test-time adaptation of CLIP for recognition; ours is one continued-pretraining update of a video encoder"
+  },
+  {
+   "id": "8PgM1tQgBY",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "systematic study of model adaptation strategies for video understanding",
+   "our_quote": "what it trains on and which blocks it updates",
+   "shares": "controlled comparison of which parts of a video model to adapt, with motion separated from appearance",
+   "difference": "it adapts to labelled tasks with little data; ours is self-supervised and also measures what the update costs"
+  },
+  {
+   "id": "IrodEQg4Nj",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "decompose variation into model signal and measurement error",
+   "our_quote": "of a gap between two methods is seed, source video or clip",
+   "shares": "variance components that say whether a comparison is reliable and how many repeats it needs",
+   "difference": "its facets are tasks, judges and repeated runs of given models; ours is training seeds"
+  },
+  {
+   "id": "aR6QpqqIo9",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "retention of generality, (2) target-task performance",
+   "our_quote": "which skills an update of a video world model",
+   "shares": "a multi-axis evaluation of what an update gains on a new domain and what pretrained ability it loses, over several methods",
+   "difference": "text-to-image diffusion over task sequences; ours is one update of a video encoder"
+  },
+  {
+   "id": "gDqP0u3XZ4",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "block-based spatial splits to mitigate spatial leakage",
+   "our_quote": "splits are disjoint by source video and by city",
+   "shares": "an urban multi-city evaluation set whose splits are designed against leakage and test transfer across places",
+   "difference": "urban representations scored on regression, classification and distribution tasks; ours is street video"
+  },
+  {
+   "id": "u7L9FOgG7t",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "ablations on the starting time of the midtraining phase and mixture weights",
+   "our_quote": "suppressed, mixed 70/30 with layout clips",
+   "shares": "controlled runs on an extra training stage and its data mix against continued pretraining, with forgetting measured",
+   "difference": "language models trained from scratch and then fine-tuned; ours starts from a released video model"
+  },
+  {
+   "id": "G5zJaSxMGN",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "testing for the statistical significance of these differences",
+   "our_quote": "0 of them survive a false-discovery correction",
+   "shares": "apparent gains that shrink to ties once the differences are tested properly",
+   "difference": "the test is across tabular datasets, with no training-seed term, variance model or feature analysis"
+  },
+  {
+   "id": "IdW0d0mRnG",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "geometric drift toward out-of-distribution subspaces",
+   "our_quote": "encoders also contract their features and lose",
+   "shares": "a feature-geometry account of what later training loses, tied to collapse",
+   "difference": "continual classification with replay buffers and proofs; ours has no replay and names a correlate, not a cause"
+  },
+  {
+   "id": "l885Aav1TV",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "downstream scores often fail to identify the source of a gain",
+   "our_quote": "a single score per update hides both halves",
+   "shares": "diagnostics for self-supervised masked prediction that ask where a score gain really comes from",
+   "difference": "point clouds and existing pretraining methods; ours is a before-and-after update on video"
+  },
+  {
+   "id": "nsoesUF2ic",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "paired with a leave-one-city-out evaluation protocol",
+   "our_quote": "city-disjoint split holds out Hyderabad, Indore, Lucknow",
+   "shares": "a human-checked benchmark with held-out cities, several adaptation methods and a diagnosis of the transfer gap",
+   "difference": "supervised shadow segmentation in aerial images of three US cities; ours is self-supervised prediction on street video"
+  },
+  {
+   "id": "4wUOPsV59s",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "encode the arrow of time",
+   "our_quote": "temporal order, playback pace",
+   "shares": "V-JEPA 2.1 and other frozen video encoders tested on several diagnostics, including temporal direction, as world models",
+   "difference": "it studies released encoders under corruption and in planning; ours studies what continued pretraining changes"
+  },
+  {
+   "id": "qHPOtzwRVy",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "visual fidelity alone is insufficient for world model selection",
+   "our_quote": "Among six frozen encoders scored the same way",
+   "shares": "encoders including V-JEPA 2.1 and SigLIP 2 judged on several axes because one score misleads about world models",
+   "difference": "robot policy evaluation with diffusion world models; ours has no actions or planning"
+  },
+  {
+   "id": "EFTtSR0qnk",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "rankings invert as models grow",
+   "our_quote": "Method rankings on Motion cosine replicate from 2B to 1B",
+   "shares": "a controlled multi-seed comparison that asks if training methods really differ and if their ranking holds at another model size",
+   "difference": "post-training of LLMs for mathematics over many sizes; ours has two sizes and one seed at the larger"
+  },
+  {
+   "id": "fOqEGBqN5y",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "confidence when evaluating and comparing learning algorithm performances",
+   "our_quote": "interval computed from one seed s by",
+   "shares": "both ask how much repeated training runs cut the uncertainty of a method comparison",
+   "difference": "it repeats over cross-validation splits; ours repeats over seeds on a fixed test set"
+  },
+  {
+   "id": "2El3N64oAH",
+   "relevant": "no",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "",
+   "our_quote": "",
+   "shares": "",
+   "difference": "a differentiable least-squares solver; no pretrained model update, no ablation of schedule, stages or training data"
+  },
+  {
+   "id": "DealNNlz94",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "with and without object-centric biases",
+   "our_quote": "one predictor and puts scene structure only into its training",
+   "shares": "a matched test of whether object or scene structure helps a vision encoder",
+   "difference": "structure is in the representation and the test is question answering on unseen property combinations; ours puts it in training clips"
+  },
+  {
+   "id": "ZAwMzlwtpb",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "broadening the available geographic diversity",
+   "our_quote": "driving data meets a shifted distribution here",
+   "shares": "a street dataset justified by a region and traffic mix that existing driving data miss",
+   "difference": "its value is sensors and HD maps for driving tasks; no video-model scoring, label check or held-out cities"
+  },
+  {
+   "id": "4amNkYCDqX",
+   "relevant": "partly",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "controlled ablations of pretraining data processing and curation",
+   "our_quote": "we change one training choice at a time",
+   "shares": "one-factor-at-a-time ablations of what the training data look like",
+   "difference": "it tunes speech pretraining data to raise a QA score; no update of a released model and no cost side"
+  },
+  {
+   "id": "7QjQ1mpNMX",
+   "relevant": "yes",
+   "group_fits": true,
+   "better_group": "",
+   "their_quote": "fine-tuning reduces robustness across pretrained models",
+   "our_quote": "new data and worse at what it did well before",
+   "shares": "measures what a pretrained vision model loses when it is adapted, with remedies compared",
+   "difference": "supervised fine-tuning of image models; ours is self-supervised video prediction with temporal diagnostics"
+  }
+ ]
+}

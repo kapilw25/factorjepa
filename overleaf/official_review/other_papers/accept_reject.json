@@ -1,0 +1,323 @@
+{
+ "paper": "FactorJEPA, all open submissions (ranked against the ICML 2027 draft)",
+ "groups": [
+  "Diagnostic evaluation",
+  "Mathematical characterization",
+  "DENSEWORLD-115k benchmark",
+  "Controlled training interventions"
+ ],
+ "accept": [
+  {
+   "source": "neurips-ed-2026",
+   "id": "4wUOPsV59s",
+   "title": "Latent Video Prediction for World Modeling: An Evaluation Uncovering Intriguing Favorable Evidence",
+   "group": "Diagnostic evaluation",
+   "why": "asks what V-JEPA 2.1 and other frozen video encoders really encode, test by test (corruption, occlusion, arrow of time), instead of one final task score",
+   "open_first": false,
+   "ratings": "4, 5, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "qHPOtzwRVy",
+   "title": "Reconstruction or Semantics? What Makes a Latent Space Useful for Robotic World Models",
+   "group": "Diagnostic evaluation",
+   "why": "asks what one fidelity score hides in a world model, and scores the same models on three separate axes, with V-JEPA 2.1 among the encoders",
+   "open_first": false,
+   "ratings": "3, 4, 5, 5, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "l885Aav1TV",
+   "title": "What Downstream Scores Miss in Point-Cloud Self-Supervised Learning",
+   "group": "Diagnostic evaluation",
+   "why": "asks where a self-supervised gain really comes from, and shows that a better downstream score can survive when the claimed mechanism is weakened",
+   "open_first": false,
+   "ratings": "5, 5, 5",
+   "status": "Spotlight"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "k9wJGm2f4P",
+   "title": "PixFoundation 2.0: Do Video Multi-Modal LLMs Use Motion in Visual Grounding?",
+   "group": "Diagnostic evaluation",
+   "why": "asks whether video models use motion and its order at all, with tests a single frame cannot pass",
+   "open_first": false,
+   "ratings": "4, 4, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "IrodEQg4Nj",
+   "title": "Benchmarks as Measurement Instruments: Quantifying Signal and Noise for More Efficient AI Evaluations Under Distribution Shift",
+   "group": "Mathematical characterization",
+   "why": "asks how much of a benchmark gap is signal and how much is noise, by splitting the variance into sources and computing how many tasks or runs a comparison needs",
+   "open_first": false,
+   "ratings": "4, 5, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "fOqEGBqN5y",
+   "title": "Crossing the Validation Crisis: Cross-Validation Reduces Benchmarking Variance Surprisingly Well",
+   "group": "Mathematical characterization",
+   "why": "asks when a gap between two learning methods is real, given noise from limited test samples and from random training, and measures how repeated runs shrink it",
+   "open_first": false,
+   "ratings": "4, 4, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "qvVrAMdK2F",
+   "title": "On the Predictive Power of Representation Dispersion in Language Models",
+   "group": "Mathematical characterization",
+   "why": "asks how the spread of a model's features relates to how well it predicts, and tests a training term that keeps features spread out",
+   "open_first": false,
+   "ratings": "2, 6, 6, 8",
+   "status": "Poster"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "IdW0d0mRnG",
+   "title": "Heads collapse, features stay: Why Replay needs big buffers",
+   "group": "Mathematical characterization",
+   "why": "asks what continued training does to feature geometry, with a formal account of which part collapses and which part of the old ability stays",
+   "open_first": false,
+   "ratings": "6, 8, 8",
+   "status": "Poster"
+  },
+  {
+   "source": "iclr-db-2026",
+   "id": "OrgL5DsU0f",
+   "title": "DrivingGen: A Comprehensive Benchmark for Generative Video World Models in Autonomous Driving",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks how to test driving world models on varied real street video, scoring prediction, temporal coherence and agents separately",
+   "open_first": false,
+   "ratings": "6, 6, 6, 8",
+   "status": "Poster"
+  },
+  {
+   "source": "iclr-db-2026",
+   "id": "0mUiXz1TNq",
+   "title": "VUDG: A Dataset for Video Understanding Domain Generalization",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks how far video models drop on video domains unlike their training data, with a test set built and checked for that shift",
+   "open_first": false,
+   "ratings": "2, 4, 6, 6",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "nsoesUF2ic",
+   "title": "ShadowTransfer: A Geographic Transfer Benchmark for Overhead Shadow Detection",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks what a model loses in a city it never trained on, with human-verified labels and a leave-one-city-out split",
+   "open_first": false,
+   "ratings": "3, 4, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "ZAwMzlwtpb",
+   "title": "⁨⁨The Road Ahead in Autonomous Driving: The KITScenes Multimodal Dataset⁩⁩",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks what existing driving datasets miss, and adds streets with irregular layouts and mixed traffic to widen the geography",
+   "open_first": false,
+   "ratings": "4, 5, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "jUrzOPgzZq",
+   "title": "What Drives Test-Time Adaptation for CLIP? A Controlled Empirical Study from an Update Perspective",
+   "group": "Controlled training interventions",
+   "why": "asks what really drives the gain when a pretrained model is adapted, by comparing update types under one fixed protocol, and finds heavy optimization is not the source",
+   "open_first": false,
+   "ratings": "4, 4, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "tV0S5T2Cz8",
+   "title": "PINNBench: A Benchmark and Evaluation Study of Training Policy Selection in Hybrid PINN-Operator Solvers",
+   "group": "Controlled training interventions",
+   "why": "asks which training stage causes the gain, and finds that an equally long stage without the special weighting does the same, over ten seeds with paired bootstrap intervals",
+   "open_first": false,
+   "ratings": "4, 4, 5",
+   "status": "Poster"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "8PgM1tQgBY",
+   "title": "Where Do We (Not) Need Temporal Context in Low-Resource Video Task Adaptation?",
+   "group": "Controlled training interventions",
+   "why": "asks which part of a pretrained video model to adapt when data are few, comparing adapters and probes on appearance and motion tasks",
+   "open_first": false,
+   "ratings": "4, 4, 5, 5, 6",
+   "status": "Poster"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "4amNkYCDqX",
+   "title": "Data-Centric Lessons To Improve Speech-Language Pretraining",
+   "group": "Controlled training interventions",
+   "why": "asks which training-data choice accounts for a gain, by changing one step of data processing, synthesis or mixing at a time",
+   "open_first": false,
+   "ratings": "4, 4, 4, 8",
+   "status": "Poster"
+  }
+ ],
+ "reject": [
+  {
+   "source": "iclr-db-2026",
+   "id": "aR6QpqqIo9",
+   "title": "T2I-ConBench: Text-to-Image Benchmark for Continual Post-training",
+   "group": "Diagnostic evaluation",
+   "why": "asks what a pretrained model gains and what it forgets when its training continues, scoring retention, target gain, forgetting and transfer apart",
+   "open_first": true,
+   "ratings": "4, 6, 6, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "vBTzW3UHen",
+   "title": "A Unified Evaluation Framework for Frozen Visual Models on Forecasting Tasks",
+   "group": "Diagnostic evaluation",
+   "why": "asks how well frozen video backbones forecast the future in their own feature space, read out by small task heads",
+   "open_first": false,
+   "ratings": "2, 2, 6, 8",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "7QjQ1mpNMX",
+   "title": "Large Pretraining Datasets Don't Guarantee Robustness after Fine-Tuning",
+   "group": "Diagnostic evaluation",
+   "why": "asks what a strong pretrained vision model loses after fine-tuning on new data, by testing it on the data it was not tuned for",
+   "open_first": false,
+   "ratings": "2, 4, 4",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-db-2026",
+   "id": "G5zJaSxMGN",
+   "title": "Large-Scale Pretraining Offers Modest Benefits for Tabular Transfer Learning",
+   "group": "Mathematical characterization",
+   "why": "asks whether a reported pretraining gain is still there once differences are tested for statistical significance, and finds mostly ties",
+   "open_first": true,
+   "ratings": "2, 2, 6, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "evfQpBoI8s",
+   "title": "Random Scaling of Emergent Capabilities",
+   "group": "Mathematical characterization",
+   "why": "asks how much of a result is the random seed, by modelling the distribution of outcomes across seeds instead of one run",
+   "open_first": false,
+   "ratings": "2, 4, 4",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "eCx0fOWiSA",
+   "title": "Cer-Eval: Certifiable and Cost-Efficient Evaluation Framework for LLMs",
+   "group": "Mathematical characterization",
+   "why": "asks how much test data an evaluation needs before its confidence interval supports the conclusion, with bounds on that number",
+   "open_first": false,
+   "ratings": "4, 4, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "z5A8jZ5vWE",
+   "title": "Measuring Intent Comprehension in LLMs: A Variance Decomposition Framework",
+   "group": "Mathematical characterization",
+   "why": "asks which source the variation in a model's results comes from, by splitting the variance into three named parts",
+   "open_first": false,
+   "ratings": "2, 2, 4, 6, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-db-2026",
+   "id": "KtUEMPCuTD",
+   "title": "MMHU: A Massive-Scale Multimodal Benchmark for Human Behavior Understanding in Autonomous Driving",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks how to build a test set of road users from public and driving video, with an annotation pipeline that keeps people in the loop",
+   "open_first": true,
+   "ratings": "2, 4, 6, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "gDqP0u3XZ4",
+   "title": "CITYREP: A Unified Benchmark for Urban Representations Across Modalities, Tasks, and Cities",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks how city models should be tested, and shows that random splits inflate scores and change the ranking compared with spatially separate splits",
+   "open_first": false,
+   "ratings": "3, 4, 5",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-db-2026",
+   "id": "f5lIozG83H",
+   "title": "AccidentBench: Benchmarking Multimodal Understanding and Reasoning in Vehicle Accidents and Beyond",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks how models cope with real traffic video that is hard and safety-critical, with about 2000 videos and human-written labels",
+   "open_first": false,
+   "ratings": "4, 4, 6, 6, 8",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-db-2026",
+   "id": "1E6pburMKc",
+   "title": "Benchmarking Physical Reasoning of Video Generative Models with Real Physical Experiments",
+   "group": "DENSEWORLD-115k benchmark",
+   "why": "asks whether video world models get real dynamics right, with a test set of real recorded videos and physics-based scores",
+   "open_first": false,
+   "ratings": "2, 4, 6, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "u7L9FOgG7t",
+   "title": "Midtraining Bridges Pretraining and Posttraining Distributions",
+   "group": "Controlled training interventions",
+   "why": "asks what an extra training stage adds over plain continued pretraining, by varying its timing and its data mix separately and measuring forgetting",
+   "open_first": true,
+   "ratings": "2, 2, 4",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "oTh8kgWCUO",
+   "title": "How do Large Language Models Learn New Domain Knowledge?",
+   "group": "Controlled training interventions",
+   "why": "asks what helps continued pretraining take in a new domain, with controlled runs that add other views of the same content",
+   "open_first": false,
+   "ratings": "0, 4, 4, 6",
+   "status": "Reject"
+  },
+  {
+   "source": "neurips-ed-2026",
+   "id": "EFTtSR0qnk",
+   "title": "Do Post-Training Algorithms Actually Differ on Mathematical Reasoning at Scale?",
+   "group": "Controlled training interventions",
+   "why": "asks whether training methods really differ, with about 350 controlled runs over seeds and sizes, and finds the starting checkpoint matters more than the method",
+   "open_first": false,
+   "ratings": "3, 3, 4",
+   "status": "Reject"
+  },
+  {
+   "source": "iclr-other-2026",
+   "id": "DealNNlz94",
+   "title": "Are Object-Centric Representations Better At Compositional Generalization?",
+   "group": "Controlled training interventions",
+   "why": "asks whether object structure really helps a vision encoder once data, compute and capacity are held equal",
+   "open_first": false,
+   "ratings": "2, 2, 4, 4",
+   "status": "Reject"
+  }
+ ]
+}
