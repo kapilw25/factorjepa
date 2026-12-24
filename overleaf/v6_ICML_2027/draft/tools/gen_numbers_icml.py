@@ -150,6 +150,28 @@ src = "diagnosis table, nine coherence rows x three scales, counted by this scri
 mac("nIcCohCells", str(coh_cells), src + " (cells)")
 mac("nIcCohRival", str(coh_rival), src + " (rival better)")
 mac("nIcCohFrozenPlain", str(coh_zc), src + " (rival better and it is the frozen backbone or plain continued pretraining)")
+# N36 (Wed Dec 23 2026): the same 27 cells recounted with paired intervals over source videos (separated cells only)
+NR = load(RES / "stats_reanalysis_1B10k_heldout.json")
+nrc = NR["part1_recount"]["coherence"]
+if nrc["cells"] != coh_cells:
+    raise RuntimeError(f"N36 recount covers {nrc['cells']} coherence cells, the printed table {coh_cells}")
+src = "common/results/stats_reanalysis_1B10k_heldout.json part1_recount.coherence"
+mac("nIcCohRivalSep", str(nrc["rival_better_separated"]), src + ".rival_better_separated (video-clustered intervals)")
+mac("nIcCohFrozenPlainSep", str(nrc["rival_better_separated_frozen_or_plain"]), src + ".rival_better_separated_frozen_or_plain")
+# N39 (Wed Dec 23 2026): M1 as a general finding, every method pair x diagnostic with paired seeds
+MG = load(RES / "m1_general_1B10k_heldout.json")
+mga, mgp = MG["summary"]["all"], MG["published_check"]["summary"]
+src = "common/results/m1_general_1B10k_heldout.json summary.all"
+mac("nIcGenComparisons", str(mga["comparisons"]), src + ".comparisons")
+mac("nIcGenPairs", str(MG["grid_size"]["pairs"]), "common/results/m1_general_1B10k_heldout.json grid_size.pairs")
+mac("nIcGenFlip", str(mga["a_one_seed_flip"]["count"]), src + ".a_one_seed_flip.count (a one-seed interval excludes zero, the seed interval does not)")
+mac("nIcGenSignChange", str(mga["b_sign_change"]["count"]), src + ".b_sign_change.count")
+mac("nIcGenSeedExcl", str(mga["seed_interval_excludes_zero"]["count"]), src + ".seed_interval_excludes_zero.count")
+mac("nIcGenFdr", str(mga["survive_bh_fdr"]["count"]), src + ".survive_bh_fdr.count (Benjamini-Hochberg, q " + str(MG["fdr_q"]) + ")")
+mac("nIcGenSeedShareMed", pct(100 * mga["seed_share_median"], 1), src + ".seed_share_median")
+src = "common/results/m1_general_1B10k_heldout.json published_check.summary (MultiBERTs)"
+mac("nIcGenPubFlip", str(mgp["a_one_seed_flip"]["count"]), src + ".a_one_seed_flip.count")
+mac("nIcGenPubN", str(mgp["a_one_seed_flip"]["of"]), src + ".a_one_seed_flip.of")
 
 # ---------------------------------------------------------------- ladder table
 L2 = load(RES / "vjepa_2_1_vitG_2B.json")
@@ -455,6 +477,9 @@ mac("nIcAgentClipShare", pct(100 * DA["summary"]["overall"]["share_clips_with_ag
 HC = load(RES / "human_label_check_yesno.json")
 HCF = f"{RES_REL}/human_label_check_yesno.json"
 mac("nIcHumanReal", pct(100 * HC["real_by_stratum"]["candidate"]["value"], 0), f"{HCF} real_by_stratum.candidate.value")
+# the two other strata of the same column (Wed Dec 23 2026: the human table prints numbers there, so its bold has a basis)
+mac("nIcHumanNearReal", pct(100 * HC["real_by_stratum"]["near_negative"]["value"], 0), f"{HCF} real_by_stratum.near_negative.value")
+mac("nIcHumanFarReal", pct(100 * HC["real_by_stratum"]["far_negative"]["value"], 0), f"{HCF} real_by_stratum.far_negative.value")
 for st, w in (("near_negative", "Near"), ("far_negative", "Far")):
     x = HC["interact_by_stratum"][st]
     mac(f"nIcHuman{w}", pct(100 * x["value"], 0), f"{HCF} interact_by_stratum.{st}.value")

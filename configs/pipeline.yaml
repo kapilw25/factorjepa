@@ -84,7 +84,9 @@ data:
   # Top-level blocks of a source-video json in the window schema {block: {city: {mode: [{id, url, title, window}]}}}.
   # m01 (extract_all_videos) and utils/config.py (build_video_section_map) map them to section <block>/<city>/<mode>.
   # western = src/utils/western_ref.py discover; kinetics = src/utils/retention_ref.py build (Kinetics-700 retention set).
-  window_source_blocks: ["western", "kinetics"]
+  # bdd100k / nuscenes = src/utils/driving_ref.py prepare-* (N35 scene-matched driving references; m02 cut only, the
+  # sources are local files, never an m01 download).
+  window_source_blocks: ["western", "kinetics", "bdd100k", "nuscenes"]
   # iter13 v13 FIX-23 (2026-05-07): soft-cap per TAR shard. utils.tar_shard.pack_dir_to_shards
   # WARNs (does NOT FATAL) if any shard exceeds this. Mirrors HF's recommended
   # per-file size for fast upload/download (HF's hard limit is much larger via LFS,

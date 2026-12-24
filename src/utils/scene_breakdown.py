@@ -61,7 +61,7 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.action_labels import _extract_video_id  # noqa: E402
+from utils.video_ids import _extract_video_id  # noqa: E402
 from utils.bootstrap import paired_bca, N_BOOTSTRAP, CI_LEVEL, _DEFAULT_SEED  # noqa: E402
 from utils.density_count_split import quantile_bins  # noqa: E402
 from utils.density_split import _kv, make_bins  # noqa: E402

@@ -37,6 +37,10 @@ import tarfile
 import time
 from pathlib import Path
 
+# Run as a script (the USAGE above), `pack` without --max-shard-size-gb imports utils.config: put src/ on the path
+# (N35, Dec 23 2026: the CLI raised ModuleNotFoundError: No module named 'utils').
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 
 def _stable_shard_index(filename: str, n_shards: int) -> int:
     """Deterministic shard assignment via SHA1(filename) mod n_shards."""

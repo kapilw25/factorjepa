@@ -50,16 +50,24 @@ def table(label: str, caption: str, colspec: str, head: str, rows: list, pre: tu
 
 
 def tab_m1(res: Path) -> str:
-    M = load(res / "m1_variance_split_1B10k_heldout.json")
-    ME = load(res / "m1_variance_split_1B10k_heldout_motion_enc.json")
+    # Five seeds since Wed Dec 23 2026 (N36): the text states the five-seed count (17 for the Mask-ratio slope), so the
+    # table reads the same files, and its seeds column carries the 95% range from the seed SD's chi-square interval
+    # (stats_reanalysis_1B10k_heldout.json, part2_to_4_m1, "RAW:Ours (5 seeds)").
+    M = load(res / "m1_variance_split_1B10k_heldout_5seeds.json")
+    ME = load(res / "m1_variance_split_1B10k_heldout_5seeds_motion_enc.json")
+    RNG = load(res / "stats_reanalysis_1B10k_heldout.json")["part2_to_4_m1"]["RAW:Ours (5 seeds)"]
     names, cells, vals = [], [], []
-    for name, q in (("Future-frame L1", M["metrics"]["future"]["pairs"]["RAW:FactorJEPA"]),
-                    ("Forward L1", M["metrics"]["forward"]["pairs"]["RAW:FactorJEPA"]),
-                    ("Mask-ratio slope", M["metrics"]["maskratio"]["pairs"]["RAW:FactorJEPA"]),
-                    ("Motion cosine", ME["metrics"]["motion_cos_encoder"]["pairs"]["RAW:FactorJEPA"])):
+    for name, q, key in (("Future-frame L1", M["metrics"]["future"]["pairs"]["RAW:FactorJEPA"], "fut"),
+                         ("Forward L1", M["metrics"]["forward"]["pairs"]["RAW:FactorJEPA"], "causal"),
+                         ("Mask-ratio slope", M["metrics"]["maskratio"]["pairs"]["RAW:FactorJEPA"], "maskratio"),
+                         ("Motion cosine", ME["metrics"]["motion_cos_encoder"]["pairs"]["RAW:FactorJEPA"], "motion_enc")):
         sl, osv = q["seed_level"], q["one_seed_view"]
         need = q["seeds_needed_to_exclude_zero"]
-        need_s = str(need) if need is not None else f"$>${q['max_seeds_searched']}"
+        sn = RNG[key]["seeds_needed"]
+        if sn["point"]["n"] != need:
+            raise RuntimeError(f"{name}: seeds needed {need} in the M1 file but {sn['point']['n']} in the N36 re-analysis")
+        lo, hi = (r["n"] for r in sn["range_from_seed_variance"])
+        need_s = (str(need) if need is not None else f"$>${q['max_seeds_searched']}") + f" ({lo} to {hi})"
         share = 100 * q['anova']['shares_of_var_grand_mean']['seed']
         names.append(name)
         cells.append([f(sl['mean'], 4, True), ci(*sl['t_ci'], 4), f"{osv['seed_sd_over_video_se']:.1f}", f"{share:.1f}\\%", need_s])
@@ -70,10 +78,12 @@ def tab_m1(res: Path) -> str:
     cap = (f"M1 variance split of FactorJEPA minus RAW on unseen videos (1B, 10k, {n_seeds} seeds). Gap: mean over seeds, "
            f"95\\% interval over seeds ($t$, {n_seeds - 1} df). Ratio: seed-to-seed SD over one seed's test-video error. "
            "Seed share: the seed's share of the variance of the mean gap (two-way random effects over seeds and source "
-           "videos). Seeds: how many would make the interval exclude zero. Motion cosine on encoder features only. "
-           "Bold: the largest value in each column.")
-    return HEADER.format(name="tab_m1.tex", src="m1_variance_split_1B10k_heldout{,_motion_enc}.json") + table(
-        "tab:mone", cap, "@{}lrrrrr@{}", r"Diagnostic & Gap & 95\% (seeds) & Ratio & Seed share & Seeds", rows,
+           "videos, method of moments, every source video weighted equally). Seeds: how many would make the interval "
+           "exclude zero if the gap held, with the range from the 95\\% interval of the seed SD. Motion cosine on encoder "
+           "features only. Bold: the largest value in each column.")
+    return HEADER.format(name="tab_m1.tex", src="m1_variance_split_1B10k_heldout_5seeds{,_motion_enc}.json and "
+                         "stats_reanalysis_1B10k_heldout.json") + table(
+        "tab:mone", cap, "@{}lrrrrr@{}", r"Diagnostic & Gap & 95\% (seeds) & Ratio & Seed share & Seeds (range)", rows,
         pre=("% direction: none", "% why: a variance split describes where a gap's spread comes from, no value is better or worse"))
 
 

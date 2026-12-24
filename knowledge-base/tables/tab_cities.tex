@@ -3,23 +3,25 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
+% direction: none
+% why: clip and video counts that describe the corpus, not a ranking of methods
 \begin{tabular}{lrrrrrr}
 \toprule
 City & Walk & Drive & Drone & Rain & Clips & Videos \\
 \midrule
 \multicolumn{7}{l}{\emph{Tier 1}} \\
-Kolkata & 20,633 & 3,790 & 655 & -- & 25,078 & 84 \\
-Mumbai & 4,167 & 6,412 & 181 & -- & 10,760 & 47 \\
-Delhi & 6,159 & 4,114 & 199 & -- & 10,472 & 44 \\
-Chennai & 5,870 & 1,984 & 426 & -- & 8,280 & 55 \\
-Hyderabad & 5,037 & 2,210 & 217 & -- & 7,464 & 43 \\
-Bangalore & 2,335 & 3,453 & 772 & -- & 6,560 & 47 \\
+Kolkata & \textbf{20,633} & 3,790 & 655 & $\cdot$ & \textbf{25,078} & \textbf{84} \\
+Mumbai & 4,167 & \textbf{6,412} & 181 & $\cdot$ & 10,760 & 47 \\
+Delhi & 6,159 & 4,114 & 199 & $\cdot$ & 10,472 & 44 \\
+Chennai & 5,870 & 1,984 & 426 & $\cdot$ & 8,280 & 55 \\
+Hyderabad & 5,037 & 2,210 & 217 & $\cdot$ & 7,464 & 43 \\
+Bangalore & 2,335 & 3,453 & 772 & $\cdot$ & 6,560 & 47 \\
 \midrule
 \multicolumn{7}{l}{\emph{Tier 2}} \\
 Ahmedabad & 4,875 & 476 & 208 & 308 & 5,867 & 26 \\
 Varanasi & 2,761 & 1,087 & 233 & 236 & 4,317 & 24 \\
-Jaipur & 2,206 & 676 & 214 & 1,074 & 4,170 & 21 \\
-Kochi & 1,222 & 1,021 & 865 & 988 & 4,096 & 26 \\
+Jaipur & 2,206 & 676 & 214 & \textbf{1,074} & 4,170 & 21 \\
+Kochi & 1,222 & 1,021 & \textbf{865} & 988 & 4,096 & 26 \\
 Pune & 1,795 & 707 & 326 & 328 & 3,156 & 38 \\
 Coimbatore & 554 & 1,705 & 145 & 529 & 2,933 & 21 \\
 Lucknow & 1,412 & 812 & 189 & 366 & 2,779 & 29 \\
@@ -32,12 +34,12 @@ Mysuru & 418 & 489 & 174 & 271 & 1,352 & 19 \\
 Surat & 303 & 472 & 142 & 185 & 1,102 & 21 \\
 Bhopal & 322 & 249 & 119 & 268 & 958 & 20 \\
 \midrule
-Goa & 5,835 & -- & -- & -- & 5,835 & 33 \\
-Monuments$^{a}$ & -- & -- & -- & -- & 495 & 4 \\
+Goa & 5,835 & $\cdot$ & $\cdot$ & $\cdot$ & 5,835 & 33 \\
+Monuments$^{a}$ & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ & 495 & 4 \\
 \midrule
 All & & & & & 115,687 & 714 \\
 \bottomrule
 \end{tabular}
-\caption{DENSEWORLD-115k clips per city and capture mode (clip list of the release), by Indian city tier. $^{a}$Three monument sites. Road users are found on the \nAnnotated{} training clips. The \nValClips{} validation and \nTestClips{} test clips are held out. The 10k sets draw clips evenly over the source videos.}
+\caption{DENSEWORLD-115k clips per city and capture mode (clip list of the release), by Indian city tier. $^{a}$Three monument sites. $\cdot$: no clips of that mode. Road users are found on the \nAnnotated{} training clips. The \nValClips{} validation and \nTestClips{} test clips are held out. The 10k sets draw clips evenly over the source videos. Bold: the largest value in each column (the All row excluded).}
 \label{tab:cities}
 \end{table}

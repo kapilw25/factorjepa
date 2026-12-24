@@ -1,0 +1,264 @@
+```bash
+# ===== N35 runbook: BDD100K and nuScenes measured by the DENSEWORLD-115k pipeline =====
+# Plan row N35 (owner pick Wed Dec 23 2026). Goal: occlusion and interaction pressure on scene-matched BDD100K and
+# nuScenes clips with OUR pipeline (m02 cut, m04 tagger, m10 Grounding DINO + SAM 3, density_axes.py thresholds), each
+# reference set on its own, and Figure 3 redrawn with 3 series (DENSEWORLD-115k, BDD100K, nuScenes) + 2 new panels.
+# Answers the review point "Those measurements do not establish ... higher occlusion pressure, interaction pressure".
+#
+# WHERE each step runs (label on every block):
+#   [owner's machine]  downloads that need your BDD100K / nuScenes accounts (any shell where you are logged in;
+#                      downloading straight onto the devbox skips the copy in step 3)
+#   [devbox]           /workspace/factorjepa on this CPU box (12 cores, ~210 GB free, 31 GB RAM): convert, m02 cut,
+#                      pack, density_axes.py measure, figure
+#   [GPU box]          m04 tagger + m10 segmentation (+ the small select step between them, to save two copies)
+#
+# Code: src/utils/driving_ref.py (prepare-bdd100k, prepare-nuscenes, pack, select), configs/driving_ref.yaml,
+# src/utils/fig_denseworld_vs_bdd_nuscenes.py, src/m04_vlm_tag.py --output-dir, src/utils/density_axes.py
+# --dataset-name / --published-comparison. CPU test: tests/test_n35_driving_ref.py (25 checks, ~30 s).
+#
+# Scene matching: the scene type of every series is the m04 tagger's (Qwen3-VL-8B, prompt v1.0), the definition
+# DENSEWORLD-115k was split by. The tagger needs a GPU, so the CPU convert steps only apply a documented metadata
+# pre-filter (BDD100K label timeofday = daytime; nuScenes description without the word "night").
+# Match rule for all 3 series (configs/driving_ref.yaml match): scene_type in residential_lane, promenade, market,
+# heritage_tourist, flyover_underpass, commercial; capture mode drive; tagger time_of_day day; at most 600 clips per
+# scene type per reference set.
+#
+# Sizes (as printed on the official pages; nuScenes in GiB from the AWS Open Data bucket listing, since the
+# nuscenes.org download page shows sizes only after login):
+#   BDD100K   bdd100k_labels.zip 107 MB, bdd100k_videos_train_00.zip 18 GB, bdd100k_videos_train_01.zip 18 GB
+#   nuScenes  v1.0-trainval_meta.tgz 0.43, v1.0-trainval01..10_blobs_camera.tgz 16.38 15.38 15.46 16.60 13.83 13.48
+#             14.96 15.59 17.98 25.45 (165.1 total, streamed; only CAM_FRONT is kept, about 28 GiB, estimate)
+#             optional: v1.0-test_meta.tgz 0.07 + v1.0-test_blobs_camera.tgz 30.80 (150 more scenes, ~5 GiB kept)
+# Clip yield (estimate): BDD100K 2 parts = ~2000 videos -> ~1060 daytime -> ~4200 clips; nuScenes 850 scenes (+150
+# test) -> ~1400 (+250) daytime clips of 10-12 s; matched clips depend on the tagger, at most 3600 per set.
+#
+# ETA (ESTIMATES, not measured on these data):
+#   downloads 36 GB + 197 GiB streamed       1.5 h at 50 MB/s, 3.5 h at 20 MB/s      [owner's machine]
+#   convert + m02 cut + pack                 about 2.5 h                              [devbox]
+#   m04 tagging ~5,700 clips                 about 75 min (1.33 clips/s measured on the 10k set, iter6)
+#   m10 on the matched clips                 2 to 7 h (3.6 s/clip measured on 1k clips, iter8; 2,000 to 7,200 clips)
+#   extract + measure + figure               about 5 min                              [devbox]
+#   end to end                               about 8 to 15 h
+#
+# Licences: BDD100K (UC Regents, research / non-profit only) and nuScenes (CC BY-NC-SA 4.0 + Terms of Use). Do NOT
+# upload the converted clips, shards or masks to a public HF repo; only the aggregate jsons go to knowledge-base/.
+```
+
+```bash
+# ===== STEP 1. BDD100K download | [owner's machine] needs your BDD100K account =====
+# Log in at http://bdd-data.berkeley.edu/download.html and accept the licence ("I Agree"). The portal lists
+# "Labels" (bdd100k_labels.zip, 107 MB) and the "Video Parts" folder (bdd100k_videos_train_00.zip ... _69.zip, 18 GB
+# each, about 1000 videos of 40 s, 1280x720, 30 fps). Paste the two links it shows into the variables below.
+# (Video Parts folder in the Wayback copy of Feb 27 2026: http://128.32.162.150/bdd100k/video_parts/)
+set -o pipefail
+BDD_LABELS_URL="<link of bdd100k_labels.zip from the portal>"
+BDD_PARTS_URL="<link of the Video Parts folder from the portal, no trailing slash>"
+mkdir -p ~/driving_raw/bdd100k logs && wget -c -P ~/driving_raw/bdd100k "$BDD_LABELS_URL" 2>&1 | tee logs/n35_dl_bdd100k_labels_$(date +%Y%m%d_%H%M%S).log
+# 2 train parts (36 GB). More parts = more clips per scene type; add _02, _03 ... and rerun steps 4-8.
+for P in 00 01; do
+  wget -c -P ~/driving_raw/bdd100k "$BDD_PARTS_URL/bdd100k_videos_train_$P.zip" 2>&1 | tee logs/n35_dl_bdd100k_videos_train_${P}_$(date +%Y%m%d_%H%M%S).log
+done
+```
+
+```bash
+# ===== STEP 2. nuScenes download, CAM_FRONT only | [owner's machine] needs your nuScenes account =====
+# Log in at https://www.nuscenes.org/download and accept the Terms of Use. The same files sit in the AWS Open Data
+# bucket s3://motional-nuscenes/public/v1.0/ (https://registry.opendata.aws/motional-nuscenes/); if the bucket URL
+# below refuses, paste the download-page link of each file instead (same file names).
+# The camera blobs hold samples/ (2 Hz keyframes) and sweeps/ (the 12 Hz frames between them); each is streamed
+# and only */CAM_FRONT/* is written to disk (the _keyframes archives are 2 Hz only: not enough for video).
+set -o pipefail
+NUS=https://motional-nuscenes.s3.amazonaws.com/public/v1.0
+mkdir -p ~/driving_raw/nuscenes logs && curl -L --fail -o ~/driving_raw/nuscenes/v1.0-trainval_meta.tgz "$NUS/v1.0-trainval_meta.tgz" 2>&1 | tee logs/n35_dl_nuscenes_trainval_meta_$(date +%Y%m%d_%H%M%S).log
+tar -xzf ~/driving_raw/nuscenes/v1.0-trainval_meta.tgz -C ~/driving_raw/nuscenes 2>&1 | tee logs/n35_untar_nuscenes_trainval_meta_$(date +%Y%m%d_%H%M%S).log
+for P in 01 02 03 04 05 06 07 08 09 10; do
+  { curl -L --fail -sS "$NUS/v1.0-trainval${P}_blobs_camera.tgz" | tar -xz -C ~/driving_raw/nuscenes --wildcards '*/CAM_FRONT/*'; } 2>&1 | tee logs/n35_dl_nuscenes_trainval${P}_camfront_$(date +%Y%m%d_%H%M%S).log
+done
+# optional: the 150 test scenes (31 GiB streamed); then pass --versions v1.0-trainval v1.0-test in step 4
+curl -L --fail -o ~/driving_raw/nuscenes/v1.0-test_meta.tgz "$NUS/v1.0-test_meta.tgz" 2>&1 | tee logs/n35_dl_nuscenes_test_meta_$(date +%Y%m%d_%H%M%S).log
+tar -xzf ~/driving_raw/nuscenes/v1.0-test_meta.tgz -C ~/driving_raw/nuscenes 2>&1 | tee logs/n35_untar_nuscenes_test_meta_$(date +%Y%m%d_%H%M%S).log
+{ curl -L --fail -sS "$NUS/v1.0-test_blobs_camera.tgz" | tar -xz -C ~/driving_raw/nuscenes --wildcards '*/CAM_FRONT/*'; } 2>&1 | tee logs/n35_dl_nuscenes_test_camfront_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# ===== STEP 3. Copy to the devbox | [owner's machine] =====
+# skip when steps 1-2 ran on the devbox straight into /workspace/factorjepa/data/driving_ref/raw
+set -o pipefail
+DEVBOX="<devbox ssh alias>"
+rsync -avP ~/driving_raw/ "$DEVBOX":/workspace/factorjepa/data/driving_ref/raw/ 2>&1 | tee logs/n35_rsync_raw_to_devbox_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# ===== STEP 4. Convert to 480p source videos | [devbox] =====
+set -o pipefail; cd /workspace/factorjepa
+# one time: the CPU data-prep venv for m02 (scenedetect + opencv-headless; kept out of the GPU venv), ~2 min
+./setup_env_uv.sh --data-prep-min venv_dataprep 2>&1 | tee logs/n35_setup_dataprep_$(date +%Y%m%d_%H%M%S).log
+# unzip BDD100K (videos and the label jsons; ~10 min, 36 GB on disk)
+for Z in data/driving_ref/raw/bdd100k/*.zip; do
+  unzip -n -q "$Z" -d data/driving_ref/raw/bdd100k 2>&1 | tee logs/n35_unzip_$(basename "$Z" .zip)_$(date +%Y%m%d_%H%M%S).log
+done
+# BDD100K: daytime pre-filter on the image labels, then one 480p source video per kept video (frame rate kept),
+# 8 ffmpeg processes at once (source_video.workers); about 45 min for ~1060 videos (estimate). Resumes.
+/workspace/.venv_tools/bin/python -u src/utils/driving_ref.py prepare-bdd100k --config configs/driving_ref.yaml \
+    --videos-root data/driving_ref/raw/bdd100k \
+    --labels $(find data/driving_ref/raw/bdd100k -name 'bdd100k_labels_images_*.json' | sort) \
+    --videos-out data/driving_ref/bdd100k/videos --sources-out data/driving_ref/bdd100k/sources.json \
+    2>&1 | tee logs/n35_prepare_bdd100k_$(date +%Y%m%d_%H%M%S).log
+# nuScenes: CAM_FRONT chain per scene (keyframes + sweeps, devkit order) -> 12 fps constant-rate 480p video;
+# scenes whose frames are not on disk are skipped and counted; about 15 min (estimate). Drop v1.0-test when the
+# optional test download of step 2 was skipped (a missing table fails loud).
+/workspace/.venv_tools/bin/python -u src/utils/driving_ref.py prepare-nuscenes --config configs/driving_ref.yaml \
+    --dataroot data/driving_ref/raw/nuscenes --versions v1.0-trainval v1.0-test \
+    --videos-out data/driving_ref/nuscenes/videos --sources-out data/driving_ref/nuscenes/sources.json \
+    2>&1 | tee logs/n35_prepare_nuscenes_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# ===== STEP 5. Cut with m02 (unchanged) and pack | [devbox] =====
+set -o pipefail; cd /workspace/factorjepa
+# m02 exactly as for DENSEWORLD-115k: PySceneDetect boundaries, greedy 4-10 s clips (a last piece under 4 s joins the
+# clip before it, so up to 14 s), libx264 CRF 28. 4 shards at once per set; ~60 min BDD100K, ~15 min nuScenes (est.)
+# (each shard needs at least one video: m02 --FULL waits for downloads while its shard is empty)
+for D in bdd100k nuscenes; do
+  for S in 0 1 2 3; do
+    venv_dataprep/bin/python -u src/m02_scene_detect.py --FULL --input-json data/driving_ref/$D/sources.json \
+        --videos-dir data/driving_ref/$D/videos --clips-dir data/driving_ref/$D/clips --poll-sec 5 --shard $S/4 \
+        2>&1 | tee logs/n35_m02_${D}_s${S}_$(date +%Y%m%d_%H%M%S).log &
+  done
+  wait
+done
+# pack: m00d-layout shards + manifest.json (what m04 / m10 read), clips.csv (resampling cluster = BDD100K video,
+# nuScenes log), all-clips subset, clip metadata. --cache-policy 2 only to repack over existing shards.
+for D in bdd100k nuscenes; do
+  /workspace/.venv_tools/bin/python -u src/utils/driving_ref.py pack --config configs/driving_ref.yaml --dataset $D \
+      --sources data/driving_ref/$D/sources.json --clips-dir data/driving_ref/$D/clips \
+      --local-data data/driving_ref/$D/local --clips-csv data/driving_ref/$D/clips.csv \
+      --subset-out data/driving_ref/$D/all_clips.json --metadata-out data/driving_ref/$D/clips_meta.json \
+      --cache-policy 1 2>&1 | tee logs/n35_pack_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+# push shards + metadata to the GPU box (~6 GB BDD100K, ~2 GB nuScenes, estimate). The code (this commit) must be
+# pushed first and pulled there (step 6).
+GPU="<gpu box ssh alias>"
+for D in bdd100k nuscenes; do
+  rsync -avP --relative data/driving_ref/./$D/local data/driving_ref/./$D/clips_meta.json data/driving_ref/./$D/clips.csv \
+      "$GPU":/workspace/factorjepa/data/driving_ref/ 2>&1 | tee logs/n35_rsync_${D}_to_gpu_$(date +%Y%m%d_%H%M%S).log
+done
+```
+
+```bash
+# ===== STEP 6. Tag with m04, select, segment with m10 | [GPU box] =====
+set -o pipefail; cd /workspace/factorjepa
+git pull 2>&1 | tee logs/n35_git_pull_$(date +%Y%m%d_%H%M%S).log
+# m04 SANITY first (64 clips into tags_sanity_qwen.json): the qwen backend has not run since iter6
+venv_walkindia/bin/python -u src/m04_vlm_tag.py --model qwen --SANITY --local-data data/driving_ref/bdd100k/local \
+    --output-dir data/driving_ref/bdd100k/m04_vlm_tag --no-wandb --cache-policy 1 \
+    2>&1 | tee logs/n35_m04_sanity_bdd100k_$(date +%Y%m%d_%H%M%S).log
+# m04 FULL on every packed clip, tags kept in their own folder (--output-dir), ~75 min for both sets (estimate)
+for D in bdd100k nuscenes; do
+  venv_walkindia/bin/python -u src/m04_vlm_tag.py --model qwen --FULL --local-data data/driving_ref/$D/local \
+      --output-dir data/driving_ref/$D/m04_vlm_tag --no-wandb --cache-policy 1 \
+      2>&1 | tee logs/n35_m04_full_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+# select (CPU, seconds): merged tags.json (sidecar + VLM fields, every packed clip) + the scene-matched subset
+for D in bdd100k nuscenes; do
+  venv_walkindia/bin/python -u src/utils/driving_ref.py select --config configs/driving_ref.yaml --dataset $D \
+      --vlm-tags data/driving_ref/$D/m04_vlm_tag/tags.json --metadata data/driving_ref/$D/clips_meta.json \
+      --tags-out data/driving_ref/$D/tags.json --subset-out data/driving_ref/$D/matched.json \
+      --report-out data/driving_ref/$D/match_report.json 2>&1 | tee logs/n35_select_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+# m10 with the train config of the DENSEWORLD-115k run (factor_datasets of surgery_base.yaml, unchanged since May 7
+# 2026; only the N29 object-id fix is newer, which matters only past 100 boxes per session). SANITY (20 matched
+# clips) first, FULL then resumes in the same folder. 2 to 7 h for both sets (estimate).
+venv_walkindia/bin/python -u src/m10_sam_segment.py --SANITY --train-config configs/train/surgery_3stage_DI_encoder.yaml \
+    --local-data data/driving_ref/bdd100k/local --subset data/driving_ref/bdd100k/matched.json \
+    --tags-json data/driving_ref/bdd100k/tags.json --no-wandb --cache-policy 1 \
+    2>&1 | tee logs/n35_m10_sanity_bdd100k_$(date +%Y%m%d_%H%M%S).log
+for D in bdd100k nuscenes; do
+  venv_walkindia/bin/python -u src/m10_sam_segment.py --FULL --train-config configs/train/surgery_3stage_DI_encoder.yaml \
+      --local-data data/driving_ref/$D/local --subset data/driving_ref/$D/matched.json \
+      --tags-json data/driving_ref/$D/tags.json --no-wandb --cache-policy 1 \
+      2>&1 | tee logs/n35_m10_full_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+# masks -> tar shards (the form density_axes.py extract reads); loose .npz kept
+for D in bdd100k nuscenes; do
+  venv_walkindia/bin/python -u src/utils/tar_shard.py pack --input-dir data/driving_ref/$D/local/m10_sam_segment/masks \
+      --shard-template "data/driving_ref/$D/local/m10_sam_segment/masks-{shard:05d}.tar" --keep-source \
+      2>&1 | tee logs/n35_tar_masks_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+```
+
+```bash
+# ===== STEP 7. Measure with the DENSEWORLD-115k thresholds | [devbox] =====
+set -o pipefail; cd /workspace/factorjepa
+GPU="<gpu box ssh alias>"
+# pull tags, subsets, the m04 tags and the m10 folder without its loose masks/ (segments.json, summary.json,
+# masks-*.tar; ~2 GB, estimate)
+for D in bdd100k nuscenes; do
+  rsync -avP --relative --exclude 'masks/' \
+      "$GPU":/workspace/factorjepa/data/driving_ref/./$D/tags.json \
+      "$GPU":/workspace/factorjepa/data/driving_ref/./$D/matched.json \
+      "$GPU":/workspace/factorjepa/data/driving_ref/./$D/match_report.json \
+      "$GPU":/workspace/factorjepa/data/driving_ref/./$D/m04_vlm_tag \
+      "$GPU":/workspace/factorjepa/data/driving_ref/./$D/local/m10_sam_segment \
+      data/driving_ref/ 2>&1 | tee logs/n35_rsync_${D}_from_gpu_$(date +%Y%m%d_%H%M%S).log
+done
+for D in bdd100k nuscenes; do
+  /workspace/.venv_tools/bin/python -u src/utils/density_axes.py extract \
+      --shards data/driving_ref/$D/local/m10_sam_segment/masks-*.tar \
+      --segments data/driving_ref/$D/local/m10_sam_segment/segments.json \
+      --out-dir data/driving_ref/$D/density_axes/compact 2>&1 | tee logs/n35_density_extract_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+# the same thresholds as knowledge-base/results/density_axes_denseworld115k.json (the figure script refuses to draw
+# when any threshold differs); no published comparison for the reference runs
+/workspace/.venv_tools/bin/python -u src/utils/density_axes.py measure --compact-dir data/driving_ref/bdd100k/density_axes/compact \
+    --segments data/driving_ref/bdd100k/local/m10_sam_segment/segments.json --tags data/driving_ref/bdd100k/tags.json \
+    --clips-csv data/driving_ref/bdd100k/clips.csv \
+    --reference configs/density_axes_reference.yaml --train-config configs/train/surgery_3stage_DI_encoder.yaml \
+    --anchor-frames 0 4 8 12 --allow-count-mismatch \
+    --dup-iou 0.7 --drop-group-boxes --group-cover 0.8 --group-min-members 2 \
+    --validity-note "No visual or human check of the BDD100K boxes yet; same detector, masks and rules as DENSEWORLD-115k (its check is in density_axes_denseworld115k.json)" \
+    --occlusion-cover 0.3 --overlap-ious 0.3 0.5 --border-px 1 --nn-scale-k 2.0 --workers 12 \
+    --dataset-name BDD100K --no-published-comparison \
+    --clip-table data/driving_ref/bdd100k/density_axes/clip_axes.npz \
+    --out knowledge-base/results/density_axes_bdd100k.json \
+    2>&1 | tee logs/n35_density_measure_bdd100k_$(date +%Y%m%d_%H%M%S).log
+/workspace/.venv_tools/bin/python -u src/utils/density_axes.py measure --compact-dir data/driving_ref/nuscenes/density_axes/compact \
+    --segments data/driving_ref/nuscenes/local/m10_sam_segment/segments.json --tags data/driving_ref/nuscenes/tags.json \
+    --clips-csv data/driving_ref/nuscenes/clips.csv \
+    --reference configs/density_axes_reference.yaml --train-config configs/train/surgery_3stage_DI_encoder.yaml \
+    --anchor-frames 0 4 8 12 --allow-count-mismatch \
+    --dup-iou 0.7 --drop-group-boxes --group-cover 0.8 --group-min-members 2 \
+    --validity-note "No visual or human check of the nuScenes boxes yet; same detector, masks and rules as DENSEWORLD-115k (its check is in density_axes_denseworld115k.json)" \
+    --occlusion-cover 0.3 --overlap-ious 0.3 0.5 --border-px 1 --nn-scale-k 2.0 --workers 12 \
+    --dataset-name nuScenes --no-published-comparison \
+    --clip-table data/driving_ref/nuscenes/density_axes/clip_axes.npz \
+    --out knowledge-base/results/density_axes_nuscenes.json \
+    2>&1 | tee logs/n35_density_measure_nuscenes_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# ===== STEP 8. Figure 3 with three series | [devbox] =====
+set -o pipefail; cd /workspace/factorjepa
+# DENSEWORLD-115k inputs are on this devbox since Dec 23 (data/full_local/: tags.json, m10_sam_segment/segments.json,
+# density_axes/clip_axes.npz, checked to reproduce density_axes_denseworld115k.json). On a fresh box fetch the first
+# two from the outputs repo (skipped when present); the clip table comes from density_axes.py extract + measure
+# (its USAGE, 78 mask shards):
+[ -f data/full_local/tags.json ] && [ -f data/full_local/m10_sam_segment/segments.json ] || \
+  hf download anonymousML123/factorjepa-outputs data/full_local/m10_sam_segment/segments.json data/full_local/tags.json \
+    --repo-type dataset --local-dir . 2>&1 | tee logs/n35_hf_denseworld_inputs_$(date +%Y%m%d_%H%M%S).log
+# 4 panels top to bottom: agents per clip, agent pixels (%), occluded agents (%), close pairs per frame; bars per scene
+# type for DENSEWORLD-115k (drive + day clips, the same match rule), BDD100K, nuScenes; 95% intervals over clusters.
+/workspace/.venv_tools/bin/python -u src/utils/fig_denseworld_vs_bdd_nuscenes.py --config configs/driving_ref.yaml \
+    --series denseworld knowledge-base/results/density_axes_denseworld115k.json data/full_local/density_axes/clip_axes.npz \
+        data/full_local/m10_sam_segment/segments.json data/full_local/tags.json src/hf_denseworld_115k/clips.csv \
+    --series bdd100k knowledge-base/results/density_axes_bdd100k.json data/driving_ref/bdd100k/density_axes/clip_axes.npz \
+        data/driving_ref/bdd100k/local/m10_sam_segment/segments.json data/driving_ref/bdd100k/tags.json data/driving_ref/bdd100k/clips.csv \
+    --series nuscenes knowledge-base/results/density_axes_nuscenes.json data/driving_ref/nuscenes/density_axes/clip_axes.npz \
+        data/driving_ref/nuscenes/local/m10_sam_segment/segments.json data/driving_ref/nuscenes/tags.json data/driving_ref/nuscenes/clips.csv \
+    --out-stem knowledge-base/figures/denseworld_vs_bdd_nuscenes_density \
+    --data-out knowledge-base/results/density_by_scene_denseworld_bdd100k_nuscenes.json \
+    2>&1 | tee logs/n35_figure_$(date +%Y%m%d_%H%M%S).log
+# before the figure goes into any draft: the visual-audit agent (.claude/agents/visual-audit.md) + an eyeball of the PNG
+# the CPU test of this whole chain (synthetic data, no weights), any time:
+/workspace/.venv_tools/bin/python -u tests/test_n35_driving_ref.py 2>&1 | tee logs/test_n35_driving_ref_$(date +%Y%m%d_%H%M%S).log
+```

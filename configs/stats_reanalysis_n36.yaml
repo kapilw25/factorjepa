@@ -1,0 +1,161 @@
+# N36 statistics re-analysis (plan row N36 in overleaf/TODOs.md; ChatGPT N2, N3, N15 and Claude NEW3).
+# Read by src/utils/stats_reanalysis.py --config. Bootstrap resamples, interval level and seed come from
+# configs/pipeline.yaml (bootstrap.n_iterations, bootstrap.ci_level, data_prep.default_seed) via utils.bootstrap.
+# Roots are relative to a base folder named on the command line (--base NAME=DIR):
+#   repo = the repository checkout, whose outputs/ holds the unseen-video (held-out) per-clip arrays;
+#   hf   = a folder holding the HF outputs tree, filled by `stats_reanalysis.py fetch` (10k test and 115k arrays).
+
+hf_repo_key: outputs            # configs/pipeline.yaml hf_repos.<key>: the dataset repo `fetch` reads
+fdr_q: 0.05                     # Benjamini-Hochberg false discovery rate for the scene bins
+sd_interval_level: 0.95         # chi-square interval on the seed variance (item 3, item 4)
+max_seeds_searched: 100000      # search limit for "seeds needed"; beyond it the count is reported as above the limit
+min_videos_per_bin: 10          # scene bins with fewer source videos get no test (same rule as scene_breakdown)
+check_tol_printed_mean: 1.0e-5  # per-clip mean vs the 6-decimal means of data/diag13_eval_metrics.json
+check_tol_exact: 1.0e-9         # values that must be equal (action flags vs test_metrics.json, borrowed seed SDs)
+occlusion_quantile_bins: 2      # scene_breakdown --occlusion-quantile-bins of the published scene breakdown
+
+# Per-clip arrays. kind plain: values[i] belongs to keys[i]. kind repeated_keys: the key file lists each clip
+# k times in a row (k examples per clip) and the values are already averaged per clip in first-appearance order
+# (src/m12f_encoder_temporal.py). kind flags: 0/1 correctness flags of the action probe (checked against
+# test_metrics.json top1_acc when that file sits next to them).
+metrics:
+  fut:          {kind: plain, values: "probe_future_mse/{arm}/per_clip_mse.npy", keys: "probe_future_mse/{arm}/clip_keys.npy", direction: lower, label: "Future-frame L1", group: prediction}
+  causal:       {kind: plain, values: "predictor_temporal/{arm}/per_clip_causal.npy", keys: "predictor_temporal/{arm}/clip_keys_causal.npy", direction: lower, label: "Forward L1", group: prediction}
+  maskratio:    {kind: plain, values: "predictor_temporal/{arm}/per_clip_maskratio.npy", keys: "predictor_temporal/{arm}/clip_keys_maskratio.npy", direction: lower, label: "Mask-ratio slope", group: prediction}
+  motion_enc:   {kind: plain, values: "probe_motion_cos/{arm}/per_clip_motion_cos.npy", keys: "probe_motion_cos/{arm}/clip_keys_test.npy", direction: higher, label: "Motion cosine (encoder features only)", group: prediction}
+  tov:          {kind: repeated_keys, values: "encoder_temporal/{arm}/per_clip_tov.npy", keys: "encoder_temporal/{arm}/tov_test_clip_ids.npy", direction: higher, label: "temporal order", group: coherence}
+  pace:         {kind: repeated_keys, values: "encoder_temporal/{arm}/per_clip_pace.npy", keys: "encoder_temporal/{arm}/pace_test_clip_ids.npy", direction: higher, label: "pace", group: coherence}
+  act:          {kind: flags, values: "probe_action/{arm}/test_predictions.npy", keys: "probe_action/{arm}/test_clip_keys.npy", check: "probe_action/{arm}/test_metrics.json", direction: higher, label: "action top-1", group: coherence}
+  aot:          {kind: repeated_keys, values: "encoder_temporal/{arm}/per_clip_aot.npy", keys: "encoder_temporal/{arm}/aot_test_clip_ids.npy", direction: higher, label: "arrow of time", group: coherence}
+  tcc_tau:      {kind: plain, values: "encoder_temporal/{arm}/per_clip_tcc_tau.npy", keys: "encoder_temporal/{arm}/per_clip_tcc_clip_ids.npy", direction: higher, label: "TCC tau", group: coherence}
+  teacher_free: {kind: plain, values: "predictor_temporal/{arm}/per_clip_teacher_free.npy", keys: "predictor_temporal/{arm}/clip_keys_teacher_free.npy", direction: lower, label: "exposure bias", group: coherence}
+  rollout:      {kind: plain, values: "predictor_temporal/{arm}/per_clip_rollout.npy", keys: "predictor_temporal/{arm}/clip_keys_rollout.npy", direction: lower, label: "rollout drift", group: coherence}
+  tdist:        {kind: plain, values: "predictor_temporal/{arm}/per_clip_tdist.npy", keys: "predictor_temporal/{arm}/clip_keys_tdist.npy", direction: lower, label: "L1 vs delta t", group: coherence}
+  tcc_cycle:    {kind: plain, values: "encoder_temporal/{arm}/per_clip_tcc_cycle.npy", keys: "encoder_temporal/{arm}/per_clip_tcc_clip_ids.npy", direction: lower, label: "TCC cycle error", group: coherence}
+
+# The 13 rows of the ICML diagnosis table (tab:diagnosis, "Table 3" in the judges' build), in printed order.
+# "motion" is read from the encoder-only Motion cosine json (--motion-json), which already holds the
+# video-clustered interval of Ours minus the best rival at the three 10k / 115k scales.
+diagnosis_rows: [fut, causal, maskratio, motion, tov, pace, act, aot, tcc_tau, teacher_free, rollout, tdist, tcc_cycle]
+motion_row: motion              # the diagnosis row read from --motion-json instead of per-clip arrays
+motion_metric: motion_enc       # the metrics entry whose direction that row takes
+coherence_rows: [tov, pace, act, aot, tcc_tau, teacher_free, rollout, tdist, tcc_cycle]   # the other rows: prediction
+fixed_references: [frozen, pretrain_encoder]   # the frozen backbone and plain continued pretraining
+g15_reference: frozen           # G15 pass rule (ii): gaps are taken to the frozen backbone
+g15_regimes: [OneB, TwoB]       # 10k-test regimes where RAW was scored on all coherence rows (seed 1)
+
+regimes:
+  TwoB:
+    label: "2B, 10k test clips"
+    base: hf
+    root: outputs/poc/vjepa_2_1_vitG_2B/eval/eval_10k
+    arm_prefix: vjepa_2_1_
+    diag13_key: TwoB          # data/diag13_eval_metrics.json values.<key> (the printed table's means)
+    motion_set: 2B10k         # motion_cos_encoder_only.json rivals.<set>
+    ours: surgical_3stage_DI_diheavy_encoder
+    rivals: [frozen, full_ft_encoder, lpft_encoder, pretrain_encoder, peft_lora_encoder, peft_dora_encoder, surgical_autorgn_encoder]
+    raw: surgery_raw_encoder
+  OneB:
+    label: "1B, 10k test clips"
+    base: hf
+    root: outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k
+    arm_prefix: vjepa_2_1_vitg_
+    diag13_key: OneB
+    motion_set: 1B10k
+    ours: surgical_3stage_DI_diheavy_encoder
+    rivals: [frozen, full_ft_encoder, lpft_encoder, pretrain_encoder, peft_lora_encoder, peft_dora_encoder, surgical_autorgn_encoder]
+    raw: surgery_raw_encoder
+  Full:
+    label: "1B, 115k test clips"
+    base: hf
+    root: outputs/full/vjepa_2_1_vitg_1B/eval/full
+    arm_prefix: vjepa_2_1_vitg_
+    diag13_key: Full
+    motion_set: 1B115k
+    ours: surgical_3stage_DI_diheavy_encoder
+    rivals: [frozen, peft_lora_encoder]
+    raw: null
+
+# The new column: 1B models on the 1,702 unseen-video clips (136 source videos). Every 1B method was scored on the
+# 651-clip subset of G6/G9 (outputs/heldout_video_g6); plain, LoRA, RAW and Ours on all 1,702 clips and over seeds.
+unseen:
+  label: "1B, unseen videos"
+  base: repo
+  arm_prefix: vjepa_2_1_vitg_
+  # outputs/heldout_video_g6: every method, the 651-clip subset; outputs/heldout_video: all clips, every seed of
+  # plain, LoRA, RAW and Ours; outputs/heldout_video_motion_enc: encoder-only Motion cosine per clip, all clips
+  seed1_rows:   # row -> root for the upper block (seed 1, every method that root holds)
+    fut: outputs/heldout_video_g6
+    causal: outputs/heldout_video_g6
+    maskratio: outputs/heldout_video_g6
+    tdist: outputs/heldout_video_g6
+    motion_enc: outputs/heldout_video_motion_enc
+  seed_rows:    # row -> root for the seed contrasts, the lower block and the scene bins
+    fut: outputs/heldout_video
+    causal: outputs/heldout_video
+    maskratio: outputs/heldout_video
+    tdist: outputs/heldout_video_g6
+    motion_enc: outputs/heldout_video_motion_enc
+  g15_rows: [tdist]   # coherence rows scored on unseen videos for frozen, RAW and RAW plus the fix
+  table_columns:      # tab_ladder_n36.tex columns: row, header, decimals of the printed mean
+    - {row: fut, header: "Fut.\\ L1$\\downarrow$", decimals: 3}
+    - {row: causal, header: "Fwd.\\ L1$\\downarrow$", decimals: 3}
+    - {row: maskratio, header: "Mask$\\downarrow$", decimals: 5}
+    - {row: tdist, header: "L1 vs $\\Delta t\\downarrow$", decimals: 4}
+    - {row: motion_enc, header: "Motion$\\uparrow$", decimals: 3}
+  ours: surgical_3stage_DI_diheavy_encoder
+  rivals: [frozen, full_ft_encoder, lpft_encoder, pretrain_encoder, peft_lora_encoder, peft_dora_encoder, surgical_autorgn_encoder]
+  raw: surgery_raw_encoder
+  ladder_order: [frozen, pretrain_encoder, full_ft_encoder, lpft_encoder, peft_lora_encoder, peft_dora_encoder, surgical_autorgn_encoder, surgery_raw_encoder, surgical_3stage_DI_diheavy_encoder]
+  names: {frozen: "frozen", pretrain_encoder: "plain", full_ft_encoder: "full FT", lpft_encoder: "LP-FT", peft_lora_encoder: "LoRA", peft_dora_encoder: "DoRA", surgical_autorgn_encoder: "Auto-RGN", surgery_raw_encoder: "RAW", surgical_3stage_DI_diheavy_encoder: "Ours"}
+  families:   # seed order; a family with one arm is held fixed against every seed of the other
+    Ours: [surgical_3stage_DI_diheavy_encoder, surgical_3stage_DI_diheavy_seed2_encoder, surgical_3stage_DI_diheavy_seed3_encoder, surgical_3stage_DI_diheavy_seed4_encoder, surgical_3stage_DI_diheavy_seed5_encoder]
+    RAW: [surgery_raw_encoder, surgery_raw_seed2_encoder, surgery_raw_seed3_encoder, surgery_raw_seed4_encoder, surgery_raw_seed5_encoder]
+    LoRA: [peft_lora_encoder, peft_lora_seed2_encoder, peft_lora_seed3_encoder]
+    RAWfix: [surgery_raw_dispersion_encoder, surgery_raw_dispersion_seed2_encoder, surgery_raw_dispersion_seed3_encoder]
+    plain: [pretrain_encoder]
+    frozen: [frozen]
+  # family contrasts over seeds (A:B, delta = B minus A); "first" restricts both families to their first n seeds
+  seed_contrasts:
+    - {pair: "RAW:Ours", seeds: 5}
+    - {pair: "RAW:Ours", seeds: 3}
+    - {pair: "LoRA:Ours", seeds: 3}
+    - {pair: "plain:Ours", seeds: 5}
+  # lower block of tab_ladder_n36.tex: family means over their first `seeds` runs, and the seed contrast (one of
+  # seed_contrasts above) whose seeds-and-videos-random interval goes next to them; null for the Ours row itself
+  ladder_lower_block:
+    - {family: plain, seeds: 1, contrast: {pair: "plain:Ours", seeds: 5}}
+    - {family: LoRA, seeds: 3, contrast: {pair: "LoRA:Ours", seeds: 3}}
+    - {family: RAW, seeds: 5, contrast: {pair: "RAW:Ours", seeds: 5}}
+    - {family: Ours, seeds: 5, contrast: null}
+  # G15 pass rule (ii) baseline: the gap of RAW (and of RAW plus the fix) to the frozen backbone on the coherence rows
+  g15_contrasts:
+    - {pair: "frozen:RAW", seeds: 3}
+    - {pair: "frozen:RAW", seeds: 5}
+    - {pair: "frozen:RAWfix", seeds: 3}
+    - {pair: "RAW:RAWfix", seeds: 3}
+
+# Items 3 and 4: the M1 variance split, as printed (Table "M1 variance split", 3 seeds) and with all 5 seeds.
+m1:
+  contrasts:
+    - {pair: "RAW:Ours", seeds: 3, printed: true}
+    - {pair: "RAW:Ours", seeds: 5, printed: false}
+    - {pair: "LoRA:Ours", seeds: 3, printed: false}
+  rows: [fut, causal, maskratio, motion_enc]
+
+# Item 5: the scene bins, FactorJEPA minus RAW over 5 seeds on all 1,702 unseen-video clips.
+scene:
+  pair: "RAW:Ours"
+  seeds: 5
+  rows: [fut, causal, maskratio, motion_enc]
+  table_headers: {fut: "Fut.\\ L1$\\downarrow$", causal: "Fwd.\\ L1$\\downarrow$", maskratio: "Mask$\\downarrow$", motion_enc: "Motion$\\uparrow$"}
+  splits: [city, tier, capture_mode, scene_type, crowd_density, traffic_density, n_agents, agent_pixel_ratio, occlusion, road_user_type]
+  split_names: {city: "City", tier: "Tier", capture_mode: "Capture", scene_type: "Scene", crowd_density: "Crowd", traffic_density: "Traffic", n_agents: "Agents", agent_pixel_ratio: "Agent pixels", occlusion: "Occlusion", road_user_type: "Road users"}
+
+# Item 6: the one-seed projections at 2B and 115k and the 1B 10k contrast each one borrows its seed term from.
+projections:
+  files: {"2B, 10k": m1_one_seed_2B10k.json, "1B, 115k": m1_one_seed_1B115k.json}
+  rows: [future, forward, maskratio]
+  # which 3-seed and 5-seed M1 json (in --results-dir) to check the borrowed SD against and to run the sensitivity on
+  m1_three_seed: m1_variance_split_1B10k_heldout.json
+  m1_five_seed: m1_variance_split_1B10k_heldout_5seeds.json

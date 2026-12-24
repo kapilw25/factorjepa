@@ -59,9 +59,14 @@ USAGE (masks from HF: data/full_local/m10_sam_segment/masks-*.tar, 78 shards of 
       --dup-iou 0.7 --drop-group-boxes --group-cover 0.8 --group-min-members 2 \\
       --validity-note "<what the visual or human check of sampled box pairs found>" \\
       --occlusion-cover 0.3 --overlap-ious 0.3 0.5 --border-px 1 --nn-scale-k 2.0 --workers 12 \\
+      --dataset-name DENSEWORLD-115k --published-comparison \\
       --clip-table data/full_local/density_axes/clip_axes.npz \\
       --out overleaf/v4_AAAI_workshop/common/results/density_axes_denseworld115k.json \\
       2>&1 | tee logs/density_axes_measure_$(date +%Y%m%d_%H%M%S).log
+
+N35 reference sets (src/utils/driving_ref.py; BDD100K shown, nuScenes the same): the same thresholds, the reference
+set's own segments / merged tags / clips.csv, --dataset-name BDD100K --no-published-comparison, --allow-count-mismatch
+with no keys; the full command is in overleaf/v6_ICML_2027/notes/n35_runbook.md.
 """
 import argparse
 import csv
@@ -81,7 +86,7 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.action_labels import _extract_video_id  # noqa: E402
+from utils.video_ids import _extract_video_id  # noqa: E402  (same function utils.action_labels re-exports; no sklearn)
 from utils.bootstrap import N_BOOTSTRAP, CI_LEVEL, _DEFAULT_SEED  # noqa: E402
 from utils.config import load_train_config_with_extends  # noqa: E402
 
@@ -613,7 +618,12 @@ def cmd_measure(a) -> None:
         "intervals": f"{100 * CI_LEVEL:.0f}% percentile intervals, whole source videos resampled "
                      f"({N_BOOTSTRAP} resamples, seed {_DEFAULT_SEED})",
     }
-    out = {"dataset": "DENSEWORLD-115k", "n_clips": len(keys), "n_videos": int(len(uniq)),
+    if a.published_comparison:
+        published = comparisons(summ, ref, groups, a.overlap_ious)
+    else:
+        published = {"skipped": "--no-published-comparison: the published BDD100K / nuScenes / CityPersons numbers "
+                                "are compared with DENSEWORLD-115k only (its output keys are named denseworld_*)"}
+    out = {"dataset": a.dataset_name, "n_clips": len(keys), "n_videos": int(len(uniq)),
            "segments": str(a.segments), "tags": str(a.tags), "reference": str(a.reference),
            "thresholds": {"anchor_frames": list(a.anchor_frames), "dup_iou": a.dup_iou,
                           "drop_group_boxes": a.drop_group_boxes, "group_cover": a.group_cover,
@@ -628,7 +638,7 @@ def cmd_measure(a) -> None:
                                      "boxes reuses ids of the next session and the saved file loses those agents"},
            "frame_size_hw": {f"{h}x{w}": n for (h, w), n in Counter(res[k]["hw"] for k in keys).most_common()},
            "definitions": definitions, "summary": summ,
-           "comparison_published": comparisons(summ, ref, groups, a.overlap_ious)}
+           "comparison_published": published}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=2))
     print(f"wrote {a.out}")
@@ -666,6 +676,11 @@ def main():
     m.add_argument("--border-px", required=True, type=int)
     m.add_argument("--nn-scale-k", required=True, type=float)
     m.add_argument("--workers", required=True, type=int)
+    m.add_argument("--dataset-name", required=True,
+                   help="the output's dataset field (DENSEWORLD-115k, or a N35 reference set such as BDD100K)")
+    m.add_argument("--published-comparison", required=True, action=argparse.BooleanOptionalAction,
+                   help="add the comparison with the published BDD100K / nuScenes / CityPersons numbers "
+                        "(DENSEWORLD-115k run only; N35 reference runs pass --no-published-comparison)")
     m.add_argument("--clip-table", required=True, type=Path, help="per-clip axes .npz (input of scene_breakdown)")
     m.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()

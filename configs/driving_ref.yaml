@@ -1,0 +1,81 @@
+# Scene-matched driving reference sets for plan row N35 (owner pick Wed Dec 23 2026): BDD100K and nuScenes clips
+# measured with the DENSEWORLD-115k pipeline itself (m02 cut, m04 tagger, m10 Grounding DINO + SAM 3, density_axes.py
+# thresholds), each reference set on its own, so occlusion and interaction pressure use one definition on all sides.
+# Read by src/utils/driving_ref.py (prepare-bdd100k, prepare-nuscenes, pack, select) and
+# src/utils/fig_denseworld_vs_bdd_nuscenes.py. Runbook: overleaf/v6_ICML_2027/notes/n35_runbook.md.
+# Height of every source video = configs/pipeline.yaml data.download_resolution (the m01 YouTube download height of
+# DENSEWORLD-115k); clip cut = src/m02_scene_detect.py with pipeline.yaml scene_detection and data_prep.reencode_crf.
+
+source_video:                 # the 480p source video each BDD100K video / nuScenes CAM_FRONT sequence becomes before m02
+  codec: libx264
+  crf: 18                     # near-lossless intermediate; m02 re-encodes every clip at data_prep.reencode_crf (28),
+                              # like the YouTube stream DENSEWORLD-115k was cut from
+  preset: medium
+  pix_fmt: yuv420p
+  workers: 8                  # parallel ffmpeg processes in prepare-*
+
+datasets:
+  bdd100k:
+    name: "BDD100K"
+    block: bdd100k            # first section level + sources-json block (pipeline.yaml data.window_source_blocks)
+    city: us                  # section city slot: the labels carry no city (New York and San Francisco Bay Area)
+    mode: drive               # tour_type of every clip
+    video_exts: [".mov", ".mp4"]
+    cluster: video            # resampling unit of every interval: one BDD100K video (no ride id is published)
+    # Documented CPU pre-filter on BDD100K's own image labels (bdd100k_labels_images_{train,val}.json, the frame at
+    # 10 s of each video, image name = video name). The final scene match is the tagger's (match block below).
+    prefilter:
+      attributes:
+        timeofday: [daytime]
+    max_videos: 2000          # seeded sample (pipeline.yaml data_prep.default_seed) when more videos pass
+  nuscenes:
+    name: "nuScenes"
+    block: nuscenes
+    mode: drive
+    channel: CAM_FRONT        # forward camera, the dashcam view of BDD100K and of DENSEWORLD-115k drive clips
+    fps: 12                   # CAM_FRONT capture rate (Caesar et al. 2020: cameras at 12 Hz, keyframes at 2 Hz)
+    cluster: log              # resampling unit: one nuScenes log (one drive), the analogue of a source video
+    # Documented CPU pre-filter on scene.json description (case-insensitive whole words).
+    prefilter:
+      description_exclude_words: [night]
+    max_scenes: 1000          # seeded sample when more scenes pass (1000 = all of v1.0-trainval + v1.0-test)
+
+pack:
+  clips_per_shard: 50         # small shards = more parallel TAR readers in m04 / m10
+
+# One matching rule for all three series: select applies it to the reference clips before m10, the figure script
+# applies the same rule to DENSEWORLD-115k (tags.json of the 115k release) before it draws.
+match:
+  scene_types: [residential_lane, promenade, market, heritage_tourist, flyover_underpass, commercial]   # Figure 3
+  capture_modes: [drive]      # BDD100K and nuScenes are dashcam drives; DENSEWORLD-115k drive clips only
+  time_of_day: [day]          # tagger time_of_day; BDD100K is ~40% night, DENSEWORLD-115k ~13%
+  max_clips_per_scene_type: 600   # seeded sample of the matched clips of one scene type (m10 GPU budget)
+
+figure:
+  width_in: 3.3               # one column
+  panel_height_in: 1.25
+  font_size: 7.5
+  bar_width: 0.26
+  scene_labels:
+    residential_lane: "Residential lane"
+    promenade: "Promenade"
+    market: "Market"
+    heritage_tourist: "Heritage / Tourist"
+    flyover_underpass: "Flyover / Underpass"
+    commercial: "Commercial"
+  series:                     # drawing order left to right inside each scene group
+    denseworld: {label: "DENSEWORLD-115k", color: "#ff7f0e", hatch: ""}
+    bdd100k: {label: "BDD100K", color: "#1f77b4", hatch: "//"}
+    nuscenes: {label: "nuScenes", color: "#9467bd", hatch: ".."}
+  # One panel per entry, top to bottom. source segments = m10 segments.json field (clip mean); clip_table = per-clip
+  # column of the density_axes.py measure .npz (clip mean), or pooled = [numerator, denominator] columns (agent share).
+  # Labels are y-axis labels of a 1.25 in panel: two short lines.
+  panels:
+    - {key: n_agents, source: segments, label: "Agents\nper clip", scale: 1.0}
+    - {key: agent_pixel_ratio, source: segments, label: "Agent\npixels (%)", scale: 100.0}
+    - {key: occluded_share, source: clip_table, pooled: [occluded, n_agents], label: "Occluded\nagents (%)", scale: 100.0}
+    - {key: close_pairs, source: clip_table, label: "Close pairs\nper frame", scale: 1.0}
+  # Also written to the figure-data json (not drawn): the per-frame agent count of the density axes (duplicates and
+  # group boxes removed), the definition the occlusion and close-pair panels count agents with.
+  extra_metrics:
+    - {key: agents_per_frame, source: clip_table, label: "Agents per anchor frame (deduplicated)", scale: 1.0}

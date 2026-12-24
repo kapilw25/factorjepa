@@ -1,0 +1,280 @@
+# N39 "M1 as a general finding" (overleaf/TODOs.md row N39, built Wed Dec 23 2026): the M1 variance split on every
+# method pair that shares training seeds x every diagnostic that has per-clip, per-seed values on the 1B 10k
+# unseen-video test, plus how often one seed misleads. Read by src/utils/m1_general.py (--config); every path,
+# arm, seed and threshold of that script lives here.
+#
+# Seeds pair by seed NUMBER: seed k of every family uses data.seed 41+k (configs/arm_registry.yaml comments), so
+# seed k of A and seed k of B saw the same data order. A pair uses the seeds both families have.
+
+arm_prefix: vjepa_2_1_vitg_
+
+families:                                   # display name -> {seed number: arm name without the prefix}
+  FactorJEPA:
+    1: surgical_3stage_DI_diheavy_encoder
+    2: surgical_3stage_DI_diheavy_seed2_encoder
+    3: surgical_3stage_DI_diheavy_seed3_encoder
+    4: surgical_3stage_DI_diheavy_seed4_encoder
+    5: surgical_3stage_DI_diheavy_seed5_encoder
+  RAW:
+    1: surgery_raw_encoder
+    2: surgery_raw_seed2_encoder
+    3: surgery_raw_seed3_encoder
+    4: surgery_raw_seed4_encoder
+    5: surgery_raw_seed5_encoder
+  LoRA:
+    1: peft_lora_encoder
+    2: peft_lora_seed2_encoder
+    3: peft_lora_seed3_encoder
+  RandView:                                 # random training views (G11)
+    1: surgical_3stage_DI_randview_encoder
+    2: surgical_3stage_DI_randview_seed2_encoder
+    3: surgical_3stage_DI_randview_seed3_encoder
+  RAWfix:                                   # RAW plus the dispersion penalty (G15)
+    1: surgery_raw_dispersion_encoder
+    2: surgery_raw_dispersion_seed2_encoder
+    3: surgery_raw_dispersion_seed3_encoder
+  RAW1stage:                                # one-stage RAW (G10)
+    1: surgery_raw_onestage_encoder
+    2: surgery_raw_onestage_seed2_encoder
+    3: surgery_raw_onestage_seed3_encoder
+
+family_labels:                              # names printed in the figure and the table
+  FactorJEPA: FactorJEPA
+  RAW: RAW
+  LoRA: LoRA
+  RandView: random views
+  RAWfix: RAW + fix
+  RAW1stage: one-stage RAW
+
+# Every pair of the six families, A:B with delta = B minus A (the orientation of the existing M1, G10, G11 and G15
+# result files where a pair already exists there).
+pairs:
+  - RAW:FactorJEPA
+  - LoRA:FactorJEPA
+  - LoRA:RAW
+  - RandView:FactorJEPA
+  - RAW:RandView
+  - RAW1stage:RAW
+  - RAW:RAWfix
+  - LoRA:RandView
+  - LoRA:RAWfix
+  - LoRA:RAW1stage
+  - RAWfix:FactorJEPA
+  - RAW1stage:FactorJEPA
+  - RAW1stage:RandView
+  - RAWfix:RandView
+  - RAW1stage:RAWfix
+
+# Diagnostics with per-clip values for every seed of a family (files as written by scripts/heldout_video_eval.sh and
+# src/utils/motion_cos_encoder_only.py). {arm} = arm_prefix + arm name. Motion cosine is the encoder-only value
+# (owner rule N32). A family whose files are missing for a metric is left out of that metric's pairs and listed.
+metrics:
+  future:
+    label: Future-frame L1
+    label_tex: Future-frame L1
+    table_note: ""                          # appended to the caption of the table part that holds this metric
+    root: outputs/heldout_video
+    per_clip: probe_future_mse/{arm}/per_clip_mse.npy
+    keys: probe_future_mse/{arm}/clip_keys.npy
+    direction: lower
+  forward:
+    label: Forward L1
+    label_tex: Forward L1
+    table_note: ""
+    root: outputs/heldout_video
+    per_clip: predictor_temporal/{arm}/per_clip_causal.npy
+    keys: predictor_temporal/{arm}/clip_keys_causal.npy
+    direction: lower
+  maskratio:
+    label: Mask-ratio slope
+    label_tex: Mask-ratio slope
+    table_note: ""
+    root: outputs/heldout_video
+    per_clip: predictor_temporal/{arm}/per_clip_maskratio.npy
+    keys: predictor_temporal/{arm}/clip_keys_maskratio.npy
+    direction: lower
+  motion_cos_encoder:
+    label: Motion cosine
+    label_tex: Motion cosine
+    table_note: "Motion cosine on encoder features only"
+    root: outputs/heldout_video_motion_enc
+    per_clip: probe_motion_cos/{arm}/per_clip_motion_cos.npy
+    keys: probe_motion_cos/{arm}/clip_keys_test.npy
+    direction: higher
+  tdist:
+    label: L1 vs Δt
+    label_tex: "L1 vs $\\Delta t$"
+    table_note: ""
+    root: outputs/heldout_video_g6            # G6 pass: 651 clips over all 136 unseen videos
+    per_clip: predictor_temporal/{arm}/per_clip_tdist.npy
+    keys: predictor_temporal/{arm}/clip_keys_tdist.npy
+    direction: lower
+
+# The other 8 of the paper's 13 diagnostics (tab_diagnosis.tex). The script checks that no seed-2-or-later arm of
+# any family has the file under any of these roots, so the "not scored" list stays true.
+not_scored:
+  min_seed: 2                               # seed 1 arms are also scored on other splits; seeds from here on only here
+  roots: [outputs/heldout_video, outputs/heldout_video_g6, outputs/heldout_video_motion_enc]
+  diagnostics:
+    - {label: temporal order, file: "encoder_temporal/{arm}/per_clip_tov.npy",
+       why: "m12f encoder-temporal tasks were never run on the unseen-video split; seeds 2 to 5 exist only there"}
+    - {label: pace, file: "encoder_temporal/{arm}/per_clip_pace.npy",
+       why: "m12f encoder-temporal tasks were never run on the unseen-video split; seeds 2 to 5 exist only there"}
+    - {label: arrow of time, file: "encoder_temporal/{arm}/per_clip_aot.npy",
+       why: "m12f encoder-temporal tasks were never run on the unseen-video split; seeds 2 to 5 exist only there"}
+    - {label: TCC tau, file: "encoder_temporal/{arm}/per_clip_tcc_tau.npy",
+       why: "m12f encoder-temporal tasks were never run on the unseen-video split; seeds 2 to 5 exist only there"}
+    - {label: TCC cycle error, file: "encoder_temporal/{arm}/per_clip_tcc_cycle.npy",
+       why: "m12f encoder-temporal tasks were never run on the unseen-video split; seeds 2 to 5 exist only there"}
+    - {label: exposure bias, file: "predictor_temporal/{arm}/per_clip_teacher_free.npy",
+       why: "m12e teacher_free is not in the heldout or g6 eval plans (configs/pipeline.yaml probe.heldout_eval_plans)"}
+    - {label: rollout drift, file: "predictor_temporal/{arm}/per_clip_rollout.npy",
+       why: "m12e rollout is not in the heldout or g6 eval plans (configs/pipeline.yaml probe.heldout_eval_plans)"}
+    - {label: action top-1, file: "probe_action/{arm}/test_predictions.npy",
+       why: "no action probe was trained or scored per arm on the unseen-video split (only its labels are saved)"}
+
+fdr_q: 0.05                                 # Benjamini-Hochberg level across the whole grid (seed-level t tests)
+seed_share_majority: 0.5                    # summary counts comparisons whose seed share is above this
+max_seeds_searched: 200                     # seeds-needed search limit (utils.variance_split.seeds_needed)
+nested_ss_rtol: 1.0e-8                      # the five sums of squares must add to the total within this relative error
+
+# Parity: the grid must reproduce the published M1, G10, G11 and G15 numbers where it holds the same pair, seeds
+# and metric (per-seed gaps, one-seed video intervals, seed-level t interval, two-way seed shares). The published
+# files round to 6 or 7 decimals (shares to 4), so values must agree within these absolute tolerances.
+parity:
+  tol_value: 1.0e-6
+  tol_share: 1.0e-4
+  checks:
+    - {file: knowledge-base/results/m1_variance_split_1B10k_heldout_5seeds.json, metrics: [future, forward, maskratio],
+       pairs: {"RAW:FactorJEPA": RAW:FactorJEPA, "LoRA:FactorJEPA_seeds1to3": LoRA:FactorJEPA, "LoRA:RAW_seeds1to3": LoRA:RAW}}
+    - {file: knowledge-base/results/m1_variance_split_1B10k_heldout_5seeds_motion_enc.json, metrics: [motion_cos_encoder],
+       pairs: {"RAW:FactorJEPA": RAW:FactorJEPA, "LoRA:FactorJEPA_seeds1to3": LoRA:FactorJEPA, "LoRA:RAW_seeds1to3": LoRA:RAW}}
+    - {file: knowledge-base/results/randview_3seeds_1B10k_heldout.json, metrics: [future, forward, maskratio],
+       pairs: {"RandView:FactorJEPA": RandView:FactorJEPA, "RAW:RandView": RAW:RandView}}
+    - {file: knowledge-base/results/randview_3seeds_1B10k_heldout_motion_enc.json, metrics: [motion_cos_encoder],
+       pairs: {"RandView:FactorJEPA": RandView:FactorJEPA, "RAW:RandView": RAW:RandView}}
+    - {file: knowledge-base/results/g10_onestage_1B10k_heldout.json, metrics: [future, forward, maskratio],
+       pairs: {"RAW1stage:RAW": RAW1stage:RAW}}
+    - {file: knowledge-base/results/g10_onestage_1B10k_heldout_motion_enc.json, metrics: [motion_cos_encoder],
+       pairs: {"RAW1stage:RAW": RAW1stage:RAW}}
+    - {file: knowledge-base/results/g15_dispersion_fix_1B10k_heldout.json, metrics: [future, forward, maskratio],
+       pairs: {"RAW:RAWfix": RAW:RAWfix}}
+    - {file: knowledge-base/results/g15_dispersion_fix_1B10k_heldout_motion_enc.json, metrics: [motion_cos_encoder],
+       pairs: {"RAW:RAWfix": RAW:RAWfix}}
+    - {file: knowledge-base/results/g15_dispersion_fix_1B10k_heldout_g6_tdist.json, metrics: {tdist: tdist},
+       pairs: {"RAW:RAWfix": RAW:RAWfix}}
+
+# Published check (Wed Dec 23 2026): the same one-seed vs seed-level check on public per-seed, per-item results.
+# No video or vision adaptation comparison with public per-seed data was found (searched list below); the closest
+# public case is MultiBERTs (Sellam et al., ICLR 2022): 25 BERT pretraining seeds x 5 fine-tuning seeds with
+# per-item predictions. Download into --published-root, keeping the bucket layout:
+#   https://storage.googleapis.com/multiberts/public/example-predictions/coref/{base,cda_intervention-50k}/
+#       {preds,run_info,label_info}.tsv
+#   https://storage.googleapis.com/multiberts/public/example-predictions/GLUE/{index.tsv,RTE_dev_labels,
+#       MRPC_dev_labels} and the RTE/ and MRPC/ prediction files index.tsv names (n_steps 1M and 2M, lr 2e-05)
+# A seed is a pretraining seed (its fine-tuning seeds averaged, the Multi-Bootstrap unit); the one-seed interval
+# resamples clusters of test items (Winogender occupations; single items for RTE and MRPC). paper_gap must be
+# reproduced within paper_gap_tol (the paper prints 3 decimals), which pins the reading of the files.
+published:
+  paper_gap_tol: 0.0005
+  comparisons:
+    - {name: "MultiBERTs CDA-incr minus base, Winogender accuracy", kind: multiberts_coref, dir: coref,
+       a: base, b: cda_intervention-50k, seed_field: pretrain_seed, inner_seed_field: finetune_seed,
+       answer_field: answer, cluster_field: occupation, paper_gap: -0.004,
+       seed_unit: "BERT pretraining seed (5 fine-tuning seeds averaged)", cluster_unit: "occupation (60)",
+       source: "Sellam et al., The MultiBERTs, ICLR 2022, Section 4 (accuracy delta -0.004, p = 0.21)",
+       url: "https://storage.googleapis.com/multiberts/public/example-predictions/coref/"}
+    - {name: "MultiBERTs 2M minus 1M pretraining steps, RTE accuracy", kind: multiberts_glue, dir: GLUE, task: RTE,
+       lr: "2e-05", a: 1M, b: 2M, paper_gap: 0.011,
+       seed_unit: "BERT pretraining seed (5 fine-tuning seeds averaged)", cluster_unit: "test item",
+       source: "Sellam et al., The MultiBERTs, ICLR 2022, Appendix E.1, Table 5 (RTE .644 vs .655)",
+       url: "https://storage.googleapis.com/multiberts/public/example-predictions/GLUE/"}
+    - {name: "MultiBERTs 2M minus 1M pretraining steps, MRPC accuracy", kind: multiberts_glue, dir: GLUE, task: MRPC,
+       lr: "2e-05", a: 1M, b: 2M, paper_gap: -0.001,
+       seed_unit: "BERT pretraining seed (5 fine-tuning seeds averaged)", cluster_unit: "test item",
+       source: "Sellam et al., The MultiBERTs, ICLR 2022, Appendix E.1, Table 5 (MRPC .861 vs .860)",
+       url: "https://storage.googleapis.com/multiberts/public/example-predictions/GLUE/"}
+  verdict: >-
+    No published video or vision adaptation or fine-tuning comparison with public per-seed results was found; the
+    check runs on the closest public case, MultiBERTs (NLP), whose continued-pretraining comparisons release
+    per-seed, per-item predictions.
+  searched:
+    - "rliable per-run scores (Atari 100k, DMC: CURL vs DrQ, SPR): the gs://rl-benchmark-data bucket no longer holds them"
+    - "Dodge et al. 2020 fine-tuning trials: released per the paper, no link found; one method, not a pair"
+    - "LP-FT (Kumar et al. ICLR 2022) CodaLab worksheets: not found"
+    - "WILDS v2 (SwAV vs ERM): leaderboard prints mean (std) only"
+    - "V-PETL Bench (NeurIPS 2024): checkpoints and logs, no per-seed result files found"
+    - "SEVERE, VideoMAE, V-JEPA: no per-seed tables or files found"
+    - "not checked: Surgical fine-tuning, Visual Prompt Tuning, VTAB per-run files"
+
+figure:                                     # one column, panels stacked vertically, authored at print size
+  width_in: 3.25
+  font_pt: 9                                # paper rule: >= 9 pt at column width
+  row_pitch_in: 0.40                        # height per diagnostic row in each panel (layout rule: >= 0.4 in)
+  margins_in: {left_pad: 0.04, right_pad: 0.04, top: 0.06, gap: 0.5, bottom: 0.42}   # left and right = measured text + pad; top: above the legend; gap: under panel 1's x label
+  line_spacing: 1.25                        # text line height in font sizes
+  legend_pad_in: 0.08
+  tick_length_pt: 3
+  ytick_pad_pt: 3
+  side_offset_pt: 4                         # gap between the axes and the right-margin notes
+  bar_height_rows: 0.62
+  median_tick_half_rows: 0.46               # panel 2 median bar, behind the dots, longer than the dot column
+  x_ticks: [0, 50, 100]
+  x_range: [0, 105]                         # both panels; headroom right of 100 so marks at 100 are not cut
+  median_decimals: 1                        # panel 2 right column (99.6%, not a rounded 100%)
+  swarm:                                    # panel 2: one dot per comparison, beeswarm so every dot shows
+    row_pitch_in: 0.48                      # panel 2 row height: 15 near-equal shares stack into one column
+    dot_size: 6                             # scatter s (pt^2): 2.4 pt dots
+    min_sep_dots: 0.75                      # centres at least this many dot widths apart
+    step_dots: 0.25                         # vertical step between candidate positions, in dot widths (fine grid,
+                                            # so stacked dots sit min_sep_dots apart, not a whole step further)
+    max_steps: 40                           # candidate positions on each side of the row centre
+    max_offset_rows: 0.47                   # a dot further than this from the row centre stops the run
+    min_visible_area: 0.5                   # every dot keeps at least this share of its area uncovered
+    area_samples: 400                       # points per dot for the visible-area check
+    median_line_width: 1.0
+    median_min_end_in: 0.02                 # the bar must show at least this far beyond the dots at both ends
+    median_tol_pct: 0.006                   # plotted median must equal the summary median (stored to 4 decimals)
+  title_wrap_chars: 36                      # 9 pt bold DejaVu Sans: about 36 characters fit 3.2 in
+  colors:                                   # colour-blind-safe (Okabe-Ito); no red-green pair
+    seed_sig: "#2a86c8"                     # the seed-level interval excludes zero (black digits 5.3:1; prints darker than orange in grey)
+    one_seed_only: "#e69f00"                # seed-level includes zero, a one-seed interval excludes it
+    neither: "#d9d9d9"                      # no interval excludes zero
+  panel_titles:
+    - "One seed vs all seeds"
+    - "Seed share of the gap's variance (dot: comparison, bar: median)"
+  xlabels:
+    - "Comparisons (%), counts in bars"
+    - "Seed share (%)"
+  legend:
+    - "Seed-level interval excludes 0"
+    - "Seed-level interval includes 0,\na one-seed interval excludes 0"
+    - "No interval excludes 0"
+  all_label: "All"                          # panel 1 bottom row: every comparison
+  side_headers: ["Sign flips", "Median"]    # right-margin column headers of panel 1 and panel 2
+  side_note: "{flip}/{n}"                   # panel 1: comparisons whose per-seed gaps change sign, of the row's n
+  side_note_share: "{med}%"                 # panel 2: median seed share of the row
+  grid_color: "#dddddd"
+  title_pad_in: 0.06                        # space between a panel title and its axes
+
+table:                                      # the proposed appendix table (--tex): one float per part
+  parts:
+    - [future, forward, maskratio]
+    - [motion_cos_encoder, tdist]
+  gap_scale: 1000                           # gaps and intervals are printed x 10^3
+  gap_scale_tex: "$\\times 10^{3}$"
+  scope_text: "unseen videos (1B, 10k)"
+  gap_decimals: 2
+  q_decimals: 2
+
+selftest:                                   # --selftest: synthetic data with known variance components
+  rng_seed: 7
+  n_seeds: 3
+  n_videos: 40
+  clips_per_video: [2, 30]                  # unequal clips per video, drawn uniformly in this range
+  components: {seed: 4.0, video: 2.0, clip: 1.5, seed_x_video: 0.8, seed_x_clip: 1.0}
+  reps: 400
+  z_tol: 4.0                                # the mean estimate must sit within this many SE of the truth
+  bh_n: 70
+  bh_skew_power: 3                          # uniform^3 puts many p-values near 0, so BH has something to reject
+  bh_tol: 1.0e-12

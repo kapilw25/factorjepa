@@ -97,6 +97,17 @@
 \newcommand{\nIcCohCells}{27}  % diagnosis table, nine coherence rows x three scales, counted by this script on the printed values (cells)
 \newcommand{\nIcCohRival}{23}  % diagnosis table, nine coherence rows x three scales, counted by this script on the printed values (rival better)
 \newcommand{\nIcCohFrozenPlain}{18}  % diagnosis table, nine coherence rows x three scales, counted by this script on the printed values (rival better and it is the frozen backbone or plain continued pretraining)
+\newcommand{\nIcCohRivalSep}{20}  % common/results/stats_reanalysis_1B10k_heldout.json part1_recount.coherence.rival_better_separated (video-clustered intervals)
+\newcommand{\nIcCohFrozenPlainSep}{16}  % common/results/stats_reanalysis_1B10k_heldout.json part1_recount.coherence.rival_better_separated_frozen_or_plain
+\newcommand{\nIcGenComparisons}{70}  % common/results/m1_general_1B10k_heldout.json summary.all.comparisons
+\newcommand{\nIcGenPairs}{15}  % common/results/m1_general_1B10k_heldout.json grid_size.pairs
+\newcommand{\nIcGenFlip}{55}  % common/results/m1_general_1B10k_heldout.json summary.all.a_one_seed_flip.count (a one-seed interval excludes zero, the seed interval does not)
+\newcommand{\nIcGenSignChange}{34}  % common/results/m1_general_1B10k_heldout.json summary.all.b_sign_change.count
+\newcommand{\nIcGenSeedExcl}{15}  % common/results/m1_general_1B10k_heldout.json summary.all.seed_interval_excludes_zero.count
+\newcommand{\nIcGenFdr}{0}  % common/results/m1_general_1B10k_heldout.json summary.all.survive_bh_fdr.count (Benjamini-Hochberg, q 0.05)
+\newcommand{\nIcGenSeedShareMed}{97.8\%}  % common/results/m1_general_1B10k_heldout.json summary.all.seed_share_median
+\newcommand{\nIcGenPubFlip}{2}  % common/results/m1_general_1B10k_heldout.json published_check.summary (MultiBERTs).a_one_seed_flip.count
+\newcommand{\nIcGenPubN}{3}  % common/results/m1_general_1B10k_heldout.json published_check.summary (MultiBERTs).a_one_seed_flip.of
 \newcommand{\nIcTenKTestClips}{1,825}  % common/results/vjepa_2_1_vit{G_2B,g_1B}.json pairs.future.pretrain_encoder:surgery_raw_encoder.clip_bca.n
 \newcommand{\nIcLadPlainTwoBFut}{0.533}  % common/results/vjepa_2_1_vitG_2B.json means.future.pretrain_encoder
 \newcommand{\nIcLadPlainTwoBFwd}{0.558}  % common/results/vjepa_2_1_vitG_2B.json means.causal.pretrain_encoder
@@ -268,6 +279,8 @@
 \newcommand{\nIcClosePairs}{15.3}  % common/results/density_axes_denseworld115k.json comparison_published.interaction_pressure.denseworld_close_pairs_per_frame.all_clips.value
 \newcommand{\nIcAgentClipShare}{93.4\%}  % common/results/density_axes_denseworld115k.json summary.overall.share_clips_with_agents
 \newcommand{\nIcHumanReal}{88\%}  % common/results/human_label_check_yesno.json real_by_stratum.candidate.value
+\newcommand{\nIcHumanNearReal}{100\%}  % common/results/human_label_check_yesno.json real_by_stratum.near_negative.value
+\newcommand{\nIcHumanFarReal}{100\%}  % common/results/human_label_check_yesno.json real_by_stratum.far_negative.value
 \newcommand{\nIcHumanNear}{46\%}  % common/results/human_label_check_yesno.json interact_by_stratum.near_negative.value
 \newcommand{\nIcHumanNearCI}{[29, 63]}  % common/results/human_label_check_yesno.json interact_by_stratum.near_negative.ci95
 \newcommand{\nIcHumanFar}{31\%}  % common/results/human_label_check_yesno.json interact_by_stratum.far_negative.value

@@ -27,7 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from utils.bootstrap import paired_bca, N_BOOTSTRAP, CI_LEVEL, _DEFAULT_SEED  # noqa: E402
-from utils.action_labels import _extract_video_id  # noqa: E402
+from utils.video_ids import _extract_video_id  # noqa: E402
 
 
 def load_metric(root: Path, spec: str, arm: str) -> dict:

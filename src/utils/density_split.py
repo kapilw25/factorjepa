@@ -61,7 +61,7 @@ import numpy as np  # noqa: E402
 from scipy.stats import bootstrap as scipy_bootstrap  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.action_labels import _extract_video_id  # noqa: E402
+from utils.video_ids import _extract_video_id  # noqa: E402
 from utils.bootstrap import paired_bca, N_BOOTSTRAP, CI_LEVEL, _DEFAULT_SEED  # noqa: E402
 from utils.paired_ladder import load_metric, aligned_delta, video_clustered_ci  # noqa: E402
 from utils.plots import init_style, save_fig, DENSITY_FIELD_STYLE  # noqa: E402

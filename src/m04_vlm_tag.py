@@ -11,6 +11,10 @@ USAGE:
     python -u src/m04_vlm_tag.py --model qwen --FULL --subset data/subset_10k_local/subset_10k.json 2>&1 | tee logs/m04_full_qwen_poc.log
     python -u src/m04_vlm_tag.py --model qwen --plot-only --subset data/subset_10k_local/subset_10k.json 2>&1 | tee logs/m04_full_qwen_plot.log
     python -u src/m04_vlm_tag.py --model qwen --FULL 2>&1 | tee logs/m04_full_qwen.log
+    # N35 reference set (src/utils/driving_ref.py pack output), tags kept apart from the corpus tags:
+    python -u src/m04_vlm_tag.py --model qwen --FULL --local-data data/driving_ref/bdd100k/local \
+        --output-dir data/driving_ref/bdd100k/m04_vlm_tag --no-wandb --cache-policy 1 \
+        2>&1 | tee logs/m04_bdd100k_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import gc
@@ -794,12 +798,22 @@ def get_batch_size(model_name: str, override: int = None) -> int:
 # ═════════════════════════════════════════════════════════════════════════
 
 def get_tags_file(model_name: str, is_bakeoff: bool, subset_path: str = None,
-                   is_sanity: bool = False) -> Path:
-    """Determine output tags file based on mode."""
+                   is_sanity: bool = False, *, output_dir: str) -> Path:
+    """Determine output tags file based on mode.
+
+    output_dir (--output-dir, None = not given) replaces outputs/<mode>/m04_vlm_tag/, like m10's --output-dir:
+    N35 (Dec 23 2026) tags the BDD100K / nuScenes reference clips into their own folder, so a box that already holds
+    the corpus tags.json neither resumes from it nor appends to it."""
     if is_bakeoff:
+        if output_dir is not None:
+            raise ValueError("--output-dir does not apply to --BAKEOFF (tags go to BAKEOFF_DIR)")
         return BAKEOFF_DIR / f"tags_{model_name}.json"
-    out = get_module_output_dir("m04_vlm_tag", subset_path,
-                                sanity=is_sanity, poc=bool(subset_path))
+    if output_dir is not None:
+        out = Path(output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+    else:
+        out = get_module_output_dir("m04_vlm_tag", subset_path,
+                                    sanity=is_sanity, poc=bool(subset_path))
     if is_sanity:
         return out / f"tags_sanity_{model_name}.json"
     return out / artifact("tags")
@@ -1126,7 +1140,8 @@ def stream_and_tag(backend: VLMBackend, args,
 
 def orchestrator_main(args):
     """Spawn worker subprocesses every ENGINE_RESTART_EVERY clips."""
-    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY)
+    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY,
+                              output_dir=args.output_dir)
 
     if args.SANITY:
         total_clips = get_sanity_clip_limit("vlm_tag")
@@ -1183,6 +1198,8 @@ def orchestrator_main(args):
             cmd.extend(["--gpu-mem", str(args.gpu_mem)])
         if args.local_data:
             cmd.extend(["--local-data", args.local_data])
+        if args.output_dir is not None:
+            cmd.extend(["--output-dir", args.output_dir])
         # Pass parent's resolved cache-policy so worker doesn't re-prompt.
         cmd.extend(["--cache-policy", args.cache_policy])
 
@@ -1240,7 +1257,8 @@ def worker_main(args):
                                 "process_count": args.process_count},
                         enabled=not args.no_wandb)
 
-    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY)
+    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY,
+                              output_dir=args.output_dir)
     subset_keys = load_subset(args.subset) if args.subset else set()
 
     backend_cls = BACKENDS[args.model]
@@ -1288,7 +1306,8 @@ def stream_and_tag_dummy(args) -> list:
         print("ERROR: datasets library required")
         sys.exit(1)
 
-    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY)
+    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY,
+                              output_dir=args.output_dir)
     subset_keys = load_subset(args.subset) if args.subset else set()
 
     print(f"\nStreaming from: {HF_DATASET_REPO} (dummy mode, model={args.model})")
@@ -1459,6 +1478,9 @@ def main():
                         help="Regenerate plots from existing tags (no GPU)")
     parser.add_argument("--batch-size", type=int, default=None,
                         help="Override batch size")
+    parser.add_argument("--output-dir", default=None,
+                        help="Override the tags dir (default outputs/<mode>/m04_vlm_tag/), like m10's --output-dir. "
+                             "N35 reference sets (src/utils/driving_ref.py) tag into their own folder.")
     add_subset_arg(parser)
     add_local_data_arg(parser)
     add_wandb_args(parser)
@@ -1491,7 +1513,8 @@ def main():
 
     ensure_local_data(args)
 
-    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY)
+    tags_file = get_tags_file(args.model, args.BAKEOFF, args.subset, is_sanity=args.SANITY,
+                              output_dir=args.output_dir)
     print(f"Model:   {args.model} ({VLM_MODELS[args.model]})")
     print(f"Output:  {tags_file}")
 
