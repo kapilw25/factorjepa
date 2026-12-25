@@ -1,0 +1,147 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[preprint]{aaai2027}  % arXiv preprint: real authors, no AAAI copyright line
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{array}  % ragged-right p columns of the yes/no ablation table (common/tab_ablations_hc.tex)
+% Red TODOs for results still to come (owner Thu Dec 24 2026: "add red colored TODO for upcoming results"; owner pick the
+% same day: also in the upload ZIP). Defined before the preamble, whose \providecommand leaves it empty in venue drafts.
+\newcommand{\upcomingtodo}[1]{ \textcolor{red}{\textbf{TODO:} #1}}
+\input{../common/preamble}
+\input{../common/numbers_icml}  % the Dec 9 to 11 ablation numbers, generated into the knowledge base
+\venueAgmstrue  % pulls the shared text that carries the Dec 9 to 11 results; this file holds the Continual framing
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{2}
+
+% arXiv version of the Continual Causality paper (AAAI-27 Bridge, novel-work track, accepted Mon Dec 14 2026, non-archival).
+% Owner Thu Dec 24 2026: a ZIP LaTeX source for arXiv with the OpenReview author list in this order (Wanaskar, Jena, Chadha,
+% Sharma, Jain, Das; block confirmed by button the same day), not uploaded. Owner picks the same day: port the Dec 9 to 11
+% findings (as in the Human-Centric draft) with red TODOs for H1 Round 2, H2, N35 and the G15 coherence rows, TODOs also in
+% the upload ZIP. The reviewed text stays in ../v5_Continual_Causality (FROZEN). Never mention any other submission (owner
+% Wed Dec 23 2026). Not a build_all.py draft (folder name is not v*_*): build with make_arxiv.py in this folder.
+
+\title{What Continual Adaptation Gains and Costs in a Video World Model under Shift and Partial Observability}
+
+\author{
+    Kapil Wanaskar\textsuperscript{\rm 1}\thanks{All authors conducted this work independently, outside their roles and employment at their respective companies.},
+    Gaytri Jena\textsuperscript{\rm 2},
+    Aman Chadha\textsuperscript{\rm 3},
+    Vasu Sharma\textsuperscript{\rm 4},
+    Vini{}ja Jain\textsuperscript{\rm 5},  % {} breaks the T1 "ij" ligature
+    Amitava Das\textsuperscript{\rm 6}
+}
+\affiliations{
+    \textsuperscript{\rm 1}San Jose State University, USA\quad
+    \textsuperscript{\rm 2}UC Berkeley, USA\quad
+    \textsuperscript{\rm 3}Apple, USA\quad
+    \textsuperscript{\rm 4}PocketFM, USA\quad
+    \textsuperscript{\rm 5}Meta, USA\quad
+    \textsuperscript{\rm 6}Pragya Lab, BITS Pilani Goa, India
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We release DENSEWORLD-115k, \nClips{} street clips from Indian cities with dense scenes, unfamiliar road users and partial visibility, and use it to measure separately what continued pretraining gains and what it costs in V-JEPA 2.1. Seven adaptation methods and FactorJEPA, a curriculum that trains on the street layout, then the road users, then their interactions, are scored on 13 diagnostics of prediction and temporal coherence. Every update predicts hidden and future content better than the frozen backbone, which keeps the lead on most temporal diagnostics. Most of the predictive gain comes from a partly frozen update on raw clips, in three stages or in one. The curriculum's views make prediction degrade more slowly as more of the scene is hidden, yet this gain changes sign across five seeds, and about \nIcMOneSeeds{} seeds would be needed to settle it. Adapted encoders contract their features, also on cities left out of training, while on Kinetics-700, one of the backbone's pretraining sources, plain continued pretraining and LoRA lose skill and the staged updates keep it. A continual update of a world model should be judged across seeds and by what it costs, not by one run's average.
+\end{abstract}
+
+\input{../common/links}
+
+\section{Introduction}
+\input{../common/fig_hook}
+
+\paragraph{Shift and partial observability.} Large models are kept current by continued pretraining as their world changes, and dense mixed traffic is a demanding case. A video world model built on general video or on lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes} meets a different world on South Asian streets, where road users of very different speeds share one right of way, hide one another, and yield by local norm. This shift is a setting for structured continual adaptation under partial observability: absorbing a new distribution while predicting partly visible road users.
+
+\paragraph{Our diagnosis.} Joint Embedding Predictive Architectures (JEPA) such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content as embeddings rather than pixels. We ask which skills of such a model a continual update improves and which it costs (Figure~\ref{fig:hook}). We contribute:
+\begin{itemize}
+    \item \textbf{DENSEWORLD-115k}, a \nHours{}-hour drive-through, walk-through, and aerial video corpus of \nCities{} Indian cities, released as reconstructible metadata.
+    \item \textbf{A diagnostic comparison}: seven adaptation methods at two model and two data scales on 13 diagnostics of predictive and temporal skill.
+    \item \textbf{Controlled interventions} on one staged, anchored update (FactorJEPA, no extra inference inputs) that separate the schedule, the training views, the stage, the seed, the scene background and the test cities, each answered yes or no (Table~\ref{tab:abl}).
+\end{itemize}
+
+\paragraph{Related work.} Updating a pretrained model on a new distribution risks catastrophic forgetting \cite{kirkpatrick2017overcoming} and features that hold only within one stage \cite{lesort2023spurious}. Continued pretraining on in-domain data is the standard update in language models \cite{gururangan2020dont} and our common starting point, and continual self-supervised learners add distillation from the previous model \cite{fini2022self}. FactorJEPA changes what the update sees and which blocks it touches (progressive unfreezing as in surgical fine-tuning \cite{lee2023surgical}). Separating layout, road users and interactions bears on shortcut learning \cite{geirhos2020shortcut}. Causal representation learning seeks representations of independent mechanisms \cite{scholkopf2021toward}, an assumption proposed for continual learning \cite{ostapenko2023iid}. Our curriculum structures the training data by scene factor, and we measure its effect on prediction rather than identify mechanisms.
+
+\input{../common/fig_teaser}
+
+\input{../common/sec_data}
+
+\input{../common/sec_method}
+
+\input{../common/sec_eval}
+
+\section{Prediction Up, Time Sense Down}
+
+\input{../common/fig_horizon}
+
+\paragraph{The cost is time sense.} Every update predicts hidden and future content better than the frozen backbone, yet the frozen backbone and plain continued pretraining keep the lead on most temporal diagnostics (Table~\ref{tab:headline}). The gain over plain does not grow with the prediction horizon (Figure~\ref{fig:horizon}), and no forecasting head beats persistence of the last observed occupancy one second ahead (Table~\ref{tab:abl}).
+
+\paragraph{Why one seed misleads.} Seeds hold \nIcMOneSeedShare{} of the variance of the Mask-ratio gap between FactorJEPA and RAW, which a one-seed interval cannot show (Table~\ref{tab:mone}). Five seeds split in sign, and about \nIcMOneSeeds{} would settle it if the mean held. With one seed, intervals clustered by source video separate the larger model's gap to RAW, yet adding the seed term does not (Table~\ref{tab:oneseed}).
+
+\paragraph{Contraction under shift.} Adapted encoders contract their features, in \nMTwoCOne{} of \nMTwoCore{} preregistered core pairs on the Western clips (Table~\ref{tab:mtwo}) and also on cities left out of training, where the methods still rank alike (Table~\ref{tab:abl}). A dispersion penalty on the encoder's features keeps the predictive gain but does not stop contraction on test clips.\upcomingtodo{Temporal coherence of RAW plus the dispersion penalty for seeds 2 and 3.}
+
+\paragraph{Occlusion and road users.} Pasting each clip's road users on another background raises road-user error alike in every model, FactorJEPA's as much as RAW's (Table~\ref{tab:swap}). A probe for a road user entering the camera's path reaches an AUROC of \nEntryLo{} to \nEntryHi{} with every model, frozen included (Table~\ref{tab:forecast}). Among six frozen encoders scored the same way, V-JEPA 2.1 leads on action recognition.
+
+\paragraph{One update, not yet continual learning.} Each method takes one adaptation step from a checkpoint trained on general video, which is domain adaptation. Continual learning chains such steps over a sequence of shifts and scores forgetting after each \cite{kirkpatrick2017overcoming,fini2022self}. Our retention test is a first link: on Kinetics-700 clips from V-JEPA 2.1's pretraining data, plain continued pretraining and LoRA lose skill while RAW and FactorJEPA keep it (Table~\ref{tab:retention}). Whether the views teach invariant mechanisms, such as who yields to whom, rather than a city's look \cite{scholkopf2021toward}, we cannot yet say: the methods rank alike on unseen cities, but the views' own gain changes sign between seeds.
+
+\paragraph{Limitations.} Diagnostics are representation-level, interaction clips rule-based (Table~\ref{tab:human}), and no raw-clip run on the full split separates data size from the curriculum.
+
+\clearpage
+{\small
+\bibliography{../common/factorjepa}
+}
+
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}%
+\setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}%
+\onecolumn
+\begin{center}{\Large\bfseries Supplement: What Continual Adaptation Gains and Costs in a Video World Model under Shift and Partial Observability}\end{center}
+\appendix
+\FloatBarrier
+\section{Background Swap}
+Table~\ref{tab:swap} pastes each clip's road users on another clip's background and reports whole-clip and road-user error per model.
+\input{../common/tab_swap}
+
+\FloatBarrier
+\section{Scene Types, Density Axes and Road-User Probes}
+Table~\ref{tab:scene} splits FactorJEPA minus RAW on unseen videos by scene, Table~\ref{tab:densityaxes} sets DENSEWORLD-115k's density axes against published statistics, and Table~\ref{tab:forecast} shows that road-user entry is about as readable from every model, frozen backbone included (AUROC \nEntryLo{} to \nEntryHi{}), so adaptation neither adds nor removes it.\upcomingtodo{Density axes of BDD100K and nuScenes measured with our own pipeline on scene-matched clips, each set on its own.}
+\input{../common/tab_scene}
+\input{../common/tab_density_axes}
+\input{../common/tab_forecast}
+
+\FloatBarrier
+\section{Stage Checkpoints}
+Table~\ref{tab:stages} scores the checkpoints of one FactorJEPA run after each stage.
+\input{../common/tab_stages}
+
+\FloatBarrier
+\section{Seeds, Source Videos and Scale}
+Table~\ref{tab:mone} splits the variance of each gap into seed, source video and clip, and Table~\ref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
+\input{../common/tab_m1}
+\input{../common/tab_oneseed}
+
+\FloatBarrier
+\section{Feature Contraction and Motion Structure}
+Table~\ref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
+\input{../common/tab_m2}
+
+\FloatBarrier
+\section{Transfer to Western Clips, All Methods}
+Table~\ref{tab:western8} adds full fine-tuning, LP-FT, DoRA and Auto-RGN to the Western comparison of Table~\ref{tab:ladder}.
+\input{../common/tab_western8}
+
+\FloatBarrier
+\section{Retention on Kinetics-700 Validation Clips}
+Table~\ref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
+\input{../common/tab_retention}
+
+\FloatBarrier
+\end{document}
