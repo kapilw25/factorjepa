@@ -1,5 +1,5 @@
 ---
-description: Re-explain the most recent concept / code / decision the way you'd explain it to a curious 5-year-old — zero jargon, vivid analogy, real-world grounding
+description: Re-explain the most recent concept / code / decision the way you'd explain it to a curious 5-year-old — bullet lines only, at most 15 words each, zero jargon, one everyday analogy
 argument-hint: [optional concept name; default = most recent technical thing discussed]
 ---
 
@@ -7,28 +7,29 @@ argument-hint: [optional concept name; default = most recent technical thing dis
 
 Target: $ARGUMENTS (if blank, take the most recent technical concept, code construct, decision, or piece of jargon from the conversation).
 
+Owner, Thu Dec 24 2026: "update /eli5 SKILL to explain in bullet lines and max 15 words per bullet line".
+
 ## Constraints (hard)
 
-1. **Zero jargon.** No domain terms unless you immediately define them with a non-domain analogy. "Encoder" → "the camera that takes a photo of an idea". "POC" → "a tiny test before we cook the whole meal".
-2. **One concrete analogy from everyday life.** Cooking, sports, building blocks, animals, weather, school, kitchen, post office — pick the one that maps cleanest. Use it for the whole explanation; don't switch analogies mid-paragraph.
-3. **Three paragraphs maximum.** Brevity matters more than completeness — kid attention span.
-4. **Stop before nuance.** Edge cases, exceptions, caveats are NOT eli5 material. Caveat: if a misunderstanding would be actively dangerous to act on, add ONE sentence at the end starting with "Grown-up footnote:".
+1. **Bullet lines only.** Every line of the explanation is a `- ` bullet. No paragraphs, no prose between bullets.
+2. **At most 15 words per bullet.** Count them. A longer bullet is split into two bullets, never squeezed.
+3. **Zero jargon.** No domain terms unless the same bullet defines them with a non-domain analogy. "Encoder" → "the camera that takes a photo of an idea". "POC" → "a tiny test before we cook the whole meal".
+4. **One concrete analogy from everyday life.** Cooking, sports, building blocks, animals, weather, school, kitchen, post office — pick the one that maps cleanest and keep it for every bullet.
+5. **Eight bullets maximum.** Brevity matters more than completeness — kid attention span.
+6. **Stop before nuance.** Edge cases, exceptions, caveats are NOT eli5 material. If a misunderstanding would be actively dangerous to act on, add ONE last bullet starting with "Grown-up footnote:" (also at most 15 words).
 
 ## Output structure
 
-Paragraph 1 — **The thing in one sentence using the analogy.**
-"<thing> is like <analogy>: when you <action>, the <analogy-element> does <behavior>."
-
-Paragraph 2 — **Why we care.**
-"We care because <consequence in everyday terms>. Without it, <bad outcome>."
-
-Paragraph 3 — **How we know it worked.**
-"You can tell it's working when <observable signal in analogy terms>."
-
-Optional final line: `Grown-up footnote: <single nuance only if a 5-year-old's mental model would lead to real harm>.`
+- **The thing** (1 bullet): "<thing> is like <analogy>."
+- **How it works** (1 to 3 bullets): "When you <action>, the <analogy-element> does <behavior>."
+- **Why we care** (1 to 2 bullets): "Without it, <bad outcome in everyday terms>."
+- **How we know it worked** (1 to 2 bullets): "You can tell it works when <observable signal>."
+- Optional last bullet: "Grown-up footnote: <single nuance>."
 
 ## Self-check before sending
 
-Re-read your draft. Cross out any word that requires a textbook to define. If you crossed out 3+ words, rewrite.
+- Every line starts with `- `.
+- Count the words of every bullet: 15 or fewer, or split it.
+- Cross out any word that needs a textbook to define. Crossed out 3+ words: rewrite.
 
 **Distinction from sibling commands**: this is translation (complex → simple), not critique. Don't add `/brutal`-style failure lists or `/missing`-style gap enumeration. Pure pedagogy.
