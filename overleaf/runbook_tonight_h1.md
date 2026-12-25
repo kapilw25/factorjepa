@@ -150,7 +150,7 @@ O=data/human_check_v1_local
 
 ## 👁️ N28: the occlusion question goes on the page before rater 1
 
-1. Third yes/no question, key `occluded`: "Is part of red or blue hidden behind another road user?" Hint: "Yes if, at any moment, a different road user in front covers part of red or blue. No if both boxes sit on the same thing (one object boxed twice) or on a group, if a box is only cut by the frame edge, or if nothing covers them."
+1. Third yes/no question, key `occluded`: "Is part of red or blue hidden behind another road user?" Hint: "Yes if, at any moment, another road user in front covers part of red or blue; red or blue in front of the other counts too. No if both boxes sit on the same thing (one object boxed twice) or on a group, if a box is only cut by the frame edge, or if nothing covers them." (Owner pick Thu Dec 24 2026, before any H1 answer: red or blue hiding the other counts; the first wording said "a different road user", which raters could read as a third one only.)
 2. Page code: Y/N walks three questions, a clip saves after the third answer, records are v 3 with `occluded`, the export lists questions `[real, interact, occluded]`; `src/utils/human_label_check_yesno.py` must accept the third key before scoring.
 3. Report occlusion per pair-overlap bin from the blinded manifest (`render.pair_mean_iou`, IoU at least 0.5 versus below, where N28 saw duplicate and group boxes) and per density level; if rating starts without it, H1 has to be rerun.
 
