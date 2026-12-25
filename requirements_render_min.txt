@@ -1,0 +1,10 @@
+# Minimal CPU runtime for re-rendering human-rating clips (src/utils/human_label_kit.py rerender, its shard and mask
+# cuts src/utils/hf_shard_subset.py and src/utils/hf_mask_subset.py), installed by
+# `bash setup_env_uv.sh --render-min <venv_dir>` into its OWN venv, so a devbox without venv_walkindia can redraw the
+# rater clips (H1 red under blue fix, Thu Dec 24 2026). Versions follow requirements.txt and requirements_gpu.txt.
+av>=12.0.0
+opencv-python-headless
+numpy>=2.3.0,<2.4
+PyYAML>=6.0
+tqdm>=4.65.0
+huggingface_hub

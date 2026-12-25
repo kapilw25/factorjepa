@@ -37,6 +37,13 @@ estimated. Ratings are collected on a private Artifact page; src/utils/human_lab
          keep a usable clip, which reserves they use, what was rejected and why, and the per-clip pair facts (frame
          width, co-visible pairs per stratum) that utils/human_check_v1_topup.py derives its count threshold from.
   clean  guarded_delete (--cache-policy 2) of the scratch out dir once the kit is copied off the box.
+  fetch-list  the clip keys of chosen items of a built kit manifest (plus extra keys), as the {"clip_keys": [...]}
+         subset json hf_shard_subset.py and hf_mask_subset.py read, so a redraw fetches only the kit's own clips.
+  rerender  redraw chosen items of a built kit with the current render config (same items, pairs, windows and
+         masks; only the overlay changes, e.g. render.red_thickness). Writes a full kit dir (clips, sheets,
+         items_public.json copied, manifest_private.json with the new mp4_bytes and a "redraw" record) and stops if
+         any redrawn item's render facts other than mp4_bytes differ from the manifest's: that would mean other
+         frames, windows or boxes, not a redraw.
 
 The YouTube link per item points at the clip's approximate start in the source video: the corpus clips are a
 contiguous greedy split (src/hf_denseworld_115k/reconstruct.py), so the offset is the sum of the earlier clips'
@@ -83,8 +90,23 @@ clips_to_fetch_v1.json, strata_counts_v1.csv} (data/ is not in git: plan row N22
         2>&1 | tee logs/human_label_kit_v1_$(date +%Y%m%d_%H%M%S).log
     # 4. one file to copy off the box (manifest_private.json holds the strata: never publish it)
     tar -C /dev/shm/fj_hc1 -czf /dev/shm/fj_hc1/human_check_v1_kit.tgz kit
+
+USAGE fetch-list + rerender, redraw a built kit's clips with the current overlay (WHERE: any CPU box, repo root;
+venv from `bash setup_env_uv.sh --render-min <venv_dir>`). H1 example, Thu Dec 24 2026 (red under blue fix):
+    set -o pipefail
+    K=data/human_check_v1_local
+    python -u src/utils/human_label_kit.py fetch-list --manifest $K/kit/manifest_private.json --ids all \\
+        --extra-keys tier2/varanasi/walking/XRU9omrRV64/XRU9omrRV64-135.mp4 \\
+        tier2/varanasi/walking/XRU9omrRV64/XRU9omrRV64-174.mp4 tier2/varanasi/walking/_NQtEHy_AHE/_NQtEHy_AHE-027.mp4 \\
+        --out $K/redraw/clips_to_fetch.json 2>&1 | tee logs/h1_redraw_fetch_list_$(date +%Y%m%d_%H%M%S).log
+    # then hf_shard_subset.py (same --allow-missing keys) and hf_mask_subset.py on that list, as in steps 1 and 2
+    python -u src/utils/human_label_kit.py rerender --manifest $K/kit/manifest_private.json --ids all \\
+        --items-public $K/kit/items_public.json --config configs/human_label_check.yaml --masks-dir $K/redraw/masks \\
+        --shards-dir $K/redraw/clips_local/m00d_download_subset --note "red 5 px under blue 2 px" \\
+        --out-dir $K/kit_redraw --workers 8 2>&1 | tee logs/h1_redraw_rerender_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
+import copy
 import csv
 import json
 import subprocess
@@ -378,11 +400,17 @@ def render_item(job: tuple) -> dict:
             if inside:
                 y1, x1, y2, x2 = (bx * s).round().astype(int)
                 cv2.rectangle(img, (x1, y1), (x2, y2), oth, rcfg["other_thickness"])
-        for o, col in ((a, red), (b, blue)):
+        # red drawn render.red_outset_px outside its box, blue on its box on top: an edge the two boxes share stays
+        # two parallel lines, so a red box that stops at blue and one that runs on under it look different
+        for o, col, th, out in ((a, red, rcfg["red_thickness"], rcfg["red_outset_px"]),
+                                (b, blue, rcfg["blue_thickness"], 0)):
             bx, inside = _box_at(keys[o], f)
             if inside:   # outside the detection window there is no box (a held box drifts onto other people)
                 y1, x1, y2, x2 = (bx * s).round().astype(int)
-                cv2.rectangle(img, (x1, y1), (x2, y2), col, rcfg["pair_thickness"])
+                if out:   # the ring stays inside the frame, or a box at the frame edge loses its red edges
+                    x1, y1 = max(th // 2, x1 - out), max(th // 2, y1 - out)
+                    x2, y2 = min(W - 1 - th // 2, x2 + out), min(H - 1 - th // 2, y2 + out)
+                cv2.rectangle(img, (x1, y1), (x2, y2), col, th)
         # timeline: grey = shown clip, white = detection window, red tick = playhead
         img[H - tl:, :] = (70, 70, 70)
         xa = int((f_lo / fps - t0) / (t1 - t0) * (W - 1))
@@ -624,6 +652,76 @@ def cmd_dry_run_sample(args) -> None:
     print(f"dry-run-sample: {len(choice)} of {len(sample['items'])} items usable -> {args.out}")
 
 
+def chosen_items(manifest: dict, ids: list, path: str) -> list:
+    """The manifest's items named by --ids, in manifest order; ['all'] means every item. Unknown ids stop the run."""
+    items = manifest["items"]
+    if ids == ["all"]:
+        return items
+    have = {it["id"] for it in items}
+    unknown = sorted(set(ids) - have)
+    if unknown:
+        raise RuntimeError(f"{path}: no item with id {unknown}")
+    return [it for it in items if it["id"] in set(ids)]
+
+
+def cmd_fetch_list(args) -> None:
+    man = json.loads(Path(args.manifest).read_text())
+    keys = [it["clip_key"] for it in chosen_items(man, args.ids, args.manifest)] + list(args.extra_keys)
+    if len(set(keys)) != len(keys):
+        raise RuntimeError("fetch-list: a clip key is listed twice (an --extra-keys entry is already a kit item?)")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps({"clip_keys": keys}, indent=1))
+    print(f"fetch-list: {len(keys) - len(args.extra_keys)} kit clips + {len(args.extra_keys)} extra keys -> {args.out}")
+
+
+def cmd_rerender(args) -> None:
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    rcfg = cfg["render"]
+    groups_of = {cat: g for g, cats in cfg["category_groups"].items() for cat in cats}
+    man = json.loads(Path(args.manifest).read_text())
+    items = chosen_items(man, args.ids, args.manifest)
+    out = Path(args.out_dir)
+    (out / "clips").mkdir(parents=True, exist_ok=True)
+    (out / "sheets").mkdir(parents=True, exist_ok=True)
+    masks = Path(args.masks_dir)
+    side = index_shards(Path(args.shards_dir), {it["clip_key"] for it in items})
+    for it in items:
+        pth = masks / (it["clip_key"].replace("/", "__") + ".npz")
+        if not pth.exists():
+            raise RuntimeError(f"rerender: mask file missing for {it['clip_key']}: {pth}")
+    rjobs = [(it, side[it["clip_key"]][0], side[it["clip_key"]][1],
+              str(masks / (it["clip_key"].replace("/", "__") + ".npz")), str(out), rcfg, groups_of) for it in items]
+    facts = {}
+    with Pool(args.workers) as pool:
+        for r in tqdm(pool.imap_unordered(render_item, rjobs), total=len(rjobs), desc="redraw clips"):
+            facts[r["id"]] = json.loads(json.dumps(r))   # the JSON round trip the manifest's facts went through
+    changed = {}
+    for it in items:
+        diff = sorted(k for k in set(facts[it["id"]]) | set(it["render"])
+                      if k != "mp4_bytes" and facts[it["id"]].get(k) != it["render"].get(k))
+        if diff:
+            changed[it["id"]] = {k: [it["render"].get(k), facts[it["id"]].get(k)] for k in diff}
+    if changed:
+        raise RuntimeError(f"rerender: {len(changed)} items differ from {args.manifest} beyond the overlay (other "
+                           f"frames, windows or boxes), e.g. {dict(list(changed.items())[:2])}")
+    ids = {it["id"] for it in items}
+    new = copy.deepcopy(man)
+    new["items"] = [{**it, "render": facts[it["id"]]} for it in items]
+    new["redraw"] = {"created": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "from_manifest": str(args.manifest),
+                     "note": args.note, "render": rcfg, "n_items": len(items),
+                     "render_facts_equal": "every fact but mp4_bytes equals the source manifest's"}
+    (out / "manifest_private.json").write_text(json.dumps(new, indent=1))
+    if args.items_public != "none":   # 'none': the source kit keeps only its manifest (the v0 kit on the devbox)
+        public = json.loads(Path(args.items_public).read_text())
+        kept = [p for p in public if p["id"] in ids]
+        if len(kept) != len(ids):
+            raise RuntimeError(f"rerender: {args.items_public} lacks {sorted(ids - {p['id'] for p in kept})[:3]}")
+        (out / "items_public.json").write_text(json.dumps(kept, indent=1))
+    sizes = [facts[i]["mp4_bytes"] for i in ids]
+    print(f"rerender: {len(items)} items redrawn, render facts equal the manifest's -> {out}; mp4 total "
+          f"{sum(sizes) / 1e6:.1f} MB (max {max(sizes) / 1e3:.0f} KB)")
+
+
 def cmd_clean(args) -> None:
     policy = resolve_cache_policy_interactive(args.cache_policy)
     guarded_delete(Path(args.out_dir), policy, label="human-label kit scratch")
@@ -666,6 +764,25 @@ def main() -> None:
     c = sub.add_parser("clean")
     c.add_argument("--out-dir", required=True)
     add_cache_policy_arg(c)
+    fl = sub.add_parser("fetch-list")
+    fl.add_argument("--manifest", required=True, help="a built kit's manifest_private.json")
+    fl.add_argument("--ids", nargs="+", required=True, help="item ids, or the single word all")
+    fl.add_argument("--extra-keys", nargs="*", required=True,
+                    help="more clip keys to list (e.g. the keys hf_shard_subset.py --allow-missing names); none: "
+                         "give the flag with no value")
+    fl.add_argument("--out", required=True, help="subset json for hf_shard_subset.py / hf_mask_subset.py")
+    rr = sub.add_parser("rerender")
+    rr.add_argument("--manifest", required=True, help="the built kit's manifest_private.json")
+    rr.add_argument("--ids", nargs="+", required=True, help="item ids, or the single word all")
+    rr.add_argument("--items-public", required=True,
+                    help="the built kit's items_public.json (filtered to --ids and copied), or the word none when the "
+                         "kit has none")
+    rr.add_argument("--config", required=True)
+    rr.add_argument("--masks-dir", required=True)
+    rr.add_argument("--shards-dir", required=True)
+    rr.add_argument("--note", required=True, help="why the clips are redrawn (kept in the manifest's redraw record)")
+    rr.add_argument("--out-dir", required=True)
+    rr.add_argument("--workers", type=int, required=True)
     args = ap.parse_args()
     if args.cmd == "build":
         cmd_build(args)
@@ -673,6 +790,10 @@ def main() -> None:
         cmd_build_from_sample(args)
     elif args.cmd == "dry-run-sample":
         cmd_dry_run_sample(args)
+    elif args.cmd == "fetch-list":
+        cmd_fetch_list(args)
+    elif args.cmd == "rerender":
+        cmd_rerender(args)
     else:
         cmd_clean(args)
 

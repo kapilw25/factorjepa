@@ -58,7 +58,14 @@ render:
   min_window_sec: 3.0
   max_window_sec: 5.0
   crf: 30
-  pair_thickness: 2
+  # Red is drawn red_outset_px outside its box, blue on its box on top. With both on their boxes at 2 px a red edge
+  # that lay on blue's edge vanished, so a red box that stops at blue and one that runs on under blue to blue's far
+  # edge looked the same (practice clip 1 and 17 of the 300 H1 clips, owner Thu Dec 24 2026). The outset keeps a
+  # shared edge as two parallel lines, red outside, blue inside. A 5 px red on the box (the first fix) filled small
+  # boxes solid red and hid the road user; 2 px outset is faint after the crf 30 yuv420 encode, 3 px is clear.
+  red_thickness: 2
+  red_outset_px: 3
+  blue_thickness: 2
   other_thickness: 1
   color_red: [235, 40, 40]              # RGB
   color_blue: [40, 120, 255]

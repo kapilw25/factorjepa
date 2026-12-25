@@ -176,8 +176,16 @@ def cmd_blind(a) -> None:
     old = key["sha256"]
     if old and old != shas:
         changed = sorted(p for p in shas if old.get(p) != shas[p])
-        raise RuntimeError(f"kit clips changed since the key was written ({len(changed)} page clips, e.g. "
-                           f"{changed[:3]}): rate only one version of a clip")
+        if a.redraw_note is None:
+            raise RuntimeError(f"kit clips changed since the key was written ({len(changed)} page clips, e.g. "
+                               f"{changed[:3]}): rate only one version of a clip (a redraw before any rating: "
+                               f"--redraw-note)")
+        # a redraw before any rating (human_label_kit.py rerender): same items and page ids, new overlay; the old
+        # checksums stay in the key so answers can always be matched to the clip version that was rated
+        key.setdefault("superseded_sha256", []).append({
+            "replaced": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "note": a.redraw_note,
+            "kit_manifest": str(kp["manifest"]), "n_changed": len(changed), "sha256": old})
+        print(f"blind: {len(changed)} page clips redrawn ({a.redraw_note}); old checksums kept in the key")
     key["sha256"] = shas
     write_json(a.key, key)
     write_json(page_items_path(a.page_dir), [page_item(pid) for pid in sorted(pof.values())])
@@ -400,6 +408,9 @@ def main() -> None:
         p.add_argument("--page-dir", type=Path, required=True, help="rater-facing page files (items_page.json, clips/)")
         p.add_argument("--key", type=Path, required=True, help="private key json: page id -> h-id, clip sha256")
         p.add_argument("--blinded-manifest", type=Path, required=True, help="private manifest keyed by page id")
+    b.add_argument("--redraw-note", help="opt-in: the kit clips were redrawn before any rating (human_label_kit.py "
+                                         "rerender); allows new checksums under the same page ids and keeps the old "
+                                         "ones in the key. Never after answers exist")
     c.add_argument("--sample", type=Path, required=True, help="sample_v1.json")
     c.add_argument("--dry-run", type=Path, required=True, help="dry_run_v1.json of the same sample")
     c.add_argument("--shards-manifest", type=Path, required=True,

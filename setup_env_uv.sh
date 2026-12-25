@@ -94,6 +94,7 @@ if [ -z "$1" ]; then
     echo "  ./setup_env_uv.sh --gpu-eval-min        # small-disk box: m12 eval stages only"
     echo "  ./setup_env_uv.sh --gpu-train-min       # small-disk box: eval-min + m09c1/m09b trainers"
     echo "  ./setup_env_uv.sh --data-prep-min <venv_dir>  # separate CPU venv: m01 download + m02 scene cut"
+    echo "  ./setup_env_uv.sh --render-min <venv_dir>     # separate CPU venv: redraw human-rating clips"
     exit 1
 fi
 
@@ -119,6 +120,27 @@ if [ "$1" = "--data-prep-min" ]; then
     python -c "import cv2, scenedetect, yt_dlp; print('cv2', cv2.__version__, 'scenedetect', scenedetect.__version__, 'yt-dlp', yt_dlp.version.__version__)"
     deno --version | head -1
     echo "--data-prep-min setup complete: $(du -sh "$2" | cut -f1) venv at $2"
+    exit 0
+fi
+
+# ============================================================================
+# --render-min <venv_dir> (Thu Dec 24 2026, H1 rater clips): a SEPARATE small CPU venv for human_label_kit.py
+# rerender and the HF shard and mask cuts it reads (PyAV, headless OpenCV, huggingface_hub). No torch, no GPU.
+# ============================================================================
+if [ "$1" = "--render-min" ]; then
+    if [ -z "$2" ]; then
+        echo "FATAL: --render-min needs the venv directory, e.g. venv_render (not /dev/shm: noexec on vast.ai)"
+        exit 1
+    fi
+    export UV_HTTP_TIMEOUT=600
+    if [ ! -d "$2" ]; then
+        uv venv --python 3.12 "$2"
+    fi
+    # shellcheck disable=SC1091
+    source "$2/bin/activate"
+    uv pip install -r requirements_render_min.txt
+    python -c "import av, cv2, yaml, tqdm, huggingface_hub; print('av', av.__version__, 'cv2', cv2.__version__)"
+    echo "--render-min setup complete: $(du -sh "$2" | cut -f1) venv at $2"
     exit 0
 fi
 
