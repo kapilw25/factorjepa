@@ -415,3 +415,5 @@
 \newcommand{\nIcEntryLo}{0.81}  % common/results/road_user_forecast_1B10k_heldout.json arms.*.entry[horizon_s=1].auroc_video.value (min over 5 models)
 \newcommand{\nIcEntryHi}{0.83}  % common/results/road_user_forecast_1B10k_heldout.json arms.*.entry[horizon_s=1].auroc_video.value (max)
 \newcommand{\nIcEntryLabel}{0.66}  % common/results/road_user_forecast_1B10k_heldout.json reference.entry[horizon_s=1].label_probe_auroc.value
+\newcommand{\nIcSetBatch}{32}  % configs/train/*.yaml optimization.batch_size
+\newcommand{\nIcSetLr}{$5\times 10^{-5}$}  % configs/train/*.yaml optimization.lr (all but plain and LP-FT)

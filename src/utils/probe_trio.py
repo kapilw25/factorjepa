@@ -49,7 +49,7 @@ from utils import pt_causal, pt_maskratio
 from utils.bootstrap import bootstrap_ci   # iter18 (2026-06-07): probe rows carry 95% CIs
 from utils.config import get_pipeline_config
 from utils.gpu_batch import AdaptiveBatchSizer, cuda_cleanup
-from utils.predictor_eval import safe_metric
+from utils.predictor_eval import safe_metric, set_geometry_from_model
 from utils.vjepa2_imports import get_apply_masks
 
 # iter18 W7 (PLR2004): contracts/guards.
@@ -306,6 +306,9 @@ def compute_metric_trio(
     maskratio_chunks: list = []  # iter18: per-clip L1-vs-mask-ratio slope (pt_maskratio)
     n = len(keyed)
     i = 0
+    # L6b (Dec 27 2026): pt_causal / pt_maskratio read utils.predictor_eval's token geometry at call time; set it
+    # from THIS trainer's model config (VideoMAE v2: 224 / 14 / 2; every V-JEPA config keeps 384 / 16 / 2).
+    set_geometry_from_model(cfg["model"])
     print(f"  [probe-trio] encoding {n} clips...", flush=True)
     try:
         while i < n:

@@ -1,0 +1,61 @@
+% preamble_icwm.tex: shared by 0_main.tex (the paper) and appendix.tex (the separate appendix PDF).
+% Owner HARD RULE Sun Dec 27 2026: no appendix inside the paper PDF; the appendix is its own PDF and URL, and
+% reviewers are assumed not to read it, so nothing the argument needs may live only there.
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xr}  % the appendix is a separate PDF (owner HARD RULE Sun Dec 27 2026); labels cross over
+\usepackage{hyperref}
+% ICWM 2027 suggested style v1.1 (owner pick Sun Dec 27 2026: "ICWM template, trim"; kit in icwm2027_kit/, SOURCE.md):
+% NeurIPS-based, one column, author names shown (single-blind), 9 pages with figures and tables
+\usepackage{icwm}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+% natbib's \cite is textual in author-year mode; the shared files expect the parenthetical form ICML printed
+\AtBeginDocument{\let\cite\citep}
+\usepackage{float}  % [H] for the appendix tables; icwm.sty sets the table caption spacing (caption above)
+
+% no build date or TeX banner in the PDF metadata (as common/preamble.tex does); ICWM is single-blind, so the
+% author names go in \author once the owner confirms them
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\hypersetup{pdfauthor={},pdfcreator={},pdfproducer={}}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}  % no link boxes
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+% shared material of the workshop drafts (read only from here)
+% (literal paths in every \input: the AI-signature checker follows \input targets as written)
+\graphicspath{{../../v4_AAAI_workshop/common/figs/}}
+\input{../../v4_AAAI_workshop/common/numbers}
+\input{numbers_icml}
+% venue switches the shared files test; the ICML draft takes every default branch
+\newif\ifanon \anontrue
+\newif\ifvenueCog
+\newif\ifvenueData
+\newif\ifvenueCausal
+\newif\ifvenueAgms
+\hyphenation{DENSEWORLD}
+
+% Slot for a result that waits on a plan row (G1 to G6 on the GPU, H1, H2 human rating, N rows on CPU); \slotsfalse
+% hides every box for a page-count check, but the draft is never submitted with an open slot.
+\newif\ifslots \slotstrue
+% the page gate builds this file as jobname 0_main_pagecheck, which hides every red note and n/a cell
+\ifnum\pdfstrcmp{\jobname}{\detokenize{0_main_pagecheck}}=0 \slotsfalse\fi
+\newcommand{\slot}[2]{\ifslots\par\smallskip\noindent\fcolorbox{red!70!black}{yellow!12}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Slot #1.} #2}}\par\smallskip\fi}
+\newcommand{\pend}[2]{\ifslots\textcolor{red!70!black}{[#1: #2]}\fi}
+% a table cell whose value waits on an approved plan row (owner Sun Dec 27 2026: red n/a until it lands)
+\newcommand{\todona}{\ifslots\textcolor{red!70!black}{n/a}\fi}
+% text written for an approved CPU task (owner Sun Dec 27 2026: every task of the open-task list shows in red in the
+% main PDF); black and untagged once \slotsfalse
+\newcommand{\added}[2]{\ifslots\textcolor{red!70!black}{#2~[#1 written]}\else #2\fi}
+

@@ -756,8 +756,8 @@ def write_diag():
            "prediction, the lower nine temporal coherence and semantics. Each row's rival is the best other method on the "
            "same test clips, a conservative reference chosen on the test set. Rival: L LoRA, D DoRA, F full fine-tuning, "
            "C plain continued pretraining, Z frozen backbone. At 115k only LoRA and the frozen backbone were trained or "
-           "scored. Motion cosine on encoder features only. One training run (seed 1) per cell: the seed term of each gap "
-           "is in \\cref{sec:mone}. Bold: the better of each pair (neither when equal).}",
+           "scored. Motion cosine on encoder features only. \\added{L5}{One training run (seed 1) per cell: the seed term "
+           "of each gap is in \\cref{sec:mone}.} Bold: the better of each pair (neither when equal).}",
            "\\label{tab:diagnosis}",
            "\\centering\\footnotesize\\setlength{\\tabcolsep}{1.5pt}",
            "\\begin{tabular}{lrrrrrr}", "\\toprule",
@@ -1027,6 +1027,27 @@ def write_settings():
            "\\midrule"] + rows + ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     (DRAFT / "tab_settings.tex").write_text("\n".join(out) + "\n")
 
+
+
+# shared training settings stated in the body (L8, owner Sun Dec 27 2026: reviewers are assumed not to read the
+# separate appendix, so the values that show the rivals were set up alike live in the text)
+SET_ARMS = ["pretrain_encoder.yaml", "full_ft_encoder.yaml", "lpft_encoder.yaml", "peft_lora_encoder.yaml",
+            "peft_dora_encoder.yaml", "surgical_autorgn_encoder.yaml", "surgery_raw_encoder.yaml",
+            "surgery_3stage_DI_diheavy_encoder.yaml"]
+SET_CFG = {f: resolve_cfg(f)["optimization"] for f in SET_ARMS}
+for key in ("batch_size", "weight_decay"):
+    if len({o[key] for o in SET_CFG.values()}) != 1:
+        raise RuntimeError(f"the methods differ in {key}; the methods paragraph says they share it")
+if len({o["max_epochs"]["poc"] for o in SET_CFG.values()}) != 1:
+    raise RuntimeError("the methods differ in epochs; the methods paragraph says they share them")
+LRS = {f: o["lr"] for f, o in SET_CFG.items()}
+OTHERS = {lr for f, lr in LRS.items() if f not in ("pretrain_encoder.yaml", "lpft_encoder.yaml")}
+if len(OTHERS) != 1:
+    raise RuntimeError(f"the six other methods do not share one peak learning rate: {LRS}")
+mac("nIcSetBatch", str(SET_CFG["surgery_raw_encoder.yaml"]["batch_size"]), "configs/train/*.yaml optimization.batch_size")
+LR = OTHERS.pop()
+mant, ex = f"{LR:.0e}".split("e")
+mac("nIcSetLr", f"${mant}\\times 10^{{{int(ex)}}}$", "configs/train/*.yaml optimization.lr (all but plain and LP-FT)")
 
 write_numbers()
 write_diag()

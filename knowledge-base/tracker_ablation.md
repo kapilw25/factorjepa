@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Sun Dec 27 2026 2:10 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Sun Dec 27 2026 2:22 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -23,7 +23,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Seeds 4 and 5 (FactorJEPA, RAW, LoRA) | ✅ done | ❌ missing | ✅ text | ✅ text |
 | M1 variance split by seed, video and clip (N2) | ✅ done | ✅ text | ✅ text | ✅ text |
 | N3 breakdown by scene type | ✅ done | ❌ missing | ✅ table | ✅ text |
-| N14 density axes 3 to 5 | ✅ done | ❌ missing | ✅ text | APPENDIX |
+| N14 density axes 3 to 5 | ✅ done | ❌ missing | ✅ text | ✅ text |
 | N15 115k and 2B effects clustered by video (T2) | ✅ done | ❌ missing | ✅ text | ✅ text |
 | M2 tests (shrinkage failed; restated as feature contraction) | ✅ done | ✅ text | ✅ text | ✅ text |
 | N32 Motion cosine on encoder features only | ✅ done | ❌ missing | ✅ table | ✅ table |
@@ -33,19 +33,19 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Full fine-tuning, 115k | ⛔ blocked | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | CaSSLe and EWC baselines | ⛔ blocked | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
 | Evaluation pass on every arm, common target (G9) | ✅ done | ❌ missing | ✅ text | ✅ text |
-| Unstaged RAW control (G10) | ✅ done | ❌ missing | ✅ text | APPENDIX |
-| One-stage RAW with one part off: EMA teacher, all blocks, no SPD (L7) | ❓ registered | ❓ unverified | ❓ unverified | 🟡 early (table) |
+| Unstaged RAW control (G10) | ✅ done | ❌ missing | ✅ text | ❌ missing |
+| One-stage RAW with one part off: EMA teacher, all blocks, no SPD (L7) | ❓ registered | ❓ unverified | ❓ unverified | ❓ unverified |
 | Random views seeds 2 and 3 (G11) | ✅ done | ❌ missing | ✅ text | ❌ missing |
 | Trajectory forecasting on human tracks (G12) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | Independent world-model family (G13) | ⏳ planned | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | After-ICML runs: 2B seeds, sequential updates, powered view study (G14) | ⏳ planned | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
-| A fix for the cost: dispersion-preserving update (G15) | 🔧 running | ⏳ not yet | 🟡 early (text) | 🟡 early (table) |
+| A fix for the cost: dispersion-preserving update (G15) | 🔧 running | ⏳ not yet | 🟡 early (text) | ⏳ not yet |
 | Forecasting head against persistence (G16) | ✅ done | ❌ missing | ✅ text | ✅ text |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 
-🧒 ELI5: 28 ablations are finished; 14 of them appear in Continual, 28 of them appear in Human-Centric, 24 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
+🧒 ELI5: 28 ablations are finished; 14 of them appear in Continual, 28 of them appear in Human-Centric, 25 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
 
-## ❌ Finished but missing (16)
+## ❌ Finished but missing (17)
 
 | 🧪 Ablation | 📄 Draft |
 |---|---|
@@ -62,6 +62,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | City held-out retrain | Continual |
 | Evaluation pass on every arm, common target (G9) | Continual |
 | Unstaged RAW control (G10) | Continual |
+| Unstaged RAW control (G10) | ICML 2027 |
 | Random views seeds 2 and 3 (G11) | Continual |
 | Random views seeds 2 and 3 (G11) | ICML 2027 |
 | Forecasting head against persistence (G16) | Continual |

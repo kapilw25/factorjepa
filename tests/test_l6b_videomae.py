@@ -5,7 +5,8 @@ Code under test:
   src/utils/vjepa2_imports.py         get_vit_by_arch dispatch of configs/pipeline.yaml repo_archs
   src/m09a1_pretrain_encoder.py       model.predictor_init (fresh predictor), checkpoint_url null
   src/m09c1 / m09g / m09b             unchanged trainers, built and stepped on the VideoMAE encoder
-  src/utils/predictor_eval.py         set_geometry (crop / patch / tubelet per --model-config) for m12d / m12e
+  src/utils/predictor_eval.py         set_geometry (crop / patch / tubelet per --model-config) for m12d / m12e,
+                                      set_geometry_from_model for the in-training validation trio (utils/probe_trio)
   src/utils/frozen_features.py        registry kind videomae_v2 (JEPA_TRAINABLE_KINDS), row geometry
   configs/model/videomae2_vitg.yaml, configs/train/*_videomae*_encoder.yaml, configs/arm_registry.yaml,
   configs/pipeline.yaml, configs/eval/probe_encoders.yaml, scripts/run_train.sh
@@ -477,12 +478,16 @@ def test_m09a1_plain_builds_with_a_fresh_predictor_and_steps():
         models = m09a1.build_model(cfg, CPU)
         student = models["student"]
         assert type(student).__name__ == "VideoMAEv2Encoder" and student.return_hierarchical
-        assert not any(p.requires_grad for p in student.blocks[0].parameters())
+        # layer_freeze: blocks below freeze_below and patch_embed frozen, norms always trainable (Meta convention)
+        assert not any(p.requires_grad for n, p in student.blocks[0].named_parameters() if "norm" not in n)
+        assert all(p.requires_grad for n, p in student.blocks[0].named_parameters() if "norm" in n)
         assert all(p.requires_grad for p in student.blocks[3].parameters())
+        assert not any(p.requires_grad for p in student.patch_embed.parameters())
         _, got, pgrad = _jepa_step(models, cfg, drift=False)
         assert pgrad > 0, "predictor got no gradient"
         assert any(n.startswith("blocks.3.") for n in got) and any(n.startswith("norms_block.") for n in got)
-        assert not any(n.startswith(("blocks.0.", "patch_embed.")) for n in got), "frozen params moved"
+        assert not any(n.startswith(("blocks.0.", "patch_embed.")) and "norm" not in n for n in got), \
+            "frozen params moved"
         tr.update_teacher_ema(student, models["teacher"], cfg["optimization"]["ema_momentum"])
         # contradictions stop
         bad = torch.load(ckpt, map_location="cpu", weights_only=False)
@@ -532,7 +537,9 @@ def test_m09c1_raw_builds_from_the_plain_ckpt_and_steps():
         tr.set_trainable_prefix(models["student"], 2)
         out, got, pgrad = _jepa_step(models, cfg, drift=True)
         assert pgrad > 0 and any(n.startswith("blocks.1.") for n in got)
-        assert not any(n.startswith("blocks.2.") for n in got), "blocks past the prefix moved"
+        # past the prefix only the norms train (set_trainable_prefix keeps every norm trainable)
+        assert not any(n.startswith(("blocks.2.", "blocks.3.")) and "norm" not in n for n in got), \
+            "blocks past the prefix moved"
 
 
 def test_m09g_dispersion_builds_and_the_penalty_reaches_the_encoder():
@@ -549,14 +556,14 @@ def test_m09g_dispersion_builds_and_the_penalty_reaches_the_encoder():
         student = models["student"]
         tr.set_trainable_prefix(student, 2)
         d0 = dp.start_dispersion(student, [_clips(20), _clips(21)], MP_OFF, DTYPE, Sizer(B))
-        assert 0.0 <= d0["dispersion_start"] <= 1.0 and student.return_hierarchical
+        assert 0.0 <= d0["d_start"] <= 1.0 and d0["n_batches"] == 2 and student.return_hierarchical
         head = ma.MotionAuxHead(TINY["embed_dim"], 3, 4, hidden_dim=6, dropout=0.0, vec_mean=torch.zeros(4),
                                 vec_std=torch.ones(4))
         keys = [f"c{i}" for i in range(B)]
         rng = np.random.default_rng(3)
         lookup = {k: {"class_id": i % 3, "vec_motion": rng.standard_normal(4).astype(np.float32)}
                   for i, k in enumerate(keys)}
-        term = dp.DispersionPenaltyTerm(d0["dispersion_start"] + 0.05, cfg["dispersion"]["lambda"])
+        term = dp.DispersionPenaltyTerm(d0["d_start"] + 0.05, cfg["dispersion"]["lambda"])
         ma.run_motion_aux_step(student, head, cfg["motion_aux"], lookup, _clips(22), keys,
                                torch.amp.GradScaler("cuda", enabled=False), MP_OFF, DTYPE, CPU, pooled_loss_fn=term)
         assert term.values()["loss_dispersion"] > 0
@@ -621,6 +628,13 @@ def test_predictor_eval_geometry_follows_the_model_yaml():
         assert max(int(e.max()), int(p.max())) < 2048
         assert pe.set_geometry(VJEPA_1B_YAML) == {"crop": 384, "patch": 16, "tubelet": 2}
         assert pe.token_grid(16) == (8, 24, 24, 576)
+        # the in-training validation trio (pt_causal / pt_maskratio every val cycle) sets it from the trainer's cfg
+        merged = load_merged_config(VMAE_YAML, _pipeline()["arm_train_configs"]["surgery_raw_videomae_encoder"])
+        assert pe.set_geometry_from_model(merged["model"]) == {"crop": 224, "patch": 14, "tubelet": 2}
+        assert pe.token_grid(16) == (8, 16, 16, 256)
+        trio = (REPO / "src" / "utils" / "probe_trio.py").read_text()
+        assert 'set_geometry_from_model(cfg["model"])' in trio
+        assert trio.index('set_geometry_from_model(cfg["model"])') < trio.index("safe_metric(pt_causal.compute")
         with tempfile.TemporaryDirectory() as tmp, _tiny_arch():
             pe.set_geometry(str(_tiny_model_yaml(Path(tmp))))
             assert pe.token_grid(T_TINY) == (4, 4, 4, 16)
@@ -719,6 +733,12 @@ def test_registry_pipeline_and_run_train_list_every_new_arm():
             assert re.search(rf"[|\s]{arm}[|)]", run_train), f"{arm} missing from run_train.sh case lists"
         if kinds[fam] == "surgery":                        # default m09c1 dispatch: m09c_surgery_<name minus surgery_>
             assert "m09c_surgery_" + arm[len("surgery_"):] == ar.dir_for(arm)
+    def case_body(first: str) -> list:                    # code lines of the run_train.sh case arm starting `first|`
+        m = re.search(rf"^\s*{first}\|[^)]*\)\s*\n(.*?)^\s*;;", run_train, re.S | re.M)
+        assert m, f"no run_train.sh case arm starting {first}"
+        return [ln.strip() for ln in m.group(1).splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    assert case_body("peft_lora_videomae_encoder") == case_body("peft_lora_seed2_encoder")
+    assert case_body("surgery_raw_dispersion_videomae_encoder") == case_body("surgery_raw_dispersion_encoder")
     assert ar.label_for("pretrain_videomae_encoder") == "vanilla_continual_SSL_videomae"
     assert pl["backbone_model_configs"]["videomae_2_vitg"] == VMAE_YAML
     assert pl["repo_archs"] == {"videomae_v2_vitg": VMAE_YAML}

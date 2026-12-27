@@ -269,3 +269,141 @@ cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; 
 grep -h "eval full .* exit" logs/l7_eval_queue_*.log 2>&1 | tee logs/l7_eval_exits_$(date +%Y%m%d_%H%M%S).log
 python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video 2>&1 | tee logs/upload_heldout_video_l7_$(date +%Y%m%d_%H%M%S).log
 ```
+
+## 🧬 L6b: the ladder on a second model family, VideoMAE v2 ViT-g (living plan row G13; owner approved Sun Dec 27 2026, built the same day)
+
+```bash
+# WHERE: GPU box, in tmux, repo root /root/factorjepa, venv_walkindia, HF_TOKEN from .env (run_train.sh's EXIT trap
+# uploads every POC arm; the eval leases checkpoints from HF).
+# Plan row L6b. Second family = VideoMAE v2 ViT-g (OpenGVLab; MAE pixel objective, UnlabeledHybrid-1M; 1.01B encoder,
+# 224 px, patch 14, 40 blocks of width 1408 like the V-JEPA 2.1 ViT-g). Same 10k pool, same recipes as the 1B V-JEPA 2.1
+# arms, 3 seeds each: plain continued pretraining, RAW, RAW plus the dispersion fix (lambda 100.0, the 1B pick, not
+# re-swept), LoRA; plus the frozen row. Every merged config equals its 1B twin except the family lock and the names;
+# what the backbone forces is listed in configs/model/videomae2_vitg.yaml. The big one: VideoMAE v2 ships no latent
+# predictor, so the plain arm trains a FRESH V-JEPA 2.1 predictor with the encoder, and RAW, the fix and LoRA start from
+# plain seed 1 (configs/arm_registry.yaml init_arm), as the 1B twins start from the 1B plain arm.
+# Licence: the release is CC-BY-NC-4.0, so the 12 trained VideoMAE arms uploaded to HF are CC-BY-NC-4.0 too.
+# CPU proof: tests/test_l6b_videomae.py, 14/14 pass (tiny encoder; the real 4.1 GB weights are first read in step 1).
+# GPU-h ESTIMATE (overleaf/run_times.json, measured on the 1B V-JEPA 2.1 ViT-g; scaled by parameter count, 1.01B vs
+# about 1.0B, so x1): 12 trainings x 4.39 h = 52.7 h, 12 held-out evals x 0.55 h = 6.6 h, frozen Motion cosine and
+# 4 SANITY runs about 0.6 h: about 60 GPU-h, 2.5 days on one GPU. VideoMAE sees 2,048 tokens per clip against
+# V-JEPA's 4,608, so the real time may be lower; not measured yet.
+# One training per host at a time (L7: two trainings OOM the host): a second GPU box, or this box after L7.
+set -o pipefail
+cd /root/factorjepa && git pull -q && git log --oneline -1
+source venv_walkindia/bin/activate
+set -a; source .env; set +a
+mkdir -p logs
+
+# Step 0: inputs. Every line must say PRESENT. MISSING 10k data -> bash scripts/setup_new_box.sh --profile train-10k --skip-env;
+# MISSING held-out clips or labels -> bash scripts/setup_new_box.sh --profile eval-heldout --skip-env (each with its own tee log).
+for F in data/eval_10k_local/eval_10k.json data/eval_10k_local/m11_factor_datasets data/eval_10k_local/tags.json \
+         data/eval_10k_local/m04d_motion_features/motion_features.npy \
+         data/heldout_video_local/manifest.json outputs/heldout_video/probe_action/action_labels.json; do
+    if [ -e "$F" ]; then echo "PRESENT $F"; else echo "MISSING $F"; fi
+done 2>&1 | tee logs/l6b_inputs_$(date +%Y%m%d_%H%M%S).log
+# The VideoMAE arms read their train / val / test split from the SAME action labels as the 1B arms: copy the 1B file
+# into the VideoMAE backbone folder (run_train.sh would rebuild it with m04e otherwise). NO SOURCE -> run_train.sh builds it.
+L1B=outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k/probe_action/action_labels.json
+LVM=outputs/poc/videomae_2_vitg_1B/eval/eval_10k/probe_action
+if [ -f "$L1B" ]; then mkdir -p "$LVM" && cp -n "$L1B" "$LVM/"; echo "labels: $(ls -l "$LVM/action_labels.json")"; else echo "NO SOURCE $L1B"; fi \
+    2>&1 | tee logs/l6b_labels_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 1: the weights. WHERE: GPU box, /root/factorjepa, CPU and network only (~10 min, ~8.2 GB disk: 4.1 GB release +
+# 4.0 GB converted). Repo, pinned revision and file come from configs/model/videomae2_vitg.yaml (source block).
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+python -u src/utils/videomae_v2.py download --model-config configs/model/videomae2_vitg.yaml \
+    --dest checkpoints/videomae2_vitg_release 2>&1 | tee logs/l6b_download_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/videomae_v2.py convert --model-config configs/model/videomae2_vitg.yaml \
+    --safetensors checkpoints/videomae2_vitg_release/model.safetensors --out checkpoints/videomae2_vitg_224.pt \
+    2>&1 | tee logs/l6b_convert_$(date +%Y%m%d_%H%M%S).log
+# Pass = "Saved checkpoints/videomae2_vitg_224.pt: 530 encoder tensors (1.012B params), 6 fresh (...), 58 MAE-decoder tensors dropped"
+```
+
+```bash
+# Step 2: the smallest SANITY of each new trainer path on the real weights, plain first (the other three start from
+# its SANITY checkpoint through init_arm). A few minutes each. WHERE: GPU box, tmux, /root/factorjepa, nothing else
+# training from this checkout: a SANITY rewrites data/eval_10k_local/*_split.json, and every POC run of step 3
+# rebuilds them before it builds its pool.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+for A in pretrain_videomae_encoder surgery_raw_videomae_encoder surgery_raw_dispersion_videomae_encoder peft_lora_videomae_encoder; do
+    echo "== $(date '+%F %T') SANITY $A"
+    BACKBONE=videomae_2_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh "$A" --SANITY 2>&1 | tee "logs/l6b_sanity_${A}_$(date +%Y%m%d_%H%M%S).log"
+    echo "== $(date '+%F %T') SANITY $A exit ${PIPESTATUS[0]}"
+done 2>&1 | tee logs/l6b_sanity_queue_$(date +%Y%m%d_%H%M%S).log
+# Pass = 4 "exit 0" lines, and in the logs: "family videomae_v2", "Predictor: FRESH init", "(530/530 keys = 100%)",
+# "TRAINING COMPLETE" (plain), "Trainable prefix: 3/40 blocks" and "SURGERY COMPLETE" (RAW), "[G15] D_start=" (fix),
+# "PEFT: LoRA r=16" (LoRA)
+grep -h -E "SANITY .* exit|family videomae_v2|Predictor: FRESH init|530/530 keys|TRAINING COMPLETE|Trainable prefix: 3/40|SURGERY COMPLETE|\[G15\] D_start=|PEFT: LoRA" \
+    logs/l6b_sanity_*_encoder_*.log logs/l6b_sanity_queue_*.log 2>&1 | tee logs/l6b_sanity_check_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 3: the 12 POC trainings, one at a time, about 53 GPU-h (estimate). WHERE: GPU box, tmux (e.g. tmux new -s l6btrain),
+# /root/factorjepa. Seed 1 of all four first (plain first: the others start from it), then seeds 2, then seeds 3. A failed
+# run does not stop the loop (rerun it alone; CACHE_POLICY_ALL=1 resumes from its last anchor), except plain seed 1:
+# 9 arms start from it, so the queue stops there.
+# Pass per run = "train <arm> exit 0" and its checkpoint on HF under outputs/poc/videomae_2_vitg_1B/train/<registry dir>.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+for A in pretrain_videomae_encoder surgery_raw_videomae_encoder surgery_raw_dispersion_videomae_encoder peft_lora_videomae_encoder \
+         pretrain_videomae_seed2_encoder surgery_raw_videomae_seed2_encoder surgery_raw_dispersion_videomae_seed2_encoder peft_lora_videomae_seed2_encoder \
+         pretrain_videomae_seed3_encoder surgery_raw_videomae_seed3_encoder surgery_raw_dispersion_videomae_seed3_encoder peft_lora_videomae_seed3_encoder; do
+    echo "== $(date '+%F %T') train $A"
+    BACKBONE=videomae_2_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh "$A" --POC 2>&1 | tee "logs/l6b_train_${A}_$(date +%Y%m%d_%H%M%S).log"
+    RC=${PIPESTATUS[0]}
+    echo "== $(date '+%F %T') train $A exit $RC"
+    if [ "$A" = pretrain_videomae_encoder ] && [ "$RC" != 0 ]; then echo "== STOP: plain seed 1 failed; the other arms start from it"; break; fi
+done 2>&1 | tee logs/l6b_train_queue_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 4: held-out evaluation on the 1,702 unseen-video clips, the way the 1B arms were scored (heldout plan: Future-frame
+# L1, Forward L1, Mask-ratio slope, Motion cosine), 20 GB cap, checkpoints leased from HF, decode at 224 px (the model
+# yaml). WHERE: GPU box, a second tmux (e.g. tmux new -s l6beval), /root/factorjepa; can start right after step 3 starts.
+# 4a frozen row: VideoMAE v2 has no latent predictor, so the frozen row gets Motion cosine (and, on the CPU later, the
+# dispersion) only; the predictor rows of the ladder compare with the plain arm. About 0.1 GPU-h (estimate).
+# 4b each trained arm waits for its "train <arm> exit" line in step 3's queue log, skipped (SKIP line) when it did not
+# exit 0. About 6.6 GPU-h (estimate, 0.55 h per arm).
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+V=videomae_2_vitg_frozen
+FJ_GPU_MEM_GB=20 python -u src/m12b_motion_cos.py --POC --stage features --encoder "$V" --encoder-ckpt checkpoints/videomae2_vitg_224.pt \
+    --action-probe-root outputs/heldout_video/probe_action --local-data data/heldout_video_local \
+    --output-root outputs/heldout_video/probe_motion_cos --num-frames 16 --no-share-features --cache-policy 1 --no-wandb \
+    2>&1 | tee logs/l6b_eval_frozen_m12b_features_$(date +%Y%m%d_%H%M%S).log
+python -u src/m12b_motion_cos.py --POC --stage cosine --encoder "$V" --action-probe-root outputs/heldout_video/probe_action \
+    --output-root outputs/heldout_video/probe_motion_cos --cache-policy 1 --no-wandb \
+    2>&1 | tee logs/l6b_eval_frozen_m12b_cosine_$(date +%Y%m%d_%H%M%S).log
+for A in pretrain_videomae_encoder surgery_raw_videomae_encoder surgery_raw_dispersion_videomae_encoder peft_lora_videomae_encoder \
+         pretrain_videomae_seed2_encoder surgery_raw_videomae_seed2_encoder surgery_raw_dispersion_videomae_seed2_encoder peft_lora_videomae_seed2_encoder \
+         pretrain_videomae_seed3_encoder surgery_raw_videomae_seed3_encoder surgery_raw_dispersion_videomae_seed3_encoder peft_lora_videomae_seed3_encoder; do
+    until grep -qhE "train $A exit [0-9]+|== STOP:" logs/l6b_train_queue_*.log 2>/dev/null; do sleep 300; done
+    if grep -qh "train $A exit 0" logs/l6b_train_queue_*.log; then
+        D=$(python src/utils/arm_registry.py dir-for "$A")
+        case "$D" in m09a_*) C=m09a_ckpt_best.pt ;; *) C=m09c_ckpt_best.pt ;; esac
+        echo "== $(date '+%F %T') eval videomae_2_vitg_$A"
+        CACHE_POLICY_ALL=1 bash scripts/heldout_video_eval.sh 20 anonymousML123/factorjepa-outputs outputs/poc/videomae_2_vitg_1B/train \
+            data/heldout_video_local outputs/heldout_video/probe_action outputs/heldout_video ckpt_lease_l6b configs/model/videomae2_vitg.yaml \
+            "videomae_2_vitg_${A}|${D}|${C}" 2>&1 | tee "logs/l6b_eval_${A}_$(date +%Y%m%d_%H%M%S).log"
+        echo "== $(date '+%F %T') eval videomae_2_vitg_$A exit ${PIPESTATUS[0]}"
+    else
+        echo "== $(date '+%F %T') SKIP eval $A: its training did not exit 0 (rerun the training, then this arm alone)"
+    fi
+done 2>&1 | tee logs/l6b_eval_queue_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 5: results to HF (no-delete upload). WHERE: GPU box, after step 4 prints 12 "eval videomae_2_vitg_... exit 0" lines.
+# The session then rescores Motion cosine on encoder features (src/utils/motion_cos_encoder_only.py, N32), computes the
+# dispersion from the m12b pooled features, and builds the paired ladder (src/utils/paired_ladder.py, --arm-prefix
+# videomae_2_vitg_) on the devbox CPU.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+grep -h "eval videomae_2_vitg_.* exit\|SKIP eval" logs/l6b_eval_queue_*.log 2>&1 | tee logs/l6b_eval_exits_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video 2>&1 | tee logs/upload_heldout_video_l6b_$(date +%Y%m%d_%H%M%S).log
+```

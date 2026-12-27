@@ -51,17 +51,27 @@ def main():
     rows.append(("build", errs == 0 and not undef, f"{errs} errors; undefined: {', '.join(undef) or 'none'}"))
 
     _, info = run(["pdfinfo", str(pdf)])
-    pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
+    # the page limit is measured on a copy built as jobname 0_main_pagecheck, which hides every red note and n/a
+    # cell (preamble_icwm.tex), as the submitted text will have none
+    for cmd in (["pdflatex", "-interaction=nonstopmode", "-jobname=0_main_pagecheck", "0_main"],
+                ["bibtex", "0_main_pagecheck"],
+                ["pdflatex", "-interaction=nonstopmode", "-jobname=0_main_pagecheck", "0_main"],
+                ["pdflatex", "-interaction=nonstopmode", "-jobname=0_main_pagecheck", "0_main"]):
+        run(cmd)
+    pc = DRAFT / "0_main_pagecheck.pdf"
+    _, pinfo = run(["pdfinfo", str(pc)])
+    pages = int(re.search(r"Pages:\s+(\d+)", pinfo).group(1))
     # ICWM (Sun Dec 27 2026): the main text ends where the References heading starts; the impact and AI use
     # statements now follow the references
-    refs = None
+    refs, top = None, False
     for p in range(1, pages + 1):
-        _, pg = run(["pdftotext", "-f", str(p), "-l", str(p), str(pdf), "-"])
+        _, pg = run(["pdftotext", "-f", str(p), "-l", str(p), str(pc), "-"])
         if re.search(r"^References$", pg, re.M):
             refs = p
+            top = pg.lstrip().startswith("References")
             break
     # the references may start at the top of page 10 (main text filled 9 pages) or lower on page 9 or earlier
-    rows.append(("pages", refs is not None and refs <= PAGE_LIMIT + 1,
+    rows.append(("pages", refs is not None and (refs <= PAGE_LIMIT or (refs == PAGE_LIMIT + 1 and top)),
                  f"References start on page {refs} of {pages}; main text must end by page {PAGE_LIMIT}"))
 
     _, text = run(["pdftotext", str(pdf), "-"])

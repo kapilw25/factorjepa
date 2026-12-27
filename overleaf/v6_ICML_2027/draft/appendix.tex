@@ -1,0 +1,133 @@
+% appendix.tex: the supplementary appendix of the ICWM draft, its own PDF and URL (owner HARD RULE Sun Dec 27
+% 2026: no appendix inside the paper PDF, reviewers are assumed not to read it). Build after 0_main.tex:
+%   pdflatex appendix && bibtex appendix && pdflatex appendix && pdflatex appendix
+\documentclass{article}
+\input{preamble_icwm}
+\externaldocument{0_main}  % plain xr: label numbers cross over, links do not (xr-hyper printed the file name after every cross reference)
+
+\begin{document}
+\title{Supplementary Appendix:\\ What Continued Pretraining Gains and Costs in a Video World Model}
+\author{\pend{T}{author names and affiliations, owner to confirm}}
+\maketitle
+
+\appendix
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\theequation}{A\arabic{equation}}
+
+% ============================================================ Appendix (unlimited)
+% appendix tables stay under their headings: every table here is placed [H], whatever option the shared file asks for
+\let\origtable\table
+\let\endorigtable\endtable
+\renewenvironment{table}[1][]{\origtable[H]}{\endorigtable}
+
+\section{Corpus Composition}
+\label{app:data}
+\cref{tab:composition} counts the corpus by capture mode and \cref{tab:cities} by city, from the released clip manifest.
+\input{../../v4_AAAI_workshop/common/tab_composition}
+\input{../../v4_AAAI_workshop/common/tab_cities}
+
+\section{Every Ablation as a Yes/No Question}
+\label{app:ablations}
+% moved from the introduction for the ICWM layout (owner pick Sun Dec 27 2026, "ICWM template, trim")
+\input{tab_ablations}
+
+\section{Density Against Driving Datasets}
+\label{app:density}
+\cref{fig:density} and \cref{tab:density} compare the density of DENSEWORLD-115k with BDD100K and nuScenes (\cref{sec:benchmark}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{denseworld_vs_west_density_bold.pdf}
+\caption{Mean agents per clip (top) and share of pixels covered by agents (bottom) per scene type, for DENSEWORLD-115k and a Western reference from BDD100K and nuScenes.}
+\label{fig:density}
+\end{figure}
+
+\begin{table}[t]
+\caption{Density axes of DENSEWORLD-115k (Ours) against published statistics. Count density and occupancy are higher on all six scene types (\cref{fig:density}). Heterogeneity: entropy (bits) of the road-user group mix, all boxes pooled. Truncation: share of agents whose box touches the frame edge (BDD100K: annotated as extending outside the image). Det.: BDD100K detection set. MOT: its tracking set. Interaction pressure: close pairs per frame (centre distance under a fifth of the frame width). Occlusion: share of road users hidden in part by another. Red n/a: our tagger on scene-matched BDD100K and nuScenes clips, still running. $\cdot$: not published. Bold: the largest value in each row.}
+\label{tab:density}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+% direction: none
+% why: a larger value means a denser, more mixed scene, which describes the data and does not rank methods
+\begin{tabular}{lccc}
+\toprule
+Axis & Ours & BDD100K (det., MOT) & nuScenes \\
+\midrule
+heterogeneity & \textbf{\nIcHetDw{}} & \nIcHetBdd{}, \nIcHetBddMot{} & \nIcHetNus{} \\
+truncation & \textbf{\nIcTruncDw{}} & \nIcTruncBdd{}, \nIcTruncBddMot{} & $\cdot$ \\
+interaction & \textbf{\nIcClosePairs{}} & \todona{} & \todona{} \\
+occlusion & \todona{} & \todona{} & \todona{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training Settings of Every Method}
+\label{app:settings}
+\cref{tab:settings} lists the settings each 1B method ran with on the 10k set, read from the run configurations.
+\input{tab_settings}
+
+\section{Positioning Against Video World-Model Suites}
+\label{app:positioning}
+\cref{tab:positioning} sets DENSEWORLD-115k against the 15 suites of \cref{sec:related}, each checked on its official page.
+\input{tab_positioning}
+
+\section{Stage Checkpoints and Background Swap}
+\label{app:extra}
+\cref{tab:stages} scores one FactorJEPA run after each stage, and \cref{tab:swap} gives the background swap test.
+\input{../../v4_AAAI_workshop/common/tab_stages}
+\input{../../v4_AAAI_workshop/common/tab_swap}
+
+\section{Breakdown by Scene Type}
+\label{app:scene}
+\input{../../v4_AAAI_workshop/common/tab_scene}
+\cref{tab:scenefdr} lists all bins with at least ten source videos, with their clip and video counts, the mean gap over the five seed pairs and Benjamini-Hochberg adjusted values across the bins.
+\input{../../../knowledge-base/tables/tab_scene43_fdr}
+
+\section{Every Method on Unseen Videos}
+\label{app:unseen}
+\cref{tab:laddernthirtysix} scores every 1B method on the unseen-video clips the same way, with paired intervals over source videos, and counts the cells that separate.
+\input{../../../knowledge-base/tables/tab_ladder_n36}
+
+\section{Seeds, Source Videos and Scale}
+\label{app:mone}
+\cref{tab:mone} splits the variance of each FactorJEPA minus RAW gap into seed, source video and clip (\cref{sec:mone}). \cref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
+\input{../../v4_AAAI_workshop/common/tab_m1}
+\input{../../v4_AAAI_workshop/common/tab_oneseed}
+
+\paragraph{Other scales.} At 2B, one seed per method, the Mask-ratio gap of \nLadderMaskTwoB{} has a video interval of \nIcTwoBMaskCI{}. Adding the seed variance measured at 1B gives \nIcTwoBMaskProjCI{}, which includes zero. At 115k the FactorJEPA minus LoRA Mask-ratio gap is \nIcFullMaskSeedSDs{} seed standard deviations wide, and the same projection (\nIcFullMaskProjCI{}) excludes zero. Both are projections from the 1B seed term, not measurements at that scale, and with that term at the upper end of its 95\% range the 115k intervals include zero as well.
+
+\paragraph{Every method pair.} \cref{fig:mgen}, \cref{tab:monegen} and \cref{tab:monegenb} repeat the split for the \nIcGenPairs{} method pairs with paired seeds (FactorJEPA, RAW, LoRA, random views, RAW plus the dispersion penalty and one-stage RAW) on the five diagnostics scored for every seed. Seeds hold a median \nIcGenSeedShareMed{} of the variance of a gap, the seed-level interval excludes zero in \nIcGenSeedExcl{} of \nIcGenComparisons{} comparisons, and the sign changes between seeds in \nIcGenSignChange{}. We found no published video or vision adaptation comparison that releases per-seed results. In the closest public case, the per-seed BERT reproductions of MultiBERTs \cite{sellam2022multiberts}, a one-seed interval excludes zero while the seed-level one does not in \nIcGenPubFlip{} of the \nIcGenPubN{} comparisons we reran.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../../../knowledge-base/figures/m1_general.pdf}
+\caption{M1 across every method pair with paired seeds (1B, 10k, unseen-video clips): the seed's share of the variance of each gap, and how often one seed's interval excludes zero while the interval over seeds does not.}
+\label{fig:mgen}
+\end{figure}
+\input{../../../knowledge-base/tables/tab_m1_general}
+
+\section{M2 Tests}
+\label{app:mtwo}
+\cref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
+
+\paragraph{Preregistered fix.} Written down on Tue Dec 8 2026, before any run of the fix. If contraction causes the coherence cost, holding $D$ (\cref{eq:dispersion}) near its starting value during the update should keep the predictive gain and reduce the cost. The fix adds $\lambda\,(D_{\mathrm{batch}} - D_{\mathrm{start}})^2$ to the loss of RAW. $D_{\mathrm{batch}}$ is \cref{eq:dispersion} on the student encoder's L2-normalized mean-pooled features of the training batch, and $D_{\mathrm{start}}$ is the same quantity for the starting encoder on a fixed set of training clips. Everything else is the RAW recipe at 1B on the 10k set. The weight $\lambda$ is chosen on the \nIcTenKValClips{} validation clips of the 10k set only, from one-epoch runs at $\lambda$ of \nIcGfifteenGrid{}: among the values whose validation Future-frame L1 is at most \nIcGfifteenTol{} above that of the run without the penalty (a tenth of the 1B gain of RAW over plain continued pretraining), the one whose validation $D$ is closest to $D_{\mathrm{start}}$. It is fixed before the three training seeds run. The fix passes when both parts hold. (i) It lowers Future-frame L1 below plain continued pretraining on the unseen-video clips, with a 95\% interval that includes the seed term (\cref{sec:mone}) and excludes zero. (ii) Over the nine coherence and semantics rows of \cref{tab:diagnosis}, the gap between the frozen encoder and the fixed model shrinks or reverses, relative to the same gap for RAW, in more rows than it widens, each row with its video-clustered interval. If either part fails we report the fix as run, and M2 then names a correlate of the cost, not its cause.
+\input{../../v4_AAAI_workshop/common/tab_m2}
+
+\section{Transfer to Western Clips, All Methods}
+\cref{tab:western8} adds full fine-tuning, LP-FT, DoRA and Auto-RGN to the Western comparison of \cref{tab:ladder}.
+\input{../../v4_AAAI_workshop/common/tab_western8}
+
+\section{Retention on the Pretraining Distribution}
+\cref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
+\input{../../v4_AAAI_workshop/common/tab_retention}
+
+\section{Road-User Probes}
+\label{app:forecast}
+\cref{tab:forecast} gives the road-user entry probe and the occupancy-grid forecast against persistence. Neither separates the models.
+\input{../../v4_AAAI_workshop/common/tab_forecast}
+
+
+
+\bibliography{../../v4_AAAI_workshop/common/factorjepa,icml_extra}
+\bibliographystyle{plainnat}
+
+\end{document}

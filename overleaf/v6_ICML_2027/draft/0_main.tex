@@ -24,57 +24,8 @@
 
 \documentclass{article}
 
-\usepackage{microtype}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{hyperref}
-% ICWM 2027 suggested style v1.1 (owner pick Sun Dec 27 2026: "ICWM template, trim"; kit in icwm2027_kit/, SOURCE.md):
-% NeurIPS-based, one column, author names shown (single-blind), 9 pages with figures and tables
-\usepackage{icwm}
-\usepackage{xcolor}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{mathtools}
-\usepackage{amsthm}
-\usepackage[capitalize,noabbrev]{cleveref}
-% natbib's \cite is textual in author-year mode; the shared files expect the parenthetical form ICML printed
-\AtBeginDocument{\let\cite\citep}
-\usepackage{float}  % [H] for the appendix tables; icwm.sty sets the table caption spacing (caption above)
-
-% no build date or TeX banner in the PDF metadata (as common/preamble.tex does); ICWM is single-blind, so the
-% author names go in \author once the owner confirms them
-\pdfinfoomitdate=1
-\pdftrailerid{}
-\pdfsuppressptexinfo=-1
-\hypersetup{pdfauthor={},pdfcreator={},pdfproducer={}}
-\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}  % no link boxes
-
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-
-% shared material of the workshop drafts (read only from here)
-% (literal paths in every \input: the AI-signature checker follows \input targets as written)
-\graphicspath{{../../v4_AAAI_workshop/common/figs/}}
-\input{../../v4_AAAI_workshop/common/numbers}
-\input{numbers_icml}
-% venue switches the shared files test; the ICML draft takes every default branch
-\newif\ifanon \anontrue
-\newif\ifvenueCog
-\newif\ifvenueData
-\newif\ifvenueCausal
-\newif\ifvenueAgms
-\hyphenation{DENSEWORLD}
-
-% Slot for a result that waits on a plan row (G1 to G6 on the GPU, H1, H2 human rating, N rows on CPU); \slotsfalse
-% hides every box for a page-count check, but the draft is never submitted with an open slot.
-\newif\ifslots \slotstrue
-\newcommand{\slot}[2]{\ifslots\par\smallskip\noindent\fcolorbox{red!70!black}{yellow!12}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Slot #1.} #2}}\par\smallskip\fi}
-\newcommand{\pend}[2]{\ifslots\textcolor{red!70!black}{[#1: #2]}\fi}
-% a table cell whose value waits on an approved plan row (owner Sun Dec 27 2026: red n/a until it lands)
-\newcommand{\todona}{\ifslots\textcolor{red!70!black}{n/a}\fi}
+\input{preamble_icwm}
+\externaldocument{appendix}  % Table A.., Appendix .. refer to the separate appendix PDF
 
 \begin{document}
 
@@ -90,7 +41,7 @@
 % Abstract: one paragraph, 4 to 6 sentences (kit). Draft for the Jan 14 abstract; contribution first, two findings,
 % implication last (judge pattern). The M2 sentence stays marked until its gate passes (G2 or G4).
 \begin{abstract}
-Video world models are kept current by continued pretraining, yet what an update gains and what it costs are rarely measured apart. We study this for V-JEPA 2.1 adapted to dense Indian street video, with an evaluation set we release (DENSEWORLD-115k, \nClips{} clips from \nCities{} cities, with video- and city-disjoint test splits), 13 diagnostics of prediction and temporal coherence, a variance analysis across seeds, source videos and clips, and controlled interventions on one staged update. Scored in its own embedding space, every update predicts masked and future content better than the frozen backbone, and against a per-clip token-median prediction the partly frozen updates and LoRA still do while plain continued pretraining does not. The frozen backbone or plain continued pretraining keeps the lead on most temporal diagnostics. Most of the predictive gain comes from a second, partly frozen update on raw clips, whether it runs in stages or in one. The further gain from scene-structured training views separates from zero in every seed but changes sign between seeds, so about \nIcMOneSeeds{} seeds would be needed to settle it, which one-seed intervals, the common practice, cannot show. Relative to plain continued pretraining, the staged updates also contract their encoder features and lose motion-class structure, a pattern we preregistered and then confirmed on unseen cities and on new seeds, and a penalty that holds feature dispersion during training does not prevent it.
+Video world models are kept current by continued pretraining, yet what an update gains and what it costs are rarely measured apart. We study this for V-JEPA 2.1 adapted to dense Indian street video, with an evaluation set we release (DENSEWORLD-115k, \nClips{} clips from \nCities{} cities, with video- and city-disjoint test splits), 13 diagnostics of prediction and temporal coherence, a variance analysis across seeds, source videos and clips, and controlled interventions on one staged update. \added{L1}{Scored in its own embedding space, every update predicts masked and future content better than the frozen backbone, and against a per-clip token-median prediction the partly frozen updates and LoRA still do while plain continued pretraining does not.} The frozen backbone or plain continued pretraining keeps the lead on most temporal diagnostics. Most of the predictive gain comes from a second, partly frozen update on raw clips, whether it runs in stages or in one. The further gain from scene-structured training views separates from zero in every seed but changes sign between seeds, so about \nIcMOneSeeds{} seeds would be needed to settle it, which one-seed intervals, the common practice, cannot show. \added{L2}{Relative to plain continued pretraining, the staged updates also contract their encoder features and lose motion-class structure,} a pattern we preregistered and then confirmed on unseen cities and on new seeds, and a penalty that holds feature dispersion during training does not prevent it.
 \end{abstract}
 
 % ============================================================ 1. Introduction (budget 1.0 page)
@@ -101,25 +52,25 @@ Video world models are kept current by continued pretraining, yet what an update
 
 Self-supervised video world models such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content in an embedding space, and they are kept current by continued pretraining on new video \cite{gururangan2020dont}. An update can make a model better at the new data and worse at what it did well before \cite{kirkpatrick2017overcoming}, and a single score per method hides which (\cref{fig:hook}). Street video from Indian cities is a sharp case of shift: road users of very different speeds share one right of way, hide one another, and leave the frame far more often than in lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes}.
 
-We ask which skills an update of a video world model by continued pretraining gains and which it costs, and we answer in four steps. We release an evaluation set whose test splits are disjoint by source video and by city (\cref{sec:benchmark}). We diagnose seven adaptation methods on 13 diagnostics, overall, by scene type and on unseen videos (\cref{sec:diagnosis}). We characterize the comparisons mathematically: how much of a gap between two methods is seed, source video or clip (M1), and what goes with the cost of predictive gains to motion structure (M2, \cref{sec:math}). Finally, we change one training choice at a time in one staged update (\cref{sec:interventions}). Our contributions:
+We ask which skills an update of a video world model by continued pretraining gains and which it costs, and we answer in four steps. We release an evaluation set whose test splits are disjoint by source video and by city (\cref{sec:benchmark}). We diagnose seven adaptation methods on 13 diagnostics, overall, by scene type and on unseen videos (\cref{sec:diagnosis}). We characterize the comparisons mathematically: how much of a gap between two methods is seed, source video or clip (M1), \added{L9a}{and what goes with the cost of predictive gains to motion structure} (M2, \cref{sec:math}). Finally, we change one training choice at a time in one staged update (\cref{sec:interventions}). Our contributions:
 \begin{itemize}
   \item \textbf{An evaluation set we release}, DENSEWORLD-115k: \nClips{} clips (\nHours{} hours) cut from \nVideos{} public videos of \nCities{} Indian cities, with clip-, video- and city-disjoint test splits, density measured against BDD100K and nuScenes, and a human check of its automatic interaction labels, released as video IDs and timestamps.
   \item \textbf{A diagnosis} of seven adaptation methods at two model scales on 13 diagnostics, with a scene-type breakdown and unseen-video results for the staged update and its controls.
-  \item \textbf{M1}, a variance split showing that a one-seed interval can exclude zero while seeds hold \nIcMOneSeedShare{} of the variance of a gap, and \textbf{M2}, a preregistered account of what goes with the cost of adaptation relative to plain continued pretraining, feature contraction and lost motion-class structure, confirmed on unseen cities and new seeds.
+  \item \textbf{M1}, a variance split showing that a one-seed interval can exclude zero while seeds hold \nIcMOneSeedShare{} of the variance of a gap, and \textbf{M2}, a preregistered account of \added{L2}{what goes with the cost of adaptation relative to plain continued pretraining,} feature contraction and lost motion-class structure, confirmed on unseen cities and new seeds.
   \item \textbf{Controlled interventions} that separate the update's schedule, stages, training views, seeds and scene background, and a preregistered fix for the contraction, reported as run.
 \end{itemize}
 
-Two findings change how we read such updates. Most of the predictive gain comes from a second, partly frozen update on raw clips, and neither its stages nor its scene-structured views add a gain that holds across seeds. The views' effect on masking robustness excludes zero in every seed yet changes sign between seeds, and our variance model, fitted on three seeds, predicted the width of the five-seed interval before seeds 4 and 5 were trained. A comparison between adaptation methods is therefore a statement about the seed term, not about one run's test clips. \Cref{tab:ablations} (\cref{app:ablations}) lists every ablation as a yes/no question with its evidence.
+Two findings change how we read such updates. Most of the predictive gain comes from a second, partly frozen update on raw clips \added{L14}{(called RAW below)}, and neither its stages nor its scene-structured views add a gain that holds across seeds. The views' effect on masking robustness excludes zero in every seed yet changes sign between seeds, and our variance model, fitted on three seeds, predicted the width of the five-seed interval before seeds 4 and 5 were trained. A comparison between adaptation methods is therefore a statement about the seed term, not about one run's test clips. \Cref{tab:ablations} (\cref{app:ablations}) lists every ablation as a yes/no question with its evidence.
 
 % ============================================================ 2. Related work (budget 0.5 page)
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Updating pretrained models.} Continued pretraining on in-domain data is the standard update for large models \cite{gururangan2020dont}. It risks catastrophic forgetting \cite{kirkpatrick2017overcoming} and features that hold only within one stage \cite{lesort2023spurious}. Continual self-supervised learners distill from the previous model \cite{fini2022self}, and fine-tuning choices trade in-distribution against out-of-distribution accuracy \cite{kumar2022finetuning}. Parameter-efficient updates (LoRA \cite{hu2022lora}, DoRA \cite{liu2024dora}), updates of selected blocks \cite{lee2023surgical} and anchoring the weights to their start \cite{tian2024spd} change which parameters move. We compare these on the same data and budget. Fine-tuning outcomes vary with the random seed \cite{dodge2020finetuning,bouthillier2021variance}, so comparisons need intervals over runs \cite{agarwal2021precipice}, and features can collapse into few directions during self-supervised training and fine-tuning \cite{jing2022collapse,aghajanyan2020collapse}: M1 and M2 measure both for updates of a video world model. Continued pretraining of language models keeps earlier skills with learning-rate re-warming and replay \cite{ibrahim2024simple}, while we measure what an update of a video world model costs. Seed variance and collapse are known. What is new is a variance model, fitted on three seeds, that predicted the width of the five-seed interval, and contraction tested as a preregistered claim on unseen cities and new seeds.
+\paragraph{Updating pretrained models.} Continued pretraining on in-domain data is the standard update for large models \cite{gururangan2020dont}. It risks catastrophic forgetting \cite{kirkpatrick2017overcoming} and features that hold only within one stage \cite{lesort2023spurious}. Continual self-supervised learners distill from the previous model \cite{fini2022self}, and fine-tuning choices trade in-distribution against out-of-distribution accuracy \cite{kumar2022finetuning}. Parameter-efficient updates (LoRA \cite{hu2022lora}, DoRA \cite{liu2024dora}), updates of selected blocks \cite{lee2023surgical} and anchoring the weights to their start \cite{tian2024spd} change which parameters move. We compare these on the same data and budget. Fine-tuning outcomes vary with the random seed \cite{dodge2020finetuning,bouthillier2021variance}, so comparisons need intervals over runs \cite{agarwal2021precipice}, and features can collapse into few directions during self-supervised training and fine-tuning \cite{jing2022collapse,aghajanyan2020collapse}: M1 and M2 measure both for updates of a video world model. \added{L4}{Continued pretraining of language models keeps earlier skills with learning-rate re-warming and replay \cite{ibrahim2024simple}, while we measure what an update of a video world model costs.} \added{L3}{Seed variance and collapse are known. What is new is a variance model, fitted on three seeds, that predicted the width of the five-seed interval, and contraction tested as a preregistered claim on unseen cities and new seeds.}
 
 \paragraph{Joint embedding predictive world models.} I-JEPA \cite{assran2023ijepa} and V-JEPA \cite{bardes2024vjepa} predict masked content in a learned embedding space. V-JEPA 2 \cite{assran2025vjepa2} and V-JEPA 2.1 \cite{murlabadia2026vjepa21} scale this to world modelling and planning, and surprise in such a model tracks violations of intuitive physics \cite{garrido2025intuitive}. Object-centric and scene-decomposed world models put structure into the architecture \cite{wu2023slotformer,min2024driveworld}. The staged update we study keeps one predictor and puts scene structure only into its training clips.
 
-\paragraph{Evaluating video world models.} Most suites score generated video: quality \cite{huang2024vbench,zheng2025vbench2}, controllability \cite{duan2025worldscore}, physical commonsense \cite{meng2025phygenbench,bansal2025videophy,motamed2026physicsiq}, instruction following \cite{li2025worldmodelbench} and driving futures \cite{arai2024actbench,wang2024drivingdojo,qin2025worldsimbench,zhou2026drivinggen}. Others probe a model's features on synthetic physics \cite{bear2021physion,bordes2025intphys2} or on public action and robot datasets \cite{assran2025vjepa2}. A controlled study scores frozen video encoders, V-JEPA among them, test by test under corruption, occlusion and time reversal \cite{alrasheed2026latent}. We score what an update changes in one such model. DENSEWORLD-115k differs from all 15 suites we checked (\cref{app:positioning}) in four ways: it scores a world model in its own latent space on real street video. Its video comes from \nCities{} Indian cities with a measured density shift. Its human check measures how often its own automatic labels are right, and it ships video IDs and timestamps instead of video.
+\paragraph{Evaluating video world models.} Most suites score generated video: quality \cite{huang2024vbench,zheng2025vbench2}, controllability \cite{duan2025worldscore}, physical commonsense \cite{meng2025phygenbench,bansal2025videophy,motamed2026physicsiq}, instruction following \cite{li2025worldmodelbench} and driving futures \cite{arai2024actbench,wang2024drivingdojo,qin2025worldsimbench,zhou2026drivinggen}. Others probe a model's features on synthetic physics \cite{bear2021physion,bordes2025intphys2} or on public action and robot datasets \cite{assran2025vjepa2}. \added{L4}{A controlled study scores frozen video encoders, V-JEPA among them, test by test under corruption, occlusion and time reversal \cite{alrasheed2026latent}. We score what an update changes in one such model.} DENSEWORLD-115k differs from all 15 suites we checked (\cref{app:positioning}) in four ways: it scores a world model in its own latent space on real street video. Its video comes from \nCities{} Indian cities with a measured density shift. Its human check measures how often its own automatic labels are right, and it ships video IDs and timestamps instead of video.
 
 % ============================================================ 3. Evaluation set (budget 1.5 pages incl. teaser)
 \section{DENSEWORLD-115k, an Evaluation Set We Release}
@@ -131,7 +82,7 @@ Two findings change how we read such updates. Most of the predictive gain comes 
 
 \paragraph{Splits.} The full corpus has a clip-level split (\nAnnotated{} training, \nValClips{} validation and \nTestClips{} test clips, \nIcFullClips{} test clips are scored at 115k), and the stratified 10k set has \nIcTenKTestClips{} test clips. In both a source video can give clips to both sides. Two stricter splits test generalization. The video-disjoint split holds \nHeldoutClips{} clips from \nHeldoutVideos{} source videos that gave no training or validation clip to the 1B models. The city-disjoint split holds out \nIcCityNames{} (\nIcCityClips{} clips, \nIcCityShare{} of the corpus, \nIcCityVideos{} videos, all five capture modes). Its evaluation subset caps each video at \nIcCityPerVideo{} clips (\nIcCityEval{} clips). Because \nIcCityPoolHeld{} of the \nIcCityPool{} clips in the 10k training pool come from these cities, using this split needs a retrain: we retrain four 1B models without them and score the 10k set's clips from these cities under the same cap (\nIcGfourClips{} clips, \nIcGfourVideos{} videos). A Western reference set (\nWestClips{} clips, \nWestVideos{} videos, \nWestCities{} cities) tests transfer to a source-like domain.
 
-\paragraph{Density.} A world model calibrated on lane-structured driving data meets a shifted distribution here. Against BDD100K and nuScenes clips grouped by the same scene types, DENSEWORLD has more agents per clip and a larger share of pixels covered by agents on each of the six types compared (\cref{fig:density}). \Cref{tab:density} adds the axes for which a published comparison exists: the mix of road-user types (entropy over six groups, computed with one formula on the published counts) and the share of agents cut by the frame edge are both higher.
+\paragraph{Density.} A world model calibrated on lane-structured driving data meets a shifted distribution here. Against BDD100K and nuScenes clips grouped by the same scene types, DENSEWORLD has more agents per clip and a larger share of pixels covered by agents on each of the six types compared (\cref{fig:density}). \Cref{tab:density} adds the axes for which a published comparison exists: the mix of road-user types (entropy over six groups, computed with one formula on the published counts) and the share of agents cut by the frame edge are both higher. \pend{O14}{occlusion and interaction pressure on BDD100K and nuScenes with our tagger}
 
 % Figure and table of the density axes moved to the appendix for the ICWM layout (owner pick Sun Dec 27 2026, "trim")
 
@@ -171,7 +122,7 @@ second & candidate (\nIcHOneNCand{}) & \nIcHOneCandReal{} \nIcHOneCandRealCI{} &
 \section{What Adaptation Gains and Costs}
 \label{sec:diagnosis}
 
-\paragraph{Methods.} We adapt V-JEPA 2.1 \cite{murlabadia2026vjepa21} at 2B and 1B parameters on a stratified 10k-clip set, and the 1B model also on the full training split (115k). Plain continued pretraining with the V-JEPA objective \cite{gururangan2020dont} adapts the released model on the training clips only, and six methods start from its checkpoint: full fine-tuning, linear probing then fine-tuning \cite{kumar2022finetuning}, LoRA \cite{hu2022lora}, DoRA \cite{liu2024dora}, Auto-RGN \cite{lee2023surgical} and the staged update FactorJEPA (\cref{sec:interventions}). All seven use the same source clips, splits, masking and optimization budget, and \cref{tab:settings} gives each method's teacher, trained part, learning rate, batch size and epochs. \pend{L8}{how rival learning rates were chosen} \pend{L6b}{second model family} The frozen backbone is V-JEPA 2.1 as released. At 115k, FactorJEPA and LoRA are scored against the frozen backbone. One 1B run on the 10k set trains in \nRunHoursLo{} to \nRunHoursHi{} hours on one 96 GB GPU.
+\paragraph{Methods.} We adapt V-JEPA 2.1 \cite{murlabadia2026vjepa21} at 2B and 1B parameters on a stratified 10k-clip set, and the 1B model also on the full training split (115k). Plain continued pretraining with the V-JEPA objective \cite{gururangan2020dont} adapts the released model on the training clips only, and six methods start from its checkpoint: full fine-tuning, linear probing then fine-tuning \cite{kumar2022finetuning}, LoRA \cite{hu2022lora}, DoRA \cite{liu2024dora}, Auto-RGN \cite{lee2023surgical} and the staged update FactorJEPA (\cref{sec:interventions}). All seven use the same source clips, splits, masking and optimization budget. \added{L8}{They also share the batch size (\nIcSetBatch{}), the number of epochs and the weight decay, and all but plain continued pretraining and LP-FT share one peak learning rate (\nIcSetLr{}), as \cref{tab:settings} lists.} \pend{L8}{how rival learning rates were chosen} \pend{L6b}{second model family} The frozen backbone is V-JEPA 2.1 as released. At 115k, FactorJEPA and LoRA are scored against the frozen backbone. One 1B run on the 10k set trains in \nRunHoursLo{} to \nRunHoursHi{} hours on one 96 GB GPU.
 
 \paragraph{Diagnostics.} Four diagnostics measure prediction. Future-frame L1 is the error between predicted and target-encoder embeddings on token blocks hidden by V-JEPA's mask generator. Forward L1 is the same error when the second half of a clip is predicted from its first half. The Mask-ratio slope is the growth of that error as the hidden fraction rises. Motion cosine is how much closer a test clip's mean-pooled encoder embedding lies to clips of its own optical-flow class (overall flow speed by direction) than to other clips, with no training. It is computed on encoder features only, so a trained motion head never adds to it. Nine diagnostics probe temporal coherence and semantics (\cref{tab:diagnosis}): small heads on the frozen embedding read temporal order, playback pace, the motion class (action top-1) and the arrow of time. TCC $\tau$ and TCC cycle error test whether matching moments of two clips align, and, with the predictor fed its own outputs, exposure bias, rollout drift and the error growth with the horizon (L1 vs $\Delta t$). Every margin is a paired 95\% BCa interval over test clips. On unseen videos and at 115k we resample whole source videos (\nIcFullVideos{} videos at 115k).
 
@@ -222,7 +173,7 @@ An interval computed from one seed $s$ by resampling its $V$ test videos and $N$
 D = \frac{1}{N}\sum_{i=1}^{N} \lVert z_i - \bar z \rVert^2 = 1 - \lVert \bar z \rVert^2
 \label{eq:dispersion}
 \end{equation}
-falls when the features crowd toward one direction. A similar spread score tracks perplexity across language models, wider spread going with lower perplexity \cite{li2026dispersion}, while in our updates $D$ falls as prediction in each model's own space improves. Restating P3 and P4, we claim that a continual update of the encoder (C1) lowers $D$ and (C2) lowers encoder Motion cosine, in the four core pairs plain to RAW, plain to FactorJEPA, RAW to FactorJEPA and LoRA to FactorJEPA. The claim came from the data of the first test, so we wrote it, its tests and its pass rule down before any Western feature was opened, and test it there. On the Western clips C1 held in \nIcMTwoWestCOne{} of \nIcMTwoCorePairs{} core pairs and C2 in \nIcMTwoWestCTwo{}, with \nIcMTwoWestContra{} contradictions. RAW to FactorJEPA lowers $D$ by \nIcMTwoWestDisp{} (\nIcMTwoWestDispCI{}). LoRA contracts too (\nIcMTwoWestLoraDisp{}) but gains motion structure (\nIcMTwoWestLoraMot{}, \nIcMTwoWestLoraMotCI{}), so the claim covers the staged updates, not LoRA.
+falls when the features crowd toward one direction. \added{L4}{A similar spread score tracks perplexity across language models, wider spread going with lower perplexity \cite{li2026dispersion}, while in our updates $D$ falls as prediction in each model's own space improves.} Restating P3 and P4, we claim that a continual update of the encoder (C1) lowers $D$ and (C2) lowers encoder Motion cosine, in the four core pairs plain to RAW, plain to FactorJEPA, RAW to FactorJEPA and LoRA to FactorJEPA. The claim came from the data of the first test, so we wrote it, its tests and its pass rule down before any Western feature was opened, and test it there. On the Western clips C1 held in \nIcMTwoWestCOne{} of \nIcMTwoCorePairs{} core pairs and C2 in \nIcMTwoWestCTwo{}, with \nIcMTwoWestContra{} contradictions. RAW to FactorJEPA lowers $D$ by \nIcMTwoWestDisp{} (\nIcMTwoWestDispCI{}). LoRA contracts too (\nIcMTwoWestLoraDisp{}) but gains motion structure (\nIcMTwoWestLoraMot{}, \nIcMTwoWestLoraMotCI{}), so the claim covers the staged updates, not LoRA.
 
 \paragraph{Two further held-out tests.} The preregistration also required the claim to hold on new data before we state it. On the city-disjoint clips, with the cities-out models, C1 held in \nIcMTwoCityCOne{} and C2 in \nIcMTwoCityCTwo{} of \nIcMTwoCityPairs{} core pairs. On the unseen-video clips of seeds 4 and 5, trained after the claim was written, both held in all \nIcMTwoSeedPairs{} core pairs that have those seeds (LoRA has three seeds). No pair contradicted either test. The predictor's outputs contract with the encoder: the ratio of prediction spread to target spread is lower for FactorJEPA than for RAW (\nIcGsixContrOursRaw{}, \nIcGsixContrOursRawCI{}). Whether contraction causes the cost is tested in \cref{sec:interventions}. \pend{L12b}{Vendi score}
 
@@ -244,13 +195,13 @@ falls when the features crowd toward one direction. A similar spread score track
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\paragraph{What the update gains and costs.} Every update we score gains on prediction in the new domain, measured in its own embedding space, and pays in temporal coherence learned from general video. Most of the gain is a second update on raw clips, not its stages and not the content of its training clips. The content's effect on masking robustness separates from zero in each seed and changes sign across seeds. For evaluation practice, M1 says that a paired interval over test clips or videos is a statement about one training run: comparisons between adaptation methods need the seed term, or a stated bound on it.
+\paragraph{What the update gains and costs.} Every update we score gains on prediction in the new domain, \added{L1}{measured in its own embedding space,} and pays in temporal coherence learned from general video. Most of the gain is a second update on raw clips, not its stages and not the content of its training clips. The content's effect on masking robustness separates from zero in each seed and changes sign across seeds. For evaluation practice, M1 says that a paired interval over test clips or videos is a statement about one training run: comparisons between adaptation methods need the seed term, or a stated bound on it.
 
-\paragraph{What to report.} For a team keeping a deployed world model current, a single score per update hides both halves of the trade. We would report three things next to it: the seed term of every gap between methods, or a stated bound on it, results on unseen videos and unseen cities, and coherence diagnostics beside the prediction ones. For a team that must pick an update now, our results favour one more, partly frozen update on raw clips, which keeps \nIcGtenKeptFut{} of the predictive gain in a single stage, and leaving scene-structured views out until their gain holds across seeds.
+\paragraph{What to report.} For a team keeping a deployed world model current, a single score per update hides both halves of the trade. We would report three things next to it: the seed term of every gap between methods, or a stated bound on it, results on unseen videos and unseen cities, and coherence diagnostics beside the prediction ones. \added{L13}{For a team that must pick an update now, our results favour one more, partly frozen update on raw clips, which keeps \nIcGtenKeptFut{} of the predictive gain in a single stage, and leaving scene-structured views out until their gain holds across seeds.}
 
 \paragraph{One update, not yet continual learning.} Each method takes one adaptation step from a checkpoint trained on general video, which is domain adaptation. Continual learning chains such steps over a sequence of shifts and scores forgetting after each \cite{kirkpatrick2017overcoming,fini2022self}. Our retention test is the first link of such a chain: on Kinetics-700 clips from V-JEPA 2.1's pretraining data, the two staged updates keep the frozen backbone's skill and the six unstaged ones lose skill (\cref{tab:retention}). Whether scene-structured views lead to representations that capture invariant mechanisms, such as who yields to whom, rather than a city's appearance \cite{scholkopf2021toward}, our evidence cannot yet say. Sequential updates across cities, scored for forgetting after each, are the test both questions need.
 
-\paragraph{Limitations.} The diagnostics measure prediction in each model's own embedding space, against a token-median reference or with a small probe. Trajectory forecasting and calibrated agent-based comparisons are not tested, and no forecasting head beats persistence of the last observed road-user occupancy one second ahead. Motion classes come from overall optical-flow speed, so Motion cosine measures how fast a clip moves, not how its road users move. Interaction labels are rule-based candidates (\nHumanPrec{} confirmed). The larger human check over \nIcHOneCities{} cities (\nIcHOneClips{} clips) has \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters so far, and the clip-level splits share source videos. We adapt one model family, V-JEPA 2.1, to one domain, so the ladder is not yet shown for other families. The corpus favours 4K tour videos from Indian cities and can shrink as creators withdraw videos. The 2B, 115k and cities-out results rest on one seed per method, and with no raw-clip run on the full split the effect of data size is not separated from the curriculum's. Part (ii) of the preregistered fix is scored on one of nine coherence rows, and continual-learning rivals such as CaSSLe \cite{fini2022self} and EWC \cite{kirkpatrick2017overcoming} are not compared.
+\paragraph{Limitations.} The diagnostics measure prediction in each model's own embedding space, against a token-median reference or with a small probe. Trajectory forecasting and calibrated agent-based comparisons are not tested, and no forecasting head beats persistence of the last observed road-user occupancy one second ahead. Motion classes come from overall optical-flow speed, so Motion cosine measures how fast a clip moves, not how its road users move. Interaction labels are rule-based candidates (\nHumanPrec{} confirmed). The larger human check over \nIcHOneCities{} cities (\nIcHOneClips{} clips) has \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters so far, and the clip-level splits share source videos. \added{L6a}{We adapt one model family, V-JEPA 2.1, to one domain, so the ladder is not yet shown for other families.} The corpus favours 4K tour videos from Indian cities and can shrink as creators withdraw videos. The 2B, 115k and cities-out results rest on one seed per method, and with no raw-clip run on the full split the effect of data size is not separated from the curriculum's. Part (ii) of the preregistered fix is scored on one of nine coherence rows, and continual-learning rivals such as CaSSLe \cite{fini2022self} and EWC \cite{kirkpatrick2017overcoming} are not compared.
 
 \bibliography{../../v4_AAAI_workshop/common/factorjepa,icml_extra}
 \bibliographystyle{plainnat}
@@ -263,119 +214,7 @@ This work studies how video world models change when they are adapted to dense s
 AI coding and writing assistants helped write and test the analysis code, run the statistics and edit the text. The authors designed the study, checked every reported number against the saved outputs and are responsible for the content.
 
 
-% ============================================================ Appendix (unlimited)
-\newpage
-\appendix
-\onecolumn
-% appendix tables stay under their headings: every table here is placed [H], whatever option the shared file asks for
-\let\origtable\table
-\let\endorigtable\endtable
-\renewenvironment{table}[1][]{\origtable[H]}{\endorigtable}
-
-\section{Corpus Composition}
-\label{app:data}
-\cref{tab:composition} counts the corpus by capture mode and \cref{tab:cities} by city, from the released clip manifest.
-\input{../../v4_AAAI_workshop/common/tab_composition}
-\input{../../v4_AAAI_workshop/common/tab_cities}
-
-\section{Every Ablation as a Yes/No Question}
-\label{app:ablations}
-% moved from the introduction for the ICWM layout (owner pick Sun Dec 27 2026, "ICWM template, trim")
-\input{tab_ablations}
-
-\section{Density Against Driving Datasets}
-\label{app:density}
-\cref{fig:density} and \cref{tab:density} compare the density of DENSEWORLD-115k with BDD100K and nuScenes (\cref{sec:benchmark}).
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.6\textwidth]{denseworld_vs_west_density_bold.pdf}
-\caption{Mean agents per clip (top) and share of pixels covered by agents (bottom) per scene type, for DENSEWORLD-115k and a Western reference from BDD100K and nuScenes.}
-\label{fig:density}
-\end{figure}
-
-\begin{table}[t]
-\caption{Density axes of DENSEWORLD-115k (Ours) against published statistics. Count density and occupancy are higher on all six scene types (\cref{fig:density}). Heterogeneity: entropy (bits) of the road-user group mix, all boxes pooled. Truncation: share of agents whose box touches the frame edge (BDD100K: annotated as extending outside the image). Det.: BDD100K detection set. MOT: its tracking set. Interaction pressure: close pairs per frame (centre distance under a fifth of the frame width). Occlusion: share of road users hidden in part by another. Red n/a: our tagger on scene-matched BDD100K and nuScenes clips, still running. $\cdot$: not published. Bold: the largest value in each row.}
-\label{tab:density}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-% direction: none
-% why: a larger value means a denser, more mixed scene, which describes the data and does not rank methods
-\begin{tabular}{lccc}
-\toprule
-Axis & Ours & BDD100K (det., MOT) & nuScenes \\
-\midrule
-heterogeneity & \textbf{\nIcHetDw{}} & \nIcHetBdd{}, \nIcHetBddMot{} & \nIcHetNus{} \\
-truncation & \textbf{\nIcTruncDw{}} & \nIcTruncBdd{}, \nIcTruncBddMot{} & $\cdot$ \\
-interaction & \textbf{\nIcClosePairs{}} & \todona{} & \todona{} \\
-occlusion & \todona{} & \todona{} & \todona{} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Training Settings of Every Method}
-\label{app:settings}
-\cref{tab:settings} lists the settings each 1B method ran with on the 10k set, read from the run configurations.
-\input{tab_settings}
-
-\section{Positioning Against Video World-Model Suites}
-\label{app:positioning}
-\cref{tab:positioning} sets DENSEWORLD-115k against the 15 suites of \cref{sec:related}, each checked on its official page.
-\input{tab_positioning}
-
-\section{Stage Checkpoints and Background Swap}
-\label{app:extra}
-\cref{tab:stages} scores one FactorJEPA run after each stage, and \cref{tab:swap} gives the background swap test.
-\input{../../v4_AAAI_workshop/common/tab_stages}
-\input{../../v4_AAAI_workshop/common/tab_swap}
-
-\section{Breakdown by Scene Type}
-\label{app:scene}
-\input{../../v4_AAAI_workshop/common/tab_scene}
-\cref{tab:scenefdr} lists all bins with at least ten source videos, with their clip and video counts, the mean gap over the five seed pairs and Benjamini-Hochberg adjusted values across the bins.
-\input{../../../knowledge-base/tables/tab_scene43_fdr}
-
-\section{Every Method on Unseen Videos}
-\label{app:unseen}
-\cref{tab:laddernthirtysix} scores every 1B method on the unseen-video clips the same way, with paired intervals over source videos, and counts the cells that separate.
-\input{../../../knowledge-base/tables/tab_ladder_n36}
-
-\section{Seeds, Source Videos and Scale}
-\label{app:mone}
-\cref{tab:mone} splits the variance of each FactorJEPA minus RAW gap into seed, source video and clip (\cref{sec:mone}). \cref{tab:oneseed} gives the one-seed gaps at 2B and at 115k with intervals over source videos and with the 1B seed term.
-\input{../../v4_AAAI_workshop/common/tab_m1}
-\input{../../v4_AAAI_workshop/common/tab_oneseed}
-
-\paragraph{Other scales.} At 2B, one seed per method, the Mask-ratio gap of \nLadderMaskTwoB{} has a video interval of \nIcTwoBMaskCI{}. Adding the seed variance measured at 1B gives \nIcTwoBMaskProjCI{}, which includes zero. At 115k the FactorJEPA minus LoRA Mask-ratio gap is \nIcFullMaskSeedSDs{} seed standard deviations wide, and the same projection (\nIcFullMaskProjCI{}) excludes zero. Both are projections from the 1B seed term, not measurements at that scale, and with that term at the upper end of its 95\% range the 115k intervals include zero as well.
-
-\paragraph{Every method pair.} \cref{fig:mgen}, \cref{tab:monegen} and \cref{tab:monegenb} repeat the split for the \nIcGenPairs{} method pairs with paired seeds (FactorJEPA, RAW, LoRA, random views, RAW plus the dispersion penalty and one-stage RAW) on the five diagnostics scored for every seed. Seeds hold a median \nIcGenSeedShareMed{} of the variance of a gap, the seed-level interval excludes zero in \nIcGenSeedExcl{} of \nIcGenComparisons{} comparisons, and the sign changes between seeds in \nIcGenSignChange{}. We found no published video or vision adaptation comparison that releases per-seed results. In the closest public case, the per-seed BERT reproductions of MultiBERTs \cite{sellam2022multiberts}, a one-seed interval excludes zero while the seed-level one does not in \nIcGenPubFlip{} of the \nIcGenPubN{} comparisons we reran.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\columnwidth]{../../../knowledge-base/figures/m1_general.pdf}
-\caption{M1 across every method pair with paired seeds (1B, 10k, unseen-video clips): the seed's share of the variance of each gap, and how often one seed's interval excludes zero while the interval over seeds does not.}
-\label{fig:mgen}
-\end{figure}
-\input{../../../knowledge-base/tables/tab_m1_general}
-
-\section{M2 Tests}
-\label{app:mtwo}
-\cref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
-
-\paragraph{Preregistered fix.} Written down on Tue Dec 8 2026, before any run of the fix. If contraction causes the coherence cost, holding $D$ (\cref{eq:dispersion}) near its starting value during the update should keep the predictive gain and reduce the cost. The fix adds $\lambda\,(D_{\mathrm{batch}} - D_{\mathrm{start}})^2$ to the loss of RAW. $D_{\mathrm{batch}}$ is \cref{eq:dispersion} on the student encoder's L2-normalized mean-pooled features of the training batch, and $D_{\mathrm{start}}$ is the same quantity for the starting encoder on a fixed set of training clips. Everything else is the RAW recipe at 1B on the 10k set. The weight $\lambda$ is chosen on the \nIcTenKValClips{} validation clips of the 10k set only, from one-epoch runs at $\lambda$ of \nIcGfifteenGrid{}: among the values whose validation Future-frame L1 is at most \nIcGfifteenTol{} above that of the run without the penalty (a tenth of the 1B gain of RAW over plain continued pretraining), the one whose validation $D$ is closest to $D_{\mathrm{start}}$. It is fixed before the three training seeds run. The fix passes when both parts hold. (i) It lowers Future-frame L1 below plain continued pretraining on the unseen-video clips, with a 95\% interval that includes the seed term (\cref{sec:mone}) and excludes zero. (ii) Over the nine coherence and semantics rows of \cref{tab:diagnosis}, the gap between the frozen encoder and the fixed model shrinks or reverses, relative to the same gap for RAW, in more rows than it widens, each row with its video-clustered interval. If either part fails we report the fix as run, and M2 then names a correlate of the cost, not its cause.
-\input{../../v4_AAAI_workshop/common/tab_m2}
-
-\section{Transfer to Western Clips, All Methods}
-\cref{tab:western8} adds full fine-tuning, LP-FT, DoRA and Auto-RGN to the Western comparison of \cref{tab:ladder}.
-\input{../../v4_AAAI_workshop/common/tab_western8}
-
-\section{Retention on the Pretraining Distribution}
-\cref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
-\input{../../v4_AAAI_workshop/common/tab_retention}
-
-\section{Road-User Probes}
-\label{app:forecast}
-\cref{tab:forecast} gives the road-user entry probe and the occupancy-grid forecast against persistence. Neither separates the models.
-\input{../../v4_AAAI_workshop/common/tab_forecast}
-
+% The appendix is a separate document, appendix.tex (owner HARD RULE Sun Dec 27 2026).
 
 % ICWM paper checklist (template v1.1 says papers without it are desk rejected), generated by tools/make_checklist.py
 \newpage
