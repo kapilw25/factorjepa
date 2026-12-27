@@ -142,7 +142,7 @@ O=data/human_check_v1_local
     2>&1 | tee logs/g7_devbox_verify_$(date +%Y%m%d_%H%M%S).log
 # Then the session (not a shell command): v1 index.html from the v0 page (items = $O/page/items_page.json, the N28
 # question below, answer records v 3 so v0's v 2 answers never mix, "300 short clips"), published to the existing
-# artifact 15dFbZR5JVvphkwQwsD7q6 with publish_files in patch mode, two calls of at most 250 files (index.html +
+# artifact V6vmdz6XVcSfRnjyow6pjf with publish_files in patch mode, two calls of at most 250 files (index.html +
 # clips/c001..c249.mp4, then clips/c250..c300.mp4) from $O/page/clips. Only $O/page goes on the page; kit/, the key
 # and both manifests stay in data/ (gitignored). The owner plays 3 clips before rater 1 starts.
 # Scoring later: --manifest $O/manifest_private_blinded.json (its ids are the page ids the answers carry).

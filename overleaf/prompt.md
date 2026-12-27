@@ -44,7 +44,7 @@ Send each step as its own message and wait for each answer. Step 4 goes only AFT
 | 2 | the Step 2 text (it holds every venue box) | nothing |
 | 3 | the Step 3 text | the draft PDF named in the venue box of your JUDGE paper |
 | 4 | the Step 4 text, after the Step 3 verdict (it re-orders TODOs.md by the fixes Step 3 ranked, and returns TODOs_by_<model>.md) | [TODOs.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/TODOs.md) |
-| 5 (optional, lowest priority) | the Step 5 text | the calibration PDFs of your JUDGE paper (file names below): for Continual Causality and Human-Centric AgMS, the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, FactorJEPA card; for ACL 2027 and ICML 2027, local only (papers by other authors stay out of this public repo) |
+| 5 (optional, lowest priority) | the Step 5 text | the calibration PDFs of your JUDGE paper (file names below): for Continual Causality and Human-Centric AgMS, the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/PF3ubYba7bkSgw774aGeJc) page, FactorJEPA card; for ACL 2027 and ICML 2027, local only (papers by other authors stay out of this public repo) |
 
 Step 5 files: workshops `aaai_ws_00_combined_5papers_4page_1.pdf` and `aaai_ws_00_combined_5papers_4page_2.pdf`; ACL 2027 `v5_ACL_2027/feedback/input/prev_acceptances/pdf/acl_00_combined_5main.pdf`; ICML 2027 `v6_ICML_2027/feedback/input/prev_acceptances/pdf/icml_00_combined_5main.pdf`.
 

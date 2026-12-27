@@ -16,7 +16,7 @@ Use a fresh chat in each of ChatGPT, Claude and Gemini. Send the steps in order 
 | 1 | the 2 official review files above |
 | 2 | nothing |
 | 3 | the Continual Causality draft: [v5_Continual_Causality/0_main.pdf](https://github.com/kapilw25/factorjepa/blob/7caffd5f/overleaf/v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf) |
-| 4 (optional, lowest priority) | `aaai_ws_00_combined_5papers_4page_1.pdf` and `_2.pdf`: Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/FemMusSPv4xxXJBTWGcw6b) page, FactorJEPA card |
+| 4 (optional, lowest priority) | `aaai_ws_00_combined_5papers_4page_1.pdf` and `_2.pdf`: Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/PF3ubYba7bkSgw774aGeJc) page, FactorJEPA card |
 
 Save each answer as `overleaf/v4_AAAI_workshop/feedback/output/v5_Continual_Causality/by_<model>.md` (`<model>` = chatgpt, claude, gemini).
 
