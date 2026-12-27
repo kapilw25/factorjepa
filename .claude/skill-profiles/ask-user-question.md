@@ -6,16 +6,19 @@ question, and "which option boosts prob(acceptance) in ICML, by delta pp?" for e
 
 | 🔑 Key | 🧾 Value |
 |---|---|
-| 🎯 goal | 🔹 ICML 2027 acceptance with the four-stage story: diagnose, math, validated benchmark, controlled interventions |
-| 🔭 lenses | 🔹 ICML acceptance change in pp (an estimate, labelled as one), and the nearest freeze or deadline |
+| 🎯 goal | 🔹 ICWM 2027 acceptance with the four-stage story: diagnose, math, validated benchmark, controlled interventions |
+| 🔭 lenses | 🔹 ICWM acceptance change in pp (an estimate, labelled as one), and the nearest freeze or deadline |
 | 🖼️ visuals | 🔹 always: one picture from real data before every question |
 | 🖱️ away mode | 🔹 buttons, as the local skill does |
 
-ELI5: before every question, show a picture made from the real numbers, then say what each choice does to the ICML odds.
+ELI5: before every question, show a picture made from the real numbers, then say what each choice does to the ICWM odds.
+
+Target switch: the owner replaced ICML 2027 with ICWM 2027 on Fri Dec 25 2026 (paper on arXiv first, then its link in the ICWM
+portal, due Fri Jan 8 2027 AoE; the link can be added until Fri Jan 15 AoE).
 
 ```json
 {
- "goal": "Get FactorJEPA accepted at ICML 2027 (abstract Jan 14, paper Jan 22 AoE) with the four-stage story: diagnostic evaluation, then mathematical characterization (M1, M2), then a validated DENSEWORLD-115k evaluation benchmark, then controlled training interventions. Workshop drafts (Continual Dec 8, Human-Centric Dec 25) are stepping stones that reuse the same numbers and definitions.",
+ "goal": "Get FactorJEPA accepted at ICWM 2027 (main conference, archival, paper due Fri Jan 8 2027 AoE after its arXiv post) with the four-stage story: diagnostic evaluation, then mathematical characterization (M1, M2), then a validated DENSEWORLD-115k evaluation benchmark, then controlled training interventions. Workshop drafts (Continual Dec 8, Human-Centric Dec 25) are stepping stones that reuse the same numbers and definitions.",
  "target": "FactorJEPA at ICWM 2027 (main conference, paper due Fri Jan 8 2027 AoE)",
  "constraints": [
   "Numbers and definitions stay identical across drafts unless a venue switch says otherwise; submitted Cog2Soc and Data2AgentEx text never changes before camera-ready",
@@ -23,7 +26,7 @@ ELI5: before every question, show a picture made from the real numbers, then say
   "Every number in a paper is a macro with a source; no em dashes"
  ],
  "option_lenses": [
-  "⏰ Deadline: what it does to the nearest results freeze (Continual Dec 6, Human-Centric Dec 22, ICML Jan 10)"
+  "⏰ Deadline: what it does to the ICWM paper due Fri Jan 8 2027 AoE (arXiv post first)"
  ],
  "timeout_minutes": 5,
  "presence_minutes": 10,
