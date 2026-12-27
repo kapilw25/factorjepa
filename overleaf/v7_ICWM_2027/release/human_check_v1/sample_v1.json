@@ -49,7 +49,7 @@
   "segments": "data/full_local/m10_sam_segment/segments.json",
   "tags": "data/full_local/tags.json",
   "clips_csv": "src/hf_denseworld_115k/clips.csv",
-  "release_list": "overleaf/v6_ICML_2027/release/clip_timestamps.csv",
+  "release_list": "overleaf/v7_ICWM_2027/release/clip_timestamps.csv",
   "v0_manifest": "data/human_label_check/kit/manifest_private.json",
   "density_count": "overleaf/v4_AAAI_workshop/common/results/density_count_1B10k_heldout.json"
  },
@@ -692,28 +692,32 @@
    "youtube_t_sec": 252
   },
   {
-   "clip_key": "tier1/delhi/drone/UnVOMPmq63g/UnVOMPmq63g-004.mp4",
-   "video_id": "UnVOMPmq63g",
-   "city_unit": "delhi",
-   "mode": "drone",
-   "group": "tier1",
+   "clip_key": "tier2/bhopal/rain/--pBu8H35ro/--pBu8H35ro-003.mp4",
+   "video_id": "--pBu8H35ro",
+   "city_unit": "bhopal",
+   "mode": "rain",
+   "group": "tier2",
    "density": "low",
-   "scene": "skyline_aerial",
-   "city": "delhi",
-   "tour_type": "drone",
-   "n_agents": 5,
-   "n_interactions": 0,
-   "count_bin": "Q1",
-   "clip_offset_in_source_sec": 31.19,
+   "scene": "residential_lane",
+   "city": "bhopal",
+   "tour_type": "rain",
+   "n_agents": 11,
+   "n_interactions": 1,
+   "count_bin": "Q2",
+   "clip_offset_in_source_sec": 19.72,
    "stratum": "near_negative",
-   "substratum": "near_negative|low|delhi|drone",
+   "substratum": "near_negative|low|bhopal|rain",
    "substratum_items": 1,
-   "substratum_eligible_clips": 42,
-   "clip_weight": 42.0,
+   "substratum_eligible_clips": 147,
+   "clip_weight": 147.0,
    "cell_items": 24,
    "cell_eligible_clips": 46775,
    "id": "h125",
-   "youtube_t_sec": 31
+   "youtube_t_sec": 19,
+   "top_up": {
+    "replaces_clip_key": "tier1/delhi/drone/UnVOMPmq63g/UnVOMPmq63g-004.mp4",
+    "rule": "n_agents >= human_check_v1.top_up.min_agents_for_pair[near_negative] = 8"
+   }
   },
   {
    "clip_key": "tier2/ahmedabad/drive/mXtFXcLdCH8/mXtFXcLdCH8-023.mp4",
@@ -2300,28 +2304,32 @@
    "youtube_t_sec": 370
   },
   {
-   "clip_key": "tier2/chandigarh/rain/O193ALoa_9s/O193ALoa_9s-031.mp4",
-   "video_id": "O193ALoa_9s",
-   "city_unit": "chandigarh",
-   "mode": "rain",
+   "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-090.mp4",
+   "video_id": "Odh_7dQwzYQ",
+   "city_unit": "varanasi",
+   "mode": "walking",
    "group": "tier2",
    "density": "high",
    "scene": "market",
-   "city": "chandigarh",
-   "tour_type": "rain",
-   "n_agents": 36,
-   "n_interactions": 12,
+   "city": "varanasi",
+   "tour_type": "walking",
+   "n_agents": 104,
+   "n_interactions": 70,
    "count_bin": "Q3",
-   "clip_offset_in_source_sec": 260.71,
+   "clip_offset_in_source_sec": 777.17,
    "stratum": "far_negative",
-   "substratum": "far_negative|high|chandigarh|rain",
+   "substratum": "far_negative|high|varanasi|walking",
    "substratum_items": 1,
-   "substratum_eligible_clips": 6,
-   "clip_weight": 6.0,
+   "substratum_eligible_clips": 1487,
+   "clip_weight": 1487.0,
    "cell_items": 18,
    "cell_eligible_clips": 23652,
    "id": "h192",
-   "youtube_t_sec": 260
+   "youtube_t_sec": 777,
+   "top_up": {
+    "replaces_clip_key": "tier2/chandigarh/rain/O193ALoa_9s/O193ALoa_9s-031.mp4",
+    "rule": "n_agents >= human_check_v1.top_up.min_agents_for_pair[far_negative] = 38"
+   }
   },
   {
    "clip_key": "tier2/kochi/drone/ZglsiZMQr84/ZglsiZMQr84-082.mp4",
@@ -2612,28 +2620,32 @@
    "youtube_t_sec": 340
   },
   {
-   "clip_key": "goa/walking/04YKvC8kAgI/04YKvC8kAgI-114.mp4",
-   "video_id": "04YKvC8kAgI",
-   "city_unit": "goa",
-   "mode": "walking",
-   "group": "goa",
+   "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-216.mp4",
+   "video_id": "dx3kd42tQOE",
+   "city_unit": "delhi",
+   "mode": "drive",
+   "group": "tier1",
    "density": "high",
    "scene": "market",
-   "city": "goa",
-   "tour_type": "walking",
-   "n_agents": 2,
-   "n_interactions": 0,
-   "count_bin": "Q1",
-   "clip_offset_in_source_sec": 990.82,
+   "city": "delhi",
+   "tour_type": "drive",
+   "n_agents": 82,
+   "n_interactions": 191,
+   "count_bin": "Q3",
+   "clip_offset_in_source_sec": 1951.52,
    "stratum": "far_negative",
-   "substratum": "far_negative|high|goa|walking",
+   "substratum": "far_negative|high|delhi|drive",
    "substratum_items": 1,
-   "substratum_eligible_clips": 46,
-   "clip_weight": 46.0,
+   "substratum_eligible_clips": 67,
+   "clip_weight": 67.0,
    "cell_items": 18,
    "cell_eligible_clips": 23652,
    "id": "h205",
-   "youtube_t_sec": 990
+   "youtube_t_sec": 1951,
+   "top_up": {
+    "replaces_clip_key": "goa/walking/04YKvC8kAgI/04YKvC8kAgI-114.mp4",
+    "rule": "n_agents >= human_check_v1.top_up.min_agents_for_pair[far_negative] = 38"
+   }
   },
   {
    "clip_key": "tier2/mysuru/drive/KJUb0-_sMCA/KJUb0-_sMCA-053.mp4",
@@ -3932,28 +3944,32 @@
    "youtube_t_sec": 461
   },
   {
-   "clip_key": "tier2/varanasi/rain/EcNiDDY8KGI/EcNiDDY8KGI-000.mp4",
-   "video_id": "EcNiDDY8KGI",
-   "city_unit": "varanasi",
+   "clip_key": "tier2/chandigarh/rain/NBaPsKXtJYw/NBaPsKXtJYw-005.mp4",
+   "video_id": "NBaPsKXtJYw",
+   "city_unit": "chandigarh",
    "mode": "rain",
    "group": "tier2",
    "density": "low",
-   "scene": "commercial",
-   "city": "varanasi",
+   "scene": "residential_lane",
+   "city": "chandigarh",
    "tour_type": "rain",
-   "n_agents": 3,
-   "n_interactions": 0,
-   "count_bin": "Q1",
-   "clip_offset_in_source_sec": 0.0,
+   "n_agents": 44,
+   "n_interactions": 54,
+   "count_bin": "Q3",
+   "clip_offset_in_source_sec": 50.0,
    "stratum": "far_negative",
-   "substratum": "far_negative|low|varanasi|rain",
+   "substratum": "far_negative|low|chandigarh|rain",
    "substratum_items": 1,
-   "substratum_eligible_clips": 112,
-   "clip_weight": 112.0,
+   "substratum_eligible_clips": 476,
+   "clip_weight": 476.0,
    "cell_items": 15,
    "cell_eligible_clips": 46775,
    "id": "h260",
-   "youtube_t_sec": 0
+   "youtube_t_sec": 50,
+   "top_up": {
+    "replaces_clip_key": "tier2/varanasi/rain/EcNiDDY8KGI/EcNiDDY8KGI-000.mp4",
+    "rule": "n_agents >= human_check_v1.top_up.min_agents_for_pair[far_negative] = 38"
+   }
   },
   {
    "clip_key": "tier2/thiruvananthapuram/drone/VAYa2yubvf4/VAYa2yubvf4-011.mp4",
@@ -4796,28 +4812,32 @@
    "youtube_t_sec": 2324
   },
   {
-   "clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-022.mp4",
-   "video_id": "Qh4jgaAtPak",
-   "city_unit": "mysuru",
-   "mode": "drive",
+   "clip_key": "tier2/nagpur/rain/Y9hoODPAVNo/Y9hoODPAVNo-021.mp4",
+   "video_id": "Y9hoODPAVNo",
+   "city_unit": "nagpur",
+   "mode": "rain",
    "group": "tier2",
    "density": "low",
-   "scene": "highway",
-   "city": "mysuru",
-   "tour_type": "drive",
-   "n_agents": 2,
-   "n_interactions": 0,
-   "count_bin": "Q1",
-   "clip_offset_in_source_sec": 185.6,
+   "scene": "market",
+   "city": "nagpur",
+   "tour_type": "rain",
+   "n_agents": 46,
+   "n_interactions": 99,
+   "count_bin": "Q3",
+   "clip_offset_in_source_sec": 186.67,
    "stratum": "far_negative",
-   "substratum": "far_negative|low|mysuru|drive",
+   "substratum": "far_negative|low|nagpur|rain",
    "substratum_items": 1,
-   "substratum_eligible_clips": 295,
-   "clip_weight": 295.0,
+   "substratum_eligible_clips": 224,
+   "clip_weight": 224.0,
    "cell_items": 15,
    "cell_eligible_clips": 46775,
    "id": "h296",
-   "youtube_t_sec": 185
+   "youtube_t_sec": 186,
+   "top_up": {
+    "replaces_clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-022.mp4",
+    "rule": "n_agents >= human_check_v1.top_up.min_agents_for_pair[far_negative] = 38"
+   }
   },
   {
    "clip_key": "tier1/chennai/drive/WznlYZfcivA/WznlYZfcivA-145.mp4",
@@ -5012,28 +5032,32 @@
    "youtube_t_sec": 1170
   },
   {
-   "clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-009.mp4",
-   "video_id": "sjoVH77Id3s",
-   "city_unit": "bhopal",
-   "mode": "drone",
-   "group": "tier2",
+   "clip_key": "tier1/kolkata/drive/S5QCPt7hKFs/S5QCPt7hKFs-040.mp4",
+   "video_id": "S5QCPt7hKFs",
+   "city_unit": "kolkata",
+   "mode": "drive",
+   "group": "tier1",
    "density": "low",
-   "scene": "residential_lane",
-   "city": "bhopal",
-   "tour_type": "drone",
-   "n_agents": 2,
-   "n_interactions": 0,
-   "count_bin": "Q1",
-   "clip_offset_in_source_sec": 76.16,
+   "scene": "junction",
+   "city": "kolkata",
+   "tour_type": "drive",
+   "n_agents": 47,
+   "n_interactions": 32,
+   "count_bin": "Q3",
+   "clip_offset_in_source_sec": 345.14,
    "stratum": "far_negative",
-   "substratum": "far_negative|low|bhopal|drone",
+   "substratum": "far_negative|low|kolkata|drive",
    "substratum_items": 1,
-   "substratum_eligible_clips": 37,
-   "clip_weight": 37.0,
+   "substratum_eligible_clips": 2176,
+   "clip_weight": 2176.0,
    "cell_items": 15,
    "cell_eligible_clips": 46775,
    "id": "h305",
-   "youtube_t_sec": 76
+   "youtube_t_sec": 345,
+   "top_up": {
+    "replaces_clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-009.mp4",
+    "rule": "n_agents >= human_check_v1.top_up.min_agents_for_pair[far_negative] = 38"
+   }
   },
   {
    "clip_key": "tier2/nagpur/drive/RWWvO1AOvcs/RWWvO1AOvcs-038.mp4",
@@ -8379,48 +8403,26 @@
   ],
   "h125": [
    {
-    "clip_key": "tier1/delhi/drone/kxoshFAPX7k/kxoshFAPX7k-040.mp4",
-    "video_id": "kxoshFAPX7k",
-    "level": "substratum_new_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 324.16,
+    "clip_key": "tier2/bhopal/rain/--pBu8H35ro/--pBu8H35ro-009.mp4",
+    "video_id": "--pBu8H35ro",
+    "level": "same_video",
+    "mode": "rain",
+    "clip_offset_in_source_sec": 70.84,
     "density": "low",
-    "scene": "heritage_tourist",
-    "n_agents": 2,
-    "n_interactions": 0
+    "scene": "residential_lane",
+    "n_agents": 21,
+    "n_interactions": 16
    },
    {
-    "clip_key": "tier1/delhi/drone/UnVOMPmq63g/UnVOMPmq63g-001.mp4",
-    "video_id": "UnVOMPmq63g",
+    "clip_key": "tier2/bhopal/rain/--pBu8H35ro/--pBu8H35ro-004.mp4",
+    "video_id": "--pBu8H35ro",
     "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 7.63,
+    "mode": "rain",
+    "clip_offset_in_source_sec": 25.48,
     "density": "low",
-    "scene": "highway",
-    "n_agents": 3,
-    "n_interactions": 0
-   },
-   {
-    "clip_key": "tier1/delhi/drone/UnVOMPmq63g/UnVOMPmq63g-025.mp4",
-    "video_id": "UnVOMPmq63g",
-    "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 200.97,
-    "density": "low",
-    "scene": "highway",
+    "scene": "residential_lane",
     "n_agents": 23,
-    "n_interactions": 2
-   },
-   {
-    "clip_key": "tier1/delhi/drone/UnVOMPmq63g/UnVOMPmq63g-020.mp4",
-    "video_id": "UnVOMPmq63g",
-    "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 162.13,
-    "density": "low",
-    "scene": "highway",
-    "n_agents": 10,
-    "n_interactions": 9
+    "n_interactions": 48
    }
   ],
   "h126": [
@@ -11150,7 +11152,74 @@
     "n_interactions": 16
    }
   ],
-  "h192": [],
+  "h192": [
+   {
+    "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-095.mp4",
+    "video_id": "Odh_7dQwzYQ",
+    "level": "same_video",
+    "mode": "walking",
+    "clip_offset_in_source_sec": 819.4,
+    "density": "high",
+    "scene": "market",
+    "n_agents": 98,
+    "n_interactions": 168
+   },
+   {
+    "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-159.mp4",
+    "video_id": "Odh_7dQwzYQ",
+    "level": "same_video",
+    "mode": "walking",
+    "clip_offset_in_source_sec": 1360.1,
+    "density": "high",
+    "scene": "market",
+    "n_agents": 59,
+    "n_interactions": 112
+   },
+   {
+    "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-059.mp4",
+    "video_id": "Odh_7dQwzYQ",
+    "level": "same_video",
+    "mode": "walking",
+    "clip_offset_in_source_sec": 511.68,
+    "density": "high",
+    "scene": "market",
+    "n_agents": 71,
+    "n_interactions": 18
+   },
+   {
+    "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-197.mp4",
+    "video_id": "Odh_7dQwzYQ",
+    "level": "same_video",
+    "mode": "walking",
+    "clip_offset_in_source_sec": 1679.81,
+    "density": "high",
+    "scene": "market",
+    "n_agents": 52,
+    "n_interactions": 35
+   },
+   {
+    "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-101.mp4",
+    "video_id": "Odh_7dQwzYQ",
+    "level": "same_video",
+    "mode": "walking",
+    "clip_offset_in_source_sec": 866.18,
+    "density": "high",
+    "scene": "market",
+    "n_agents": 97,
+    "n_interactions": 165
+   },
+   {
+    "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-091.mp4",
+    "video_id": "Odh_7dQwzYQ",
+    "level": "same_video",
+    "mode": "walking",
+    "clip_offset_in_source_sec": 784.54,
+    "density": "high",
+    "scene": "market",
+    "n_agents": 96,
+    "n_interactions": 47
+   }
+  ],
   "h193": [
    {
     "clip_key": "tier2/kochi/drone/bxQ_bBxzfrM/bxQ_bBxzfrM-012.mp4",
@@ -11693,70 +11762,70 @@
   ],
   "h205": [
    {
-    "clip_key": "goa/walking/HnKlAunBJgw/HnKlAunBJgw-182.mp4",
-    "video_id": "HnKlAunBJgw",
-    "level": "substratum_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 1656.23,
+    "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-217.mp4",
+    "video_id": "dx3kd42tQOE",
+    "level": "same_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1955.59,
     "density": "high",
     "scene": "market",
-    "n_agents": 3,
-    "n_interactions": 0
+    "n_agents": 48,
+    "n_interactions": 52
    },
    {
-    "clip_key": "goa/walking/XeOliFWJBVg/XeOliFWJBVg-154.mp4",
-    "video_id": "XeOliFWJBVg",
-    "level": "substratum_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 1310.24,
+    "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-207.mp4",
+    "video_id": "dx3kd42tQOE",
+    "level": "same_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1873.99,
     "density": "high",
     "scene": "market",
-    "n_agents": 3,
-    "n_interactions": 0
+    "n_agents": 67,
+    "n_interactions": 79
    },
    {
-    "clip_key": "goa/walking/2_gdsRymzzM/2_gdsRymzzM-066.mp4",
-    "video_id": "2_gdsRymzzM",
-    "level": "substratum_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 644.56,
+    "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-208.mp4",
+    "video_id": "dx3kd42tQOE",
+    "level": "same_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1883.99,
     "density": "high",
     "scene": "market",
-    "n_agents": 5,
-    "n_interactions": 0
+    "n_agents": 60,
+    "n_interactions": 112
    },
    {
-    "clip_key": "goa/walking/P4lewi0UCKc/P4lewi0UCKc-115.mp4",
-    "video_id": "P4lewi0UCKc",
-    "level": "substratum_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 953.76,
+    "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-203.mp4",
+    "video_id": "dx3kd42tQOE",
+    "level": "same_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1833.99,
     "density": "high",
-    "scene": "market",
-    "n_agents": 2,
-    "n_interactions": 0
+    "scene": "transit",
+    "n_agents": 103,
+    "n_interactions": 301
    },
    {
-    "clip_key": "goa/walking/MaZ3WTmOfVc/MaZ3WTmOfVc-168.mp4",
-    "video_id": "MaZ3WTmOfVc",
-    "level": "substratum_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 1513.06,
+    "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-204.mp4",
+    "video_id": "dx3kd42tQOE",
+    "level": "same_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1843.99,
     "density": "high",
-    "scene": "market",
-    "n_agents": 4,
-    "n_interactions": 0
+    "scene": "transit",
+    "n_agents": 99,
+    "n_interactions": 203
    },
    {
-    "clip_key": "goa/walking/O1vcEdp-UNY/O1vcEdp-UNY-219.mp4",
-    "video_id": "O1vcEdp-UNY",
-    "level": "substratum_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 1809.96,
+    "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-218.mp4",
+    "video_id": "dx3kd42tQOE",
+    "level": "same_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1962.52,
     "density": "high",
     "scene": "market",
-    "n_agents": 2,
-    "n_interactions": 0
+    "n_agents": 75,
+    "n_interactions": 127
    }
   ],
   "h206": [
@@ -13957,70 +14026,26 @@
   ],
   "h260": [
    {
-    "clip_key": "tier2/varanasi/rain/EcNiDDY8KGI/EcNiDDY8KGI-001.mp4",
-    "video_id": "EcNiDDY8KGI",
-    "level": "same_video",
+    "clip_key": "tier2/chandigarh/rain/qfRsenKhJKI/qfRsenKhJKI-008.mp4",
+    "video_id": "qfRsenKhJKI",
+    "level": "substratum_new_video",
     "mode": "rain",
-    "clip_offset_in_source_sec": 6.94,
+    "clip_offset_in_source_sec": 68.97,
     "density": "low",
     "scene": "residential_lane",
-    "n_agents": 4,
-    "n_interactions": 3
+    "n_agents": 44,
+    "n_interactions": 25
    },
    {
-    "clip_key": "tier2/varanasi/rain/EcNiDDY8KGI/EcNiDDY8KGI-003.mp4",
-    "video_id": "EcNiDDY8KGI",
-    "level": "same_video",
+    "clip_key": "tier2/chandigarh/rain/F3ABu_RYm7s/F3ABu_RYm7s-004.mp4",
+    "video_id": "F3ABu_RYm7s",
+    "level": "substratum_new_video",
     "mode": "rain",
-    "clip_offset_in_source_sec": 21.85,
+    "clip_offset_in_source_sec": 33.52,
     "density": "low",
-    "scene": "residential_lane",
-    "n_agents": 10,
-    "n_interactions": 0
-   },
-   {
-    "clip_key": "tier2/varanasi/walking/XRU9omrRV64/XRU9omrRV64-131.mp4",
-    "video_id": "XRU9omrRV64",
-    "level": "city_other_mode_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 1275.78,
-    "density": "low",
-    "scene": "ghat",
-    "n_agents": 6,
-    "n_interactions": 1
-   },
-   {
-    "clip_key": "tier2/varanasi/walking/slFq6dJ7cXw/slFq6dJ7cXw-143.mp4",
-    "video_id": "slFq6dJ7cXw",
-    "level": "city_other_mode_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 1203.0,
-    "density": "low",
-    "scene": "residential_lane",
-    "n_agents": 16,
-    "n_interactions": 13
-   },
-   {
-    "clip_key": "tier2/varanasi/walking/vYqMUehWH-g/vYqMUehWH-g-348.mp4",
-    "video_id": "vYqMUehWH-g",
-    "level": "city_other_mode_new_video",
-    "mode": "walking",
-    "clip_offset_in_source_sec": 3120.88,
-    "density": "low",
-    "scene": "market",
-    "n_agents": 5,
-    "n_interactions": 0
-   },
-   {
-    "clip_key": "tier2/varanasi/drive/NZfj_HzS0eM/NZfj_HzS0eM-111.mp4",
-    "video_id": "NZfj_HzS0eM",
-    "level": "city_other_mode_new_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 959.65,
-    "density": "low",
-    "scene": "residential_lane",
-    "n_agents": 3,
-    "n_interactions": 1
+    "scene": "transit",
+    "n_agents": 55,
+    "n_interactions": 103
    }
   ],
   "h261": [
@@ -15358,74 +15383,7 @@
     "n_interactions": 0
    }
   ],
-  "h296": [
-   {
-    "clip_key": "tier2/mysuru/drive/ZLnIrWA6sMM/ZLnIrWA6sMM-040.mp4",
-    "video_id": "ZLnIrWA6sMM",
-    "level": "substratum_new_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 354.91,
-    "density": "low",
-    "scene": "transit",
-    "n_agents": 5,
-    "n_interactions": 1
-   },
-   {
-    "clip_key": "tier2/mysuru/drive/nqWCOcnPvTg/nqWCOcnPvTg-013.mp4",
-    "video_id": "nqWCOcnPvTg",
-    "level": "substratum_new_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 100.51,
-    "density": "low",
-    "scene": "highway",
-    "n_agents": 5,
-    "n_interactions": 0
-   },
-   {
-    "clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-052.mp4",
-    "video_id": "Qh4jgaAtPak",
-    "level": "same_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 442.28,
-    "density": "low",
-    "scene": "ghat",
-    "n_agents": 6,
-    "n_interactions": 0
-   },
-   {
-    "clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-007.mp4",
-    "video_id": "Qh4jgaAtPak",
-    "level": "same_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 59.28,
-    "density": "low",
-    "scene": "residential_lane",
-    "n_agents": 13,
-    "n_interactions": 0
-   },
-   {
-    "clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-033.mp4",
-    "video_id": "Qh4jgaAtPak",
-    "level": "same_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 278.0,
-    "density": "low",
-    "scene": "promenade",
-    "n_agents": 19,
-    "n_interactions": 4
-   },
-   {
-    "clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-015.mp4",
-    "video_id": "Qh4jgaAtPak",
-    "level": "same_video",
-    "mode": "drive",
-    "clip_offset_in_source_sec": 130.32,
-    "density": "low",
-    "scene": "highway",
-    "n_agents": 3,
-    "n_interactions": 0
-   }
-  ],
+  "h296": [],
   "h297": [
    {
     "clip_key": "tier1/chennai/drive/3GHeyVtcrEY/3GHeyVtcrEY-009.mp4",
@@ -15741,70 +15699,70 @@
   ],
   "h305": [
    {
-    "clip_key": "tier2/bhopal/drone/AfsIBrcxdoU/AfsIBrcxdoU-016.mp4",
-    "video_id": "AfsIBrcxdoU",
+    "clip_key": "tier1/kolkata/drive/NWI3E6CJTx4/NWI3E6CJTx4-047.mp4",
+    "video_id": "NWI3E6CJTx4",
     "level": "substratum_new_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 139.84,
+    "mode": "drive",
+    "clip_offset_in_source_sec": 424.79,
     "density": "low",
-    "scene": "heritage_tourist",
-    "n_agents": 2,
-    "n_interactions": 0
+    "scene": "highway",
+    "n_agents": 38,
+    "n_interactions": 68
    },
    {
-    "clip_key": "tier2/bhopal/drone/n-DbqB4iNrU/n-DbqB4iNrU-013.mp4",
-    "video_id": "n-DbqB4iNrU",
+    "clip_key": "tier1/kolkata/drive/lZ5hy5nsUro/lZ5hy5nsUro-068.mp4",
+    "video_id": "lZ5hy5nsUro",
     "level": "substratum_new_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 103.11,
+    "mode": "drive",
+    "clip_offset_in_source_sec": 547.11,
     "density": "low",
-    "scene": "unsure",
-    "n_agents": 4,
-    "n_interactions": 0
+    "scene": "residential_lane",
+    "n_agents": 41,
+    "n_interactions": 33
    },
    {
-    "clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-010.mp4",
-    "video_id": "sjoVH77Id3s",
-    "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 83.56,
+    "clip_key": "tier1/kolkata/drive/aNIOX9UQu2k/aNIOX9UQu2k-052.mp4",
+    "video_id": "aNIOX9UQu2k",
+    "level": "substratum_new_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 448.67,
+    "density": "low",
+    "scene": "residential_lane",
+    "n_agents": 38,
+    "n_interactions": 57
+   },
+   {
+    "clip_key": "tier1/kolkata/drive/ZF3fhO0cB_U/ZF3fhO0cB_U-110.mp4",
+    "video_id": "ZF3fhO0cB_U",
+    "level": "substratum_new_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 1051.36,
     "density": "low",
     "scene": "promenade",
-    "n_agents": 13,
-    "n_interactions": 10
+    "n_agents": 41,
+    "n_interactions": 79
    },
    {
-    "clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-013.mp4",
-    "video_id": "sjoVH77Id3s",
-    "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 111.12,
+    "clip_key": "tier1/kolkata/drive/aOg84GxDrSE/aOg84GxDrSE-016.mp4",
+    "video_id": "aOg84GxDrSE",
+    "level": "substratum_new_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 150.71,
     "density": "low",
-    "scene": "heritage_tourist",
-    "n_agents": 5,
-    "n_interactions": 0
+    "scene": "flyover_underpass",
+    "n_agents": 55,
+    "n_interactions": 51
    },
    {
-    "clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-019.mp4",
-    "video_id": "sjoVH77Id3s",
-    "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 162.72,
+    "clip_key": "tier1/kolkata/drive/gkd1EdphyEI/gkd1EdphyEI-047.mp4",
+    "video_id": "gkd1EdphyEI",
+    "level": "substratum_new_video",
+    "mode": "drive",
+    "clip_offset_in_source_sec": 466.47,
     "density": "low",
-    "scene": "heritage_tourist",
-    "n_agents": 2,
-    "n_interactions": 1
-   },
-   {
-    "clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-011.mp4",
-    "video_id": "sjoVH77Id3s",
-    "level": "same_video",
-    "mode": "drone",
-    "clip_offset_in_source_sec": 91.88,
-    "density": "low",
-    "scene": "ghat",
-    "n_agents": 2,
-    "n_interactions": 0
+    "scene": "residential_lane",
+    "n_agents": 53,
+    "n_interactions": 34
    }
   ],
   "h306": [
@@ -19648,5 +19606,241 @@
     "n_interactions": 27
    }
   ]
+ },
+ "top_up": {
+  "date": "2026-12-04 04:37:15 UTC",
+  "owner_decision": "Top up to 300 now (owner, Thu Dec 3 2026 ~8:30 PM PST): keep the 294 usable items, redraw the 6 without a usable clip under a tighter count rule",
+  "why": {
+   "dry_run": "data/human_label_check/v1/dry_run_v1_pre_top_up.json",
+   "items_planned": 300,
+   "items_final": 294,
+   "items_dropped": [
+    "h125",
+    "h192",
+    "h205",
+    "h260",
+    "h296",
+    "h305"
+   ],
+   "final_by_level": {
+    "city_other_mode_new_video": 6,
+    "planned": 262,
+    "same_video": 11,
+    "substratum_new_video": 15
+   },
+   "rejected_clips_by_reason": {
+    "narrower_than_render_width": 2,
+    "no_pair_of_planned_stratum": 100,
+    "source_video_carries_a_final_item": 2
+   },
+   "cells_short": {
+    "far_negative|high": {
+     "planned": 18,
+     "final": 16
+    },
+    "far_negative|low": {
+     "planned": 15,
+     "final": 12
+    },
+    "near_negative|low": {
+     "planned": 24,
+     "final": 23
+    }
+   }
+  },
+  "old_rule": {
+   "min_agents_for_pair": 2,
+   "text": "n_agents >= 2 for every stratum (plus a mined interaction for candidate)"
+  },
+  "new_rule": {
+   "min_agents_for_pair": {
+    "candidate": 2,
+    "near_negative": 8,
+    "far_negative": 38
+   },
+   "target_pair_rate": 0.9,
+   "min_support_clips": 200,
+   "derivation": {
+    "file": "data/human_label_check/v1/pair_rate_by_count_v1.json",
+    "at_threshold": {
+     "candidate": {
+      "t": 2,
+      "n_clips": 1194,
+      "n_usable": 1190,
+      "rate": 0.9966499162479062
+     },
+     "near_negative": {
+      "t": 8,
+      "n_clips": 1111,
+      "n_usable": 1013,
+      "rate": 0.9117911791179117
+     },
+     "far_negative": {
+      "t": 38,
+      "n_clips": 574,
+      "n_usable": 521,
+      "rate": 0.9076655052264808
+     }
+    },
+    "at_original_rule": {
+     "candidate": {
+      "t": 2,
+      "n_clips": 1194,
+      "n_usable": 1190,
+      "rate": 0.9966499162479062
+     },
+     "near_negative": {
+      "t": 2,
+      "n_clips": 1307,
+      "n_usable": 1050,
+      "rate": 0.8033664881407804
+     },
+     "far_negative": {
+      "t": 2,
+      "n_clips": 1307,
+      "n_usable": 783,
+      "rate": 0.5990818668706962
+     }
+    }
+   },
+   "applies_to": "the redrawn items and their reserves only",
+   "text": "n_agents >= min_agents_for_pair[stratum]: the smallest count at which >= target_pair_rate of the dry run's scanned clips hold a usable pair of the stratum"
+  },
+  "kept_items": 294,
+  "excluded_from_redraw": "every clip and source video of the drawn sample (items and reserves)",
+  "items_redrawn": [
+   {
+    "id": "h125",
+    "stratum": "near_negative",
+    "density": "low",
+    "old": {
+     "clip_key": "tier1/delhi/drone/UnVOMPmq63g/UnVOMPmq63g-004.mp4",
+     "substratum": "near_negative|low|delhi|drone",
+     "n_agents": 5
+    },
+    "new": {
+     "clip_key": "tier2/bhopal/rain/--pBu8H35ro/--pBu8H35ro-003.mp4",
+     "substratum": "near_negative|low|bhopal|rain",
+     "n_agents": 11
+    },
+    "n_reserves": 2
+   },
+   {
+    "id": "h192",
+    "stratum": "far_negative",
+    "density": "high",
+    "old": {
+     "clip_key": "tier2/chandigarh/rain/O193ALoa_9s/O193ALoa_9s-031.mp4",
+     "substratum": "far_negative|high|chandigarh|rain",
+     "n_agents": 36
+    },
+    "new": {
+     "clip_key": "tier2/varanasi/walking/Odh_7dQwzYQ/Odh_7dQwzYQ-090.mp4",
+     "substratum": "far_negative|high|varanasi|walking",
+     "n_agents": 104
+    },
+    "n_reserves": 6
+   },
+   {
+    "id": "h205",
+    "stratum": "far_negative",
+    "density": "high",
+    "old": {
+     "clip_key": "goa/walking/04YKvC8kAgI/04YKvC8kAgI-114.mp4",
+     "substratum": "far_negative|high|goa|walking",
+     "n_agents": 2
+    },
+    "new": {
+     "clip_key": "tier1/delhi/drive/dx3kd42tQOE/dx3kd42tQOE-216.mp4",
+     "substratum": "far_negative|high|delhi|drive",
+     "n_agents": 82
+    },
+    "n_reserves": 6
+   },
+   {
+    "id": "h260",
+    "stratum": "far_negative",
+    "density": "low",
+    "old": {
+     "clip_key": "tier2/varanasi/rain/EcNiDDY8KGI/EcNiDDY8KGI-000.mp4",
+     "substratum": "far_negative|low|varanasi|rain",
+     "n_agents": 3
+    },
+    "new": {
+     "clip_key": "tier2/chandigarh/rain/NBaPsKXtJYw/NBaPsKXtJYw-005.mp4",
+     "substratum": "far_negative|low|chandigarh|rain",
+     "n_agents": 44
+    },
+    "n_reserves": 2
+   },
+   {
+    "id": "h296",
+    "stratum": "far_negative",
+    "density": "low",
+    "old": {
+     "clip_key": "tier2/mysuru/drive/Qh4jgaAtPak/Qh4jgaAtPak-022.mp4",
+     "substratum": "far_negative|low|mysuru|drive",
+     "n_agents": 2
+    },
+    "new": {
+     "clip_key": "tier2/nagpur/rain/Y9hoODPAVNo/Y9hoODPAVNo-021.mp4",
+     "substratum": "far_negative|low|nagpur|rain",
+     "n_agents": 46
+    },
+    "n_reserves": 0
+   },
+   {
+    "id": "h305",
+    "stratum": "far_negative",
+    "density": "low",
+    "old": {
+     "clip_key": "tier2/bhopal/drone/sjoVH77Id3s/sjoVH77Id3s-009.mp4",
+     "substratum": "far_negative|low|bhopal|drone",
+     "n_agents": 2
+    },
+    "new": {
+     "clip_key": "tier1/kolkata/drive/S5QCPt7hKFs/S5QCPt7hKFs-040.mp4",
+     "substratum": "far_negative|low|kolkata|drive",
+     "n_agents": 47
+    },
+    "n_reserves": 6
+   }
+  ],
+  "redrawn_substrata": {
+   "near_negative|low|bhopal|rain": {
+    "tight_rule_clips": 120,
+    "original_rule_clips": 147
+   },
+   "far_negative|high|varanasi|walking": {
+    "tight_rule_clips": 968,
+    "original_rule_clips": 1487
+   },
+   "far_negative|high|delhi|drive": {
+    "tight_rule_clips": 65,
+    "original_rule_clips": 67
+   },
+   "far_negative|low|chandigarh|rain": {
+    "tight_rule_clips": 62,
+    "original_rule_clips": 476
+   },
+   "far_negative|low|nagpur|rain": {
+    "tight_rule_clips": 24,
+    "original_rule_clips": 224
+   },
+   "far_negative|low|kolkata|drive": {
+    "tight_rule_clips": 557,
+    "original_rule_clips": 2176
+   }
+  },
+  "kept_items_with_stale_substratum_items": [],
+  "inputs": {
+   "pool": "data/full_local/full_local.json",
+   "segments": "data/full_local/m10_sam_segment/segments.json",
+   "tags": "data/full_local/tags.json",
+   "clips_csv": "src/hf_denseworld_115k/clips.csv",
+   "release_list": "overleaf/v7_ICWM_2027/release/clip_timestamps.csv",
+   "v0_manifest": "data/human_label_check/kit/manifest_private.json",
+   "density_count": "overleaf/v4_AAAI_workshop/common/results/density_count_1B10k_heldout.json"
+  }
  }
 }

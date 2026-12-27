@@ -23,7 +23,7 @@ change. Edit a moved file at its knowledge-base path: the Edit tool refuses to w
   "update": [
     "/usr/bin/python3 -I overleaf/v4_AAAI_workshop/common/figs/edits/city_table.py --clips src/hf_denseworld_115k/clips.csv --out knowledge-base/tables/tab_cities.tex",
     "/usr/bin/python3 -I overleaf/v4_AAAI_workshop/common/figs/edits/swap_table.py --json knowledge-base/results/background_swap_1B10k_heldout.json --out knowledge-base/tables/tab_swap.tex",
-    "/usr/bin/python3 -I overleaf/v6_ICML_2027/draft/tools/gen_numbers_icml.py",
+    "/usr/bin/python3 -I overleaf/v7_ICWM_2027/draft/tools/gen_numbers_icml.py",
     "/usr/bin/python3 -I knowledge-base/kb_tex_pdf.py"
   ],
   "pinned": {},
@@ -45,17 +45,17 @@ change. Edit a moved file at its knowledge-base path: the Edit tool refuses to w
     "overleaf/v4_AAAI_workshop/common/tab_stages.tex",
     "overleaf/v4_AAAI_workshop/common/tab_swap.tex",
     "overleaf/v4_AAAI_workshop/common/numbers.tex",
-    "overleaf/v6_ICML_2027/draft/tab_diagnosis.tex",
-    "overleaf/v6_ICML_2027/draft/tab_ladder.tex",
-    "overleaf/v6_ICML_2027/draft/tab_positioning.tex",
-    "overleaf/v6_ICML_2027/draft/numbers_icml.tex",
-    "overleaf/v6_ICML_2027/draft/data/diag13_eval_metrics.json"
+    "overleaf/v7_ICWM_2027/draft/tab_diagnosis.tex",
+    "overleaf/v7_ICWM_2027/draft/tab_ladder.tex",
+    "overleaf/v7_ICWM_2027/draft/tab_positioning.tex",
+    "overleaf/v7_ICWM_2027/draft/numbers_icml.tex",
+    "overleaf/v7_ICWM_2027/draft/data/diag13_eval_metrics.json"
   ],
   "scan": [
     "overleaf/v4_AAAI_workshop/common",
     "overleaf/v4_AAAI_workshop/v5_Continual_Causality",
     "overleaf/v4_AAAI_workshop/v1_Human_Centric",
-    "overleaf/v6_ICML_2027/draft",
+    "overleaf/v7_ICWM_2027/draft",
     "docs"
   ],
   "allow": [],
@@ -76,8 +76,8 @@ change. Edit a moved file at its knowledge-base path: the Edit tool refuses to w
     },
     {
       "name": "ICML 2027",
-      "folder": "overleaf/v6_ICML_2027/draft",
-      "build": "cd overleaf/v6_ICML_2027/draft && pdflatex -interaction=nonstopmode 0_main >/dev/null && bibtex 0_main >/dev/null && pdflatex -interaction=nonstopmode 0_main >/dev/null && pdflatex -interaction=nonstopmode 0_main >/dev/null",
+      "folder": "overleaf/v7_ICWM_2027/draft",
+      "build": "cd overleaf/v7_ICWM_2027/draft && pdflatex -interaction=nonstopmode 0_main >/dev/null && bibtex 0_main >/dev/null && pdflatex -interaction=nonstopmode 0_main >/dev/null && pdflatex -interaction=nonstopmode 0_main >/dev/null",
       "log": "0_main.log",
       "pdf": "0_main.pdf"
     }
@@ -90,7 +90,7 @@ change. Edit a moved file at its knowledge-base path: the Edit tool refuses to w
     "overleaf/v4_AAAI_workshop/common/disclosure.tex",
     "overleaf/v4_AAAI_workshop/common/links.tex",
     "overleaf/v4_AAAI_workshop/common/fig_teaser.tex",
-    "overleaf/v6_ICML_2027/draft/0_main.tex"
+    "overleaf/v7_ICWM_2027/draft/0_main.tex"
   ],
   "publish": [],
   "manifests": [],

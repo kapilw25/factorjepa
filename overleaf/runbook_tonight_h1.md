@@ -1,20 +1,20 @@
 # 🧑‍⚖️ H1 clips tonight (G7): cut, render, blind and verify the 300 rater clips (Mon Dec 7 2026)
 
-Sample: [sample_v1.json](v6_ICML_2027/release/human_check_v1/sample_v1.json) (N18, N20), cut by `src/utils/hf_shard_subset.py` + `src/utils/hf_mask_subset.py`, rendered by `src/utils/human_label_kit.py build-from-sample` (the v0 renderer), blinded and checked by `src/utils/human_check_v1_verify.py`.
+Sample: [sample_v1.json](v7_ICWM_2027/release/human_check_v1/sample_v1.json) (N18, N20), cut by `src/utils/hf_shard_subset.py` + `src/utils/hf_mask_subset.py`, rendered by `src/utils/human_label_kit.py build-from-sample` (the v0 renderer), blinded and checked by `src/utils/human_check_v1_verify.py`.
 
 ## 🛠️ Step 0: code, inputs, ffmpeg
 
 ```bash
 # WHERE: GPU box, in tmux, repo root /root/factorjepa, CPU only
 # Needs the devbox commit with src/utils/human_check_v1_verify.py, configs/human_label_check.yaml page_v1 and
-# overleaf/v6_ICML_2027/release/human_check_v1/v0_clips.json (f5fb6554 or later); git log must show it.
+# overleaf/v7_ICWM_2027/release/human_check_v1/v0_clips.json (f5fb6554 or later); git log must show it.
 # Every input of the sample is in git (the release copies are byte-identical to data/human_label_check/v1).
 set -o pipefail
 mkdir -p logs data/human_check_v1_local
 cd /root/factorjepa && git pull -q 2>&1 | tee logs/g7_git_pull_$(date +%Y%m%d_%H%M%S).log
 git log --oneline -1 2>&1 | tee logs/g7_git_head_$(date +%Y%m%d_%H%M%S).log
 PY=/root/factorjepa/venv_walkindia/bin/python
-REL=overleaf/v6_ICML_2027/release/human_check_v1
+REL=overleaf/v7_ICWM_2027/release/human_check_v1
 OUT=data/human_check_v1_local
 ls -l $REL/sample_v1.json $REL/clips_to_fetch_v1.json $REL/strata_counts_v1.csv $REL/strata_counts_v1.json \
     $REL/dry_run_v1.json $REL/v0_clips.json src/utils/human_check_v1_verify.py \
@@ -133,7 +133,7 @@ cd /workspace/factorjepa
 sha256sum data/h1_kit_v1.tgz 2>&1 | tee logs/g7_devbox_sha256_$(date +%Y%m%d_%H%M%S).log
 mkdir -p data/human_check_v1_local
 tar -C data/human_check_v1_local -xzf data/h1_kit_v1.tgz 2>&1 | tee logs/g7_devbox_untar_$(date +%Y%m%d_%H%M%S).log
-R=overleaf/v6_ICML_2027/release/human_check_v1
+R=overleaf/v7_ICWM_2027/release/human_check_v1
 O=data/human_check_v1_local
 /root/hfvenv/bin/python -I -u src/utils/human_check_v1_verify.py verify --kit-dir $O/kit --sample $R/sample_v1.json \
     --dry-run $R/dry_run_v1.json --shards-manifest $O/clips_local/manifest.json --strata-counts $R/strata_counts_v1.json --v0-list $R/v0_clips.json \
@@ -211,10 +211,10 @@ $PY -I src/utils/human_check_v1_verify.py blind --kit-dir $O/kit_redraw --config
     --redraw-note "red ring 3 px outside its box under blue 2 px (owner pick Thu Dec 24 2026); the one H1 answer, rater1 c001 on the old drawing, deleted on owner pick" \
     2>&1 | tee logs/h1_redraw_blind_$(date +%Y%m%d_%H%M%S).log
 $PY -I src/utils/human_check_v1_verify.py verify --kit-dir $O/kit_redraw \
-    --sample overleaf/v6_ICML_2027/release/human_check_v1/sample_v1.json \
-    --dry-run overleaf/v6_ICML_2027/release/human_check_v1/dry_run_v1.json --shards-manifest $K/clips_local/manifest.json \
-    --strata-counts overleaf/v6_ICML_2027/release/human_check_v1/strata_counts_v1.json \
-    --v0-list overleaf/v6_ICML_2027/release/human_check_v1/v0_clips.json --config configs/human_label_check.yaml \
+    --sample overleaf/v7_ICWM_2027/release/human_check_v1/sample_v1.json \
+    --dry-run overleaf/v7_ICWM_2027/release/human_check_v1/dry_run_v1.json --shards-manifest $K/clips_local/manifest.json \
+    --strata-counts overleaf/v7_ICWM_2027/release/human_check_v1/strata_counts_v1.json \
+    --v0-list overleaf/v7_ICWM_2027/release/human_check_v1/v0_clips.json --config configs/human_label_check.yaml \
     --page-dir $O/page --key $O/blind_key_private.json --blinded-manifest $O/manifest_private_blinded.json \
     --report $O/verify_v1_redraw.json 2>&1 | tee logs/h1_redraw_verify_$(date +%Y%m%d_%H%M%S).log
 # Pass (Thu Dec 24 2026 11:02 PM PST): "verify: PASS, 300 items, 22 cities, density {'high': 102, 'low': 99, 'med': 99},

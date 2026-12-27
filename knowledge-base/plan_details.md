@@ -90,9 +90,9 @@ From the [main track](../overleaf/official_review/AAAI_2027_conference_review.md
 |---|---|---|
 | N9 | 📈 Horizon curve, per-Δt errors | ➡️ runs as G6 (owner pick Dec 3) |
 | N18 | 🧑‍⚖️ H1 stratified 300-clip sample | ✅ Dec 3: all 22 cities, density 99 low, 99 medium, 102 high |
-| N19 | 🧯 CaSSLe and EWC code with CPU tests | ✅ Dec 3: 8 fixes, 16 of 16 tests ([status](../overleaf/v6_ICML_2027/notes/g5_contssl_status.md)) |
+| N19 | 🧯 CaSSLe and EWC code with CPU tests | ✅ Dec 3: 8 fixes, 16 of 16 tests ([status](../overleaf/v7_ICWM_2027/notes/g5_contssl_status.md)) |
 | N20 | 🧑‍⚖️ H1 render mode in the human-label kit | ✅ Dec 3: 300 of 300 usable, every stratum at quota |
-| N22 | 💾 Keep the city split and the H1 sample | ✅ Dec 3: in the [release folder](../overleaf/v6_ICML_2027/release/) |
+| N22 | 💾 Keep the city split and the H1 sample | ✅ Dec 3: in the [release folder](../overleaf/v7_ICWM_2027/release/) |
 | N24 | 🛠️ Finalize-only resume guard in m09e and m09f | ✅ Dec 3: 7 of 7 tests |
 | N25 | ⚡ MFU logging in m09d, m09e, m09f | ✅ Dec 3: 6 of 6 tests |
 | N26 | 🐢 CaSSLe shared forward pass, off by default | ✅ Dec 3: off path bit-identical, 9 of 9 tests |
@@ -103,4 +103,4 @@ From the [main track](../overleaf/official_review/AAAI_2027_conference_review.md
 | T2 | 📏 115k effects clustered by source video | ✅ Continual and Human-Centric (Dec 3); the ICML skeleton uses video intervals |
 | Fig 3 | 🟡 Temporal-order label 0.98, not 1.0 (Continual) | ✅ Dec 4 (owner pick) |
 
-Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](../overleaf/official_review/AAAI_2027_conference_review.md), [student abstract](../overleaf/official_review/AAAI_2027_student_abstract_review.md)), the ICML kit ([kit.json](../overleaf/v6_ICML_2027/feedback/input/kit.json)) and [venues.md](../overleaf/v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/PF3ubYba7bkSgw774aGeJc) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [workshop TODOs](../overleaf/v4_AAAI_workshop/TODOs.md).
+Sources: the owner's 12-row plan (Wed Dec 2 2026, ~4:30 AM PST), the official AAAI-27 reviews ([main track](../overleaf/official_review/AAAI_2027_conference_review.md), [student abstract](../overleaf/official_review/AAAI_2027_student_abstract_review.md)), the ICML kit ([kit.json](../overleaf/v7_ICWM_2027/feedback/input/kit.json)) and [venues.md](../overleaf/v4_AAAI_workshop/venues.md); submissions on the [Workshop Deadlines](https://claude.ai/artifact/PF3ubYba7bkSgw774aGeJc) page. Workshop log (judge scores, GPU results per submission, done and closed tasks): [workshop TODOs](../overleaf/v4_AAAI_workshop/TODOs.md).

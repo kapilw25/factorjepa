@@ -66,7 +66,7 @@ USAGE (masks from HF: data/full_local/m10_sam_segment/masks-*.tar, 78 shards of 
 
 N35 reference sets (src/utils/driving_ref.py; BDD100K shown, nuScenes the same): the same thresholds, the reference
 set's own segments / merged tags / clips.csv, --dataset-name BDD100K --no-published-comparison, --allow-count-mismatch
-with no keys; the full command is in overleaf/v6_ICML_2027/notes/n35_runbook.md.
+with no keys; the full command is in overleaf/v7_ICWM_2027/notes/n35_runbook.md.
 """
 import argparse
 import csv

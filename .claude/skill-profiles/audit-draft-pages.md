@@ -7,8 +7,8 @@ not a draft of its own, so it is not listed (every table it holds would count as
 ```json
 {
  "drafts": [
-  {"name": "ICWM", "pdf": "overleaf/v6_ICML_2027/draft/0_main.pdf", "tex": "overleaf/v6_ICML_2027/draft/0_main.tex",
-   "build": "bash overleaf/v6_ICML_2027/draft/tools/build_icwm.sh"}
+  {"name": "ICWM", "pdf": "overleaf/v7_ICWM_2027/draft/0_main.pdf", "tex": "overleaf/v7_ICWM_2027/draft/0_main.tex",
+   "build": "bash overleaf/v7_ICWM_2027/draft/tools/build_icwm.sh"}
  ],
  "min_page_fill": 0.55,
  "caption_words": 6,

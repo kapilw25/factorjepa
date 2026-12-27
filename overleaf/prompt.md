@@ -7,7 +7,7 @@ Copied from the HospitalBench and SwiPO judge prompts ([dataset-bench-lab prompt
 | Paper | Last deadline (PST) | Pages and track | Draft PDF |
 |---|---|---|---|
 | Human-Centric AgMS | Fri Dec 25 2026, 8:59 PM PST | workshop paper, 4 p excluding references | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v4_AAAI_workshop/v1_Human_Centric/0_main.pdf) |
-| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v6_ICML_2027/draft/0_main.pdf) (13 marked slots; full text from Jan 10) |
+| ICML 2027 | Sat Jan 23 2027, 3:59 AM PST | main track, contribution type Datasets, Evaluations and Benchmarks, 8 p (dates) | [PDF](https://github.com/kapilw25/factorjepa/blob/dd4b7fd2/overleaf/v7_ICWM_2027/draft/0_main.pdf) (13 marked slots; full text from Jan 10) |
 
 A paper moves from Open papers to Submitted papers after its last deadline. The AAAI-27 main track (rejected) and the AAAI-27 student abstract (not accepted) are closed.
 
@@ -46,7 +46,7 @@ Send each step as its own message and wait for each answer. Step 4 goes only AFT
 | 4 | the Step 4 text, after the Step 3 verdict (it re-orders TODOs.md by the fixes Step 3 ranked, and returns TODOs_by_<model>.md) | [TODOs.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/TODOs.md) |
 | 5 (optional, lowest priority) | the Step 5 text | the calibration PDFs of your JUDGE paper (file names below): for Continual Causality and Human-Centric AgMS, the Downloads tab of the private [Workshop Deadlines](https://claude.ai/artifact/PF3ubYba7bkSgw774aGeJc) page, FactorJEPA card; for ACL 2027 and ICML 2027, local only (papers by other authors stay out of this public repo) |
 
-Step 5 files: workshops `aaai_ws_00_combined_5papers_4page_1.pdf` and `aaai_ws_00_combined_5papers_4page_2.pdf`; ACL 2027 `v5_ACL_2027/feedback/input/prev_acceptances/pdf/acl_00_combined_5main.pdf`; ICML 2027 `v6_ICML_2027/feedback/input/prev_acceptances/pdf/icml_00_combined_5main.pdf`.
+Step 5 files: workshops `aaai_ws_00_combined_5papers_4page_1.pdf` and `aaai_ws_00_combined_5papers_4page_2.pdf`; ACL 2027 `v5_ACL_2027/feedback/input/prev_acceptances/pdf/acl_00_combined_5main.pdf`; ICML 2027 `v7_ICWM_2027/feedback/input/prev_acceptances/pdf/icml_00_combined_5main.pdf`.
 
 Official reviews of earlier versions (attach in Step 1):
 
@@ -142,7 +142,7 @@ VENUE BOX: ICML 2027   (applies when the JUDGE line says "ICML 2027")
 - Review mode: not stated in the repo sources: read it from the call
 - Call facts: ICML 2027 is in Riocentro, Rio de Janeiro, Brazil, Jul 31 to Aug 6, 2027; abstract Jan 14 and full paper Jan 22, 2027, both 11:59 PM AoE (official call and dates pages); first-stage rejections Feb 23 and final decisions May 3, 2027 (time zone not stated); 8 pages of main text; the call has no separate datasets track, only the contribution type Datasets, Evaluations and Benchmarks inside the main track; work shown at a workshop without published proceedings does not break the dual-submission rule. Dual submissions: the ICML 2026 call barred papers identical or substantially similar to papers submitted in parallel to other conferences or journals; the 2027 wording is in the call's dual-submission section (read it on the call page before submitting). The owner plans the same FactorJEPA paper for ACL 2027 (ARR, Jan 5), so it would be under ARR review during ICML reviewing.
 - Official links: ICML 2027 https://icml.cc/Conferences/2027/CallForPapers, dates https://icml.cc/Conferences/2027/Dates
-- Draft PDF: https://github.com/kapilw25/factorjepa/blob/076db8a5/overleaf/v6_ICML_2027/draft/0_main.pdf (skeleton: main text 7 of 8 pages, 14 marked slots that later runs fill)
+- Draft PDF: https://github.com/kapilw25/factorjepa/blob/076db8a5/overleaf/v7_ICWM_2027/draft/0_main.pdf (skeleton: main text 7 of 8 pages, 14 marked slots that later runs fill)
 - Save your answers as: overleaf/feedback/output/icml2027/by_<model>/step1.md to step5.md (<model> = chatgpt, claude, gemini)
 ```
 
@@ -321,7 +321,7 @@ and at most 5 lines on what these papers did that the draft could borrow (framin
 
 ## Sources (venue data read Sat Dec 05 2026, 05:59 AM PST; Continual Causality deadline read Sun Dec 6 2026)
 
-Venue calls come from [venues_all.json](https://github.com/kapilw25/dataset-bench-lab/blob/main/deadlines/venues_all.json) and [venues.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/venues.md); calibration papers are listed with their sources in the [workshop prompt](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/feedback/input/prompt.md), the [ACL kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v5_ACL_2027/feedback/input/prompt.md) and the [ICML kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/feedback/input/prompt.md).
+Venue calls come from [venues_all.json](https://github.com/kapilw25/dataset-bench-lab/blob/main/deadlines/venues_all.json) and [venues.md](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/venues.md); calibration papers are listed with their sources in the [workshop prompt](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/feedback/input/prompt.md), the [ACL kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v5_ACL_2027/feedback/input/prompt.md) and the [ICML kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v7_ICWM_2027/feedback/input/prompt.md).
 
 | What | Source | Why this paper |
 |---|---|---|
@@ -336,4 +336,4 @@ Venue calls come from [venues_all.json](https://github.com/kapilw25/dataset-benc
 | ICML 2027: dates | [official](https://icml.cc/Conferences/2027/Dates) | venue rules |
 | ARR multiple-submission policy | [official](https://aclrollingreview.org/about/policies) | venue rule on record for the both-venues decision |
 
-Older FactorJEPA judge files, kept for the record: [AAAI-27 workshops prompt](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/feedback/input/prompt.md), [ACL kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v5_ACL_2027/feedback/input/prompt.md), [ICML kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v6_ICML_2027/feedback/input/prompt.md).
+Older FactorJEPA judge files, kept for the record: [AAAI-27 workshops prompt](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v4_AAAI_workshop/feedback/input/prompt.md), [ACL kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v5_ACL_2027/feedback/input/prompt.md), [ICML kit](https://github.com/kapilw25/factorjepa/blob/main/overleaf/v7_ICWM_2027/feedback/input/prompt.md).

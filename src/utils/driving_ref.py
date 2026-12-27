@@ -4,7 +4,7 @@ Plan row N35 (owner pick Wed Dec 23 2026): measure occlusion and interaction pre
 nuScenes clips with the DENSEWORLD-115k pipeline itself (same cut, tagger, detector, masks and density_axes.py
 rules), each reference set on its own, so the comparison uses one definition on every side and Figure 3's pooled
 "Representative West" series splits into BDD100K and nuScenes. Settings: configs/driving_ref.yaml.
-Runbook: overleaf/v6_ICML_2027/notes/n35_runbook.md.
+Runbook: overleaf/v7_ICWM_2027/notes/n35_runbook.md.
 
 Steps (CPU here; the GPU steps in parentheses are the corpus scripts themselves, unchanged):
   prepare-bdd100k   BDD100K videos (<videos-root>/<split>/<name>.mov, 1280x720, 30 fps, 40 s) + the 100K image labels

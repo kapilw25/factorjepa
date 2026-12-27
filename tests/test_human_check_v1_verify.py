@@ -1,6 +1,6 @@
 """CPU tests for src/utils/human_check_v1_verify.py (TODOs G7: blind and verify the human check v1 kit before rating).
 
-A kit is built from the REAL release files (overleaf/v6_ICML_2027/release/human_check_v1: sample_v1.json, the dry run's
+A kit is built from the REAL release files (overleaf/v7_ICWM_2027/release/human_check_v1: sample_v1.json, the dry run's
 choice per item, strata_counts_v1.json, v0_clips.json) the way utils/human_label_kit.py build-from-sample records it:
 each item takes the dry run's clip (planned or the reserve at its slot) with that clip's fields. The clips are one tiny
 ffmpeg test-pattern mp4 (320 px, libx264, +faststart, as render_item writes) copied per item, so the render facts and
@@ -26,7 +26,7 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-REL = REPO / "overleaf/v6_ICML_2027/release/human_check_v1"
+REL = REPO / "overleaf/v7_ICWM_2027/release/human_check_v1"
 CONFIG = REPO / "configs/human_label_check.yaml"
 _spec = importlib.util.spec_from_file_location("hcv", REPO / "src/utils/human_check_v1_verify.py")
 hcv = importlib.util.module_from_spec(_spec)

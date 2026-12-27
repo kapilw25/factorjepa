@@ -27,7 +27,7 @@ USAGE (devbox, CPU; run from the repo root):
   # 2) the analysis
   /workspace/.venv_tools/bin/python -u src/utils/stats_reanalysis.py run \\
       --config configs/stats_reanalysis_n36.yaml --base repo=. --base hf=<hf_dir> \\
-      --diag13-json overleaf/v6_ICML_2027/draft/data/diag13_eval_metrics.json \\
+      --diag13-json overleaf/v7_ICWM_2027/draft/data/diag13_eval_metrics.json \\
       --motion-json knowledge-base/results/motion_cos_encoder_only.json \\
       --printed-numbers knowledge-base/tables/numbers_icml.tex --results-dir knowledge-base/results \\
       --scene-json knowledge-base/results/scene_breakdown_1B10k_heldout.json \\

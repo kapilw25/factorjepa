@@ -36,8 +36,8 @@ builds", with "ONLY hardcoded cron ... NOT use claude credits".
 | overleaf/v4_AAAI_workshop/common/results/ (whole folder) | results/ |
 | overleaf/v4_AAAI_workshop/common/figs/*.png, *.pdf (10 files) | figures/ |
 | overleaf/v4_AAAI_workshop/common/tab_*.tex, numbers.tex (6 files) | tables/ |
-| overleaf/v6_ICML_2027/draft/tab_*.tex, numbers_icml.tex (4 files) | tables/ |
-| overleaf/v6_ICML_2027/draft/data/diag13_eval_metrics.json | results/ |
+| overleaf/v7_ICWM_2027/draft/tab_*.tex, numbers_icml.tex (4 files) | tables/ |
+| overleaf/v7_ICWM_2027/draft/data/diag13_eval_metrics.json | results/ |
 
 Every script that writes an old name now writes here. The Edit tool refuses to write through a link, so edit a file at its
 knowledge-base path. A figure script that saves a new picture next to a draft is caught by TRACKER.md ("picture outside").

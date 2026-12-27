@@ -26,7 +26,7 @@ Output columns: youtube_id, clip_index, start_sec, end_sec, basis. (youtube_id, 
 USAGE:
     python -u src/utils/release_timestamps.py --clips-csv src/hf_denseworld_115k/clips.csv \\
         --sources-json src/hf_denseworld_115k/sources.json \\
-        --output overleaf/v6_ICML_2027/release/clip_timestamps.csv \\
+        --output overleaf/v7_ICWM_2027/release/clip_timestamps.csv \\
         2>&1 | tee logs/release_timestamps_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse

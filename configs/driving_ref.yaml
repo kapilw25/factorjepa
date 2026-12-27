@@ -2,7 +2,7 @@
 # measured with the DENSEWORLD-115k pipeline itself (m02 cut, m04 tagger, m10 Grounding DINO + SAM 3, density_axes.py
 # thresholds), each reference set on its own, so occlusion and interaction pressure use one definition on all sides.
 # Read by src/utils/driving_ref.py (prepare-bdd100k, prepare-nuscenes, pack, select) and
-# src/utils/fig_denseworld_vs_bdd_nuscenes.py. Runbook: overleaf/v6_ICML_2027/notes/n35_runbook.md.
+# src/utils/fig_denseworld_vs_bdd_nuscenes.py. Runbook: overleaf/v7_ICWM_2027/notes/n35_runbook.md.
 # Height of every source video = configs/pipeline.yaml data.download_resolution (the m01 YouTube download height of
 # DENSEWORLD-115k); clip cut = src/m02_scene_detect.py with pipeline.yaml scene_detection and data_prep.reencode_crf.
 

@@ -45,7 +45,7 @@ Skeleton started Thu Dec 3 2026 (owner decision ~8:45 PM PST). Full writing Sun 
 ## 🔧 Build and gates
 
 ```bash
-# WHERE: devbox shell, folder overleaf/v6_ICML_2027/draft. CPU only.
+# WHERE: devbox shell, folder overleaf/v7_ICWM_2027/draft. CPU only.
 set -o pipefail
 /usr/bin/python3 -I tools/gen_numbers_icml.py 2>&1 | tee ../../../logs/icml_gen_numbers_$(date +%Y%m%d_%H%M%S).log   # numbers_icml.tex, tab_diagnosis.tex, tab_ladder.tex from the results JSONs
 pdflatex -interaction=nonstopmode 0_main && bibtex 0_main && pdflatex -interaction=nonstopmode 0_main && pdflatex -interaction=nonstopmode 0_main

@@ -19,7 +19,7 @@ SCAN = [ROOT, MEMORY]
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "wandb"}
 WS = "overleaf/v4_AAAI_workshop"
 DRAFTS = [("Continual", f"{WS}/v5_Continual_Causality", "open"), ("Human-Centric", f"{WS}/v1_Human_Centric", "open"),
-          ("ICML 2027", "overleaf/v6_ICML_2027/draft", "open"), ("Data2AgentEx", f"{WS}/v4_Data2AgentEx", "submitted"),
+          ("ICML 2027", "overleaf/v7_ICWM_2027/draft", "open"), ("Data2AgentEx", f"{WS}/v4_Data2AgentEx", "submitted"),
           ("Cog2Soc", f"{WS}/v3_Cog2Soc_fixes", "submitted")]
 # folders of drafts already sent or replaced: their files are kept exactly as submitted (overleaf/plan_details.md, venues.md)
 SENT = {"overleaf/v1_AAAI27_main_draft/": "AAAI-27 main-track draft, kept as it was",
@@ -28,7 +28,7 @@ SENT = {"overleaf/v1_AAAI27_main_draft/": "AAAI-27 main-track draft, kept as it 
         f"{WS}/v2_Cog2Soc/": "Cog2Soc first version, frozen",
         f"{WS}/legacy/": "workshop legacy folder, kept as it was",
         "overleaf/v5_ACL_2027/feedback/": "ACL judge kit, calibration copies",
-        "overleaf/v6_ICML_2027/feedback/": "ICML judge kit, calibration copies"}
+        "overleaf/v7_ICWM_2027/feedback/": "ICML judge kit, calibration copies"}
 SITE = ("docs/", "the project page (GitHub Pages serves real files, not links)")
 NOW = dt.datetime.now(__import__("zoneinfo").ZoneInfo("America/Los_Angeles")).strftime("%a %b %-d %Y, %-I:%M %p %Z")
 LOG_TEX = re.compile(r"\(((?:\.{1,2}/|/)[^\s()]*?\.tex)")

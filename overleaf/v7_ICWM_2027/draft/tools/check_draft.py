@@ -1,6 +1,6 @@
-"""Gates for the ICML 2027 draft (run after a build; the same checks as the workshop build_all.py where they apply).
+"""Gates for the ICWM 2027 draft (run after a build; the same checks as the workshop build_all.py where they apply).
 
-    cd overleaf/v6_ICML_2027/draft && pdflatex 0_main && bibtex 0_main && pdflatex 0_main && pdflatex 0_main
+    cd overleaf/v7_ICWM_2027/draft && pdflatex 0_main && bibtex 0_main && pdflatex 0_main && pdflatex 0_main
     /usr/bin/python3 -I tools/check_draft.py
 
 Rows: build (no LaTeX error, no undefined citation or reference), pages (main text ends by page 8: the Impact

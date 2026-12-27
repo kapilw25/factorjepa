@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Sun Dec 27 2026, 2:46 AM PST.
+Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Sun Dec 27 2026, 3:21 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -40,7 +40,7 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 - 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 129 KB · picture of numbers.tex
 - 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 22 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
 - 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 114 KB · picture of numbers_icml.tex
-- 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 59 KB · Human-Centric, ICML 2027
+- 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 60 KB · Human-Centric, ICML 2027
 - 📊 [tables/tab_ablations.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.pdf) · 122 KB · picture of tab_ablations.tex
 - ⚪ [tables/tab_ablations.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.tex) · 6 KB · read by no draft
 - 📊 [tables/tab_cities.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.pdf) · 106 KB · picture of tab_cities.tex
@@ -111,7 +111,7 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 - 📝 [results/g6_horizon_1B10k_heldout_v2.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g6_horizon_1B10k_heldout_v2.json) · 130 KB · named by numbers_icml.tex
 - ⚪ [results/g6_horizon_1B10k_heldout_v2_rawfix.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/g6_horizon_1B10k_heldout_v2_rawfix.json) · 46 KB · read by no draft
 - 📝 [results/heldout_video_1B10k_paired.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/heldout_video_1B10k_paired.json) · 9 KB · named by numbers.tex, named by numbers_icml.tex
-- 📝 [results/hook_gain_cost_2B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/hook_gain_cost_2B10k.json) · 1 KB · named by numbers.tex
+- 📝 [results/hook_gain_cost_2B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/hook_gain_cost_2B10k.json) · 1 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/human_label_check_yesno.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/human_label_check_yesno.json) · 2 KB · named by numbers.tex, named by numbers_icml.tex
 - 📝 [results/m1_general_1B10k_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_general_1B10k_heldout.json) · 182 KB · named by numbers_icml.tex, named by tab_m1_general.tex
 - 📝 [results/m1_one_seed_1B115k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m1_one_seed_1B115k.json) · 20 KB · named by numbers.tex, named by numbers_icml.tex

@@ -5,8 +5,8 @@ Built Mon Nov 30 2026 with /research-skills:venue-judge-kit (owner: main-confere
 - STEP 1 attachment: `feedback/input/prev_acceptances/pdf/icml_00_combined_5main.pdf` (5 accepted papers; see Sources).
   The PDFs are papers by other authors, so they stay local and git-ignored (public repo); fetch them from the links below.
 - STEP 2 attachment: none (venue context only).
-- STEP 3 attachment: the FactorJEPA draft for this venue, `v6_ICML_2027/0_main.pdf` (not built yet).
-- Save each judge's answers to `v6_ICML_2027/feedback/outputs/by_<model>/step1.md`, `step2.md`, `step3.md` (`<model>` = chatgpt, claude, gemini).
+- STEP 3 attachment: the FactorJEPA draft for this venue, `v7_ICWM_2027/0_main.pdf` (not built yet).
+- Save each judge's answers to `v7_ICWM_2027/feedback/outputs/by_<model>/step1.md`, `step2.md`, `step3.md` (`<model>` = chatgpt, claude, gemini).
 
 ## STEP 1 (attach the combined PDF of 5 accepted papers)
 

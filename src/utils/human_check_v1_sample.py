@@ -38,7 +38,7 @@ Pool: the full release (data/full_local), whose m10 masks cover every clip. The 
 USAGE:
     python -u src/utils/human_check_v1_sample.py --pool data/full_local/full_local.json \\
         --segments data/full_local/m10_sam_segment/segments.json --tags data/full_local/tags.json \\
-        --clips-csv src/hf_denseworld_115k/clips.csv --release-list overleaf/v6_ICML_2027/release/clip_timestamps.csv \\
+        --clips-csv src/hf_denseworld_115k/clips.csv --release-list overleaf/v7_ICWM_2027/release/clip_timestamps.csv \\
         --release-config configs/denseworld_release.yaml \\
         --v0-manifest data/human_label_check/kit/manifest_private.json \\
         --density-count overleaf/v4_AAAI_workshop/common/results/density_count_1B10k_heldout.json \\

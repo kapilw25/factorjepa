@@ -1,6 +1,6 @@
-"""Write the ICML 2027 draft's number macros and its two generated tables from the saved results.
+"""Write the ICWM 2027 draft's number macros (ICML 2027 until Dec 25 2026, hence the file name) and its two generated tables from the saved results.
 
-    /usr/bin/python3 -I overleaf/v6_ICML_2027/draft/tools/gen_numbers_icml.py
+    /usr/bin/python3 -I overleaf/v7_ICWM_2027/draft/tools/gen_numbers_icml.py
 
 Outputs (next to 0_main.tex; never edit them by hand):
   numbers_icml.tex   one \\newcommand per number the ICML draft states that common/numbers.tex does not, each with a
@@ -10,7 +10,7 @@ Outputs (next to 0_main.tex; never edit them by hand):
                      RAW by crowd density and the four models on the Western reference clips
 
 Inputs: overleaf/v4_AAAI_workshop/common/results/*.json (shared with the workshop drafts, read only),
-overleaf/v6_ICML_2027/release/ (city split, H1 sample) and data/diag13_eval_metrics.json (the 12 non-Motion rows of
+overleaf/v7_ICWM_2027/release/ (city split, H1 sample) and data/diag13_eval_metrics.json (the 12 non-Motion rows of
 the diagnosis table, copied from eval_metrics.json on the outputs repository). Motion cosine is always the
 encoder-only value (owner decision Thu Dec 3 2026, plan row N32): common/results/motion_cos_encoder_only.json.
 Macro names follow common/numbers.tex (\\n + CamelCase, number words instead of digits) with the prefix \\nIc so
@@ -27,7 +27,7 @@ import yaml
 DRAFT = Path(__file__).resolve().parents[1]
 OVERLEAF = DRAFT.parents[1]
 RES = OVERLEAF / "v4_AAAI_workshop/common/results"
-REL = OVERLEAF / "v6_ICML_2027/release"
+REL = OVERLEAF / "v7_ICWM_2027/release"
 RES_REL = "common/results"  # how sources are named in the comments
 
 OURS = "surgical_3stage_DI_diheavy_encoder"
@@ -487,13 +487,13 @@ for st, w in (("near_negative", "Near"), ("far_negative", "Far")):
     mac(f"nIcHuman{w}CI", f"[{lo}, {hi}]", f"{HCF} interact_by_stratum.{st}.ci95")
 mac("nIcHumanKappaReal", num(HC["agreement"]["real"]["fleiss_kappa"], 2), f"{HCF} agreement.real.fleiss_kappa")
 H1 = load(REL / "human_check_v1/strata_counts_v1.json")
-H1F = "v6_ICML_2027/release/human_check_v1/strata_counts_v1.json"
+H1F = "v7_ICWM_2027/release/human_check_v1/strata_counts_v1.json"
 mac("nIcHOneClips", str(H1["n_items"]), f"{H1F} n_items")
 mac("nIcHOneCities", str(len(H1["by_city"])), f"{H1F} by_city (count)")
 # H1 rated by 1 of 3 raters (Sun Dec 27 2026): single-rater shares per pair stratum with Wilson intervals. The
 # majority of 3 and Fleiss kappa wait for raters 2 and 3; the draft prints them as red n/a until then.
 HR = load(REL / "human_check_v1/h1_rater1_summary.json")
-HRF = "v6_ICML_2027/release/human_check_v1/h1_rater1_summary.json"
+HRF = "v7_ICWM_2027/release/human_check_v1/h1_rater1_summary.json"
 if HR["n_items"] != H1["n_items"]:
     raise RuntimeError(f"H1 rater summary has {HR['n_items']} items, the sample {H1['n_items']}")
 WORDS = {1: "one", 2: "two", 3: "three"}
@@ -512,9 +512,25 @@ if OV["occluded_yes"] > 0.1 * OV["n"]:  # the H1 paragraph reads the overlap pai
 mac("nIcHOneOverlapN", str(OV["n"]), f"{HRF} occluded_by_pair_box_overlap.iou>=0.5.n")
 mac("nIcHOneOverlapOcc", str(OV["occluded_yes"]), f"{HRF} occluded_by_pair_box_overlap.iou>=0.5.occluded_yes")
 
+# ---------------------------------------------------------------- page-1 figure, gap printed from the shown means
+# The shared caption (common/fig_hook.tex) printed 50.0% against 44.3% as "+5.8 points", the rounded unrounded gap
+# (0.0575); a reader subtracts the two shown means and gets 5.7. The ICWM draft prints the gap of the shown means and
+# preamble_icwm.tex points the shared macros here (owner pick Sun Dec 27 2026: fix the Figure 1 rounding).
+HK = load(RES / "hook_gain_cost_2B10k.json")
+HKF = f"{RES_REL}/hook_gain_cost_2B10k.json"
+for key, w in (("motion_class", "Act"), ("arrow_of_time", "Aot")):
+    x = HK[key]
+    fz, ou = round(100 * x["frozen_mean"], 1), round(100 * x["ours_mean"], 1)
+    shown = round(ou - fz, 1)
+    if abs(shown - 100 * x["ours_minus_frozen"]) > 0.1 + 1e-9:  # two means each rounded by up to 0.05
+        raise RuntimeError(f"hook {key}: shown gap {shown} is more than rounding away from {100 * x['ours_minus_frozen']}")
+    mac(f"nIcHook{w}Frozen", f"{fz:.1f}\\%", f"{HKF} {key}.frozen_mean")
+    mac(f"nIcHook{w}Ours", f"{ou:.1f}\\%", f"{HKF} {key}.ours_mean")
+    mac(f"nIcHook{w}Diff", f"{abs(shown):.1f}", f"{HKF} {key}: shown ours minus shown frozen (gap of the printed means)")
+
 # ---------------------------------------------------------------- city-disjoint split (N16, for G4)
 CS = load(REL / "city_heldout/city_heldout_split.json")
-CSF = "v6_ICML_2027/release/city_heldout/city_heldout_split.json"
+CSF = "v7_ICWM_2027/release/city_heldout/city_heldout_split.json"
 mac("nIcCityHeld", str(len(CS["heldout_cities"])), f"{CSF} heldout_cities (count)")
 mac("nIcCityTrain", str(len(CS["train_cities"])), f"{CSF} train_cities (count)")
 mac("nIcCityClips", thousands(CS["counts"]["test"]["clips"]), f"{CSF} counts.test.clips")
@@ -939,7 +955,7 @@ def write_ablations():
              "cosine. Red n/a: a check still running, named by its plan row.}", "\\label{tab:ablations}"),
             ("\\caption{Every ablation, continued from \\cref{tab:ablations}, with the same conventions.}",
              "\\label{tab:ablationsb}")]
-    out = ["% tab_ablations.tex: GENERATED by overleaf/v6_ICML_2027/draft/tools/gen_numbers_icml.py; do not edit by hand.",
+    out = ["% tab_ablations.tex: GENERATED by overleaf/v7_ICWM_2027/draft/tools/gen_numbers_icml.py; do not edit by hand.",
            "% Answers rest on the generator's guards; values in numbers_icml.tex and common/numbers.tex."]
     for part, chunk in enumerate((groups[:split], groups[split:])):
         out += ["\\begin{table*}[!t]", caps[part][0], caps[part][1],

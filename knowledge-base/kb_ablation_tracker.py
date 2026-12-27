@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 OL = os.path.join(ROOT, "overleaf")
 DRAFTS = [("Continual", os.path.join(OL, "v4_AAAI_workshop/v5_Continual_Causality/0_main.pdf")),
           ("Human-Centric", os.path.join(OL, "v4_AAAI_workshop/v1_Human_Centric/0_main.pdf")),
-          ("ICML 2027", os.path.join(OL, "v6_ICML_2027/draft/0_main.pdf"))]
+          ("ICML 2027", os.path.join(OL, "v7_ICWM_2027/draft/0_main.pdf"))]
 SHOW = {"TABLE": "✅ table", "FIGURE": "✅ figure", "MENTION": "✅ text", "MISSED": "❌ missing", "PLACEHOLDER": "🟡 placeholder",
         "EARLY-T": "🟡 early (table)", "EARLY-F": "🟡 early (figure)", "EARLY-M": "🟡 early (text)", "SKIPPED": "⚪ left out",
         "NOT-YET": "⏳ not yet", "UNVERIFIED": "❓ unverified"}

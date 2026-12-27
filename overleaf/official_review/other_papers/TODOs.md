@@ -1,8 +1,8 @@
 # 📋 TODOs from the reviews of other people's papers
 
-What 15 rejected and 16 accepted papers close to ours were told, turned into work for our ICML 2027 draft. Same format as the
+What 15 rejected and 16 accepted papers close to ours were told, turned into work for our ICWM 2027 draft. Same format as the
 [TODOs from our own reviews](../TODOs.md). Read on Thu Dec 24 2026 from the decision, meta-review, weaknesses and questions of the
-[31 saved papers](accept_reject.md). "Our draft" is the 21-page [draft PDF](../../v6_ICML_2027/draft/0_main.pdf) of Wed Dec 23 2026.
+[31 saved papers](accept_reject.md). "Our draft" is the 21-page [draft PDF](../../v7_ICWM_2027/draft/0_main.pdf) of Wed Dec 23 2026.
 
 A point is a row only when two or more rejections name it. These are examples, not statistics. The sync-official-review skill's
 todo_status.py recomputes the status dots from the task ids in each row and their status in the living [TODOs.md](../../TODOs.md).

@@ -19,7 +19,7 @@ Fails loud before drawing when: the measure jsons differ in any threshold; a cli
 json's clip count, the segments.json keys, or does not reproduce the json's overall pooled occluded share and
 clip-mean close pairs (so table and json come from one run); a clip has no tag record or clips.csv row.
 
-USAGE (paths as in overleaf/v6_ICML_2027/notes/n35_runbook.md; --series NAME JSON NPZ SEGMENTS TAGS CLIPS_CSV):
+USAGE (paths as in overleaf/v7_ICWM_2027/notes/n35_runbook.md; --series NAME JSON NPZ SEGMENTS TAGS CLIPS_CSV):
   python -u src/utils/fig_denseworld_vs_bdd_nuscenes.py --config configs/driving_ref.yaml \\
       --series denseworld knowledge-base/results/density_axes_denseworld115k.json \\
           data/full_local/density_axes/clip_axes.npz data/full_local/m10_sam_segment/segments.json \\

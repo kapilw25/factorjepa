@@ -19,7 +19,7 @@ TAB = os.path.join(HERE, "tables")
 ROOT = os.path.dirname(HERE)
 OL = os.path.join(ROOT, "overleaf")
 TEXDIRS = [TAB, HERE, os.path.join(HERE, "figures"), os.path.join(OL, "v4_AAAI_workshop", "common"),
-           os.path.join(OL, "v4_AAAI_workshop", "v5_Continual_Causality"), os.path.join(OL, "v6_ICML_2027", "draft")]
+           os.path.join(OL, "v4_AAAI_workshop", "v5_Continual_Causality"), os.path.join(OL, "v7_ICWM_2027", "draft")]
 DEF = re.compile(r"\\(?:re|provide)?newcommand\*?\s*\{?\\([A-Za-z@]+)\}?\s*(\[\d\])?|\\[gex]?def\s*\\([A-Za-z@]+)\s*(#\d)?")
 TABLE = re.compile(r"\\begin\{(tabular\*?|tabularx|longtable|table\*?)\}")
 PREAMBLE = re.compile(r"\\(usepackage|documentclass|RequirePackage)\b")

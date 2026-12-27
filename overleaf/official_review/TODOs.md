@@ -6,7 +6,7 @@ pick Fri Dec 18 2026, as in cita_ecliptica); open work and plans live in [TODOs.
 sync-official-review skill's todo_status.py from the task ids in each row (G, H, N, R, T) and their status in that file (the reviewer
 dot may differ from ours).
 
-**New research direction.** ICML 2027: diagnostic evaluation → mathematical characterization → validated DENSEWORLD-115k evaluation
+**New research direction.** ICWM 2027: diagnostic evaluation → mathematical characterization → validated DENSEWORLD-115k evaluation
 benchmark → controlled training interventions. The method is the 3-stage clip curriculum (layout, road users, interactions); the
 factorized predictor the AAAI-27 main track reviewed was never implemented, so critiques of it are answered by the rewrite (R9).
 

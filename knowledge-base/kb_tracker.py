@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OL = os.path.join(ROOT, "overleaf")
 WS = os.path.join(OL, "v4_AAAI_workshop")
-ICML = os.path.join(OL, "v6_ICML_2027", "draft")
+ICML = os.path.join(OL, "v7_ICWM_2027", "draft")
 SLACK_MIN = 10
 DRAFT_LOGS = [os.path.join(WS, "v5_Continual_Causality", "0_main.log"), os.path.join(WS, "v1_Human_Centric", "0_main.log"),
               os.path.join(ICML, "0_main.log")]
@@ -169,7 +169,7 @@ def main():
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "kb_ablation_tracker.py")], capture_output=True, text=True, timeout=600)
         abl = (r.stdout.strip().splitlines() or ["ablation tracker: no output"])[-1]
     except Exception as e: abl = f"ablation tracker: failed ({e})"
-    roots = [ROOT, WS, os.path.join(WS, "common"), ICML, os.path.join(OL, "v6_ICML_2027", "release"), HERE, os.path.join(HERE, "results"), K.TAB]
+    roots = [ROOT, WS, os.path.join(WS, "common"), ICML, os.path.join(OL, "v7_ICWM_2027", "release"), HERE, os.path.join(HERE, "results"), K.TAB]
     P = check(K.TAB, HERE, K.TEXDIRS, DRAFT_LOGS, roots, K.stale, PICTURE_DIRS, gen_dir=ICML)
     n, md = report(P)
     md = md.rstrip("\n") + f"\n\n## 🧪 Ablations\n\nAll ablations and where each draft shows them: [tracker_ablation.md](tracker_ablation.md) ({abl}).\n"

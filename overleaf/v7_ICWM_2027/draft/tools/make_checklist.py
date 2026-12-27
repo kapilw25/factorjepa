@@ -2,7 +2,7 @@
 v1.1), questions and guidelines kept word for word, the instruction block removed as the template asks, and our
 answers filled in. Answers that wait on the owner or on an approved task stay \\answerTODO{} with a red note.
 
-    /workspace/cita_ecliptica/venv_CITA/bin/python -I overleaf/v6_ICML_2027/draft/tools/make_checklist.py
+    /workspace/cita_ecliptica/venv_CITA/bin/python -I overleaf/v7_ICWM_2027/draft/tools/make_checklist.py
 """
 from pathlib import Path
 

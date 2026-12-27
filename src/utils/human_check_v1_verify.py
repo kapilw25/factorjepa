@@ -2,7 +2,7 @@
 
 Input: the kit utils/human_label_kit.py build-from-sample writes (<kit>/manifest_private.json, items_public.json,
 clips/<h-id>.mp4, sheets/<h-id>.jpg), the drawn sample (sample_v1.json, strata_counts_v1.json) and the dry run of the
-same sample on the real masks (dry_run_v1.json), all in overleaf/v6_ICML_2027/release/human_check_v1/.
+same sample on the real masks (dry_run_v1.json), all in overleaf/v7_ICWM_2027/release/human_check_v1/.
 
 Why blind: the sample with every item's stratum is public in the GitHub release folder, keyed by h101..h400, so a
 page that names its clips h101.mp4 or carries the YouTube link, source video or automatic road-user groups lets a
@@ -32,17 +32,17 @@ devbox, never HF or GitHub, until every rater is done.
 USAGE (WHERE: devbox, repo root; once, writes the v0 list into the release folder):
     /usr/bin/python3 -I src/utils/human_check_v1_verify.py v0-list \\
         --v0-manifest data/human_label_check/kit/manifest_private.json \\
-        --out overleaf/v6_ICML_2027/release/human_check_v1/v0_clips.json
+        --out overleaf/v7_ICWM_2027/release/human_check_v1/v0_clips.json
 USAGE (WHERE: GPU box after build-from-sample, and again on the devbox after the copy):
     python -I src/utils/human_check_v1_verify.py blind --kit-dir data/human_check_v1_local/kit \\
         --config configs/human_label_check.yaml --page-dir data/human_check_v1_local/page \\
         --key data/human_check_v1_local/blind_key_private.json \\
         --blinded-manifest data/human_check_v1_local/manifest_private_blinded.json
     python -I src/utils/human_check_v1_verify.py verify --kit-dir data/human_check_v1_local/kit \\
-        --sample overleaf/v6_ICML_2027/release/human_check_v1/sample_v1.json \\
-        --dry-run overleaf/v6_ICML_2027/release/human_check_v1/dry_run_v1.json \\
-        --strata-counts overleaf/v6_ICML_2027/release/human_check_v1/strata_counts_v1.json \\
-        --v0-list overleaf/v6_ICML_2027/release/human_check_v1/v0_clips.json --config configs/human_label_check.yaml \\
+        --sample overleaf/v7_ICWM_2027/release/human_check_v1/sample_v1.json \\
+        --dry-run overleaf/v7_ICWM_2027/release/human_check_v1/dry_run_v1.json \\
+        --strata-counts overleaf/v7_ICWM_2027/release/human_check_v1/strata_counts_v1.json \\
+        --v0-list overleaf/v7_ICWM_2027/release/human_check_v1/v0_clips.json --config configs/human_label_check.yaml \\
         --page-dir data/human_check_v1_local/page --key data/human_check_v1_local/blind_key_private.json \\
         --blinded-manifest data/human_check_v1_local/manifest_private_blinded.json \\
         --report data/human_check_v1_local/verify_v1.json 2>&1 | tee logs/human_check_v1_verify_$(date +%Y%m%d_%H%M%S).log

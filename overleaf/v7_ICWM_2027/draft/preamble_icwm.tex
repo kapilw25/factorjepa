@@ -16,7 +16,7 @@
 \usepackage{mathtools}
 \usepackage{amsthm}
 \usepackage[capitalize,noabbrev]{cleveref}
-% natbib's \cite is textual in author-year mode; the shared files expect the parenthetical form ICML printed
+% natbib's \cite is textual in author-year mode; the shared files expect the parenthetical form
 \AtBeginDocument{\let\cite\citep}
 \usepackage{float}  % [H] for the appendix tables; icwm.sty sets the table caption spacing (caption above)
 
@@ -38,7 +38,10 @@
 \graphicspath{{../../v4_AAAI_workshop/common/figs/}}
 \input{../../v4_AAAI_workshop/common/numbers}
 \input{numbers_icml}
-% venue switches the shared files test; the ICML draft takes every default branch
+% the shared page-1 caption prints the gap of the two shown means (numbers_icml.tex, Figure 1 rounding fix Dec 27)
+\renewcommand{\nHookActFrozen}{\nIcHookActFrozen}\renewcommand{\nHookActOurs}{\nIcHookActOurs}\renewcommand{\nHookActDiff}{\nIcHookActDiff}
+\renewcommand{\nHookAotFrozen}{\nIcHookAotFrozen}\renewcommand{\nHookAotOurs}{\nIcHookAotOurs}\renewcommand{\nHookAotDiff}{\nIcHookAotDiff}
+% venue switches the shared files test; the ICWM draft takes every default branch
 \newif\ifanon \anontrue
 \newif\ifvenueCog
 \newif\ifvenueData

@@ -1,32 +1,31 @@
-%%%%%%%% FactorJEPA, ICML 2027 main conference draft (plan row N10, skeleton) %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Target since Fri Dec 25 2026: ICWM 2027 (9 pages with figures and tables, single-blind, due Fri Jan 8 2027 AoE after the
-% owner's arXiv post). Sun Dec 27 2026: every open task of official_review/TODOs.md and other_papers/TODOs.md is in
-% the text, CPU ones written, approved GPU and rater ones as red \pend notes and red n/a cells (\todona).
-% Skeleton started Thu Dec 3 2026 by owner decision (~8:45 PM PST, "Start skeleton now"); full writing from Sun Jan 10,
-% results freeze Sun Jan 10, abstract Thu Jan 14 and paper Fri Jan 22 2027, both 11:59 PM AoE on OpenReview.
-% Call facts: ../feedback/input/kit.json (8 pages main text; references, impact statement, AI use statement and
-% appendices unlimited, one file; double-blind; two-stage review with a first-stage reject).
-% Template: the official ICML 2027 author kit (icml2027.zip from media.icml.cc/Conferences/ICML2027/styles/, linked from
-% icml.cc/Conferences/2027/CallForPapers, downloaded Thu Dec 3 2026; icml2027.sty says "version of 2027-10-30", files
-% dated Oct 30 2026). Kept: icml2027.sty, icml2027.bst, algorithm.sty, algorithmic.sty, fancyhdr.sty and, for reference
-% only, icml2027_kit/example_paper.tex. Not a placeholder: no swap needed unless ICML posts a newer kit.
-% Build (from this folder): pdflatex 0_main && bibtex 0_main && pdflatex 0_main && pdflatex 0_main
-% Gates: /usr/bin/python3 -I tools/check_draft.py (build, pages, '??', em dash, anonymity, typed numbers, AI signatures).
+%%%%%%%% FactorJEPA, ICWM 2027 paper (plan row N10) %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Target: ICWM 2027, the International Conference on World Models (owner Fri Dec 25 2026, replacing ICML 2027). Call:
+% https://icwm.cc/call-for-papers/ : at most 9 pages with figures and tables (10 camera-ready), references, appendices
+% and checklist excluded; single-blind, author names and affiliations printed; any format, the suggested ICWM style
+% v1.1 is used (icwm.sty, kit and source note in icwm2027_kit/); the paper goes on arXiv first (the owner posts it), then
+% its link into https://submit.icwm.cc/ by Fri Jan 8 2027 AoE (a link arXiv has not published can follow until Jan 15).
+% Owner HARD RULE Sun Dec 27 2026: no appendix inside this PDF; appendix.tex builds the separate appendix.pdf, and
+% nothing the argument needs may live only there. Every open task shows in red in the body: pending work as
+% \pend{ID}{...}, written CPU work as \added{ID}{...}, pending table cells as \todona; all vanish with \slotsfalse.
+% Build (from this folder): bash tools/build_icwm.sh (paper, appendix, bibtex, both again, then the gates).
+% Gates: /usr/bin/python3 -I tools/check_draft.py (build, 9 pages measured with the red notes hidden, '??', em dash,
+% metadata, typed numbers, AI signatures) and tools/make_checklist.py for the ICWM paper checklist.
 % Numbers: every measured number comes from a macro. Shared ones from ../../v4_AAAI_workshop/common/numbers.tex (read
-% only here; another session edits the workshop drafts); ICML-only ones from numbers_icml.tex, generated with the two
-% tables tab_diagnosis.tex and tab_ladder.tex by tools/gen_numbers_icml.py from common/results/*.json and ../release/.
-% Pending GPU results are \slot boxes naming the plan row (overleaf/TODOs.md), never a guess.
+% only here; the workshop drafts own it); this paper's own ones from numbers_icml.tex, generated with tab_diagnosis.tex,
+% tab_ladder.tex, tab_ablations.tex and tab_settings.tex by tools/gen_numbers_icml.py from common/results/*.json,
+% ../release/ and configs/train/*.yaml.
 % Wording rules: no "validated benchmark" until every Benchmark-gate row of overleaf/TODOs.md is met (say "evaluation
 % set we release"); Motion cosine is on encoder features only (owner decision Thu Dec 3 2026, N32); 115k intervals are
 % clustered by source video; "Forward L1" is a metric name (second half predicted from the first), not a causal claim;
-% the method is the 3-stage clip curriculum with one predictor (never a factorized predictor); never cite or name the
-% arXiv preprint (double-blind).
+% the method is the 3-stage clip curriculum with one predictor (never a factorized predictor); never mention other
+% submissions or versions of this work.
 
 \documentclass{article}
 
 \input{preamble_icwm}
 \externaldocument{appendix}  % Table A.., Appendix .. refer to the separate appendix PDF
 
+\hypersetup{pdftitle={What Continued Pretraining Gains and Costs in a Video World Model: Diagnosis, Variance and Controlled Interventions on Dense Street Video}}
 \begin{document}
 
 % owner pick Wed Dec 23 2026 (N33, review row O11, WdNp: "A single adaptation step from a pretrained checkpoint is more

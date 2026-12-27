@@ -53,7 +53,7 @@ python -u src/utils/hf_outputs.py upload-additive outputs/western_ref 2>&1 | tee
 
 ```bash
 # WHERE: GPU box, in tmux, repo root (/home/fj/factorjepa), train venv active. Two short SANITY runs on the 1B backbone.
-# Why and what passes: overleaf/v6_ICML_2027/notes/g5_contssl_status.md. If an old June SANITY resume anchor of an arm
+# Why and what passes: overleaf/v7_ICWM_2027/notes/g5_contssl_status.md. If an old June SANITY resume anchor of an arm
 # is still on disk, that arm stops with "anchor has no contssl state": rerun only that arm with CACHE_POLICY_ALL=2.
 set -o pipefail
 cd /home/fj/factorjepa && git pull -q && git log --oneline -1
