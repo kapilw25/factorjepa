@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Sun Dec 27 2026 2:44 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Sun Dec 27 2026 3:13 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -32,7 +32,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | City held-out retrain | ✅ done | ❌ missing | ✅ text | ✅ text |
 | Full fine-tuning, 115k | ⛔ blocked | ⏳ not yet | ⏳ not yet | ⏳ not yet |
 | CaSSLe and EWC baselines | ⛔ blocked | ⏳ not yet | ⏳ not yet | 🟡 early (text) |
-| Evaluation pass on every arm, common target (G9) | ✅ done | ❌ missing | ✅ text | ✅ text |
+| Evaluation pass on every arm, common target (G9) | ✅ done | ❌ missing | ✅ text | ❌ missing |
 | Unstaged RAW control (G10) | ✅ done | ❌ missing | ✅ text | ❌ missing |
 | One-stage RAW with one part off: EMA teacher, all blocks, no SPD (L7) | ❓ registered | ❓ unverified | ❓ unverified | ❓ unverified |
 | Random views seeds 2 and 3 (G11) | ✅ done | ❌ missing | ✅ text | ❌ missing |
@@ -43,9 +43,9 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Forecasting head against persistence (G16) | ✅ done | ❌ missing | ✅ text | ✅ text |
 | iter18 development arms | ⚪ closed | ⚪ left out | ⚪ left out | ⚪ left out |
 
-🧒 ELI5: 28 ablations are finished; 14 of them appear in Continual, 28 of them appear in Human-Centric, 25 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
+🧒 ELI5: 28 ablations are finished; 14 of them appear in Continual, 28 of them appear in Human-Centric, 24 of them appear in ICML 2027. A row marked ❌ is finished but missing from that draft; ⚪ means the draft's plan leaves it out.
 
-## ❌ Finished but missing (17)
+## ❌ Finished but missing (18)
 
 | 🧪 Ablation | 📄 Draft |
 |---|---|
@@ -61,6 +61,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Road-user forecasting probe | Continual |
 | City held-out retrain | Continual |
 | Evaluation pass on every arm, common target (G9) | Continual |
+| Evaluation pass on every arm, common target (G9) | ICML 2027 |
 | Unstaged RAW control (G10) | Continual |
 | Unstaged RAW control (G10) | ICML 2027 |
 | Random views seeds 2 and 3 (G11) | Continual |

@@ -418,12 +418,12 @@
    "bytes": 1116
   },
   "tables/tab_diagnosis.pdf": {
-   "sha256": "568fafeef08adaf19f98f9fb093f2001756cb641016f02f778749df867bdc4b4",
-   "bytes": 92808
+   "sha256": "b518a8bc6146e2ad82f17e4df10099dac88b4f166484ca6239a89e2615910353",
+   "bytes": 93047
   },
   "tables/tab_diagnosis.tex": {
-   "sha256": "0fc8b47676ada66c7e8f7d78eb66e5d7536432b32a27b61b3c131a90c63c105b",
-   "bytes": 4488
+   "sha256": "7cda0742d96ef0c48a0154fbd5a273b1fb3d018f9bb8245411f64613dc785676",
+   "bytes": 4132
   },
   "tables/tab_forecast.pdf": {
    "sha256": "b140fa3469c9524b0ccc5187ced9f7e622d66dd2e5a6c56f9a7bdd3741ba4e61",
@@ -434,12 +434,12 @@
    "bytes": 1318
   },
   "tables/tab_ladder.pdf": {
-   "sha256": "dff69fbf0696724ec600766e87f288722427bf4b720c985a04839e625bc2bcc5",
-   "bytes": 91832
+   "sha256": "7dd50c3888c7fc10b2af3046f41265060f4eac124b7816396fba902740d401e8",
+   "bytes": 92000
   },
   "tables/tab_ladder.tex": {
-   "sha256": "1df420b1fcfb43fd49f8d38f22d9927b1976498af552e5865af1852b3e69fd20",
-   "bytes": 3509
+   "sha256": "2a7987d887dbd0ea9d30ed059e8f351446d58ae9b65381ff3bd8528187f300b8",
+   "bytes": 3710
   },
   "tables/tab_ladder_n36.pdf": {
    "sha256": "77b27e2e17ed8516cf06af8415e9e78b3e5d078584750931c9369249a4ea52e5",
