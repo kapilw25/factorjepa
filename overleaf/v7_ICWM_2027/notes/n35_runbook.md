@@ -45,26 +45,40 @@
 ```
 
 ```bash
-# ===== STEP 1. BDD100K download | [owner's machine] needs your BDD100K account =====
-# Log in at http://bdd-data.berkeley.edu/download.html and accept the licence ("I Agree"). The portal lists
-# "Labels" (bdd100k_labels.zip, 107 MB) and the "Video Parts" folder (bdd100k_videos_train_00.zip ... _69.zip, 18 GB
-# each, about 1000 videos of 40 s, 1280x720, 30 fps). Paste the two links it shows into the variables below.
-# (Video Parts folder in the Wayback copy of Feb 27 2026: http://128.32.162.150/bdd100k/video_parts/)
-set -o pipefail
-BDD_LABELS_URL="<link of bdd100k_labels.zip from the portal>"
-BDD_PARTS_URL="<link of the Video Parts folder from the portal, no trailing slash>"
-mkdir -p ~/driving_raw/bdd100k logs && wget -c -P ~/driving_raw/bdd100k "$BDD_LABELS_URL" 2>&1 | tee logs/n35_dl_bdd100k_labels_$(date +%Y%m%d_%H%M%S).log
-# 2 train parts (36 GB). More parts = more clips per scene type; add _02, _03 ... and rerun steps 4-8.
-for P in 00 01; do
-  wget -c -P ~/driving_raw/bdd100k "$BDD_PARTS_URL/bdd100k_videos_train_$P.zip" 2>&1 | tee logs/n35_dl_bdd100k_videos_train_${P}_$(date +%Y%m%d_%H%M%S).log
-done
+# ===== STEP 1 (run of Sun Dec 27 2026). BDD100K, 2,000 videos only | [GPU box] /root/factorjepa, no login =====
+# The portal's Video Parts folder (bdd100k_videos_train_NN.zip) answers 404 since Dec 2026. The BDD100K server
+# http://128.32.162.150/bdd100k/ ships bdd100k_labels.zip (190 MB: one record per video, 100k/<split>/<name>.json
+# with the attributes of the frame at 10 s) and only the whole bdd100k_videos.zip (1.97 TB, 100,000 stored .mov,
+# Accept-Ranges: bytes). src/utils/remote_zip.py reads the archive's central directory over HTTP Range requests
+# (measured: 13.4 MiB in 3 requests, 5 s); plan-bdd100k applies the daytime pre-filter to the 70,000 train videos
+# (36,800 pass; 28,028 night, 5,033 dawn/dusk, 139 undefined) and draws max_videos = 2,000 with the pipeline seed;
+# extract fetches only those members (39.35 GB, CRC-checked, resumes; measured 42.5 min with 8 connections beside
+# the nuScenes streams, ~15 MB/s, 6,698 requests, 0 retries). The .mov files are stored 720x1280 with a 90 degree
+# display rotation; ffmpeg turns them upright in prepare-bdd100k (854x480). CPU test of the reader:
+# tests/test_remote_zip.py (27 checks, ~9 s).
+set -o pipefail; cd /root/factorjepa; source venv_walkindia/bin/activate; mkdir -p data/driving_ref/raw/bdd100k logs
+curl -L --fail -sS -C - --retry 5 -o data/driving_ref/raw/bdd100k/bdd100k_labels.zip http://128.32.162.150/bdd100k/bdd100k_labels.zip \
+    2>&1 | tee logs/n35_dl_bdd100k_labels_$(date +%Y%m%d_%H%M%S).log
+unzip -n -q data/driving_ref/raw/bdd100k/bdd100k_labels.zip -d data/driving_ref/raw/bdd100k \
+    2>&1 | tee logs/n35_unzip_bdd100k_labels_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/remote_zip.py list --config configs/driving_ref.yaml --key datasets.bdd100k.videos_zip \
+    --out data/driving_ref/raw/bdd100k/videos_zip_index.json 2>&1 | tee logs/n35_bdd100k_zip_index_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/driving_ref.py plan-bdd100k --config configs/driving_ref.yaml \
+    --index data/driving_ref/raw/bdd100k/videos_zip_index.json --labels data/driving_ref/raw/bdd100k/100k/train \
+    --out data/driving_ref/raw/bdd100k/download_plan.json 2>&1 | tee logs/n35_plan_bdd100k_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/remote_zip.py extract --config configs/driving_ref.yaml --key datasets.bdd100k.videos_zip \
+    --members data/driving_ref/raw/bdd100k/download_plan.json --out-dir data/driving_ref/raw/bdd100k \
+    --summary-out data/driving_ref/raw/bdd100k/download_summary.json \
+    2>&1 | tee logs/n35_bdd100k_zip_extract_$(date +%Y%m%d_%H%M%S).log
 ```
 
 ```bash
-# ===== STEP 2. nuScenes download, CAM_FRONT only | [owner's machine] needs your nuScenes account =====
-# Log in at https://www.nuscenes.org/download and accept the Terms of Use. The same files sit in the AWS Open Data
-# bucket s3://motional-nuscenes/public/v1.0/ (https://registry.opendata.aws/motional-nuscenes/); if the bucket URL
-# below refuses, paste the download-page link of each file instead (same file names).
+# ===== STEP 2. nuScenes download, CAM_FRONT only | [GPU box] (run of Dec 27 2026; no login needed) =====
+# The AWS Open Data bucket s3://motional-nuscenes/public/v1.0/ (https://registry.opendata.aws/motional-nuscenes/)
+# answers without login (checked Dec 27 2026: every file 200); the nuscenes.org page needs an account and the same
+# Terms of Use. Run of Dec 27: on the GPU box into data/driving_ref/raw/nuscenes (replace ~/driving_raw below),
+# trainval + test metas first, then the 11 camera blobs 6 at once (xargs -P 6 over the same curl | tar line; one
+# stream gets ~13 MB/s, the box link ~110 MB/s in total).
 # The camera blobs hold samples/ (2 Hz keyframes) and sweeps/ (the 12 Hz frames between them); each is streamed
 # and only */CAM_FRONT/* is written to disk (the _keyframes archives are 2 Hz only: not enough for video).
 set -o pipefail
@@ -104,6 +118,23 @@ done
     --labels $(find data/driving_ref/raw/bdd100k -name 'bdd100k_labels_images_*.json' | sort) \
     --videos-out data/driving_ref/bdd100k/videos --sources-out data/driving_ref/bdd100k/sources.json \
     2>&1 | tee logs/n35_prepare_bdd100k_$(date +%Y%m%d_%H%M%S).log
+# run of Dec 27 2026 (STEP 1 server layout; steps 4-5 on the GPU box with venv_walkindia, which has scenedetect
+# 0.7.4, under nice -n 10 so the training's loaders keep priority): the videos sit under bdd100k/videos/100k/train/
+# and the labels are the per-video record folder (all 2,000 extracted videos pass the same pre-filter again)
+nice -n 10 python -u src/utils/driving_ref.py prepare-bdd100k --config configs/driving_ref.yaml \
+    --videos-root data/driving_ref/raw/bdd100k/bdd100k/videos/100k --labels data/driving_ref/raw/bdd100k/100k/train \
+    --videos-out data/driving_ref/bdd100k/videos --sources-out data/driving_ref/bdd100k/sources.json \
+    2>&1 | tee logs/n35_prepare_bdd100k_$(date +%Y%m%d_%H%M%S).log
+# measured Dec 27: ~0.22 videos/s with 8 ffmpeg beside the training (x264-bound, load ~70 on 20 cores), ~2.5 h
+# Disk room (coordinator, Dec 27: keep >= 60 GB free for the L7 checkpoints): once a set is converted, prune-raw
+# re-probes every converted video against sources.json (height, duration), refuses while any raw video was never
+# converted, then deletes the raw inputs (BDD100K: the extracted videos_root, 39 GB; nuScenes: samples/, sweeps/
+# and the meta .tgz, ~37 GB; the version tables stay). --cache-policy 2 authorizes the delete.
+for D in bdd100k nuscenes; do
+  python -u src/utils/driving_ref.py prune-raw --config configs/driving_ref.yaml --dataset $D \
+      --sources data/driving_ref/$D/sources.json --videos-out data/driving_ref/$D/videos --cache-policy 2 \
+      2>&1 | tee logs/n35_prune_raw_${D}_$(date +%Y%m%d_%H%M%S).log
+done
 # nuScenes: CAM_FRONT chain per scene (keyframes + sweeps, devkit order) -> 12 fps constant-rate 480p video;
 # scenes whose frames are not on disk are skipped and counted; about 15 min (estimate). Drop v1.0-test when the
 # optional test download of step 2 was skipped (a missing table fails loud).
@@ -136,6 +167,17 @@ for D in bdd100k nuscenes; do
       --subset-out data/driving_ref/$D/all_clips.json --metadata-out data/driving_ref/$D/clips_meta.json \
       --cache-policy 1 2>&1 | tee logs/n35_pack_${D}_$(date +%Y%m%d_%H%M%S).log
 done
+# Disk room (run of Dec 27 on the GPU box): once a set is packed, prune-packed checks every shard member against its
+# clip file (byte size) and the manifest against clips_meta.json, then deletes the source videos (BDD100K 33 GB,
+# nuScenes 4.1 GB) and the loose clip .mp4 files; m04, m10, density_axes and the figure read only the shards,
+# clips.csv and the metadata. m02's *.intervals.json stay. --cache-policy 2 authorizes the delete.
+for D in bdd100k nuscenes; do
+  python -u src/utils/driving_ref.py prune-packed --config configs/driving_ref.yaml --dataset $D \
+      --sources data/driving_ref/$D/sources.json --videos-out data/driving_ref/$D/videos \
+      --clips-dir data/driving_ref/$D/clips --local-data data/driving_ref/$D/local \
+      --metadata data/driving_ref/$D/clips_meta.json --cache-policy 2 \
+      2>&1 | tee logs/n35_prune_packed_${D}_$(date +%Y%m%d_%H%M%S).log
+done
 # push shards + metadata to the GPU box (~6 GB BDD100K, ~2 GB nuScenes, estimate). The code (this commit) must be
 # pushed first and pulled there (step 6).
 GPU="<gpu box ssh alias>"
@@ -149,6 +191,17 @@ done
 # ===== STEP 6. Tag with m04, select, segment with m10 | [GPU box] =====
 set -o pipefail; cd /workspace/factorjepa
 git pull 2>&1 | tee logs/n35_git_pull_$(date +%Y%m%d_%H%M%S).log
+# Run of Dec 27 2026 (GPU box /root/factorjepa, beside the 62 GB training of laneT): the steps below ran as lines of
+# /root/lanes/laneG.txt (bash /root/lanes/lane_run.sh laneG in tmux laneG), nuScenes first, then BDD100K, m04 with
+# --gpu-mem 28 (Qwen batch sized for 28 GB: up to 8 clips, ~22 GB est.; AdaptiveBatchSizer halves on OOM) and the
+# Qwen attention from configs/pipeline.yaml vlm.attn_implementation (sdpa: this box's torch 2.16 cannot load the
+# shipped flash-attn wheel). Owner rule: before each GPU step wait until >= 35 GB GPU memory is free and no
+# evaluation runs, 3 checks 30 s apart:
+ok=0; while [ $ok -lt 3 ]; do
+  free=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1)
+  if [ "$free" -ge 33379 ] && ! pgrep -f '^(bash (-[a-z ]+)?(\./)?scripts/(run_eval|heldout_video_eval)\.sh|([^ ]*/)?python[0-9.]* -u src/m1[23][a-z0-9_]*\.py)' > /dev/null; then ok=$((ok + 1)); else ok=0; fi
+  [ $ok -lt 3 ] && sleep 30
+done
 # m04 SANITY first (64 clips into tags_sanity_qwen.json): the qwen backend has not run since iter6
 venv_walkindia/bin/python -u src/m04_vlm_tag.py --model qwen --SANITY --local-data data/driving_ref/bdd100k/local \
     --output-dir data/driving_ref/bdd100k/m04_vlm_tag --no-wandb --cache-policy 1 \

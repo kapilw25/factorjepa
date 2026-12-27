@@ -620,6 +620,13 @@ vlm:
   videollama: DAMO-NLP-SG/VideoLLaMA3-7B
   llava: llava-hf/LLaVA-NeXT-Video-7B-hf
   prompt_version: "v1.0"                # iter16 (2026-05-20): moved from src/m04_vlm_tag.py:777 module constant per CLAUDE.md "No hardcoded values in Python". Stamped into tags.json output for provenance.
+  # transformers attn_implementation of every m04 backend, stamped into tags.json (_attn_implementation).
+  # flash_attention_2 tagged DENSEWORLD-115k (iter6). Sun Dec 27 2026: the GPU box's torch 2.16.0+cu132 cannot load
+  # the shipped flash-attn 2.8.3 wheel (undefined c10 symbol: built for another torch; setup_env_uv.sh prints
+  # "Flash-Attn NOT INSTALLED (will use PyTorch SDPA)"), so m04 uses sdpa: exact attention, whose CUDA flash backend
+  # is FlashAttention-2 in PyTorch core since 2.2 (pytorch.org/blog/pytorch2-2). Back to flash_attention_2 once a
+  # wheel for the installed torch is built (build_wheels_sm120.sh).
+  attn_implementation: sdpa
 
 # -- Scene detection --
 scene_detection:

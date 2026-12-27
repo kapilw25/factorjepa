@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Sun Dec 27 2026, 3:21 AM PST.
+Folder: `knowledge-base/` (133 files: 20 pictures, 42 tables and number files with their PDFs, 71 result files). Written by kb_lists.py, Sun Dec 27 2026, 4:00 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -8,7 +8,7 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 |---|---|
 | 🖼️ pictures | 20 |
 | 📊 tables, numbers (with PDFs) | 42 |
-| 📦 results | 66 |
+| 📦 results | 71 |
 
 🧒 ELI5: this is the drawer's label: one line per thing inside, with a link to look at it.
 
@@ -128,6 +128,11 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 - ⚪ [results/m2v2_heldout_seeds1_3.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_heldout_seeds1_3.json) · 51 KB · read by no draft
 - 📝 [results/m2v2_heldout_seeds4_5.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_heldout_seeds4_5.json) · 34 KB · named by numbers_icml.tex
 - ⚪ [results/m2v2_preregistration.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_preregistration.json) · 7 KB · read by no draft
+- ⚪ [results/m2v2_vendi_city_heldout.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_vendi_city_heldout.json) · 13 KB · read by no draft
+- ⚪ [results/m2v2_vendi_heldout_seeds1_3.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_vendi_heldout_seeds1_3.json) · 24 KB · read by no draft
+- ⚪ [results/m2v2_vendi_heldout_seeds4_5.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_vendi_heldout_seeds4_5.json) · 18 KB · read by no draft
+- ⚪ [results/m2v2_vendi_preregistration.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_vendi_preregistration.json) · 4 KB · read by no draft
+- ⚪ [results/m2v2_vendi_western.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_vendi_western.json) · 13 KB · read by no draft
 - 📝 [results/m2v2_western.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/m2v2_western.json) · 27 KB · named by numbers.tex, named by numbers_icml.tex, named by tab_m2.tex
 - 📝 [results/motion_cos_encoder_only.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only.json) · 69 KB · named by numbers.tex, named by numbers_icml.tex
 - ⚪ [results/motion_cos_encoder_only_city_1B10k.json](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/results/motion_cos_encoder_only_city_1B10k.json) · 47 KB · read by no draft

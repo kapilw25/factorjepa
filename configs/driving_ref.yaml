@@ -28,6 +28,20 @@ datasets:
       attributes:
         timeofday: [daytime]
     max_videos: 2000          # seeded sample (pipeline.yaml data_prep.default_seed) when more videos pass
+    # Download (Dec 27 2026): the portal's video_parts/ folder answers 404; the server ships only the whole
+    # bdd100k_videos.zip (1.97 TB, Accept-Ranges: bytes). plan-bdd100k applies the prefilter above to the archive's
+    # members of download_splits and draws max_videos of them; src/utils/remote_zip.py extracts only those members
+    # over HTTP Range requests (block below). The labels (bdd100k_labels.zip, 190 MB) come whole from the same server.
+    download_splits: [train]  # member folder bdd100k/videos/<split>/ (the image labels exist for train and val)
+    videos_zip:               # src/utils/remote_zip.py settings block (--key datasets.bdd100k.videos_zip)
+      url: http://128.32.162.150/bdd100k/bdd100k_videos.zip
+      block_mib: 8            # bytes per ranged GET
+      cache_blocks: 4         # LRU blocks per open file (central-directory reads repeat nearby offsets)
+      timeout_sec: 120
+      retries: 6
+      backoff_sec: 2          # doubles per retry
+      workers: 8              # parallel members (one connection each; ~13 MB/s per connection measured Dec 27)
+      progress_every: 50
   nuscenes:
     name: "nuScenes"
     block: nuscenes

@@ -289,6 +289,26 @@
    "sha256": "e0376278e88169454306e9332f68ca46f75e47c7e7abc3bd81d5b8661c242ce2",
    "bytes": 6908
   },
+  "results/m2v2_vendi_city_heldout.json": {
+   "sha256": "8d9a35f89141adc76aaf8a2ef7d604e77febe7376b4075b5de0e3a9d7be38491",
+   "bytes": 13349
+  },
+  "results/m2v2_vendi_heldout_seeds1_3.json": {
+   "sha256": "6d86225640cc733af7233bfdf5ccddbfd331ba599d98885afa3299a62b400891",
+   "bytes": 24651
+  },
+  "results/m2v2_vendi_heldout_seeds4_5.json": {
+   "sha256": "a0c227edba30dad805cc32fa7c59c9867330ac345f27b20ea2a8e66540161994",
+   "bytes": 17965
+  },
+  "results/m2v2_vendi_preregistration.json": {
+   "sha256": "236e5f42006913abebef72554920759c334d632e63084d67350021e7a450276c",
+   "bytes": 3661
+  },
+  "results/m2v2_vendi_western.json": {
+   "sha256": "794d131f56fccbd90c26104ebe7964c64b4f94fadfa6c09b5f1d381f16803042",
+   "bytes": 13166
+  },
   "results/m2v2_western.json": {
    "sha256": "f7bd867fed7518728b2114c1735266539fa951e73b682ac8461b17e421153426",
    "bytes": 27337

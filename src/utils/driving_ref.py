@@ -7,7 +7,10 @@ rules), each reference set on its own, so the comparison uses one definition on 
 Runbook: overleaf/v7_ICWM_2027/notes/n35_runbook.md.
 
 Steps (CPU here; the GPU steps in parentheses are the corpus scripts themselves, unchanged):
-  prepare-bdd100k   BDD100K videos (<videos-root>/<split>/<name>.mov, 1280x720, 30 fps, 40 s) + the 100K image labels
+  plan-bdd100k      index of the remote bdd100k_videos.zip (src/utils/remote_zip.py list) + the image labels ->
+                    the members to extract: videos of datasets.bdd100k.download_splits, the same pre-filter, a
+                    seeded sample of max_videos (then src/utils/remote_zip.py extract fetches only those members).
+  prepare-bdd100k  BDD100K videos (<videos-root>/<split>/<name>.mov, 1280x720, 30 fps, 40 s) + the 100K image labels
                     (bdd100k_labels_images_{train,val}.json: attributes of the frame at 10 s, image name = video
                     name) -> documented pre-filter (datasets.bdd100k.prefilter) -> one source video per BDD100K video
                     (<videos-out>/<name>.mp4, height = pipeline.yaml data.download_resolution, the m01 download
@@ -17,6 +20,9 @@ Steps (CPU here; the GPU steps in parentheses are the corpus scripts themselves,
                     render_scene_channel order: the first sample's CAM_FRONT keyframe, then sample_data.next until
                     empty) -> one constant-frame-rate source video per scene (frames placed at their sample_data
                     timestamps, resampled to datasets.nuscenes.fps, same height) + the sources json.
+  prune-raw         after prepare-<set>: re-checks every converted video against the sources json, then deletes the
+                    raw downloads (BDD100K videos_root; nuScenes samples/, sweeps/, *.tgz) through utils.cache_policy
+                    (--cache-policy 2); disk room on the GPU box.
   (src/m02_scene_detect.py --FULL cuts every source video exactly as DENSEWORLD-115k was cut: PySceneDetect content
    boundaries, greedy scene_detection.clip_min/max_duration clips, a last piece under the minimum absorbed,
    libx264 CRF data_prep.reencode_crf.)
@@ -24,6 +30,8 @@ Steps (CPU here; the GPU steps in parentheses are the corpus scripts themselves,
                     the m03 schema m04/m10 read), <local-data>/manifest.json, clips.csv (release-manifest columns;
                     base_video_id = resampling cluster: the BDD100K video, the nuScenes log), the all-clips subset json
                     and the clip metadata json.
+  prune-packed      after pack: checks every shard member against its clip file (byte size) and the manifest against
+                    the metadata json, then deletes the source videos and the loose clip .mp4 files (policy 2).
   (src/m04_vlm_tag.py --FULL --output-dir <dir> tags every packed clip with the DENSEWORLD-115k tagger, Qwen3-VL-8B
    with the same prompt version and taxonomy; GPU.)
   select            m04 tags + pack metadata -> tags.json in the DENSEWORLD-115k schema (sidecar + VLM fields) for
@@ -41,7 +49,12 @@ Clip key: <block>/<city>/<mode>/<cluster>/<source id>-NNN.mp4 (utils.video_ids._
 BDD100K: bdd100k/us/drive/<video>/<video>-000.mp4. nuScenes: nuscenes/<location>/drive/<log>/<scene>-000.mp4.
 
 USAGE (paths are examples; every path is a CLI argument):
-    python -u src/utils/driving_ref.py prepare-bdd100k --config configs/driving_ref.yaml \\
+    python -u src/utils/driving_ref.py plan-bdd100k --config configs/driving_ref.yaml \\
+        --index data/driving_ref/raw/bdd100k/videos_zip_index.json \\
+        --labels data/driving_ref/raw/bdd100k/100k/train \\
+        --out data/driving_ref/raw/bdd100k/download_plan.json \\
+        2>&1 | tee logs/n35_plan_bdd100k_$(date +%Y%m%d_%H%M%S).log
+    python -u src/utils/driving_ref.py prepare-bdd100k--config configs/driving_ref.yaml \\
         --videos-root data/driving_ref/raw/bdd100k/videos \\
         --labels data/driving_ref/raw/bdd100k/labels/bdd100k_labels_images_train.json \\
         --videos-out data/driving_ref/bdd100k/videos --sources-out data/driving_ref/bdd100k/sources.json \\
@@ -81,7 +94,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from utils.cache_policy import (  # noqa: E402
-    add_cache_policy_arg, guarded_glob_delete, is_recompute, resolve_cache_policy_interactive)
+    add_cache_policy_arg, guarded_delete, guarded_glob_delete, is_recompute, resolve_cache_policy_interactive)
 from utils.config import get_pipeline_config  # noqa: E402
 from utils.data_paths import artifact, shards_dir  # noqa: E402
 from utils.video_ids import _extract_video_id  # noqa: E402
@@ -118,9 +131,12 @@ def write_json(path: Path, obj) -> None:
 
 
 def probe(path: Path, count_frames: bool) -> dict:
-    """Width, height, mean frame rate and duration of the first video stream (+ decoded frame count); fails loud."""
+    """Displayed width and height, mean frame rate and duration of the first video stream (+ decoded frame count);
+    fails loud. A display-matrix rotation of +-90 degrees (BDD100K .mov files are stored 720x1280 with rotation 90;
+    ffmpeg turns them upright when it transcodes) swaps the coded width and height."""
     entries = "stream=width,height,avg_frame_rate" + (",nb_read_frames" if count_frames else "")
-    cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", entries + ":format=duration",
+    cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+           entries + ":stream_side_data=rotation:format=duration",
            "-of", "json"] + (["-count_frames"] if count_frames else []) + [str(path)]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
@@ -132,7 +148,14 @@ def probe(path: Path, count_frames: bool) -> dict:
     num, den = (float(x) for x in s["avg_frame_rate"].split("/"))
     if den <= 0 or num <= 0:
         raise RuntimeError(f"{path}: unreadable frame rate {s['avg_frame_rate']}")
-    out = {"width": int(s["width"]), "height": int(s["height"]), "fps": round(num / den, 3),
+    rot = [int(d["rotation"]) for d in s["side_data_list"] if "rotation" in d] if "side_data_list" in s else []
+    if len(rot) > 1:
+        raise RuntimeError(f"{path}: {len(rot)} rotation entries {rot}")
+    rot = rot[0] % 360 if rot else 0
+    if rot not in (0, 90, 180, 270):
+        raise RuntimeError(f"{path}: display rotation {rot} is not a multiple of 90 degrees")
+    w, h = (int(s["height"]), int(s["width"])) if rot in (90, 270) else (int(s["width"]), int(s["height"]))
+    out = {"width": w, "height": h, "rotation": rot, "fps": round(num / den, 3),
            "duration_sec": round(float(j["format"]["duration"]), 3)}
     if count_frames:
         out["n_frames"] = int(s["nb_read_frames"])
@@ -187,19 +210,95 @@ def sources_doc(block: str, tree: dict, provenance: dict) -> dict:
 
 # ── prepare-bdd100k ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+def _bdd_label_records(p: Path) -> list:
+    """Records of one labels path: a bdd100k_labels_images_<split>.json list file (the portal's layout), or a folder
+    of per-video record files <name>.json (bdd100k_labels.zip on the BDD100K server since 2025: 100k/<split>/, each a
+    dict with name, attributes and frames; the frame is the one at 10 s, as in the images json)."""
+    p = Path(p)
+    if p.is_dir():
+        files = sorted(p.glob("*.json"))
+        if not files:
+            raise RuntimeError(f"{p}: folder holds no <name>.json label record")
+        recs = []
+        for f in files:
+            r = json.loads(f.read_text())
+            if not isinstance(r, dict) or r["name"].rsplit(".", 1)[0] != f.stem:
+                raise RuntimeError(f"{f}: expected one record named {f.stem}")
+            recs.append(r)
+        return recs
+    recs = json.loads(p.read_text())
+    if not isinstance(recs, list):
+        raise RuntimeError(f"{p}: expected a list of image records")
+    return recs
+
+
 def load_bdd_labels(paths: list) -> dict:
-    """{video name: attributes} from BDD100K image label files (one record per video: its frame at 10 s)."""
+    """{video name: attributes} from BDD100K labels (one record per video: its frame at 10 s); each path is a list
+    file or a folder of per-video records (_bdd_label_records)."""
     out = {}
     for p in paths:
-        recs = json.loads(Path(p).read_text())
-        if not isinstance(recs, list):
-            raise RuntimeError(f"{p}: expected a list of image records")
-        for r in recs:
+        for r in _bdd_label_records(p):
             stem = r["name"].rsplit(".", 1)[0]
             if stem in out:
                 raise RuntimeError(f"{p}: image {r['name']} appears twice")
             out[stem] = r["attributes"]
     return out
+
+
+def bdd_prefilter(items: list, labels: dict, rule: dict) -> tuple:
+    """(kept [(obj, attributes)], skipped Counter) for items [(video name, obj)] under the image-label rule
+    {attribute: allowed values}; a video with no label record is skipped. Shared by plan-bdd100k (archive members)
+    and prepare-bdd100k (files on disk)."""
+    skipped, kept = Counter(), []
+    for stem, obj in items:
+        if stem not in labels:
+            skipped["no label record"] += 1
+            continue
+        attrs = labels[stem]
+        bad = [k for k, allowed in rule.items() if attrs[k] not in allowed]
+        if bad:
+            skipped[f"{bad[0]}={attrs[bad[0]]}"] += 1
+            continue
+        kept.append((obj, attrs))
+    return kept, skipped
+
+
+def plan_bdd100k(a) -> None:
+    """Members of the remote bdd100k_videos.zip to extract: videos of datasets.bdd100k.download_splits with a video
+    extension, the prefilter, then a seeded sample of max_videos (the same rule and sample size prepare-bdd100k applies
+    to the files on disk, so it keeps every extracted video)."""
+    cfg = load_cfg(a.config)
+    d = dataset_cfg(cfg, "bdd100k")
+    idx = json.loads(a.index.read_text())
+    if idx["url"] != d["videos_zip"]["url"]:
+        raise RuntimeError(f"{a.index} lists {idx['url']}, config datasets.bdd100k.videos_zip.url is "
+                           f"{d['videos_zip']['url']}")
+    splits = set(d["download_splits"])
+    vids = sorted((m["name"] for m in idx["members"] if not m["name"].endswith("/")
+                   and Path(m["name"]).suffix.lower() in d["video_exts"]
+                   and Path(m["name"]).parent.name in splits), key=lambda n: Path(n).stem)
+    if not vids:
+        raise RuntimeError(f"{a.index}: no {d['video_exts']} member in a split folder {sorted(splits)}")
+    dup = [s for s, n in Counter(Path(v).stem for v in vids).items() if n > 1]
+    if dup:
+        raise RuntimeError(f"{len(dup)} video names appear twice in {a.index}, e.g. {dup[:3]}")
+    by_split = Counter(Path(v).parent.name for v in vids)
+    rule = d["prefilter"]["attributes"]
+    kept, skipped = bdd_prefilter([(Path(v).stem, v) for v in vids], load_bdd_labels(a.labels), rule)
+    n_pass = len(kept)
+    chosen = seeded_sample(kept, d["max_videos"])
+    size = {m["name"]: m["file_size"] for m in idx["members"]}
+    n_bytes = sum(size[v] for v, _ in chosen)
+    print(f"BDD100K archive: {idx['n_members']} members, {len(vids)} videos in {dict(by_split)}, {n_pass} pass "
+          f"{rule}, {len(chosen)} chosen ({n_bytes / 1e9:.2f} GB); skipped {dict(skipped)}")
+    write_json(a.out, {"members": [v for v, _ in chosen], "n_members_in_zip": idx["n_members"],
+                       "n_videos_in_splits": dict(by_split), "n_pass": n_pass, "skipped": dict(skipped),
+                       "prefilter": {"attributes": rule, "rule": "BDD100K image-label attributes of the frame at 10 s"},
+                       "max_videos": d["max_videos"], "seed": get_pipeline_config()["data_prep"]["default_seed"],
+                       "bytes": n_bytes, "url": idx["url"], "index": str(a.index),
+                       "labels": [str(x) for x in a.labels],
+                       "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    print(f"wrote {a.out}")
 
 
 def _bdd_one(p: Path, attrs: dict, a, sv: dict, height: int) -> dict:
@@ -230,18 +329,8 @@ def prepare_bdd100k(a) -> None:
     dup = [s for s, n in Counter(p.stem for p in vids).items() if n > 1]
     if dup:
         raise RuntimeError(f"{len(dup)} video names appear twice under {a.videos_root}, e.g. {dup[:3]}")
-    skipped, kept = Counter(), []
     rule = d["prefilter"]["attributes"]
-    for p in vids:
-        if p.stem not in labels:
-            skipped["no label record"] += 1
-            continue
-        attrs = labels[p.stem]
-        bad = [k for k, allowed in rule.items() if attrs[k] not in allowed]
-        if bad:
-            skipped[f"{bad[0]}={attrs[bad[0]]}"] += 1
-            continue
-        kept.append((p, attrs))
+    kept, skipped = bdd_prefilter([(p.stem, p) for p in vids], labels, rule)
     n_pass = len(kept)
     kept = seeded_sample(kept, d["max_videos"])
     print(f"BDD100K: {len(vids)} videos, {n_pass} pass {rule}, {len(kept)} kept; skipped {dict(skipped)}")
@@ -397,6 +486,57 @@ def prepare_nuscenes(a) -> None:
     print(f"wrote {a.sources_out}")
 
 
+# ── prune-raw ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def prune_raw(a) -> None:
+    """Delete the raw downloads of a set once prepare-<set> has converted them (disk room on the GPU box, Dec 27 2026).
+    Every source entry's converted video must exist with the download height and the duration recorded in the sources
+    json (re-probed). BDD100K: every raw video under the provenance videos_root must be a listed source (an unconverted
+    download is never deleted), then videos_root goes. nuScenes: samples/, sweeps/ and the *.tgz meta archives under
+    the provenance dataroot go (the version tables stay). Deletes only through utils.cache_policy (policy 2)."""
+    a.cache_policy = resolve_cache_policy_interactive(a.cache_policy)
+    cfg = load_cfg(a.config)
+    d = dataset_cfg(cfg, a.dataset)
+    src = json.loads(a.sources.read_text())
+    prov = src["provenance"]
+    if prov["dataset"] != d["name"]:
+        raise RuntimeError(f"{a.sources} is a {prov['dataset']} sources json, not {d['name']}")
+    entries = [v for modes in src[d["block"]].values() for vids in modes.values() for v in vids]
+    height = get_pipeline_config()["data"]["download_resolution"]
+
+    def check(e):
+        out = a.videos_out / f"{e['id']}.mp4"
+        if not out.exists():
+            return f"{out} missing"
+        pr = probe(out, count_frames=False)
+        if pr["height"] != height or pr["duration_sec"] != e["window"][1]:
+            return f"{out}: height {pr['height']}, {pr['duration_sec']} s (sources json: {height}, {e['window'][1]} s)"
+        return None
+
+    with ThreadPoolExecutor(cfg["source_video"]["workers"]) as pool:     # threads only wait on ffprobe
+        bad = [m for m in pool.map(check, entries) if m]
+    if bad:
+        raise RuntimeError(f"{len(bad)} of {len(entries)} converted videos fail the check, e.g. {bad[:3]}")
+    if a.dataset == "bdd100k":
+        root = Path(prov["videos_root"])
+        on_disk = {p.resolve() for ext in d["video_exts"] for p in root.rglob(f"*{ext}")}
+        listed = {Path(e["source_path"]).resolve() for e in entries}
+        unconverted = sorted(on_disk - listed)
+        if unconverted:
+            raise RuntimeError(f"{len(unconverted)} raw videos under {root} are not in {a.sources}, e.g. "
+                               f"{[str(p) for p in unconverted[:3]]}: refusing to delete them")
+        targets = [root]
+    else:
+        root = Path(prov["dataroot"])
+        targets = [root / "samples", root / "sweeps"] + sorted(root.glob("*.tgz"))
+    gb = sum(f.stat().st_size for t in targets if t.exists()
+             for f in ([t] if t.is_file() else t.rglob("*")) if f.is_file()) / 1e9
+    print(f"{d['name']}: {len(entries)} converted videos checked in {a.videos_out}; raw inputs {gb:.1f} GB: "
+          f"{[str(t) for t in targets]}")
+    for t in targets:
+        guarded_delete(t, a.cache_policy, label=f"{d['name']} raw input (converted into {a.videos_out})")
+
+
 # ── pack ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def pack(a) -> None:
@@ -488,6 +628,47 @@ def pack(a) -> None:
           f"clusters) into {len(shards)} shards in {out_dir}; clip length {durs.min():.2f}-{durs.max():.2f} s")
 
 
+# ── prune-packed ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def prune_packed(a) -> None:
+    """Delete a set's source videos (prepare --videos-out) and the clip .mp4 files m02 wrote once pack put every clip
+    into the shards (disk room on the GPU box, Dec 27 2026; m04, m10 and every later step read the shards, clips.csv
+    and the metadata json, never these files). The manifest must list the metadata's clip count from these sources,
+    and every shard member <index>.mp4 must have the byte size of its clip file. m02's *.intervals.json and processed
+    files stay. Deletes only through utils.cache_policy (policy 2)."""
+    a.cache_policy = resolve_cache_policy_interactive(a.cache_policy)
+    cfg = load_cfg(a.config)
+    d = dataset_cfg(cfg, a.dataset)
+    meta = json.loads(a.metadata.read_text())
+    man = json.loads((Path(a.local_data) / artifact("manifest")).read_text())
+    clips, per = meta["clips"], cfg["pack"]["clips_per_shard"]
+    if meta["dataset"] != a.dataset or man["n_clips"] != len(clips) or man["sources"] != str(a.sources):
+        raise RuntimeError(f"manifest ({man['n_clips']} clips from {man['sources']}) does not match {a.metadata} "
+                           f"({meta['dataset']}, {len(clips)} clips) and --sources {a.sources}")
+    if len(man["shards"]) != -(-len(clips) // per):
+        raise RuntimeError(f"{len(man['shards'])} shards for {len(clips)} clips at {per} per shard")
+    sdir, bad, n_bytes = shards_dir(a.local_data), [], 0
+    for si, name in enumerate(man["shards"]):
+        with tarfile.open(sdir / name) as tar:
+            sizes = {m.name: m.size for m in tar.getmembers()}
+        for j, c in enumerate(clips[si * per:(si + 1) * per]):
+            f = a.clips_dir / c["sidecar"]["section"] / c["sidecar"]["source_file"]
+            mem = f"{si * per + j:06d}.mp4"
+            if not f.exists() or mem not in sizes or sizes[mem] != f.stat().st_size:
+                bad.append(f"{name}:{mem} vs {f}")
+            else:
+                n_bytes += sizes[mem]
+    if bad:
+        raise RuntimeError(f"{len(bad)} of {len(clips)} clips are not byte-size equal in the shards, e.g. {bad[:3]}")
+    sections = sorted({c["sidecar"]["section"] for c in clips})
+    vid_gb = sum(f.stat().st_size for f in a.videos_out.glob("*") if f.is_file()) / 1e9
+    print(f"{d['name']}: {len(clips)} clips ({n_bytes / 1e9:.1f} GB) verified in {len(man['shards'])} shards; deleting "
+          f"the source videos ({vid_gb:.1f} GB in {a.videos_out}) and the clip files under {len(sections)} sections")
+    guarded_delete(a.videos_out, a.cache_policy, label=f"{d['name']} source videos (cut and packed)")
+    for s in sections:
+        guarded_glob_delete(a.clips_dir / s, "*.mp4", a.cache_policy, label=f"{d['name']} packed clip")
+
+
 # ── select ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def select(a) -> None:
@@ -548,15 +729,28 @@ def main():
     b = sub.add_parser("prepare-bdd100k", help="BDD100K videos -> 480p source videos + sources json")
     b.add_argument("--config", type=Path, required=True)
     b.add_argument("--videos-root", type=Path, required=True, help="unzipped bdd100k/videos (split subfolders)")
-    b.add_argument("--labels", type=Path, nargs="+", required=True, help="bdd100k_labels_images_{train,val}.json")
+    b.add_argument("--labels", type=Path, nargs="+", required=True,
+                   help="bdd100k_labels_images_{train,val}.json files or per-video record folders 100k/<split>/")
     b.add_argument("--videos-out", type=Path, required=True)
     b.add_argument("--sources-out", type=Path, required=True)
+    q = sub.add_parser("plan-bdd100k", help="remote bdd100k_videos.zip index + labels -> members to extract")
+    q.add_argument("--config", type=Path, required=True)
+    q.add_argument("--index", type=Path, required=True, help="src/utils/remote_zip.py list --out")
+    q.add_argument("--labels", type=Path, nargs="+", required=True,
+                   help="bdd100k_labels_images_{train,val}.json files or per-video record folders 100k/<split>/")
+    q.add_argument("--out", type=Path, required=True, help='members json (remote_zip.py extract --members)')
     n = sub.add_parser("prepare-nuscenes", help="nuScenes CAM_FRONT chains -> 480p source videos + sources json")
     n.add_argument("--config", type=Path, required=True)
     n.add_argument("--dataroot", type=Path, required=True, help="holds samples/, sweeps/ and <version>/ tables")
     n.add_argument("--versions", nargs="+", required=True, help="e.g. v1.0-trainval v1.0-test")
     n.add_argument("--videos-out", type=Path, required=True)
     n.add_argument("--sources-out", type=Path, required=True)
+    r = sub.add_parser("prune-raw", help="delete a set's raw downloads once prepare-<set> converted them")
+    r.add_argument("--config", type=Path, required=True)
+    r.add_argument("--dataset", required=True, choices=["bdd100k", "nuscenes"])
+    r.add_argument("--sources", type=Path, required=True, help="prepare-<set> --sources-out")
+    r.add_argument("--videos-out", type=Path, required=True, help="prepare-<set> --videos-out")
+    add_cache_policy_arg(r)
     k = sub.add_parser("pack", help="m02 clips -> m00d-layout shards + manifest + clips.csv + subset + metadata")
     k.add_argument("--config", type=Path, required=True)
     k.add_argument("--dataset", required=True, choices=["bdd100k", "nuscenes"])
@@ -567,6 +761,15 @@ def main():
     k.add_argument("--subset-out", type=Path, required=True)
     k.add_argument("--metadata-out", type=Path, required=True)
     add_cache_policy_arg(k)
+    w = sub.add_parser("prune-packed", help="delete a set's source videos and loose clips once pack verified them")
+    w.add_argument("--config", type=Path, required=True)
+    w.add_argument("--dataset", required=True, choices=["bdd100k", "nuscenes"])
+    w.add_argument("--sources", type=Path, required=True, help="pack --sources")
+    w.add_argument("--videos-out", type=Path, required=True, help="prepare-<set> --videos-out")
+    w.add_argument("--clips-dir", type=Path, required=True, help="pack --clips-dir")
+    w.add_argument("--local-data", type=Path, required=True, help="pack --local-data")
+    w.add_argument("--metadata", type=Path, required=True, help="pack --metadata-out")
+    add_cache_policy_arg(w)
     s = sub.add_parser("select", help="m04 tags + pack metadata -> merged tags.json + scene-matched subset")
     s.add_argument("--config", type=Path, required=True)
     s.add_argument("--dataset", required=True, choices=["bdd100k", "nuscenes"])
@@ -576,8 +779,8 @@ def main():
     s.add_argument("--subset-out", type=Path, required=True)
     s.add_argument("--report-out", type=Path, required=True)
     a = p.parse_args()
-    {"prepare-bdd100k": prepare_bdd100k, "prepare-nuscenes": prepare_nuscenes, "pack": pack,
-     "select": select}[a.cmd](a)
+    {"plan-bdd100k": plan_bdd100k, "prepare-bdd100k": prepare_bdd100k, "prepare-nuscenes": prepare_nuscenes,
+     "prune-raw": prune_raw, "pack": pack, "prune-packed": prune_packed, "select": select}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -314,10 +314,10 @@ class QwenBackend(VLMBackend):
             self.model_id,
             dtype=torch.bfloat16,
             device_map="auto",
-            attn_implementation="flash_attention_2",
+            attn_implementation=ATTN_IMPL,
         )
         self.model.eval()
-        print("Qwen loaded via transformers (FA2)")
+        print(f"Qwen loaded via transformers ({ATTN_IMPL})")
 
     def preprocess_one(self, example: dict, tmp_dir: str) -> dict | None:
         """Write mp4 → decode video (decord, fps=1) → template text. Runs in ThreadPoolExecutor."""
@@ -498,10 +498,10 @@ class VideoLLaMA3Backend(VLMBackend):
             dtype=torch.bfloat16,  # transformers 5.x: `torch_dtype` → `dtype` (#37)
             device_map="auto",
             trust_remote_code=True,
-            attn_implementation="flash_attention_2",
+            attn_implementation=ATTN_IMPL,
         )
         self.model.eval()
-        print("VideoLLaMA3 loaded via transformers (FA2)")
+        print(f"VideoLLaMA3 loaded via transformers ({ATTN_IMPL})")
 
     def preprocess_one(self, example: dict, tmp_dir: str) -> dict | None:
         """Write mp4 + validate. Processor call stays in GPU thread (not thread-safe)."""
@@ -609,10 +609,10 @@ class LLaVANextBackend(VLMBackend):
             dtype=torch.float16,  # transformers 5.x: `torch_dtype` → `dtype` (#37)
             device_map="auto",
             low_cpu_mem_usage=True,
-            attn_implementation="flash_attention_2",
+            attn_implementation=ATTN_IMPL,
         )
         self.model.eval()
-        print("LLaVA-NeXT-Video loaded via transformers (FA2)")
+        print(f"LLaVA-NeXT-Video loaded via transformers ({ATTN_IMPL})")
 
     def preprocess_one(self, example: dict, tmp_dir: str) -> dict | None:
         """PyAV frame decode (CPU-heavy). Runs in ThreadPoolExecutor. No temp files."""
@@ -785,6 +785,7 @@ ENGINE_RESTART_EVERY = _pcfg["streaming"]["engine_restart_every"]
 MAX_STREAM_RETRIES = _pcfg["streaming"]["max_retries"]
 PREFETCH_QUEUE_SIZE = _pcfg["streaming"]["prefetch_queue_vlm"]
 PROMPT_VERSION = _pcfg["vlm"]["prompt_version"]   # iter16 (2026-05-20): moved to configs/pipeline.yaml > vlm.prompt_version per CLAUDE.md "No hardcoded values in Python"
+ATTN_IMPL = _pcfg["vlm"]["attn_implementation"]   # Dec 27 2026: was a flash_attention_2 literal in each backend
 
 
 def get_batch_size(model_name: str, override: int = None) -> int:
@@ -894,6 +895,7 @@ def add_provenance(tags: dict, example: dict, model_id: str,
         **tags,
         "_model": model_id,
         "_prompt_version": PROMPT_VERSION,
+        "_attn_implementation": ATTN_IMPL,
         "_tagged_at": ts_str,
     }
 

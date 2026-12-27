@@ -309,6 +309,36 @@ def run_pipeline(tmp: Path) -> None:
     check("nuScenes source video: 145 CAM_FRONT frames at their timestamps -> 12 fps, 480 high, about 12 s",
           pn["h"] == H and abs(pn["fps"] - 12) < 0.01 and abs(pn["dur"] - 12.08) < 0.15
           and abs(pn["n"] - 145) <= 1 and nus["scene-0001"][1]["n_source_frames"] == 145, str(pn))
+    # 1b. prune-raw (disk room on the GPU box): refuses while a raw video was never converted, refuses on a missing
+    # converted video, keeps everything under policy 1, deletes only the raw inputs under policy 2
+    def prune(ds, pol):
+        return [PY, "-u", SRC / "utils" / "driving_ref.py", "prune-raw", "--config", CFG, "--dataset", ds,
+                "--sources", D[ds] / "sources.json", "--videos-out", D[ds] / "videos", "--cache-policy", pol]
+    r = sh(prune("bdd100k", "2"), expect_fail=True)
+    raw_b = sorted(vroot.rglob("*.mov"))
+    check("prune-raw refuses while unconverted BDD100K videos (night, unlabelled) sit under videos_root",
+          "refusing" in r.stderr and len(raw_b) == 4, f"{len(raw_b)} raw videos; {r.stderr.strip()[-160:]}")
+    aside = tmp / "raw_bdd_unconverted"
+    aside.mkdir()
+    for p in raw_b:
+        if p.stem not in bdd_ids:
+            os.replace(p, aside / p.name)
+    sh(prune("bdd100k", "1"))
+    check("prune-raw under policy 1 keeps the raw BDD100K videos", len(list(vroot.rglob("*.mov"))) == 2)
+    sh(prune("bdd100k", "2"))
+    check("prune-raw deletes the BDD100K videos_root, the converted videos stay",
+          not vroot.exists() and len(list((D["bdd100k"] / "videos").glob("*.mp4"))) == 2)
+    v4 = D["nuscenes"] / "videos" / "scene-0004.mp4"
+    os.replace(v4, v4.with_name("scene-0004.mp4.aside"))
+    r = sh(prune("nuscenes", "2"), expect_fail=True)
+    os.replace(v4.with_name("scene-0004.mp4.aside"), v4)
+    nroot = tmp / "raw_nus"
+    check("prune-raw refuses when a converted nuScenes video is missing",
+          "missing" in r.stderr and (nroot / "samples").exists(), r.stderr.strip()[-160:])
+    sh(prune("nuscenes", "2"))
+    check("prune-raw deletes nuScenes samples/ and sweeps/, keeps the tables and the converted videos",
+          not (nroot / "samples").exists() and not (nroot / "sweeps").exists()
+          and (nroot / "v1.0-mini" / "scene.json").exists() and v4.exists())
     # 2. the real m02 (stub scene detector), 3. pack
     meta, keys = {}, {}
     for ds in ("bdd100k", "nuscenes"):
@@ -364,6 +394,27 @@ def run_pipeline(tmp: Path) -> None:
         check(f"{ds}: shard sidecar has the m03 fields (section, video_id, source_file, tour_type, city)",
               all(f in side for f in ("section", "video_id", "source_file", "tour_type", "city", "duration_sec"))
               and side["tour_type"] == "drive", str(side))
+    # 3b. prune-packed (disk room on the GPU box): refuses when a clip file and its shard member differ, then deletes
+    # the source videos and the loose clips; m02's interval files and the shards stay
+    def prune_p(ds, pol):
+        return [PY, "-u", SRC / "utils" / "driving_ref.py", "prune-packed", "--config", CFG, "--dataset", ds,
+                "--sources", D[ds] / "sources.json", "--videos-out", D[ds] / "videos", "--clips-dir", D[ds] / "clips",
+                "--local-data", D[ds] / "local", "--metadata", D[ds] / "clips_meta.json", "--cache-policy", pol]
+    first = D["nuscenes"] / "clips" / "/".join(want_n[0].split("/")[:3]) / want_n[0].split("/")[-1]
+    n0 = first.stat().st_size
+    with open(first, "ab") as fh:
+        fh.write(b"x")
+    r = sh(prune_p("nuscenes", "2"), expect_fail=True)
+    with open(first, "r+b") as fh:
+        fh.truncate(n0)
+    check("prune-packed refuses when a clip file differs from its shard member",
+          "byte-size" in r.stderr and (D["nuscenes"] / "videos" / "scene-0004.mp4").exists(), r.stderr.strip()[-160:])
+    for ds in ("bdd100k", "nuscenes"):
+        sh(prune_p(ds, "2"))
+    check("prune-packed deletes the source videos and loose clips, keeps intervals and shards",
+          all(not (D[ds] / "videos").exists() and not list((D[ds] / "clips").rglob("*.mp4"))
+              and len(list((D[ds] / "clips").rglob("*.intervals.json"))) == 2       # 2 source videos per set
+              and list((D[ds] / "local" / "m00d_download_subset").glob("subset-*.tar")) for ds in ("bdd100k", "nuscenes")))
     # 4. select on fake m04 tags (m04's local-data path splits the key at its first two slashes)
     scene = {want_b[0]: ("market", "day"), want_b[1]: ("commercial", "day"), want_b[2]: ("highway", "day"),
              want_n[0]: ("commercial", "night"), want_n[1]: ("residential_lane", "day")}
