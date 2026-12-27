@@ -37,18 +37,26 @@
 \author{\pend{T}{author names and affiliations, owner to confirm}}
 
 \maketitle
+\suppressfloats[t]  % no figure above the title (the page-1 figure otherwise floats to the top of page 1)
 
 % Abstract: one paragraph, 4 to 6 sentences (kit). Draft for the Jan 14 abstract; contribution first, two findings,
 % implication last (judge pattern). The M2 sentence stays marked until its gate passes (G2 or G4).
 \begin{abstract}
-Video world models are kept current by continued pretraining, yet what an update gains and what it costs are rarely measured apart. We study this for V-JEPA 2.1 adapted to dense Indian street video, with an evaluation set we release (DENSEWORLD-115k, \nClips{} clips from \nCities{} cities, with video- and city-disjoint test splits), 13 diagnostics of prediction and temporal coherence, a variance analysis across seeds, source videos and clips, and controlled interventions on one staged update. \added{L1}{Scored in its own embedding space, every update predicts masked and future content better than the frozen backbone, and against a per-clip token-median prediction the partly frozen updates and LoRA still do while plain continued pretraining does not.} The frozen backbone or plain continued pretraining keeps the lead on most temporal diagnostics. Most of the predictive gain comes from a second, partly frozen update on raw clips, whether it runs in stages or in one. The further gain from scene-structured training views separates from zero in every seed but changes sign between seeds, so about \nIcMOneSeeds{} seeds would be needed to settle it, which one-seed intervals, the common practice, cannot show. \added{L2}{Relative to plain continued pretraining, the staged updates also contract their encoder features and lose motion-class structure,} a pattern we preregistered and then confirmed on unseen cities and on new seeds, and a penalty that holds feature dispersion during training does not prevent it.
+Video world models are kept current by continued pretraining, yet what an update gains and what it costs are rarely measured apart. We study this for V-JEPA 2.1 adapted to dense Indian street video, with an evaluation set we release (DENSEWORLD-115k, with video- and city-disjoint test splits), 13 diagnostics of prediction and temporal coherence, a variance analysis across seeds, source videos and clips, and controlled interventions on one staged update. \added{L1}{Scored in its own embedding space, every update predicts masked and future content better than the frozen backbone, and against a per-clip token-median prediction the partly frozen updates and LoRA still do while plain continued pretraining does not.} The frozen backbone or plain continued pretraining keeps the lead on most temporal diagnostics. Most of the predictive gain comes from a second, partly frozen update on raw clips, whether it runs in stages or in one. The further gain from scene-structured training views separates from zero in every seed but changes sign between seeds, so about \nIcMOneSeeds{} seeds would be needed to settle it, which one-seed intervals, the common practice, cannot show. \added{L2}{Relative to plain continued pretraining, the staged updates also contract their encoder features and lose motion-class structure,} a pattern we preregistered and then confirmed on unseen cities and on new seeds, and a penalty that holds feature dispersion during training does not prevent it.
 \end{abstract}
 
 % ============================================================ 1. Introduction (budget 1.0 page)
 \section{Introduction}
 \label{sec:intro}
 
-{\setlength{\columnwidth}{0.55\textwidth}\input{../../v4_AAAI_workshop/common/fig_hook}}  % one column: the shared figure sizes itself to \columnwidth
+% the shared page-1 figure, image and caption side by side so no width is left empty (owner Sun Dec 27 2026: "you are
+% wasting space"); the shared file sizes its image to \columnwidth and puts the caption below, so both are redirected here
+{\let\hookorigfigure\figure\let\endhookorigfigure\endfigure
+ \renewenvironment{figure}[1][]{\hookorigfigure[t]}{\endhookorigfigure}%
+ \let\hookincludegraphics\includegraphics\renewcommand{\includegraphics}[2][]{\begin{minipage}[t]{0.55\textwidth}\vspace{0pt}\hookincludegraphics[width=\linewidth]{#2}\end{minipage}}%
+ \let\hookorigcaption\caption\let\hookoriglabel\label
+ \renewcommand{\caption}[1]{\hfill\begin{minipage}[t]{0.425\textwidth}\vspace{0pt}\footnotesize\hookorigcaption{#1}\hookoriglabel{fig:hook}\end{minipage}\def\label##1{}}%
+ \input{../../v4_AAAI_workshop/common/fig_hook}}
 
 Self-supervised video world models such as V-JEPA 2.1 \cite{murlabadia2026vjepa21} learn by predicting masked or future content in an embedding space, and they are kept current by continued pretraining on new video \cite{gururangan2020dont}. An update can make a model better at the new data and worse at what it did well before \cite{kirkpatrick2017overcoming}, and a single score per method hides which (\cref{fig:hook}). Street video from Indian cities is a sharp case of shift: road users of very different speeds share one right of way, hide one another, and leave the frame far more often than in lane-structured driving data such as BDD100K \cite{yu2020bdd100k} and nuScenes \cite{caesar2020nuscenes}.
 
@@ -76,7 +84,7 @@ Two findings change how we read such updates. Most of the predictive gain comes 
 \section{DENSEWORLD-115k, an Evaluation Set We Release}
 \label{sec:benchmark}
 
-{\venueCogtrue\input{../../v4_AAAI_workshop/common/fig_teaser}}  % 0.8 of the text width (the shared file's Cog2Soc branch), ICWM trim
+\input{../../v4_AAAI_workshop/common/fig_teaser}  % full text width: at 0.8 the ten scene thumbnails were unreadable (page audit Sun Dec 27 2026)
 
 \paragraph{Data.} DENSEWORLD-115k holds \nClips{} clips of 4 to 14 seconds (\nHours{} hours, \cref{fig:teaser}) cut with shot-boundary detection from \nVideos{} public walk-through, drive-through, rain and aerial videos of \nCities{} Indian cities (\cref{app:data}). For the \nAnnotated{} training clips an automatic pipeline finds the road users: Grounding DINO \cite{liu2024groundingdino} detects them on anchor frames, SAM~3 \cite{carion2025sam3} tracks their masks over 16 evenly spaced frames, and two road users whose centres stay close for 4 consecutive frames form a candidate interaction. The masks find a road user in \nIcAgentClipShare{} of all clips.
 
@@ -84,7 +92,27 @@ Two findings change how we read such updates. Most of the predictive gain comes 
 
 \paragraph{Density.} A world model calibrated on lane-structured driving data meets a shifted distribution here. Against BDD100K and nuScenes clips grouped by the same scene types, DENSEWORLD has more agents per clip and a larger share of pixels covered by agents on each of the six types compared (\cref{fig:density}). \Cref{tab:density} adds the axes for which a published comparison exists: the mix of road-user types (entropy over six groups, computed with one formula on the published counts) and the share of agents cut by the frame edge are both higher. \pend{O14}{occlusion and interaction pressure on BDD100K and nuScenes with our tagger}
 
-% Figure and table of the density axes moved to the appendix for the ICWM layout (owner pick Sun Dec 27 2026, "trim")
+% the density table is back in the body (owner HARD RULE Sun Dec 27 2026); its figure stays in the appendix
+\begin{table}[t]
+\begin{minipage}[c]{0.44\textwidth}  % caption beside the table, no empty margins (ICWM layout)
+\caption{Density axes of DENSEWORLD-115k (Ours) against published statistics. Count density and occupancy are higher on all six scene types (\cref{fig:density}). Heterogeneity: entropy (bits) of the road-user group mix, all boxes pooled. Truncation: share of agents whose box touches the frame edge (BDD100K: annotated as extending outside the image). Det.: BDD100K detection set. MOT: its tracking set. Interaction pressure: close pairs per frame (centre distance under a fifth of the frame width). Occlusion: share of road users hidden in part by another. Red n/a: our tagger on scene-matched BDD100K and nuScenes clips, still running. $\cdot$: not published. Bold: the largest value in each row.}
+\label{tab:density}
+\end{minipage}\hfill\begin{minipage}[c]{0.54\textwidth}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+% direction: none
+% why: a larger value means a denser, more mixed scene, which describes the data and does not rank methods
+\begin{tabular}{lccc}
+\toprule
+Axis & Ours & BDD100K (det., MOT) & nuScenes \\
+\midrule
+heterogeneity & \textbf{\nIcHetDw{}} & \nIcHetBdd{}, \nIcHetBddMot{} & \nIcHetNus{} \\
+truncation & \textbf{\nIcTruncDw{}} & \nIcTruncBdd{}, \nIcTruncBddMot{} & $\cdot$ \\
+interaction & \textbf{\nIcClosePairs{}} & \todona{} & \todona{} \\
+occlusion & \todona{} & \todona{} & \todona{} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
 
 \paragraph{Human check.} Three raters outside the project judged \nHumanPairs{} automatic pairs on video (\cref{tab:human}): \nHumanPrec{} \nHumanPrecCI{} of candidate interactions were confirmed, against \nIcHumanNear{} of near misses and \nIcHumanFar{} of far pairs, with Fleiss $\kappa$ \nHumanKappa{}. The rule enriches the training clips with observable interactions without claiming to find them all.
 
@@ -93,8 +121,10 @@ Two findings change how we read such updates. Most of the predictive gain comes 
 \paragraph{A larger check, in progress.} A second check over \nIcHOneCities{} cities (\nIcHOneClips{} clips, blinded to the pair type) also asks whether part of red or blue is hidden behind another road user (\cref{tab:human}). So far \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters has finished. That rater confirms \nIcHOneCandInt{} of the candidate interactions, against \nHumanPrec{} in the first check, and calls \nIcHOneOverlapOcc{} of the \nIcHOneOverlapN{} pairs whose boxes overlap by at least half hidden, which fits one object boxed twice. \pend{H1}{raters 2 and 3} \pend{H2}{a thousand labels, yielding} \pend{O9}{reappearance after real occlusion}
 
 \begin{table}[t]
+\begin{minipage}[c]{0.31\textwidth}  % caption beside the table, no empty margins (ICWM layout)
 \caption{Human checks of automatic pairs, share of Yes by pair type. First check: \nHumanPairs{} pairs, majority of 3 raters, BCa 95\% intervals, Fleiss $\kappa$ \nHumanKappa{} (interact) and \nIcHumanKappaReal{} (two road users). Second check: \nIcHOneClips{} blinded clips, rater 1 of 3, Wilson 95\% intervals. Near miss: never met the candidate rule but came within twice its distance. Hidden: part of red or blue is behind another road user. $\cdot$: not asked. Red n/a: waits for raters 2 and 3. Bold: the highest value in each column of each check.}
 \label{tab:human}
+\end{minipage}\hfill\begin{minipage}[c]{0.67\textwidth}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 % direction: none
 % why: confirmation rates of a data check, not a ranking of methods
@@ -113,6 +143,7 @@ second & candidate (\nIcHOneNCand{}) & \nIcHOneCandReal{} \nIcHOneCandRealCI{} &
  & Fleiss $\kappa$ & \todona{} & \todona{} & \todona{} \\
 \bottomrule
 \end{tabular}
+\end{minipage}
 \end{table}
 
 
@@ -203,12 +234,13 @@ falls when the features crowd toward one direction. \added{L4}{A similar spread 
 
 \paragraph{Limitations.} The diagnostics measure prediction in each model's own embedding space, against a token-median reference or with a small probe. Trajectory forecasting and calibrated agent-based comparisons are not tested, and no forecasting head beats persistence of the last observed road-user occupancy one second ahead. Motion classes come from overall optical-flow speed, so Motion cosine measures how fast a clip moves, not how its road users move. Interaction labels are rule-based candidates (\nHumanPrec{} confirmed). The larger human check over \nIcHOneCities{} cities (\nIcHOneClips{} clips) has \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters so far, and the clip-level splits share source videos. \added{L6a}{We adapt one model family, V-JEPA 2.1, to one domain, so the ladder is not yet shown for other families.} The corpus favours 4K tour videos from Indian cities and can shrink as creators withdraw videos. The 2B, 115k and cities-out results rest on one seed per method, and with no raw-clip run on the full split the effect of data size is not separated from the curriculum's. Part (ii) of the preregistered fix is scored on one of nine coherence rows, and continual-learning rivals such as CaSSLe \cite{fini2022self} and EWC \cite{kirkpatrick2017overcoming} are not compared.
 
+% references print no URL (plainnat_nourl.bst): the arXiv id or venue already finds the paper (checklist C19)
 \bibliography{../../v4_AAAI_workshop/common/factorjepa,icml_extra}
-\bibliographystyle{plainnat}
+\bibliographystyle{plainnat_nourl}
 
 % ------------------------------------------------------------ statements after the main text (after the references, outside the 9 pages)
 \section*{Impact Statement}
-This work studies how video world models change when they are adapted to dense street scenes and releases an evaluation set built from public videos in which people appear. The release ships video IDs, timestamps and a rebuild script rather than video, so creators keep control of their videos, and it is meant for aggregate street behaviour, not for identifying or tracking individuals.
+This work studies how video world models change when they are adapted to dense street scenes and releases an evaluation set built from public videos in which people appear. It helps teams that keep street-scene world models current to see what an update costs before they deploy it. The release ships video IDs, timestamps and a rebuild script rather than video, so creators keep control of their videos, and it is meant for aggregate street behaviour, not for identifying or tracking individuals.
 
 \section*{AI Use Statement}
 AI coding and writing assistants helped write and test the analysis code, run the statistics and edit the text. The authors designed the study, checked every reported number against the saved outputs and are responsible for the content.

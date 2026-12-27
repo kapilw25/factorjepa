@@ -34,7 +34,7 @@
 
 \section{Density Against Driving Datasets}
 \label{app:density}
-\cref{fig:density} and \cref{tab:density} compare the density of DENSEWORLD-115k with BDD100K and nuScenes (\cref{sec:benchmark}).
+\cref{fig:density} compares the density of DENSEWORLD-115k with BDD100K and nuScenes per scene type (\cref{sec:benchmark}, \cref{tab:density}).
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{denseworld_vs_west_density_bold.pdf}
@@ -42,23 +42,7 @@
 \label{fig:density}
 \end{figure}
 
-\begin{table}[t]
-\caption{Density axes of DENSEWORLD-115k (Ours) against published statistics. Count density and occupancy are higher on all six scene types (\cref{fig:density}). Heterogeneity: entropy (bits) of the road-user group mix, all boxes pooled. Truncation: share of agents whose box touches the frame edge (BDD100K: annotated as extending outside the image). Det.: BDD100K detection set. MOT: its tracking set. Interaction pressure: close pairs per frame (centre distance under a fifth of the frame width). Occlusion: share of road users hidden in part by another. Red n/a: our tagger on scene-matched BDD100K and nuScenes clips, still running. $\cdot$: not published. Bold: the largest value in each row.}
-\label{tab:density}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-% direction: none
-% why: a larger value means a denser, more mixed scene, which describes the data and does not rank methods
-\begin{tabular}{lccc}
-\toprule
-Axis & Ours & BDD100K (det., MOT) & nuScenes \\
-\midrule
-heterogeneity & \textbf{\nIcHetDw{}} & \nIcHetBdd{}, \nIcHetBddMot{} & \nIcHetNus{} \\
-truncation & \textbf{\nIcTruncDw{}} & \nIcTruncBdd{}, \nIcTruncBddMot{} & $\cdot$ \\
-interaction & \textbf{\nIcClosePairs{}} & \todona{} & \todona{} \\
-occlusion & \todona{} & \todona{} & \todona{} \\
-\bottomrule
-\end{tabular}
-\end{table}
+% Table of the density axes moved back into the paper body (owner HARD RULE Sun Dec 27 2026)
 
 \section{Training Settings of Every Method}
 \label{app:settings}
@@ -128,6 +112,6 @@ occlusion & \todona{} & \todona{} & \todona{} \\
 
 
 \bibliography{../../v4_AAAI_workshop/common/factorjepa,icml_extra}
-\bibliographystyle{plainnat}
+\bibliographystyle{plainnat_nourl}
 
 \end{document}

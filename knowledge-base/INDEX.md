@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Sun Dec 27 2026, 2:22 AM PST.
+Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Sun Dec 27 2026, 2:46 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -39,7 +39,7 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 
 - 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 129 KB · picture of numbers.tex
 - 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 22 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
-- 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 113 KB · picture of numbers_icml.tex
+- 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 114 KB · picture of numbers_icml.tex
 - 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 59 KB · Human-Centric, ICML 2027
 - 📊 [tables/tab_ablations.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.pdf) · 122 KB · picture of tab_ablations.tex
 - ⚪ [tables/tab_ablations.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.tex) · 6 KB · read by no draft
@@ -54,7 +54,7 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 - 📊 [tables/tab_forecast.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_forecast.pdf) · 83 KB · picture of tab_forecast.tex
 - ⚪ [tables/tab_forecast.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_forecast.tex) · 1 KB · read by no draft
 - 📊 [tables/tab_ladder.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ladder.pdf) · 90 KB · picture of tab_ladder.tex
-- 📝 [tables/tab_ladder.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ladder.tex) · 3 KB · ICML 2027
+- 📝 [tables/tab_ladder.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ladder.tex) · 4 KB · ICML 2027
 - 📊 [tables/tab_ladder_n36.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ladder_n36.pdf) · 93 KB · picture of tab_ladder_n36.tex
 - ⚪ [tables/tab_ladder_n36.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ladder_n36.tex) · 4 KB · read by no draft
 - 📊 [tables/tab_m1.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_m1.pdf) · 86 KB · picture of tab_m1.tex

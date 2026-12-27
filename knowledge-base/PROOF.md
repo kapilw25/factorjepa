@@ -1,6 +1,6 @@
 # Proof: no second copy of any knowledge-base file
 
-Searched 2 places byte for byte (sha256), Sun Dec 27 2026, 2:00 AM PST: this repo (git history excluded) and Claude's memory folder for this project. 23 files had the size of a knowledge-base file and were hashed; links were skipped (a link is a pointer into the folder, not a copy).
+Searched 2 places byte for byte (sha256), Sun Dec 27 2026, 2:43 AM PST: this repo (git history excluded) and Claude's memory folder for this project. 23 files had the size of a knowledge-base file and were hashed; links were skipped (a link is a pointer into the folder, not a copy).
 
 **Legend:** ✅ allowed and explained · ❌ violation
 

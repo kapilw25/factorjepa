@@ -17,19 +17,19 @@ ANSWERS = [
     ("\\answerYes{}", "\\Cref{sec:discussion} has a Limitations paragraph: own-space diagnostics, one model family, "
      "one-seed results at 2B and 115k, the human check in progress and the fix's unscored rows."),
     ("\\answerYes{}", "Proposition~\\ref{prop:oneseed} states its model and assumptions in \\cref{eq:mone} (independent "
-     "zero-mean terms), with a proof sketch and the estimator in \\cref{sec:mone}."),
-    ("\\answerYes{}", "\\Cref{sec:benchmark} gives the splits, \\cref{sec:diagnosis} the methods and diagnostics, "
+     "zero-mean terms), with a proof sketch, two lines of variance algebra, and the estimator in \\cref{sec:mone}."),
+    ("\\answerTODO{}", "\\Cref{sec:benchmark} gives the splits, \\cref{sec:diagnosis} the methods and diagnostics, "
      "\\cref{tab:settings} every method's settings and \\cref{sec:interventions} the staged update. "
      "\\pend{L8}{how rival learning rates were chosen}"),
     ("\\answerTODO{}", "We release the clip manifest and a rebuild script (\\cref{sec:benchmark}). "
      "\\pend{L15}{code link, owner}"),
-    ("\\answerYes{}", "Splits in \\cref{sec:benchmark}, settings in \\cref{tab:settings}, masks and budget shared by all "
+    ("\\answerTODO{}", "Splits in \\cref{sec:benchmark}, settings in \\cref{tab:settings}, masks and budget shared by all "
      "methods (\\cref{sec:diagnosis}). \\pend{L8}{how rival learning rates were chosen}"),
     ("\\answerYes{}", "Every margin is a paired 95\\% BCa interval over test clips or source videos, and gaps between "
      "methods carry seed-level intervals (\\cref{sec:diagnosis,sec:mone})."),
-    ("\\answerYes{}", "One 1B run trains on one 96 GB GPU in the hours given in \\cref{sec:diagnosis}, and "
+    ("\\answerTODO{}", "One 1B run trains on one 96 GB GPU in the hours given in \\cref{sec:diagnosis}, and "
      "\\cref{tab:settings} gives the measured hours per method. \\pend{T3}{hours of the other methods}"),
-    ("\\answerYes{}", "The data are public videos released as IDs and timestamps for aggregate street behaviour, not "
+    ("\\answerTODO{}", "The data are public videos released as IDs and timestamps for aggregate street behaviour, not "
      "individuals (\\cref{sec:benchmark}). \\pend{T}{the ICWM Code of Ethics has no published URL yet}"),
     ("\\answerYes{}", "The Impact Statement after the references discusses both."),
     ("\\answerYes{}", "No video is redistributed: the release ships IDs, timestamps and a rebuild script, so a creator "
