@@ -52,6 +52,7 @@ from utils.decode_feeder import BatchFeeder, DecodeFeeder
 from utils.measured_mfu import MeasuredMFU
 from utils.frozen_features import (
     ENCODERS,
+    JEPA_TRAINABLE_KINDS,
     decode_to_tensor,
 )
 from utils.predictor_eval import (
@@ -61,6 +62,7 @@ from utils.predictor_eval import (
     load_encoder_predictor,
     m2_token_stats,
     masked_predict_l1,
+    set_geometry,
     to_pixel,
 )
 from utils.gpu_batch import AdaptiveBatchSizer, cleanup_temp, cuda_cleanup
@@ -84,9 +86,9 @@ from utils.data_paths import artifact  # iter18 W4: canonical artifact names (pi
 _PENDING_FLUSH_N = 8         # GPU->CPU transfer batching (matches utils.frozen_features)
 _MIN_COMPARABLE = 2
 _MAX_KEY_DISAGREE_FRAC = 0.05   # FATAL if encoder key sets diverge beyond this
-_MODEL_CFG     = _get_mcfg(None)["model"]              # None → default vjepa2_1.yaml
 NUM_FRAMES_DEFAULT = _PCFG["probe"]["num_frames"]
-CROP           = _MODEL_CFG["crop_size"]                # used by decode_to_tensor (V-JEPA 2.1 384)
+# L6b (Dec 27 2026): the decode crop is no longer a module constant from the default model yaml (384): the forward
+# stage takes it from utils.predictor_eval.set_geometry(--model-config) (VideoMAE v2: 224; every V-JEPA yaml: 384).
 CHECKPOINT_EVERY = _PCFG["streaming"]["checkpoint_every"]
 # N27 (Dec 3 2026): M2 per-clip outputs (P6/P7 of m2_shrinkage_preregistration.json), gated by yaml.
 SAVE_M2 = _PCFG["probe"]["future_mse"]["save_m2_stats"]
@@ -106,8 +108,10 @@ if not isinstance(SAVE_M2, bool):
 # variant was added to the YAML registry but the tuple was not updated.
 # Adding a new variant: edit configs/eval/probe_encoders.yaml — this list
 # and the argparse --variant choices below pick it up automatically.
+# L6b (Dec 27 2026): + kind videomae_v2 (VideoMAE v2 arms trained with the JEPA predictor), via the single list
+# utils.frozen_features.JEPA_TRAINABLE_KINDS; a row whose ckpt has no predictor still stops in load_encoder_predictor.
 KNOWN_VARIANTS = tuple(
-    name for name, spec in ENCODERS.items() if spec.get("kind") == "vjepa"
+    name for name, spec in ENCODERS.items() if spec.get("kind") in JEPA_TRAINABLE_KINDS
 )
 
 
@@ -244,8 +248,9 @@ def run_forward_stage(args, wb) -> None:
     """
     if args.variant is None:
         sys.exit("FATAL: --stage forward requires --variant")
-    if not args.variant.startswith("vjepa"):
-        sys.exit(f"FATAL: --stage forward only supports vjepa_* variants (DINOv2 has no future predictor); got {args.variant!r}")
+    if ENCODERS[args.variant]["kind"] not in JEPA_TRAINABLE_KINDS:   # L6b: was startswith("vjepa")
+        sys.exit(f"FATAL: --stage forward only supports variants of kind {JEPA_TRAINABLE_KINDS} (a JEPA predictor; "
+                 f"DINOv2 has none); got {args.variant!r}")
     if args.encoder_ckpt is None:
         sys.exit("FATAL: --stage forward requires --encoder-ckpt (loads encoder + predictor + EMA target_encoder)")
     if args.local_data is None:
@@ -280,6 +285,9 @@ def run_forward_stage(args, wb) -> None:
     labels = load_action_labels(args.action_probe_root / artifact("action_labels"))
     test_keys = [k for k, info in labels.items() if info["split"] == "test"]
     print(f"Forward on {len(test_keys)} test clips, variant={args.variant}")
+
+    # L6b: token geometry (mask generator, decode crop) of THIS model yaml, before any mask/grid helper runs.
+    crop = set_geometry(args.model_config)["crop"]
 
     # Encoder + predictor + mask-gen
     # iter16 §3.2 DEDUP: one combined load (encoder hierarchical + predictor) from the
@@ -362,7 +370,7 @@ def run_forward_stage(args, wb) -> None:
         # forwards. Feeder workers decode continuously; pixels BYTE-IDENTICAL (same call, same args).
         feeder = DecodeFeeder(
             clip_q,
-            decode_one=lambda ck, mp4: decode_to_tensor(mp4, tmp_dir, ck, args.num_frames, CROP),
+            decode_one=lambda ck, mp4: decode_to_tensor(mp4, tmp_dir, ck, args.num_frames, crop),
             n_workers=max(1, args.decode_workers), ready_depth=_PENDING_FLUSH_N * 3, timeout_s=300)
         # rung 2 (07-09): builder thread stacks+pins batch k+1 while k forwards; tail batch
         # published as-is, so the old pending-list accumulation + post-loop flush both go away.

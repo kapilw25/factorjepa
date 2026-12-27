@@ -1,0 +1,17 @@
+# 2026-12-27 L6b (living plan row G13): LoRA on the SECOND MODEL FAMILY, VideoMAE v2 ViT-g
+# (configs/model/videomae2_vitg.yaml), seed 1. The recipe IS peft_lora_encoder.yaml (the 1B V-JEPA 2.1 LoRA arm:
+# rank 16, alpha 32, targets qkv / proj / fc1 / fc2, FROZEN teacher, raw clips), inherited unchanged; only the family
+# lock and the names differ (tests/test_l6b_videomae.py). The VideoMAE v2 blocks carry the same module names
+# (attn.qkv, attn.proj, mlp.fc1, mlp.fc2, patch_embed.proj), and src/utils/videomae_v2.py calls qkv as a module, so
+# the adapters take effect. Starts from pretrain_videomae_encoder's checkpoint (registry init_arm).
+#
+# USAGE (GPU box, repo root; overleaf/runbook_gpu.md L6b):
+#   SANITY:  REPLAY_OVERRIDE=off BACKBONE=videomae_2_vitg ./scripts/run_train.sh peft_lora_videomae_encoder --SANITY
+#   POC:     BACKBONE=videomae_2_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh peft_lora_videomae_encoder --POC
+extends: peft_lora_encoder.yaml
+
+backbone_family: videomae_v2      # run_train.sh: BACKBONE's model.family must match (base_optimization.yaml: vjepa)
+
+data:
+  adapted_encoder: videomae_2_vitg_peft_lora_videomae_encoder
+  output_dir: outputs/full/m09b_peft_lora_videomae_encoder    # auto-overridden by run_train.sh

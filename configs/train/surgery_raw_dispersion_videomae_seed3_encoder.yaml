@@ -1,0 +1,10 @@
+# 2026-12-27 L6b seed 3 of RAW plus the dispersion fix on VideoMAE v2 ViT-g. The recipe IS
+# surgery_raw_dispersion_seed3_encoder.yaml (the 1B V-JEPA 2.1 arm, data.seed 44), inherited unchanged; only the family
+# lock and the names differ.
+extends: surgery_raw_dispersion_seed3_encoder.yaml
+
+backbone_family: videomae_v2      # run_train.sh: BACKBONE's model.family must match (base_optimization.yaml: vjepa)
+
+data:
+  adapted_encoder: videomae_2_vitg_surgery_raw_dispersion_videomae_seed3_encoder
+  output_dir: outputs/full/m09g_surgery_raw_dispersion_videomae_seed3_encoder    # auto-overridden by run_train.sh

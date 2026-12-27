@@ -30,6 +30,7 @@ import torch.nn.functional as F
 
 from utils.data_download import iter_clips_parallel
 from utils.frozen_features import (
+    JEPA_TRAINABLE_KINDS,
     _pool_tokens,
     decode_to_tensor,
     forward_dinov2,
@@ -55,7 +56,7 @@ def _encode_pool(model, encoder_kind: str, batch: torch.Tensor,
     """(B, T, 3, H, W) → (B, n_pool, D) on CUDA. Frozen encoder; no_grad inherited
     from forward_vjepa / forward_dinov2 (both decorated with @torch.no_grad).
     """
-    if encoder_kind == "vjepa":
+    if encoder_kind in JEPA_TRAINABLE_KINDS:   # L6b: videomae_v2 takes the V-JEPA (B,C,T,H,W) forward, never DINOv2's
         feats = forward_vjepa(model, batch)
     else:
         feats = forward_dinov2(model, batch, num_frames)
@@ -81,7 +82,7 @@ def _stream_encoded_batches(args, model, encoder_kind: str, crop: int,
     # AdaptiveBatchSizer for encoder fwd. Initial value matches extract_features_for_keys.
     from utils.config import get_pipeline_config
     pcfg = get_pipeline_config()
-    if encoder_kind == "vjepa":
+    if encoder_kind in JEPA_TRAINABLE_KINDS:
         initial_bs = pcfg["gpu"]["inference_vjepa_probe_initial_bs"]   # iter17: was .get-fallback (banned)
         max_bs = pcfg["gpu"]["inference_adapted_probe_bs"]
     else:

@@ -11,6 +11,7 @@
 #  checkpoint (filename): https://github.com/facebookresearch/vjepa2#models  (vjepa2_1_vitg_384.pt)
 
 model:
+  family: vjepa                  # L6b (Dec 27 2026): run_train.sh checks it against the arm's backbone_family
   version: "2.1"
   arch: vit_giant_xformers_2_1   # iter17 VERIFIED: 2.1 app-module giant WITH deep supervision
                                  # (norms_block); frozen-eval registry uses base vit_giant_xformers
@@ -25,6 +26,7 @@ model:
   pred_num_heads: 12
   num_mask_tokens: 2
   zero_init_mask_tokens: true
+  predictor_init: checkpoint     # m09a1 loads Meta's 'predictor' key (L6b: VideoMAE v2 is 'fresh')
 
   # Deep supervision — depth=40 → layers [9, 19, 29, 39] (depth/4-spaced), derived in code.
   n_output_distillation: 4

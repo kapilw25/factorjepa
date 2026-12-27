@@ -4,7 +4,7 @@
 \caption{Every ablation as a yes/no question, its answer and the evidence. 1B models trained on the 10k set, scored on unseen-video clips unless the row names another set. Intervals are 95\%, over seeds when a method has several and over source videos otherwise. RAW: the same staged update on raw clips. $D$: feature dispersion (\cref{eq:dispersion}). C1 and C2: the M2 claims that an update lowers $D$ and encoder Motion cosine. Red n/a: a check still running, named by its plan row.}
 \label{tab:ablations}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.75in}c>{\raggedright\arraybackslash}p{3.38in}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35in}c>{\raggedright\arraybackslash}p{2.62in}@{}}
 \toprule
 Check & Answer & Evidence \\
 \midrule
@@ -30,6 +30,16 @@ Does the dispersion penalty keep the predictive gain? & \textbf{Yes} & Future-fr
 Does the penalty stop contraction on test clips? & No & $D$ \nIcGfifDFix{} against \nIcGfifDRaw{} for RAW (\nIcGfifDFixRawCI{}) \\
 Does the penalty shrink the coherence cost, part (ii)? & \todona{} & \pend{L9b}{eight of the nine coherence rows still to score} \\
 Does a second spread score show the same contraction? & \todona{} & \pend{L12b}{C1 with the Vendi score in place of $D$} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[!t]
+\caption{Every ablation, continued from \cref{tab:ablations}, with the same conventions.}
+\label{tab:ablationsb}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35in}c>{\raggedright\arraybackslash}p{2.62in}@{}}
+\toprule
+Check & Answer & Evidence \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Unseen cities, common targets and probes (\cref{sec:diagnosis})}} \\
 Do the models rank alike on unseen cities and unseen videos? & \textbf{Yes} & same order on all four headline diagnostics (\nIcGfourClips{} clips, \nIcGfourVideos{} videos) \\

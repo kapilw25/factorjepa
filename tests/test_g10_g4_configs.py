@@ -130,6 +130,17 @@ def _per_mode(v, mode):
     return v[mode] if isinstance(v, dict) else v
 
 
+def _extends_chain(cfg_path: str) -> list:
+    """Train yaml file names from `cfg_path` up its `extends:` chain (as utils.config walks it)."""
+    out, p = [], REPO / cfg_path
+    while True:
+        out.append(p.name)
+        parent = yaml.safe_load(p.read_text()).get("extends")
+        if parent is None:
+            return out
+        p = p.parent / parent
+
+
 # ── G10: unstaged RAW control ─────────────────────────────────────────────
 
 def test_g10_m09c1_runs_the_shared_stage_plan():
@@ -146,17 +157,19 @@ def test_g10_m09c1_runs_the_shared_stage_plan():
 
 
 def test_g10_existing_arms_keep_their_step_formula():
-    """Every m09c1 arm (registry kind surgery) except the one-stage control has scalar stage fractions, and the
-    shared helper gives exactly the old max(int(total * pct), 1) for them: no staged arm changes."""
+    """Every m09c1 arm (registry kind surgery) except the one-stage control and the arms extending it (the L7
+    one-part-off ablations) has scalar stage fractions, and the shared helper gives exactly the old
+    max(int(total * pct), 1) for them: no staged arm changes."""
     surgery = [a for a in arm_registry.train_names() if arm_registry.kind_for(a) == "surgery"]
     assert STAGED in surgery and ONESTAGE in surgery
+    onestage_yaml = Path(_cfg_path(ONESTAGE)).name
     for arm in surgery:
         stages = stage_list(_merged(arm)["surgery"])
         listed = [s["name"] for s in stages if isinstance(s["max_epochs_pct"], list)]
-        if arm in ONESTAGE_SEEDS:
+        if arm in ONESTAGE_SEEDS or onestage_yaml in _extends_chain(_cfg_path(arm)):
             assert listed == ["stage1_onestage"], (arm, listed)
             continue
-        assert not listed, f"{arm}: only the G10 one-stage arms may use a list of stage fractions"
+        assert not listed, f"{arm}: only the G10 one-stage arms (and arms extending them) may use a list of stage fractions"
         for total in range(1, 1200):
             for s in stages:
                 assert stage_steps(total, s["max_epochs_pct"]) == max(int(total * s["max_epochs_pct"]), 1), arm

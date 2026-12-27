@@ -56,10 +56,10 @@ from utils.config import add_local_data_arg, check_gpu, get_pipeline_config
 from utils.data_download import ensure_local_data, iter_clips_parallel
 from utils.decode_feeder import DecodeFeeder
 from utils.measured_mfu import MeasuredMFU
-from utils.frozen_features import ENCODERS, decode_to_tensor
+from utils.frozen_features import ENCODERS, JEPA_TRAINABLE_KINDS, decode_to_tensor
 from utils.gpu_batch import cleanup_temp
 from utils.predictor_eval import (
-    CROP, NUM_FRAMES_DEFAULT, bootstrap_ci, load_encoder_predictor, to_pixel,
+    NUM_FRAMES_DEFAULT, bootstrap_ci, load_encoder_predictor, set_geometry, to_pixel,
     safe_metric as _safe_metric,  # iter18: moved to predictor_eval — shared with utils/probe_trio in-training probes
 )
 from utils.progress import make_pbar
@@ -108,8 +108,9 @@ def save_steps_npz(out_dir: Path, metric: str, steps, keys, num_frames: int) -> 
                         axes=np.array(json.dumps(axes)), reduction=np.array(mod.STEP_REDUCTION))
     return path
 
-# V-JEPA-only (predictor required) — runtime-discovered from the encoder registry.
-KNOWN_VARIANTS = tuple(n for n, s in ENCODERS.items() if s.get("kind") == "vjepa")
+# Predictor required — runtime-discovered from the encoder registry. L6b (Dec 27 2026): every kind of
+# utils.frozen_features.JEPA_TRAINABLE_KINDS (vjepa + the VideoMAE v2 arms trained with the JEPA predictor).
+KNOWN_VARIANTS = tuple(n for n, s in ENCODERS.items() if s.get("kind") in JEPA_TRAINABLE_KINDS)
 
 
 def run_forward_stage(args, wb) -> None:
@@ -117,8 +118,9 @@ def run_forward_stage(args, wb) -> None:
                       (args.local_data, "--local-data"), (args.action_probe_root, "--action-probe-root")]:
         if need is None:
             sys.exit(f"FATAL: --stage forward requires {msg}")
-    if not args.variant.startswith("vjepa"):
-        sys.exit(f"FATAL: forward only supports vjepa_* variants (predictor required); got {args.variant!r}")
+    if ENCODERS[args.variant]["kind"] not in JEPA_TRAINABLE_KINDS:   # L6b: was startswith("vjepa")
+        sys.exit(f"FATAL: forward only supports variants of kind {JEPA_TRAINABLE_KINDS} (predictor required); "
+                 f"got {args.variant!r}")
 
     metrics = list(METRICS) if args.metric == "all" else [args.metric]
     check_gpu()
@@ -162,6 +164,8 @@ def run_forward_stage(args, wb) -> None:
     from utils import predictor_eval as _pe  # noqa: E402 — local import to read the live flag
     print(f"  h-memoization (PT_H_MEMO): {'ON — target encode reused across mask sweep' if _pe._H_MEMO else 'OFF — recomputed each call (legacy)'}")
 
+    # L6b: token geometry (mask generators, token grid, decode crop) of THIS model yaml, before any pt_* metric runs.
+    crop = set_geometry(args.model_config)["crop"]
     encoder, predictor, embed_concat = load_encoder_predictor(args.encoder_ckpt, args.num_frames, args.model_config)
     print(f"  encoder+predictor loaded (concat dim={embed_concat})")
 
@@ -252,7 +256,7 @@ def run_forward_stage(args, wb) -> None:
         # moved to a background writer. Pixels BYTE-IDENTICAL (same decode_to_tensor, same args).
         feeder = DecodeFeeder(
             clip_q,
-            decode_one=lambda ck, mp4: decode_to_tensor(mp4, tmp_dir, ck, args.num_frames, CROP),
+            decode_one=lambda ck, mp4: decode_to_tensor(mp4, tmp_dir, ck, args.num_frames, crop),
             n_workers=max(1, args.decode_workers), ready_depth=bs * 3, timeout_s=300)
         try:
             for clip_key, t in feeder:

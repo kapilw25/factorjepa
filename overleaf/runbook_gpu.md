@@ -168,3 +168,104 @@ set -o pipefail; D=logs/eta_status_$(date +%Y%m%d_%H%M%S); mkdir -p $D
 # GPU box: the G15 runs restarted after the hang fix live in tmux ticml2 (ticml holds the old pane).
 tmux attach -t ticml2
 ```
+
+## 🧩 L7: which part of the recipe makes the gain, one part off at a time (owner approved Sun Dec 27 2026 ~1:50 AM PST)
+
+```bash
+# WHERE: GPU box, in tmux, repo root /root/factorjepa, venv_walkindia, HF_TOKEN from .env (the EXIT trap of
+# run_train.sh uploads every POC arm, the eval leases checkpoints from HF).
+# Plan row L7 (overleaf/official_review/other_papers/TODOs.md). One-stage RAW (G10) keeps ~97% of the staged gain;
+# each new arm is the matching one-stage RAW seed config with exactly ONE part switched off, 3 seeds each = 9 runs,
+# 1B V-JEPA 2.1, 10k set, same start checkpoint, clips, total samples, masks and seeds as one-stage RAW:
+#   surgery_raw_onestage_emateacher_*  frozen teacher -> EMA teacher        (surgery.teacher_mode EMA)
+#   surgery_raw_onestage_allblocks_*   first 6 of 40 blocks -> all 40       (the stage's unfreeze_below 1.0)
+#   surgery_raw_onestage_nospd_*       selective projection decay -> off    (optimization.spd.enabled false)
+# CPU proof: tests/test_l7_onestage_ablations.py, 9/9 pass (each merged config differs from its one-stage RAW twin
+# in that one key and the output names only). The L2 drift anchor to the start weights (lambda 0.005) stays on in
+# all 9, as in one-stage RAW: nospd removes SPD only.
+# Measured cost (overleaf/run_times.json): 4.39 h per 1B training run, 0.55 h per held-out eval.
+#   9 x 4.39 h + 9 x 0.55 h = 44.5, about 45 GPU-h. The allblocks runs compute weight gradients for all 40 blocks,
+#   so they may take longer than 4.39 h (not measured yet).
+# One training at a time (two trainings OOM the host).
+set -o pipefail
+cd /root/factorjepa && git pull -q && git log --oneline -1
+source venv_walkindia/bin/activate
+set -a; source .env; set +a
+mkdir -p logs
+
+# Step 0: inputs. Every line must say PRESENT. MISSING 10k data -> bash scripts/setup_new_box.sh --profile train-10k --skip-env;
+# MISSING checkpoint -> python -u src/utils/hf_outputs.py download-data outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder;
+# MISSING held-out clips or labels -> bash scripts/setup_new_box.sh --profile eval-heldout --skip-env (each with its own tee log).
+for F in data/eval_10k_local/eval_10k.json data/eval_10k_local/m11_factor_datasets data/eval_10k_local/tags.json \
+         outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+         data/heldout_video_local/manifest.json outputs/heldout_video/probe_action/action_labels.json; do
+    if [ -e "$F" ]; then echo "PRESENT $F"; else echo "MISSING $F"; fi
+done 2>&1 | tee logs/l7_inputs_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 1: the smallest SANITY of one new arm, seed 1 of the EMA-teacher arm (the one code path one-stage RAW never ran).
+# WHERE: GPU box, in tmux, /root/factorjepa, nothing else training from this checkout: a SANITY rewrites
+# data/eval_10k_local/*_split.json, and every POC run of step 2 rebuilds them before it builds its pool.
+# Starts from the POC plain-pretrain checkpoint, as the G10 SANITY did (overleaf/box_scripts/sanity_lane.sh). A few minutes.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 \
+SURGERY_INIT=outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+    ./scripts/run_train.sh surgery_raw_onestage_emateacher_encoder --SANITY \
+    2>&1 | tee logs/l7_sanity_surgery_raw_onestage_emateacher_encoder_$(date +%Y%m%d_%H%M%S).log
+echo "SANITY exit ${PIPESTATUS[0]}"
+# Pass = exit 0 and these 4 lines: mode=EMA, Trainable prefix: 6/40 blocks, Optimizer: SPDAdamW, SURGERY COMPLETE
+grep -h -E "mode=EMA|Trainable prefix: 6/40|Optimizer: SPDAdamW|SURGERY COMPLETE" logs/l7_sanity_surgery_raw_onestage_emateacher_encoder_*.log \
+    2>&1 | tee logs/l7_sanity_check_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 2: the 9 POC trainings, one at a time, about 40 GPU-h. WHERE: GPU box, tmux (e.g. tmux new -s l7train), /root/factorjepa.
+# Seed 1 of each part first, so a problem with any of the three shows up in the first ~13 h. A failed run does not
+# stop the loop; rerun it alone afterwards (CACHE_POLICY_ALL=1 resumes from its last anchor).
+# Pass per run = "train <arm> exit 0", and its m09c_ckpt_best.pt on HF under outputs/poc/vjepa_2_1_vitg_1B/train/m09c_<arm>.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+for A in surgery_raw_onestage_emateacher_encoder surgery_raw_onestage_allblocks_encoder surgery_raw_onestage_nospd_encoder \
+         surgery_raw_onestage_emateacher_seed2_encoder surgery_raw_onestage_allblocks_seed2_encoder surgery_raw_onestage_nospd_seed2_encoder \
+         surgery_raw_onestage_emateacher_seed3_encoder surgery_raw_onestage_allblocks_seed3_encoder surgery_raw_onestage_nospd_seed3_encoder; do
+    echo "== $(date '+%F %T') train $A"
+    BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh "$A" --POC 2>&1 | tee "logs/l7_train_${A}_$(date +%Y%m%d_%H%M%S).log"
+    echo "== $(date '+%F %T') train $A exit ${PIPESTATUS[0]}"
+done 2>&1 | tee logs/l7_train_queue_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 3: held-out evaluation of the 9 arms, the way one-stage RAW was scored (overleaf/box_scripts/eval_icml.sh, plan
+# "full"): Future-frame L1, Forward L1, Mask-ratio slope and Motion cosine on the 1,702 unseen-video clips, 20 GB cap,
+# checkpoints leased from HF. About 5 GPU-h. WHERE: GPU box, a second tmux (e.g. tmux new -s l7eval), /root/factorjepa.
+# Can start right after step 2 starts: each arm waits for its "train <arm> exit" line in step 2's queue log and is
+# skipped (with a SKIP line) when that run did not exit 0.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+for A in surgery_raw_onestage_emateacher_encoder surgery_raw_onestage_allblocks_encoder surgery_raw_onestage_nospd_encoder \
+         surgery_raw_onestage_emateacher_seed2_encoder surgery_raw_onestage_allblocks_seed2_encoder surgery_raw_onestage_nospd_seed2_encoder \
+         surgery_raw_onestage_emateacher_seed3_encoder surgery_raw_onestage_allblocks_seed3_encoder surgery_raw_onestage_nospd_seed3_encoder; do
+    until grep -qhE "train $A exit [0-9]+" logs/l7_train_queue_*.log 2>/dev/null; do sleep 300; done
+    if grep -qh "train $A exit 0" logs/l7_train_queue_*.log; then
+        echo "== $(date '+%F %T') eval full vjepa_2_1_vitg_$A"
+        CACHE_POLICY_ALL=1 bash scripts/heldout_video_eval.sh 20 anonymousML123/factorjepa-outputs outputs/poc/vjepa_2_1_vitg_1B/train \
+            data/heldout_video_local outputs/heldout_video/probe_action outputs/heldout_video ckpt_lease_ev configs/model/vjepa2_1_vitg.yaml \
+            "vjepa_2_1_vitg_${A}|m09c_${A}|m09c_ckpt_best.pt" 2>&1 | tee "logs/l7_eval_full_${A}_$(date +%Y%m%d_%H%M%S).log"
+        echo "== $(date '+%F %T') eval full vjepa_2_1_vitg_$A exit ${PIPESTATUS[0]}"
+    else
+        echo "== $(date '+%F %T') SKIP eval $A: its training did not exit 0 (rerun the training, then this arm alone)"
+    fi
+done 2>&1 | tee logs/l7_eval_queue_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 4: results to HF (no-delete upload). WHERE: GPU box, after step 3 prints 9 "eval full ... exit 0" lines.
+# The session then rescores Motion cosine on encoder features (src/utils/motion_cos_encoder_only.py, N32) and builds
+# the paired comparison against one-stage RAW seeds 1 to 3 on the devbox CPU.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+grep -h "eval full .* exit" logs/l7_eval_queue_*.log 2>&1 | tee logs/l7_eval_exits_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video 2>&1 | tee logs/upload_heldout_video_l7_$(date +%Y%m%d_%H%M%S).log
+```

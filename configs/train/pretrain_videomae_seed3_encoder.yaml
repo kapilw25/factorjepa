@@ -1,0 +1,8 @@
+# 2026-12-27 L6b seed 3 of plain continued pretraining on VideoMAE v2 ViT-g. Identical recipe to
+# pretrain_videomae_encoder (seed 1 = data.seed 42 from base_optimization.yaml); only the training seed differs (also
+# the fresh predictor's draw), matching the other seed-3 arms (data.seed 44). Twin: pretrain_encoder.yaml with
+# data.seed 44. The train pool's seed is read from base_optimization.yaml by run_train.sh, so the clips are the same.
+extends: pretrain_videomae_encoder.yaml
+data:
+  seed: 44
+  output_dir: outputs/full/m09a_pretrain_videomae_seed3_encoder    # auto-overridden by run_train.sh

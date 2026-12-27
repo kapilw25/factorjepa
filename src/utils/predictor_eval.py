@@ -60,13 +60,30 @@ _H_MEMO = os.environ.get("PT_H_MEMO", "0") == "1"
 _PCFG = get_pipeline_config()
 _MODEL_CFG = get_model_config(None)["model"]               # None → default vjepa2_1.yaml
 NUM_FRAMES_DEFAULT = _PCFG["probe"]["num_frames"]
-# Geometry constants are IDENTICAL across all predictor-capable backbones (vitG/vitg/2.0_vitg
-# = crop 384, patch 16, tubelet 2) → safe at module level. Per-model dims (arch/embed_dim/
+# Geometry constants are IDENTICAL across all predictor-capable V-JEPA backbones (vitG/vitg/2.0_vitg
+# = crop 384, patch 16, tubelet 2) → module-level defaults; VideoMAE v2 (L6b) differs, so m12d/m12e
+# call set_geometry(--model-config) below before any mask/grid helper. Per-model dims (arch/embed_dim/
 # pred_*/num_mask_tokens/n_output_distillation/predict_all) are read PER-CALL from model_cfg in
 # the loaders below (iter17 WS-B3 — these were ViT-G-hardcoded here, crashing non-G backbones).
 PATCH_SIZE = _MODEL_CFG["patch_size"]
 TUBELET_SIZE = _MODEL_CFG["tubelet_size"]
 CROP = _MODEL_CFG["crop_size"]
+
+
+def set_geometry(model_cfg_path) -> dict:
+    """L6b (Dec 27 2026): point this module's token geometry at the evaluated model's yaml. Every predictor-capable
+    V-JEPA backbone shares crop 384 / patch 16 / tubelet 2 (the defaults above); VideoMAE v2 ViT-g is 224 / 14 / 2.
+    build_mask_gen, token_grid and temporal_token_idx read CROP / PATCH_SIZE / TUBELET_SIZE at CALL time, so an entry
+    point (m12d / m12e forward) calls this once with its --model-config before any of them, then decodes clips at
+    the returned crop. A V-JEPA yaml leaves all three values as they were. Returns {crop, patch, tubelet}.
+    Modules that bound CROP by value at import (m12f, m12g) keep the default geometry and are not L6b paths: a
+    VideoMAE encoder fed 384 px input stops in its own input check."""
+    global CROP, PATCH_SIZE, TUBELET_SIZE
+    mc = get_model_config(model_cfg_path)["model"]
+    CROP, PATCH_SIZE, TUBELET_SIZE = mc["crop_size"], mc["patch_size"], mc["tubelet_size"]
+    print(f"  [predictor_eval] geometry from {model_cfg_path or 'the default model yaml'}: crop {CROP}, "
+          f"patch {PATCH_SIZE}, tubelet {TUBELET_SIZE}")
+    return {"crop": CROP, "patch": PATCH_SIZE, "tubelet": TUBELET_SIZE}
 
 _MASK0 = load_train_config_with_extends(_PCFG["config_paths"]["base_optimization"])["mask"][0]   # iter18 H1: yaml pointer
 DEFAULT_SPATIAL_SCALE = tuple(_MASK0["spatial_scale"])
@@ -415,7 +432,7 @@ def expand_mask(idx: torch.Tensor, B: int) -> torch.Tensor:
 
 
 __all__ = [
-    "load_encoder_predictor", "build_mask_gen", "token_grid", "temporal_token_idx",
+    "set_geometry", "load_encoder_predictor", "build_mask_gen", "token_grid", "temporal_token_idx",
     "to_pixel", "masked_predict_l1", "full_target_h", "rollout_l1_per_horizon",
     "perclip_slope", "expand_mask", "bootstrap_ci", "m2_token_stats", "M2_STAT_NAMES", "M2_STAT_DEFINITIONS",
     "NUM_FRAMES_DEFAULT", "CROP", "TUBELET_SIZE", "PATCH_SIZE",

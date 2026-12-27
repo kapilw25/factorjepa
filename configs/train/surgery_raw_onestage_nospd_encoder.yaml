@@ -1,0 +1,23 @@
+# 2026-12-27 L7 one-part-off ablation 3 of 3 (overleaf/official_review/other_papers/TODOs.md row L7, owner approved
+# Sun Dec 27 2026): one-stage RAW (surgery_raw_onestage_encoder.yaml) with selective projection decay (SPD,
+# Tian NeurIPS'24) switched off: run_train.sh passes --spd off, so utils.training.build_optimizer returns plain AdamW
+# over the same param groups, LR, betas, eps and weight decay instead of SPDAdamW. spd.alpha is kept (unread when off).
+# Everything else is the one-stage RAW recipe: starting checkpoint, raw clips, FROZEN teacher, one stage over the
+# first 6 of 40 blocks, no head-only stage 0, single warmup, saliency weighting, masks, data seed and total samples.
+# The separate L2 drift anchor to the start weights (drift_control: l2_uniform, lambda_reg 0.005) is NOT part of
+# SPD and stays on, as in one-stage RAW.
+# tests/test_l7_onestage_ablations.py checks the merged config differs from one-stage RAW in optimization.spd.enabled only.
+#
+# USAGE (1B, 10k):
+#   SANITY:  BACKBONE=vjepa_2_1_vitg SURGERY_INIT=outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+#              ./scripts/run_train.sh surgery_raw_onestage_nospd_encoder --SANITY
+#   POC:     BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_raw_onestage_nospd_encoder --POC
+extends: surgery_raw_onestage_encoder.yaml
+
+data:
+  adapted_encoder: vjepa_2_1_surgery_raw_onestage_nospd_encoder
+  output_dir: outputs/full/m09c_surgery_raw_onestage_nospd_encoder    # auto-overridden by run_train.sh
+
+optimization:
+  spd:
+    enabled: false                    # one-stage RAW: true (SPDAdamW)

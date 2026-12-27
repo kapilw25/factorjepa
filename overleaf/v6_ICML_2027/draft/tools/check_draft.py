@@ -19,12 +19,12 @@ DRAFT = Path(__file__).resolve().parents[1]
 ROOT = DRAFT.parents[2]
 AI_SIG = ROOT / ".claude/skills/audit-ai-signatures/check_ai_signatures.py"
 PLUGIN_CACHE = Path.home() / ".claude/plugins/cache/research-skills/research-skills"
-PAGE_LIMIT = 8  # kit.json: 8 pages main text; references, impact and AI use statements, appendices unlimited
+PAGE_LIMIT = 9  # ICWM call for papers: 9 pages with figures and tables; references, appendices and checklist excluded
 # as build_all.py, except a size factor in front of \columnwidth, \linewidth or \textwidth
 TYPED = re.compile(r"(?<![\w.\\-])(\d+\.\d+|\d{1,3}(?:,\d{3})+|\d{3,})(?![\w.])(?!\\(?:column|line|text)width)")
 TYPED_OK = {"2026", "2027", "2.1"}  # years; 2.1 is the model name V-JEPA 2.1
 IDENTIFYING = re.compile(r"kapilw|wanaskar|github\.com/kapil|arxiv\.org/abs/2608|2608\.01049|factorjepa_anon", re.I)
-SOURCES = ["0_main.tex", "numbers_icml.tex", "tab_diagnosis.tex", "tab_ladder.tex", "tab_positioning.tex", "tab_settings.tex",
+SOURCES = ["0_main.tex", "numbers_icml.tex", "tab_diagnosis.tex", "tab_ladder.tex", "tab_positioning.tex", "tab_settings.tex", "checklist_icwm.tex",
            "icml_extra.bib"]
 
 
@@ -52,15 +52,17 @@ def main():
 
     _, info = run(["pdfinfo", str(pdf)])
     pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
-    impact = None
+    # ICWM (Sun Dec 27 2026): the main text ends where the References heading starts; the impact and AI use
+    # statements now follow the references
+    refs = None
     for p in range(1, pages + 1):
         _, pg = run(["pdftotext", "-f", str(p), "-l", str(p), str(pdf), "-"])
-        if "Impact Statement" in pg:
-            impact = p
+        if re.search(r"^References$", pg, re.M):
+            refs = p
             break
-    # the statement may start at the top of page 9 (main text filled 8 pages) or lower on page 8 or earlier
-    rows.append(("pages", impact is not None and impact <= PAGE_LIMIT + 1,
-                 f"Impact Statement starts on page {impact} of {pages}; main text must end by page {PAGE_LIMIT}"))
+    # the references may start at the top of page 10 (main text filled 9 pages) or lower on page 9 or earlier
+    rows.append(("pages", refs is not None and refs <= PAGE_LIMIT + 1,
+                 f"References start on page {refs} of {pages}; main text must end by page {PAGE_LIMIT}"))
 
     _, text = run(["pdftotext", str(pdf), "-"])
     em = text.count("—")
@@ -73,7 +75,7 @@ def main():
                    | {m.group(0) for m in IDENTIFYING.finditer(text)})
     # the kit writes the author list into the PDF Author field; only "Anonymous Authors" may stand there
     meta = [k for k in ("CreationDate", "ModDate") if re.search(rf"^{k}:", info, re.M)]
-    author = re.search(r"^Author:\s*(.*)$", info, re.M)
+    author = re.search(r"^Author:[ \t]*(.*)$", info, re.M)  # [ \t]: an empty field must not swallow the next line
     if author and author.group(1).strip() not in ("", "Anonymous Authors"):
         meta.append(f"Author '{author.group(1).strip()}'")
     rows.append(("anonymity", not leaks and not meta,

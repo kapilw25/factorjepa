@@ -9,6 +9,7 @@
 #  checkpoint (filename): https://github.com/facebookresearch/vjepa2#models  (vjepa2_1_vitl_dist_vitG_384.pt)
 
 model:
+  family: vjepa                  # L6b (Dec 27 2026): run_train.sh checks it against the arm's backbone_family
   version: "2.1"
   arch: vit_large                # dispatched in get_vit_by_arch; frozen-eval validated (290/292)
   embed_dim: 1024                # VERIFIED (frozen load 290/292)
@@ -23,6 +24,7 @@ model:
   pred_num_heads: 12             # VERIFY
   num_mask_tokens: 2
   zero_init_mask_tokens: true
+  predictor_init: checkpoint     # m09a1 loads the 'predictor' key (L6b: VideoMAE v2 is 'fresh')
 
   # Deep supervision — same count as 2.1 ViT-G; layers derived from depth in code
   # (depth=24 → [5, 11, 17, 23], the depth/4-spaced analog of [11,23,37,47] @ depth=48).

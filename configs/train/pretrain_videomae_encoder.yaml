@@ -1,0 +1,16 @@
+# 2026-12-27 L6b (living plan row G13): plain continued pretraining on the SECOND MODEL FAMILY, VideoMAE v2 ViT-g
+# (configs/model/videomae2_vitg.yaml), seed 1. The recipe IS pretrain_encoder.yaml (the 1B V-JEPA 2.1 ViT-g plain arm),
+# inherited unchanged; only the family lock and the names differ (checked by tests/test_l6b_videomae.py on the merged
+# configs). Everything the backbone forces lives in the model yaml, not here: 16 heads, 224 px / patch 14, sin-cos
+# positions, and a FRESH V-JEPA 2.1 predictor (VideoMAE v2 ships none), which this arm trains from scratch with the
+# encoder. RAW, RAW plus the fix and LoRA on VideoMAE start from this arm's checkpoint (registry init_arm).
+#
+# USAGE (GPU box, repo root; overleaf/runbook_gpu.md L6b):
+#   SANITY:  BACKBONE=videomae_2_vitg ./scripts/run_train.sh pretrain_videomae_encoder --SANITY
+#   POC:     BACKBONE=videomae_2_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh pretrain_videomae_encoder --POC
+extends: pretrain_encoder.yaml
+
+backbone_family: videomae_v2      # run_train.sh: BACKBONE's model.family must match (base_optimization.yaml: vjepa)
+
+data:
+  output_dir: outputs/full/m09a_pretrain_videomae_encoder    # auto-overridden by run_train.sh

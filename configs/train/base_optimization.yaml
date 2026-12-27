@@ -294,6 +294,11 @@ training_pool:
   # held-out arms (*_cityout_encoder.yaml) set data/city_heldout/city_heldout_split.json (all held-out-city clips).
   exclude_split: none
 
+# L6b (2026-12-27): the model family this arm trains on. scripts/run_train.sh stops when it differs from the BACKBONE's
+# model yaml (model.family), so a V-JEPA arm never runs on VideoMAE v2 weights and a VideoMAE v2 arm never on V-JEPA.
+# vjepa = every V-JEPA backbone of configs/pipeline.yaml backbone_model_configs; the *_videomae_* arms set videomae_v2.
+backbone_family: vjepa
+
 # -- Cooldown phase (V-JEPA 2.1: switch to 64f + linear LR decay) --
 # iter19 (2026-07-05): DISABLED. The m09a1 implementation was a STUB — it only walked the optimizer
 # LR (no 64f data/forward/backward, "full impl needs producer restart") yet printed "COOLDOWN PHASE",

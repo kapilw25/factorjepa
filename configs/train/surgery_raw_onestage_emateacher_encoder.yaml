@@ -1,0 +1,22 @@
+# 2026-12-27 L7 one-part-off ablation 1 of 3 (overleaf/official_review/other_papers/TODOs.md row L7, owner approved
+# Sun Dec 27 2026): one-stage RAW (surgery_raw_onestage_encoder.yaml) with its FROZEN teacher replaced by an EMA
+# teacher. Everything else is the one-stage RAW recipe: starting checkpoint (run_train.sh SURGERY_INIT, the plain
+# continued-pretraining checkpoint), raw clips, one stage over the first 6 of 40 blocks, no head-only stage 0,
+# optimizer and LR, single warmup, SPD projection decay, drift anchor, saliency weighting, masks, data seed and
+# total samples. EMA teacher: teacher = copy of the student at the start checkpoint, updated after every optimizer
+# step with tau = optimization.ema_momentum (base_optimization.yaml); m09c1 calls update_teacher_ema only when
+# surgery.teacher_mode is EMA (run_train.sh passes it as --teacher-mode).
+# tests/test_l7_onestage_ablations.py checks the merged config differs from one-stage RAW in surgery.teacher_mode only.
+#
+# USAGE (1B, 10k):
+#   SANITY:  BACKBONE=vjepa_2_1_vitg SURGERY_INIT=outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+#              ./scripts/run_train.sh surgery_raw_onestage_emateacher_encoder --SANITY
+#   POC:     BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_raw_onestage_emateacher_encoder --POC
+extends: surgery_raw_onestage_encoder.yaml
+
+data:
+  adapted_encoder: vjepa_2_1_surgery_raw_onestage_emateacher_encoder
+  output_dir: outputs/full/m09c_surgery_raw_onestage_emateacher_encoder    # auto-overridden by run_train.sh
+
+surgery:
+  teacher_mode: EMA                   # one-stage RAW: FROZEN (the start checkpoint, never updated)

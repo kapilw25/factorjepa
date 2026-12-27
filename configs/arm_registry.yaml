@@ -110,6 +110,16 @@ arms:
   surgery_raw_onestage_encoder: {encoder: surgery_raw_onestage_encoder, dir: m09c_surgery_raw_onestage_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 42
   surgery_raw_onestage_seed2_encoder: {encoder: surgery_raw_onestage_seed2_encoder, dir: m09c_surgery_raw_onestage_seed2_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 43
   surgery_raw_onestage_seed3_encoder: {encoder: surgery_raw_onestage_seed3_encoder, dir: m09c_surgery_raw_onestage_seed3_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 44
+  # 2026-12-27 L7 one-part-off ablations of one-stage RAW (seeds 1 to 3 each): EMA teacher, every encoder block trained, SPD off
+  surgery_raw_onestage_emateacher_encoder: {encoder: surgery_raw_onestage_emateacher_encoder, dir: m09c_surgery_raw_onestage_emateacher_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 42
+  surgery_raw_onestage_emateacher_seed2_encoder: {encoder: surgery_raw_onestage_emateacher_seed2_encoder, dir: m09c_surgery_raw_onestage_emateacher_seed2_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 43
+  surgery_raw_onestage_emateacher_seed3_encoder: {encoder: surgery_raw_onestage_emateacher_seed3_encoder, dir: m09c_surgery_raw_onestage_emateacher_seed3_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 44
+  surgery_raw_onestage_allblocks_encoder: {encoder: surgery_raw_onestage_allblocks_encoder, dir: m09c_surgery_raw_onestage_allblocks_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 42
+  surgery_raw_onestage_allblocks_seed2_encoder: {encoder: surgery_raw_onestage_allblocks_seed2_encoder, dir: m09c_surgery_raw_onestage_allblocks_seed2_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 43
+  surgery_raw_onestage_allblocks_seed3_encoder: {encoder: surgery_raw_onestage_allblocks_seed3_encoder, dir: m09c_surgery_raw_onestage_allblocks_seed3_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 44
+  surgery_raw_onestage_nospd_encoder: {encoder: surgery_raw_onestage_nospd_encoder, dir: m09c_surgery_raw_onestage_nospd_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 42
+  surgery_raw_onestage_nospd_seed2_encoder: {encoder: surgery_raw_onestage_nospd_seed2_encoder, dir: m09c_surgery_raw_onestage_nospd_seed2_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 43
+  surgery_raw_onestage_nospd_seed3_encoder: {encoder: surgery_raw_onestage_nospd_seed3_encoder, dir: m09c_surgery_raw_onestage_nospd_seed3_encoder, kind: surgery, scheduler: false, group: surgery_ablation}   # data.seed 44
   # 2026-12-08 G4 city held-out retrain (seed 1): 10k pool minus the 5 held-out cities; train pretrain_cityout first,
   # the other three start from its checkpoint (init_arm), so no held-out-city clip reaches them through the init
   pretrain_cityout_encoder: {encoder: pretrain_cityout_encoder, dir: m09a_pretrain_cityout_encoder, kind: pretrain, scheduler: false, group: anchor, label: vanilla_continual_SSL_cityout}
@@ -121,6 +131,21 @@ arms:
   surgery_raw_dispersion_encoder: {encoder: surgery_raw_dispersion_encoder, dir: m09g_surgery_raw_dispersion_encoder, kind: baseline, scheduler: false, group: improvement}   # data.seed 42
   surgery_raw_dispersion_seed2_encoder: {encoder: surgery_raw_dispersion_seed2_encoder, dir: m09g_surgery_raw_dispersion_seed2_encoder, kind: baseline, scheduler: false, group: improvement}   # data.seed 43
   surgery_raw_dispersion_seed3_encoder: {encoder: surgery_raw_dispersion_seed3_encoder, dir: m09g_surgery_raw_dispersion_seed3_encoder, kind: baseline, scheduler: false, group: improvement}   # data.seed 44
+  # 2026-12-27 L6b (living plan row G13): the ladder on the second model family, VideoMAE v2 ViT-g (BACKBONE=videomae_2_vitg;
+  # each train yaml locks backbone_family: videomae_v2), seeds 1 to 3. Train pretrain_videomae_encoder FIRST: RAW, RAW plus
+  # the fix and LoRA start from its checkpoint (init_arm), as their 1B V-JEPA twins start from the 1B plain arm.
+  pretrain_videomae_encoder: {encoder: pretrain_videomae_encoder, dir: m09a_pretrain_videomae_encoder, kind: pretrain, scheduler: false, group: anchor, label: vanilla_continual_SSL_videomae}   # data.seed 42
+  pretrain_videomae_seed2_encoder: {encoder: pretrain_videomae_seed2_encoder, dir: m09a_pretrain_videomae_seed2_encoder, kind: pretrain, scheduler: false, group: anchor, label: vanilla_continual_SSL_videomae_seed2}   # data.seed 43
+  pretrain_videomae_seed3_encoder: {encoder: pretrain_videomae_seed3_encoder, dir: m09a_pretrain_videomae_seed3_encoder, kind: pretrain, scheduler: false, group: anchor, label: vanilla_continual_SSL_videomae_seed3}   # data.seed 44
+  surgery_raw_videomae_encoder: {encoder: surgery_raw_videomae_encoder, dir: m09c_surgery_raw_videomae_encoder, kind: surgery, scheduler: false, group: surgery_ablation, init_arm: pretrain_videomae_encoder}   # data.seed 42
+  surgery_raw_videomae_seed2_encoder: {encoder: surgery_raw_videomae_seed2_encoder, dir: m09c_surgery_raw_videomae_seed2_encoder, kind: surgery, scheduler: false, group: surgery_ablation, init_arm: pretrain_videomae_encoder}   # data.seed 43
+  surgery_raw_videomae_seed3_encoder: {encoder: surgery_raw_videomae_seed3_encoder, dir: m09c_surgery_raw_videomae_seed3_encoder, kind: surgery, scheduler: false, group: surgery_ablation, init_arm: pretrain_videomae_encoder}   # data.seed 44
+  surgery_raw_dispersion_videomae_encoder: {encoder: surgery_raw_dispersion_videomae_encoder, dir: m09g_surgery_raw_dispersion_videomae_encoder, kind: baseline, scheduler: false, group: improvement, init_arm: pretrain_videomae_encoder}   # data.seed 42
+  surgery_raw_dispersion_videomae_seed2_encoder: {encoder: surgery_raw_dispersion_videomae_seed2_encoder, dir: m09g_surgery_raw_dispersion_videomae_seed2_encoder, kind: baseline, scheduler: false, group: improvement, init_arm: pretrain_videomae_encoder}   # data.seed 43
+  surgery_raw_dispersion_videomae_seed3_encoder: {encoder: surgery_raw_dispersion_videomae_seed3_encoder, dir: m09g_surgery_raw_dispersion_videomae_seed3_encoder, kind: baseline, scheduler: false, group: improvement, init_arm: pretrain_videomae_encoder}   # data.seed 44
+  peft_lora_videomae_encoder: {encoder: peft_lora_videomae_encoder, dir: m09b_peft_lora_videomae_encoder, kind: baseline, scheduler: false, group: ft_baseline, init_arm: pretrain_videomae_encoder}   # data.seed 42
+  peft_lora_videomae_seed2_encoder: {encoder: peft_lora_videomae_seed2_encoder, dir: m09b_peft_lora_videomae_seed2_encoder, kind: baseline, scheduler: false, group: ft_baseline, init_arm: pretrain_videomae_encoder}   # data.seed 43
+  peft_lora_videomae_seed3_encoder: {encoder: peft_lora_videomae_seed3_encoder, dir: m09b_peft_lora_videomae_seed3_encoder, kind: baseline, scheduler: false, group: ft_baseline, init_arm: pretrain_videomae_encoder}   # data.seed 44
   surgery_3stage_DI_diheavy_stages_encoder: {encoder: surgical_3stage_DI_diheavy_stages_encoder, dir: m09c_surgery_3stage_DI_diheavy_stages_encoder, kind: surgery, scheduler: false, group: improvement}   # 2026-11-29 seed-1 recipe, keeps per-stage eval snapshots (v5 stage table)
   surgery_3stage_DI_tccaux_encoder:    {encoder: surgical_3stage_DI_tccaux_encoder,    dir: m09c_surgery_3stage_DI_tccaux_encoder,     kind: surgery,       scheduler: true,  group: improvement}
   surgery_3stage_DI_intervene_encoder: {encoder: surgical_3stage_DI_intervene_encoder, dir: m09c_surgery_3stage_DI_intervene_encoder,  kind: surgery,       scheduler: true,  group: improvement}

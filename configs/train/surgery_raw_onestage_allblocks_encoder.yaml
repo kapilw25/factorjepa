@@ -1,0 +1,27 @@
+# 2026-12-27 L7 one-part-off ablation 2 of 3 (overleaf/official_review/other_papers/TODOs.md row L7, owner approved
+# Sun Dec 27 2026): one-stage RAW (surgery_raw_onestage_encoder.yaml) with partial freezing switched off: every
+# encoder block trains instead of the first 6 of 40. Same switch as full_ft_encoder.yaml: unfreeze_below 1.0 ->
+# m09c1 set_trainable_prefix(round down 40 x 1.0 = 40), i.e. all 40 blocks plus the norm layers (the patch embedding
+# stays frozen in both arms, as in full_ft_encoder). The head-only stage 0 stays off, as in one-stage RAW.
+# Everything else is the one-stage RAW recipe: starting checkpoint, raw clips, FROZEN teacher, optimizer and LR,
+# single warmup, SPD projection decay, drift anchor, saliency weighting, masks, data seed and total samples.
+# `stages` is a list, so the one stage is restated whole; only unfreeze_below differs from the parent's stage.
+# tests/test_l7_onestage_ablations.py checks the merged config differs from one-stage RAW in
+# surgery.stages[0].unfreeze_below only, and that the step count and LR schedule stay equal.
+#
+# USAGE (1B, 10k):
+#   SANITY:  BACKBONE=vjepa_2_1_vitg SURGERY_INIT=outputs/poc/vjepa_2_1_vitg_1B/train/m09a_pretrain_encoder/m09a_ckpt_best.pt \
+#              ./scripts/run_train.sh surgery_raw_onestage_allblocks_encoder --SANITY
+#   POC:     BACKBONE=vjepa_2_1_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_raw_onestage_allblocks_encoder --POC
+extends: surgery_raw_onestage_encoder.yaml
+
+data:
+  adapted_encoder: vjepa_2_1_surgery_raw_onestage_allblocks_encoder
+  output_dir: outputs/full/m09c_surgery_raw_onestage_allblocks_encoder    # auto-overridden by run_train.sh
+
+surgery:
+  stages:
+    - name: stage1_onestage
+      unfreeze_below: 1.0             # every encoder block (one-stage RAW: 0.167 = the first 6 of 40)
+      mode_mixture: {L: 1.00, A: 0.00, I: 0.00}   # as one-stage RAW (moot: replay.raw_pretrain_pct 1.0 streams raw clips only)
+      max_epochs_pct: [0.10, 0.40, 0.30, 0.30]    # as one-stage RAW: the staged RAW budget in one stage

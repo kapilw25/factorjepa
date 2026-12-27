@@ -934,6 +934,11 @@ backbone_model_configs:
   vjepa_2_1_vitg: "configs/model/vjepa2_1_vitg.yaml"   # 1B ViT-g scale axis
   vjepa_2_1_vitL: "configs/model/vjepa2_1_vitL.yaml"   # 300M ViT-L scale axis
   vjepa_2_0_vitg: "configs/model/vjepa2_0.yaml"        # 2.0 ViT-g version axis
+  videomae_2_vitg: "configs/model/videomae2_vitg.yaml" # L6b (Dec 27 2026): VideoMAE v2 ViT-g, the second model family
+# L6b (Dec 27 2026): encoder archs built in this repo (src/utils/videomae_v2.py), not in deps/vjepa2. utils.vjepa2_imports
+# .get_vit_by_arch dispatches them here; the model yaml named is the single source of the arch's dims.
+repo_archs:
+  videomae_v2_vitg: "configs/model/videomae2_vitg.yaml"
 backbone_checkpoints:
   vjepa_2_1_vitG: "checkpoints/vjepa2_1_vitG_384.pt"   # 2B champion — was the hardcoded run_eval.sh:178 default
   vjepa_2_1_vitg: "checkpoints/vjepa2_1_vitg_384.pt"
@@ -942,6 +947,7 @@ backbone_checkpoints:
   vjepa_2_vitL_256: "checkpoints/vjepa2_0_vitl_256.pt"
   vjepa_1_vitL: "checkpoints/vjepa1_vitL_16.pt"
   vjepa_1_vitH: "checkpoints/vjepa1_vitH_16.pt"
+  videomae_2_vitg: "checkpoints/videomae2_vitg_224.pt"   # L6b: built by src/utils/videomae_v2.py convert (no direct URL)
 arm_train_configs:
   pretrain_encoder: "configs/train/pretrain_encoder.yaml"
   pretrain_2X_encoder: "configs/train/pretrain_encoder.yaml"   # 2026-12-08: shares pretrain_encoder.yaml (run_train.sh doubles max_epochs); listed so every run_train arm resolves its yaml here
@@ -977,6 +983,15 @@ arm_train_configs:
   surgery_raw_onestage_encoder: "configs/train/surgery_raw_onestage_encoder.yaml"   # 2026-12-08 G10 unstaged RAW, seed 1
   surgery_raw_onestage_seed2_encoder: "configs/train/surgery_raw_onestage_seed2_encoder.yaml"   # 2026-12-08 G10 seed 2
   surgery_raw_onestage_seed3_encoder: "configs/train/surgery_raw_onestage_seed3_encoder.yaml"   # 2026-12-08 G10 seed 3
+  surgery_raw_onestage_emateacher_encoder: "configs/train/surgery_raw_onestage_emateacher_encoder.yaml"   # 2026-12-27 L7 one-stage RAW, EMA teacher, seed 1
+  surgery_raw_onestage_emateacher_seed2_encoder: "configs/train/surgery_raw_onestage_emateacher_seed2_encoder.yaml"   # 2026-12-27 L7 seed 2
+  surgery_raw_onestage_emateacher_seed3_encoder: "configs/train/surgery_raw_onestage_emateacher_seed3_encoder.yaml"   # 2026-12-27 L7 seed 3
+  surgery_raw_onestage_allblocks_encoder: "configs/train/surgery_raw_onestage_allblocks_encoder.yaml"   # 2026-12-27 L7 one-stage RAW, every encoder block trained, seed 1
+  surgery_raw_onestage_allblocks_seed2_encoder: "configs/train/surgery_raw_onestage_allblocks_seed2_encoder.yaml"   # 2026-12-27 L7 seed 2
+  surgery_raw_onestage_allblocks_seed3_encoder: "configs/train/surgery_raw_onestage_allblocks_seed3_encoder.yaml"   # 2026-12-27 L7 seed 3
+  surgery_raw_onestage_nospd_encoder: "configs/train/surgery_raw_onestage_nospd_encoder.yaml"   # 2026-12-27 L7 one-stage RAW, SPD off, seed 1
+  surgery_raw_onestage_nospd_seed2_encoder: "configs/train/surgery_raw_onestage_nospd_seed2_encoder.yaml"   # 2026-12-27 L7 seed 2
+  surgery_raw_onestage_nospd_seed3_encoder: "configs/train/surgery_raw_onestage_nospd_seed3_encoder.yaml"   # 2026-12-27 L7 seed 3
   pretrain_cityout_encoder: "configs/train/pretrain_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: plain
   surgery_raw_cityout_encoder: "configs/train/surgery_raw_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: RAW
   surgery_3stage_DI_diheavy_cityout_encoder: "configs/train/surgery_3stage_DI_diheavy_cityout_encoder.yaml"   # 2026-12-08 G4 city held-out: FactorJEPA
@@ -987,6 +1002,19 @@ arm_train_configs:
   surgery_3stage_DI_diheavy_stages_encoder: "configs/train/surgery_3stage_DI_diheavy_stages_encoder.yaml"   # 2026-11-29 per-stage snapshots
   surgery_3stage_DI_tccaux_encoder: "configs/train/surgery_3stage_DI_tccaux_encoder.yaml"       # lever #4 (FAIL-LOUD stub)
   surgery_3stage_DI_intervene_encoder: "configs/train/surgery_3stage_DI_intervene_encoder.yaml" # lever #5 (FAIL-LOUD stub)
+  # 2026-12-27 L6b (living plan row G13): the ladder on VideoMAE v2 ViT-g (BACKBONE=videomae_2_vitg), seeds 1 to 3
+  pretrain_videomae_encoder: "configs/train/pretrain_videomae_encoder.yaml"
+  pretrain_videomae_seed2_encoder: "configs/train/pretrain_videomae_seed2_encoder.yaml"
+  pretrain_videomae_seed3_encoder: "configs/train/pretrain_videomae_seed3_encoder.yaml"
+  surgery_raw_videomae_encoder: "configs/train/surgery_raw_videomae_encoder.yaml"
+  surgery_raw_videomae_seed2_encoder: "configs/train/surgery_raw_videomae_seed2_encoder.yaml"
+  surgery_raw_videomae_seed3_encoder: "configs/train/surgery_raw_videomae_seed3_encoder.yaml"
+  surgery_raw_dispersion_videomae_encoder: "configs/train/surgery_raw_dispersion_videomae_encoder.yaml"
+  surgery_raw_dispersion_videomae_seed2_encoder: "configs/train/surgery_raw_dispersion_videomae_seed2_encoder.yaml"
+  surgery_raw_dispersion_videomae_seed3_encoder: "configs/train/surgery_raw_dispersion_videomae_seed3_encoder.yaml"
+  peft_lora_videomae_encoder: "configs/train/peft_lora_videomae_encoder.yaml"
+  peft_lora_videomae_seed2_encoder: "configs/train/peft_lora_videomae_seed2_encoder.yaml"
+  peft_lora_videomae_seed3_encoder: "configs/train/peft_lora_videomae_seed3_encoder.yaml"
 
 # iter18 (2026-06-14) WiSE-FT merge recipe (base/alpha/predictor) moved to configs/arm_registry.yaml
 # (merge_* fields on each kind=merge arm) — SINGLE source the scheduler reads via merge_recipe(). The frozen
@@ -1006,6 +1034,7 @@ backbone_size_labels:
   vjepa_2_1_vitg: "1B"
   vjepa_2_1_vitL: "300M"
   vjepa_2_0_vitg: "1B"
+  videomae_2_vitg: "1B"   # L6b: 1.01B encoder (VideoMAE v2 ViT-g)
 # eval_corpora = the registered SCORE corpora (dial 3); output_paths FATALs on an unregistered corpus.
 eval_corpora:
   - eval_10k

@@ -59,6 +59,7 @@ _PROBE_CFG = get_pipeline_config()["probe"]
 from utils.data_download import ensure_local_data
 from utils.frozen_features import (
     ENCODERS,
+    JEPA_TRAINABLE_KINDS,
     extract_features_for_keys,
     load_encoder_by_kind,
 )
@@ -104,8 +105,9 @@ def _fresh_extract_pooled(args, enc_dir):
     Reuses the SAME loaders + extractor as probe_action (no DRY violation).
     Output: pooled_features_test.npy (N, D), clip_keys_test.npy (N,) str.
     """
-    if args.encoder_ckpt is None and ENCODERS[args.encoder]["kind"] == "vjepa":
-        sys.exit("FATAL: fresh-extract path for V-JEPA requires --encoder-ckpt")
+    if args.encoder_ckpt is None and ENCODERS[args.encoder]["kind"] in JEPA_TRAINABLE_KINDS:   # L6b: + videomae_v2
+        sys.exit(f"FATAL: fresh-extract path for {args.encoder} (kind {ENCODERS[args.encoder]['kind']}) "
+                 f"requires --encoder-ckpt")
     if args.local_data is None:
         sys.exit("FATAL: fresh-extract path requires --local-data")
     if args.action_probe_root is None:

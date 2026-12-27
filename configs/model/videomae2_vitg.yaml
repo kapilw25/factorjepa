@@ -1,0 +1,87 @@
+# VideoMAE v2 ViT-g (1B, 1408-dim): the SECOND MODEL FAMILY of plan row L6b (living plan row G13, overleaf/TODOs.md;
+# owner approval Sun Dec 27 2026). OpenGVLab, MAE pixel objective, UnlabeledHybrid-1M, 224 px / patch 14, fixed
+# sin-cos positions: a different family, objective and data from V-JEPA 2.1 (Meta, latent prediction, RoPE).
+#
+# The ladder (plain continued pretraining, RAW, RAW plus the dispersion fix, LoRA) keeps the V-JEPA 2.1 objective and
+# every recipe setting of the 1B V-JEPA 2.1 ViT-g arm it mirrors (configs/model/vjepa2_1_vitg.yaml + the twin train
+# yaml). What THIS BACKBONE FORCES, and nothing else, differs:
+#   1. encoder: VideoMAE v2 weights and architecture (src/utils/videomae_v2.py): 16 heads (V-JEPA ViT-g: 22),
+#      224 px crop and patch 14 (V-JEPA: 384 and 16) -> 8 x 16 x 16 = 2,048 tokens per 16-frame clip (V-JEPA: 4,608),
+#      fixed 1-D sin-cos positions (V-JEPA: RoPE), q/v biases only. Depth 40 and width 1408 equal the V-JEPA ViT-g,
+#      so the staged unfreeze (unfreeze_below x 40 blocks), layer_freeze (blocks 0-19) and the deep-supervision
+#      blocks [9, 19, 29, 39] are the same blocks as the twin's.
+#   2. predictor: the same V-JEPA 2.1 predictor (depth 24, width 384, 12 heads, 4-level input, RoPE), but FRESH
+#      (predictor_init: fresh): VideoMAE v2 ships an MAE pixel decoder, not a latent predictor. The plain continued
+#      pretraining arm trains it from scratch together with the encoder; RAW, RAW plus the fix and LoRA start from
+#      that arm's checkpoint (configs/arm_registry.yaml init_arm), as the 1B twins start from their plain arm.
+#   3. intermediate deep-supervision norms: norms_block[0..2] are new LayerNorms at default init (no counterpart in
+#      VideoMAE v2); norms_block[3] is the release's pretrained final norm.
+#   4. no direct checkpoint URL: the release is a safetensors file, converted once to the native .pt below
+#      (src/utils/videomae_v2.py convert; overleaf/runbook_gpu.md L6b step 1).
+#
+# ── VERIFY DIMS (eyeball) ──────────────────────────────────────────────────────────────
+#  encoder config: https://huggingface.co/OpenGVLab/VideoMAEv2-giant/blob/main/config.json
+#    -> img_size 224 · patch_size 14 · tubelet_size 2 · num_frames 16 · embed_dim 1408 · depth 40 · num_heads 16 ·
+#       mlp_ratio 48/11 · qkv_bias true · layer_norm_eps 1e-6 · init_values 0 · use_mean_pooling false
+#  weights (safetensors header, read Sun Dec 27 2026 at revision below): 582 tensors, 1,026,306,560 params =
+#    encoder (patch_embed, 40 blocks, norm; fc1 [6144, 1408]) + MAE decoder (4 blocks of 512, head 1176)
+#  licence: CC-BY-NC-4.0 (model card); weights derived from it (our trained arms) inherit it.
+
+model:
+  family: videomae_v2              # scripts/run_train.sh: must equal the arm's train-yaml backbone_family
+  version: "videomae_v2"
+  arch: videomae_v2_vitg           # built by src/utils/videomae_v2.py (configs/pipeline.yaml repo_archs)
+  embed_dim: 1408
+  depth: 40
+  num_heads: 16
+  mlp_ratio: 4.36                  # = 48/11 (documentation; the encoder reads mlp_hidden_dim)
+  mlp_hidden_dim: 6144             # fc1 rows in the release checkpoint
+  qkv_bias: true                   # q_bias + v_bias (k bias fixed at zero), as the release
+  norm_eps: 1.0e-6
+  in_chans: 3
+  pos_frames: 16                   # frames the fixed position table was pretrained for (the release's num_frames)
+
+  # Predictor: the twin's V-JEPA 2.1 predictor dims (configs/model/vjepa2_1_vitg.yaml), freshly initialised.
+  pred_depth: 24
+  pred_embed_dim: 384
+  pred_num_heads: 12
+  num_mask_tokens: 2
+  zero_init_mask_tokens: true
+  predictor_init: fresh            # m09a1: no predictor in the checkpoint; FATAL if one is there
+
+  # Deep supervision, as the twin: 4 levels, depth 40 -> blocks [9, 19, 29, 39].
+  n_output_distillation: 4
+
+  # The twin's V-JEPA 2.1 objective switches. use_rope here is the PREDICTOR's position code (the encoder keeps its
+  # pretrained sin-cos table; src/utils/videomae_v2.build_encoder).
+  use_rope: true
+  use_activation_checkpointing: true
+
+  loss_exp: 1.0
+  predict_all: true
+  weight_distance_loss: true
+
+  crop_size: 224                   # the release's pretraining resolution (fixed position table)
+  patch_size: 14
+  tubelet_size: 2
+
+  # Checkpoint: the native .pt that `src/utils/videomae_v2.py convert` writes from the release safetensors.
+  # checkpoint_url null = no direct download; m09a1 stops with the conversion hint when the file is missing.
+  hf_model_id: null
+  checkpoint_url: null
+  checkpoint_path: checkpoints/videomae2_vitg_224.pt
+  min_student_load_pct: 90
+  min_predictor_load_pct: 50       # read only when predictor_init is checkpoint
+
+  source:                          # read by src/utils/videomae_v2.py convert (configs/checkpoints_download.yaml
+    repo: OpenGVLab/VideoMAEv2-giant   # fetches the same file at the same revision)
+    revision: d27568eb41ccb2d41bb191fc2e3fe5aad74942d4
+    file: model.safetensors
+    licence: CC-BY-NC-4.0
+    key_prefix: "model."
+    decoder_prefixes: ["decoder.", "encoder_to_decoder.", "mask_token"]
+    # The converted .pt stores the encoder under "encoder" with Meta's native key layout 'module.backbone.<name>':
+    # every loader strips it (m09a1, predictor_eval, frozen_features), and utils.training.
+    # assert_encoder_diverged_from_init (the end-of-run "did training move the weights" gate) keeps ONLY keys with
+    # this prefix, so unprefixed keys would stop every POC/FULL run at finalize (SANITY skips that gate).
+    native_key_prefix: "module.backbone."

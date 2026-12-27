@@ -257,6 +257,16 @@ _MCFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "backbone_model_config
 [ -n "$_MCFG" ] || _MCFG="configs/model/${BACKBONE}.yaml"
 MODEL_CFG="${MODEL_CFG:-$_MCFG}"
 [ -f "$MODEL_CFG" ] || { echo "FATAL: model config $MODEL_CFG missing for BACKBONE=$BACKBONE"; exit 3; }
+# L6b (2026-12-27): the arm's train yaml names the model family it trains on (backbone_family; base_optimization.yaml:
+# vjepa, the *_videomae_* arms: videomae_v2) and the model yaml declares its own (model.family). A mismatch stops here,
+# before any data work: a V-JEPA arm never trains VideoMAE v2 weights under its name, nor the reverse.
+ARM_FAMILY=$(scripts/lib/yaml_extract.py "$ARM_TRAIN_CFG" backbone_family)
+MODEL_FAMILY=$(scripts/lib/yaml_extract.py "$MODEL_CFG" model.family)
+if [ "$ARM_FAMILY" != "$MODEL_FAMILY" ]; then
+    echo "❌ FATAL: ${SUBCMD} trains backbone_family=${ARM_FAMILY} (${ARM_TRAIN_CFG}) but BACKBONE=${BACKBONE} is model.family=${MODEL_FAMILY} (${MODEL_CFG})" >&2
+    exit 3
+fi
+echo "  backbone: ${BACKBONE} (${MODEL_CFG}, family ${MODEL_FAMILY})"
 P_M09="${CACHE_POLICY_ALL:-1}"
 
 # iter17 (2026-05-26): surgery init source — LOCAL per-mode m09a pretrain_encoder
@@ -454,6 +464,13 @@ case "$_KIND" in
                 VARIANT_TAG="encoder"
                 RUNNER="src/m09b_peft_encoder.py"; MODULE_PREFIX="m09b_${SUBCMD%_encoder}"
                 ;;
+            peft_lora_videomae_encoder|peft_lora_videomae_seed2_encoder|peft_lora_videomae_seed3_encoder)
+                # 2026-12-27 L6b: LoRA on VideoMAE v2 ViT-g, seeds 1 to 3: the body of the LoRA seeds case above
+                # (tests/test_l6b_videomae.py checks the two bodies are equal) -> m09b_peft_lora_videomae[_seedN]_encoder.
+                TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.$SUBCMD")
+                VARIANT_TAG="encoder"
+                RUNNER="src/m09b_peft_encoder.py"; MODULE_PREFIX="m09b_${SUBCMD%_encoder}"
+                ;;
             peft_dora_encoder)
                 # iter18 B1 baseline: PEFT DoRA — OWN script m09b (cp m09c1 + HuggingFace peft).
                 TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml arm_train_configs.peft_dora_encoder)
@@ -475,6 +492,14 @@ case "$_KIND" in
             surgery_raw_dispersion_encoder|surgery_raw_dispersion_seed2_encoder|surgery_raw_dispersion_seed3_encoder)
                 # 2026-12-08 G15: RAW plus the dispersion penalty — OWN script m09g (cp m09c1 + utils.dispersion_penalty);
                 # each seed gets its own dir m09g_surgery_raw_dispersion[_seedN]_encoder.
+                TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.$SUBCMD")
+                VARIANT_TAG="encoder"
+                RUNNER="src/m09g_dispersion_encoder.py"; MODULE_PREFIX="m09g_${SUBCMD%_encoder}"
+                ;;
+            surgery_raw_dispersion_videomae_encoder|surgery_raw_dispersion_videomae_seed2_encoder|surgery_raw_dispersion_videomae_seed3_encoder)
+                # 2026-12-27 L6b: RAW plus the dispersion penalty on VideoMAE v2 ViT-g, seeds 1 to 3: the body of the G15
+                # case above (tests/test_l6b_videomae.py checks the two bodies are equal); never a lambda-sweep run
+                # (DISPERSION_SWEEP_LAMBDA is seed 1 of the V-JEPA arm only) -> m09g_surgery_raw_dispersion_videomae[_seedN]_encoder.
                 TRAIN_CFG=$(scripts/lib/yaml_extract.py configs/pipeline.yaml "arm_train_configs.$SUBCMD")
                 VARIANT_TAG="encoder"
                 RUNNER="src/m09g_dispersion_encoder.py"; MODULE_PREFIX="m09g_${SUBCMD%_encoder}"

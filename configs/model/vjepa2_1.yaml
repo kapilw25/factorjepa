@@ -14,6 +14,7 @@
 #  model table (params/res/filenames): https://github.com/facebookresearch/vjepa2#models
 
 model:
+  family: vjepa                  # L6b (Dec 27 2026): run_train.sh checks it against the arm's backbone_family
   version: "2.1"
   arch: vit_gigantic_xformers    # 26 heads, 48 blocks (vs 22 heads, 40 blocks in 2.0)
   embed_dim: 1664
@@ -27,6 +28,7 @@ model:
   pred_num_heads: 12
   num_mask_tokens: 2
   zero_init_mask_tokens: true
+  predictor_init: checkpoint     # m09a1 loads Meta's 'predictor' key (L6b: VideoMAE v2 is 'fresh')
 
   # Deep supervision (V-JEPA 2.1: output at 4 intermediate layers)
   n_output_distillation: 4        # layers [11, 23, 37, 47] for depth=48

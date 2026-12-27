@@ -1,0 +1,16 @@
+# 2026-12-27 L6b (living plan row G13): RAW plus the dispersion fix on the SECOND MODEL FAMILY, VideoMAE v2 ViT-g
+# (configs/model/videomae2_vitg.yaml), seed 1. The recipe IS surgery_raw_dispersion_encoder.yaml (the 1B V-JEPA 2.1
+# arm), inherited unchanged, including dispersion.lambda (100.0, picked on the 1B validation sweep of Dec 9; not
+# re-swept, so the fix is the one the paper reports) and D_start's clips and seed; only the family lock and the names
+# differ (tests/test_l6b_videomae.py). D_start is measured on this arm's own starting encoder (the VideoMAE plain arm).
+#
+# USAGE (GPU box, repo root; overleaf/runbook_gpu.md L6b):
+#   SANITY:  REPLAY_OVERRIDE=off BACKBONE=videomae_2_vitg ./scripts/run_train.sh surgery_raw_dispersion_videomae_encoder --SANITY
+#   POC:     BACKBONE=videomae_2_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_raw_dispersion_videomae_encoder --POC
+extends: surgery_raw_dispersion_encoder.yaml
+
+backbone_family: videomae_v2      # run_train.sh: BACKBONE's model.family must match (base_optimization.yaml: vjepa)
+
+data:
+  adapted_encoder: videomae_2_vitg_surgery_raw_dispersion_videomae_encoder
+  output_dir: outputs/full/m09g_surgery_raw_dispersion_videomae_encoder    # auto-overridden by run_train.sh

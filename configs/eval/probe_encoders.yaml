@@ -7,6 +7,9 @@
 #   model_id    — HF model id (only for kind=dinov2)
 #   crop        — input image side length (matches encoder's pretrain resolution)
 #   embed_dim   — output feature dim (matches encoder's hidden state)
+#   patch, tubelet — kind=videomae_v2 only (L6b, Dec 27 2026): the row's own token geometry (a kind=vjepa row
+#                 takes patch 16 / tubelet 2 from the default model yaml). kind=videomae_v2 rows load like kind=vjepa
+#                 (native .pt + get_vit_by_arch; arch videomae_v2_vitg = src/utils/videomae_v2.py).
 #
 # Adding a new V-JEPA variant: copy the vjepa_2_1_frozen entry, rename the key,
 # point the orchestrator's encoder→ckpt resolver (run_eval.sh) at the new .pt.
@@ -319,6 +322,15 @@ encoders:
   vjepa_2_1_vitg_surgery_raw_onestage_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G10 unstaged RAW seed 1
   vjepa_2_1_vitg_surgery_raw_onestage_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G10 seed 2
   vjepa_2_1_vitg_surgery_raw_onestage_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G10 seed 3
+  vjepa_2_1_vitg_surgery_raw_onestage_emateacher_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 one-stage RAW, EMA teacher, seed 1
+  vjepa_2_1_vitg_surgery_raw_onestage_emateacher_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 seed 2
+  vjepa_2_1_vitg_surgery_raw_onestage_emateacher_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 seed 3
+  vjepa_2_1_vitg_surgery_raw_onestage_allblocks_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 one-stage RAW, every encoder block trained, seed 1
+  vjepa_2_1_vitg_surgery_raw_onestage_allblocks_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 seed 2
+  vjepa_2_1_vitg_surgery_raw_onestage_allblocks_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 seed 3
+  vjepa_2_1_vitg_surgery_raw_onestage_nospd_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 one-stage RAW, SPD off, seed 1
+  vjepa_2_1_vitg_surgery_raw_onestage_nospd_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 seed 2
+  vjepa_2_1_vitg_surgery_raw_onestage_nospd_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-27 L7 seed 3
   vjepa_2_1_vitg_pretrain_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: plain
   vjepa_2_1_vitg_surgery_raw_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: RAW
   vjepa_2_1_vitg_surgical_3stage_DI_diheavy_cityout_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G4 city held-out: FactorJEPA
@@ -326,6 +338,22 @@ encoders:
   vjepa_2_1_vitg_surgery_raw_dispersion_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G15 RAW plus the dispersion penalty, seed 1
   vjepa_2_1_vitg_surgery_raw_dispersion_seed2_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G15 seed 2
   vjepa_2_1_vitg_surgery_raw_dispersion_seed3_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}   # 2026-12-08 G15 seed 3
+  # 2026-12-27 L6b (living plan row G13): the second model family, VideoMAE v2 ViT-g (configs/model/videomae2_vitg.yaml).
+  # kind videomae_v2 = src/utils/videomae_v2.py through get_vit_by_arch, with this row's own patch / tubelet (224 / 14 / 2).
+  # The frozen row's checkpoint (checkpoints/videomae2_vitg_224.pt) carries no JEPA predictor: Motion cosine (m12b) only.
+  videomae_2_vitg_frozen: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_pretrain_videomae_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}   # plain, seed 1
+  videomae_2_vitg_pretrain_videomae_seed2_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_pretrain_videomae_seed3_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_surgery_raw_videomae_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}   # RAW, seed 1
+  videomae_2_vitg_surgery_raw_videomae_seed2_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_surgery_raw_videomae_seed3_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_surgery_raw_dispersion_videomae_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}   # RAW plus the fix, seed 1
+  videomae_2_vitg_surgery_raw_dispersion_videomae_seed2_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_surgery_raw_dispersion_videomae_seed3_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_peft_lora_videomae_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}   # LoRA, seed 1
+  videomae_2_vitg_peft_lora_videomae_seed2_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
+  videomae_2_vitg_peft_lora_videomae_seed3_encoder: {kind: videomae_v2, arch: videomae_v2_vitg, crop: 224, patch: 14, tubelet: 2, embed_dim: 1408}
   # 2026-11-29 v5 stage table: one run, its after-stage-N eval snapshots evaluated as separate variants
   vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stages_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}
   vjepa_2_1_vitg_surgical_3stage_DI_diheavy_stage1only_encoder: {kind: vjepa, arch: vit_giant_xformers, crop: 384, embed_dim: 1408}

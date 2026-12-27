@@ -1,0 +1,17 @@
+# 2026-12-27 L6b (living plan row G13): RAW (the staged 4/8/8 recipe, FROZEN teacher, SPD, saliency, motion_aux, ALL
+# raw clips) on the SECOND MODEL FAMILY, VideoMAE v2 ViT-g (configs/model/videomae2_vitg.yaml), seed 1. The recipe IS
+# surgery_raw_encoder.yaml (the 1B V-JEPA 2.1 ViT-g RAW arm), inherited unchanged; only the family lock and the names
+# differ (tests/test_l6b_videomae.py). Both encoders have 40 blocks, so unfreeze_below picks the same blocks.
+# Starts from pretrain_videomae_encoder's checkpoint (registry init_arm), as surgery_raw_encoder starts from the 1B
+# plain arm.
+#
+# USAGE (GPU box, repo root; overleaf/runbook_gpu.md L6b):
+#   SANITY:  REPLAY_OVERRIDE=off BACKBONE=videomae_2_vitg ./scripts/run_train.sh surgery_raw_videomae_encoder --SANITY
+#   POC:     BACKBONE=videomae_2_vitg CACHE_POLICY_ALL=1 ./scripts/run_train.sh surgery_raw_videomae_encoder --POC
+extends: surgery_raw_encoder.yaml
+
+backbone_family: videomae_v2      # run_train.sh: BACKBONE's model.family must match (base_optimization.yaml: vjepa)
+
+data:
+  adapted_encoder: videomae_2_vitg_surgery_raw_videomae_encoder   # unique per-arm (m05/m06 outputs don't collide)
+  output_dir: outputs/full/m09c_surgery_raw_videomae_encoder      # auto-overridden by run_train.sh

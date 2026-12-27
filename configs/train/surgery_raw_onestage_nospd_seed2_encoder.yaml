@@ -1,0 +1,9 @@
+# 2026-12-27 L7 seed 2 of one-stage RAW without selective projection decay. Identical recipe to
+# surgery_raw_onestage_nospd_encoder (seed 1 = data.seed 42); only the training seed differs, matching one-stage RAW
+# seed 2 (surgery_raw_onestage_seed2_encoder). The train pool's seed is read from base_optimization.yaml by
+# run_train.sh, so the clips are the same.
+extends: surgery_raw_onestage_nospd_encoder.yaml
+data:
+  seed: 43
+  adapted_encoder: vjepa_2_1_surgery_raw_onestage_nospd_seed2_encoder
+  output_dir: outputs/full/m09c_surgery_raw_onestage_nospd_seed2_encoder    # auto-overridden by run_train.sh

@@ -7,10 +7,13 @@ get_vit_giant_xformers()     → 2.0 ViT-g (1B, 1408-dim, depth=40) — NO deep 
 get_vit_gigantic_xformers()  → 2.1 ViT-G (2B, 1664-dim, depth=48) — WITH deep supervision
 get_vit_predictor_2_1()      → 2.1 predictor (return_all_tokens, predictor_proj_context)
 """
+import functools
 import importlib
 import os
 import sys
 from pathlib import Path
+
+from utils import videomae_v2   # L6b (Dec 27 2026): repo-built encoder archs (configs/pipeline.yaml repo_archs)
 
 VJEPA2_ROOT = Path(__file__).parent.parent.parent / "deps" / "vjepa2"
 
@@ -166,7 +169,13 @@ def get_vit_predictor_2_1():
 
 
 def get_vit_by_arch(arch: str):
-    """Return ViT constructor by arch name from model config YAML."""
+    """Return ViT constructor by arch name from model config YAML.
+
+    L6b (Dec 27 2026): an arch listed in configs/pipeline.yaml repo_archs (VideoMAE v2 ViT-g, the second model family)
+    is built by src/utils/videomae_v2.py, not deps/vjepa2; its constructor takes the same keyword set as the V-JEPA
+    ones below and reads its dims from the model yaml repo_archs names."""
+    if arch in videomae_v2.repo_arch_names():
+        return functools.partial(videomae_v2.build_encoder, arch)
     dispatch = {
         "vit_giant_xformers": get_vit_giant_xformers,
         "vit_gigantic_xformers": get_vit_gigantic_xformers,

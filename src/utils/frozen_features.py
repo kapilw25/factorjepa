@@ -103,6 +103,13 @@ def _load_encoders_registry() -> dict:
 
 ENCODERS = _load_encoders_registry()
 
+# L6b (Dec 27 2026): registry kinds whose rows are native checkpoints of an encoder the m09 trainers train with the
+# V-JEPA 2.1 objective (a trained arm's ckpt carries encoder + JEPA predictor; a frozen row may carry no predictor, and
+# the predictor loaders then stop). vjepa = deps/vjepa2 archs, geometry from the default model yaml; videomae_v2 = the
+# VideoMAE v2 encoder of src/utils/videomae_v2.py, geometry (patch, tubelet) from its registry row. Single source for
+# every "needs --encoder-ckpt / forward_vjepa / video batch envelope / m12d-m12e variant" check.
+JEPA_TRAINABLE_KINDS = ("vjepa", "videomae_v2")
+
 
 # ── Encoder loaders ───────────────────────────────────────────────────
 
@@ -160,6 +167,8 @@ def load_vjepa_frozen(ckpt_path: Path, num_frames: int, encoder_name: str):
         sys.exit(f"FATAL: encoder ckpt not found: {ckpt_path}")
     enc = ENCODERS[encoder_name]
     crop = enc["crop"]
+    # L6b: a videomae_v2 row names its own patch / tubelet (224 px, patch 14); a vjepa row uses the default model yaml's.
+    patch, tubelet = (enc["patch"], enc["tubelet"]) if enc["kind"] == "videomae_v2" else (PATCH_SIZE, TUBELET_SIZE)
     print(f"Loading V-JEPA frozen {encoder_name} ({enc['arch']}, crop={crop}, T={num_frames}) ...")
     # iter17 (2026-05-27): mmap=True — memory-map the (up to 14 GB) ckpt instead of
     # reading it all into anon CPU RAM. The eval feature-extraction producer is tiny
@@ -173,8 +182,8 @@ def load_vjepa_frozen(ckpt_path: Path, num_frames: int, encoder_name: str):
 
     vit_constructor = get_vit_by_arch(enc["arch"])
     model = vit_constructor(
-        img_size=(crop, crop), patch_size=PATCH_SIZE, num_frames=num_frames,
-        tubelet_size=TUBELET_SIZE, use_sdpa=True, use_silu=False, wide_silu=True,
+        img_size=(crop, crop), patch_size=patch, num_frames=num_frames,
+        tubelet_size=tubelet, use_sdpa=True, use_silu=False, wide_silu=True,
         uniform_power=False, use_rope=True,
     )
     msg = model.load_state_dict(state_dict, strict=False)
@@ -183,6 +192,12 @@ def load_vjepa_frozen(ckpt_path: Path, num_frames: int, encoder_name: str):
     print(f"  Loaded {loaded}/{total} params  (missing={len(msg.missing_keys)}, unexpected={len(msg.unexpected_keys)})")
     if loaded < total * 0.9:
         sys.exit(f"FATAL: only {loaded}/{total} V-JEPA params loaded — key mismatch")
+    if enc["kind"] == "videomae_v2" and msg.missing_keys:
+        # no RoPE / pos_embed slack here: the position table is a buffer, so every weight must come from the ckpt
+        sys.exit(f"FATAL: {encoder_name}: {len(msg.missing_keys)} encoder weights missing from {ckpt_path} "
+                 f"(first {msg.missing_keys[:3]})")
+    if model.embed_dim != enc["embed_dim"]:
+        sys.exit(f"FATAL: {encoder_name}: model width {model.embed_dim} differs from the registry embed_dim {enc['embed_dim']}")
 
     model = model.to(device="cuda", dtype=torch.bfloat16).eval()
     # SDPA monkey-patch for torch.compile (PyTorch issue #130098).
@@ -217,9 +232,9 @@ def load_encoder_by_kind(encoder_name: str, ckpt_path, num_frames: int):
     load from the registry HF model_id (ckpt_path ignored). Replaces the per-module
     if/elif vjepa/dinov2 blocks in m12a/m12b/m12c so a new kind is wired in ONE place."""
     kind = ENCODERS[encoder_name]["kind"]
-    if kind == "vjepa":
+    if kind in JEPA_TRAINABLE_KINDS:   # L6b: videomae_v2 rows load the same way, with their own patch / tubelet
         if ckpt_path is None:
-            sys.exit(f"FATAL: {encoder_name} (kind=vjepa) requires --encoder-ckpt")
+            sys.exit(f"FATAL: {encoder_name} (kind={kind}) requires --encoder-ckpt")
         return load_vjepa_frozen(ckpt_path, num_frames, encoder_name)
     if kind == "ijepa":
         from utils.ijepa_features import load_ijepa_frozen   # lazy: avoids circular import
@@ -402,7 +417,7 @@ def _flush_batch(batch, pending_keys, model, encoder_kind, num_frames,
                 tokens = forward_tokens(model, sub)                       # ONE shared forward (cuda fp32)
                 pf_np = pool_per_frame(tokens, num_frames, pf_tubelet).cpu().numpy()   # CUDA pool → tcc-identical
                 feats = tokens.cpu()                                      # == forward_vjepa's tensor output
-            elif encoder_kind == "vjepa":
+            elif encoder_kind in JEPA_TRAINABLE_KINDS:   # L6b: videomae_v2 has the same (B,C,T,H,W) interface
                 feats = forward_vjepa(model, sub)
             elif encoder_kind == "ijepa":
                 from utils.ijepa_features import forward_ijepa   # lazy: avoids ijepa↔frozen circular import
@@ -533,7 +548,7 @@ def extract_features_for_keys(args, model, encoder_kind: str, crop: int, embed_d
     # m05 inference profile at 64-frame; here we use 16-frame so headroom is
     # even larger). AdaptiveBatchSizer ramps from initial → max based on actual
     # VRAM utilisation. DINOv2 (300M params) tolerates BS=96.
-    if encoder_kind in ("vjepa", "hf_vjepa2"):   # iter17: hf_vjepa2 is a heavy video ViT-g → vjepa BS envelope
+    if encoder_kind in (*JEPA_TRAINABLE_KINDS, "hf_vjepa2"):   # iter17: hf_vjepa2 is a heavy video ViT-g → vjepa BS envelope
         # iter13: probe-specific initial BS — required in pipeline.yaml > gpu.
         # iter16 (2026-05-20): replaced `.get(key, fallback)` form per CLAUDE.md
         # "No .get(key, default) on YAML — use cfg[key] so missing keys crash".
@@ -553,12 +568,15 @@ def extract_features_for_keys(args, model, encoder_kind: str, crop: int, embed_d
 
     # MFU (inference) — best-effort instrumentation; a failure here must NOT break eval.
     # Token count is V-JEPA-accurate (patch/tubelet); approximate for non-V-JEPA baselines.
+    # L6b: a videomae_v2 encoder was built with its registry row's patch / tubelet (it carries them as attributes).
+    _mfu_patch, _mfu_tub = ((model.patch_size, model.tubelet_size) if encoder_kind == "videomae_v2"
+                            else (PATCH_SIZE, TUBELET_SIZE))
     try:
         _mfu_calc = build_inference_calculator(
             encoder=model, embed_dim=embed_dim, num_frames=args.num_frames,
             # TUBELET_SIZE: the value load_vjepa_frozen built the encoder with (args.tubelet_size is an
             # optional m12a flag and absent in m12b → AttributeError disabled MFU on every m12b run).
-            crop_size=crop, patch_size=PATCH_SIZE, tubelet_size=TUBELET_SIZE,
+            crop_size=crop, patch_size=_mfu_patch, tubelet_size=_mfu_tub,
             peak_flops=measured_peak_flops(_PCFG, torch.device("cuda")))
     except Exception as _mfu_e:    # noqa: BLE001 — instrumentation must not crash eval
         print(f"  [mfu] inference MFU disabled ({type(_mfu_e).__name__}: {_mfu_e})")
@@ -777,7 +795,7 @@ def apply_motion_aux_head_to_features(features, motion_aux_head, batch_size: int
 
 
 __all__ = [
-    "ENCODERS",
+    "ENCODERS", "JEPA_TRAINABLE_KINDS",
     "load_vjepa_frozen", "load_vjepa_2_1_frozen", "load_dinov2_frozen", "load_encoder_by_kind",
     "decode_to_tensor", "resize_and_normalize",
     "forward_vjepa", "forward_dinov2",

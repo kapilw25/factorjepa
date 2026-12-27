@@ -234,6 +234,12 @@ def build_model(cfg: dict, device: torch.device) -> dict:
     if ckpt_path.exists():
         print(f"Loading pretrained weights from {ckpt_path}")
         ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    elif ckpt_url is None:
+        # L6b (Dec 27 2026): a backbone with no direct .pt download (VideoMAE v2: a converted safetensors release).
+        print(f"FATAL: {ckpt_path} missing and model.checkpoint_url is null: this backbone's checkpoint is built, "
+              f"not downloaded (see the header of the --model-config yaml; VideoMAE v2: src/utils/videomae_v2.py "
+              f"convert, overleaf/runbook_gpu.md L6b step 1)")
+        sys.exit(1)
     else:
         print(f"Downloading pretrained weights: {ckpt_url}")
         ckpt_path.parent.mkdir(parents=True, exist_ok=True)
@@ -332,8 +338,23 @@ def build_model(cfg: dict, device: torch.device) -> dict:
     print("Teacher created (deepcopy of student, hierarchical output enabled)")
 
     # Predictor constructed above via build_student_predictor (2.1 version when predict_all).
+    # L6b (Dec 27 2026): model.predictor_init names where the predictor starts. checkpoint = the 'predictor' key of the
+    # backbone checkpoint (every V-JEPA yaml; a missing key stays FATAL below). fresh = a backbone that ships no JEPA
+    # predictor (VideoMAE v2: an MAE pixel decoder instead), so this plain arm trains the predictor's own init from
+    # scratch; a 'predictor' key in such a checkpoint is a contradiction and stops the run.
+    predictor_init = model_cfg["predictor_init"]
+    if predictor_init not in ("checkpoint", "fresh"):
+        print(f"FATAL: model.predictor_init must be checkpoint or fresh, got {predictor_init!r}")
+        sys.exit(1)
+    if predictor_init == "fresh":
+        if "predictor" in ckpt:
+            print(f"FATAL: model.predictor_init=fresh but {ckpt_path} carries a 'predictor' key; "
+                  f"set predictor_init: checkpoint or use the encoder-only checkpoint")
+            sys.exit(1)
+        print(f"Predictor: FRESH init (model.predictor_init=fresh; {ckpt_path.name} ships no JEPA predictor) — "
+              f"trained from scratch in this run")
     # Q3: Load predictor weights if available
-    if "predictor" in ckpt:
+    elif "predictor" in ckpt:
         pred_state = {k.replace("module.", "").replace("backbone.", ""): v
                       for k, v in ckpt["predictor"].items()}
         pred_msg = predictor.load_state_dict(pred_state, strict=False)
