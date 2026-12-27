@@ -490,6 +490,27 @@ H1 = load(REL / "human_check_v1/strata_counts_v1.json")
 H1F = "v6_ICML_2027/release/human_check_v1/strata_counts_v1.json"
 mac("nIcHOneClips", str(H1["n_items"]), f"{H1F} n_items")
 mac("nIcHOneCities", str(len(H1["by_city"])), f"{H1F} by_city (count)")
+# H1 rated by 1 of 3 raters (Sun Dec 27 2026): single-rater shares per pair stratum with Wilson intervals. The
+# majority of 3 and Fleiss kappa wait for raters 2 and 3; the draft prints them as red n/a until then.
+HR = load(REL / "human_check_v1/h1_rater1_summary.json")
+HRF = "v6_ICML_2027/release/human_check_v1/h1_rater1_summary.json"
+if HR["n_items"] != H1["n_items"]:
+    raise RuntimeError(f"H1 rater summary has {HR['n_items']} items, the sample {H1['n_items']}")
+WORDS = {1: "one", 2: "two", 3: "three"}
+mac("nIcHOneRatersDone", WORDS[HR["raters_done"]], f"{HRF} raters_done")
+mac("nIcHOneRatersPlanned", WORDS[HR["raters_planned"]], f"{HRF} raters_planned")
+for st, w in (("candidate", "Cand"), ("near_negative", "Near"), ("far_negative", "Far"), ("all", "All")):
+    s = HR["by_stratum"][st]
+    mac(f"nIcHOneN{w}", str(s["n"]), f"{HRF} by_stratum.{st}.n")
+    for q, qw in (("real", "Real"), ("occluded", "Occ"), ("interact", "Int")):
+        mac(f"nIcHOne{w}{qw}", pct(s[q]["pct"], 0), f"{HRF} by_stratum.{st}.{q}.pct")
+        lo, hi = (math.floor(v + 0.5) for v in s[q]["ci95"])
+        mac(f"nIcHOne{w}{qw}CI", f"[{lo}, {hi}]", f"{HRF} by_stratum.{st}.{q}.ci95")
+OV = HR["occluded_by_pair_box_overlap"]["iou>=0.5"]
+if OV["occluded_yes"] > 0.1 * OV["n"]:  # the H1 paragraph reads the overlap pairs as one object boxed twice
+    raise RuntimeError(f"H1: {OV['occluded_yes']} of {OV['n']} high-overlap pairs judged hidden; reword the H1 paragraph")
+mac("nIcHOneOverlapN", str(OV["n"]), f"{HRF} occluded_by_pair_box_overlap.iou>=0.5.n")
+mac("nIcHOneOverlapOcc", str(OV["occluded_yes"]), f"{HRF} occluded_by_pair_box_overlap.iou>=0.5.occluded_yes")
 
 # ---------------------------------------------------------------- city-disjoint split (N16, for G4)
 CS = load(REL / "city_heldout/city_heldout_split.json")
@@ -735,7 +756,8 @@ def write_diag():
            "prediction, the lower nine temporal coherence and semantics. Each row's rival is the best other method on the "
            "same test clips, a conservative reference chosen on the test set. Rival: L LoRA, D DoRA, F full fine-tuning, "
            "C plain continued pretraining, Z frozen backbone. At 115k only LoRA and the frozen backbone were trained or "
-           "scored. Motion cosine on encoder features only. Bold: the better of each pair (neither when equal).}",
+           "scored. Motion cosine on encoder features only. One training run (seed 1) per cell: the seed term of each gap "
+           "is in \\cref{sec:mone}. Bold: the better of each pair (neither when equal).}",
            "\\label{tab:diagnosis}",
            "\\centering\\footnotesize\\setlength{\\tabcolsep}{1.5pt}",
            "\\begin{tabular}{lrrrrrr}", "\\toprule",
@@ -825,6 +847,13 @@ def write_ablations():
              "\\nIcRvRandRawMaskPcts{} per seed (\\nIcRvRandRawMaskCI{}), Forward L1 worse (\\nIcRvRandRawFwdCI{})"),
             ("Do the views change how the model uses scene context?", "No",
              "background swap: road-user error rise matches RAW's (\\nSwapOursRaw{})"),
+            # owner approval Sun Dec 27 2026 (L7, other_papers/TODOs.md): one part off at a time, three seeds each
+            ("Does the one-stage gain survive without the frozen teacher?", "TODO",
+             "\\pend{L7}{one-stage RAW with an EMA teacher, three seeds}"),
+            ("Does it survive with the whole encoder trained?", "TODO",
+             "\\pend{L7}{one-stage RAW with every block trained, three seeds}"),
+            ("Does it survive without selective projection decay?", "TODO",
+             "\\pend{L7}{one-stage RAW without projection decay, three seeds}"),
         ]),
         ("Seeds (M1, \\cref{sec:mone})", [
             ("Did three seeds predict the five-seed interval width?", "Yes",
@@ -842,6 +871,10 @@ def write_ablations():
              "Future-frame L1 \\nIcGfifFutPlain{} against plain (\\nIcGfifFutPlainCI{}), three seeds"),
             ("Does the penalty stop contraction on test clips?", "No",
              "$D$ \\nIcGfifDFix{} against \\nIcGfifDRaw{} for RAW (\\nIcGfifDFixRawCI{})"),
+            ("Does the penalty shrink the coherence cost, part (ii)?", "TODO",
+             "\\pend{L9b}{eight of the nine coherence rows still to score}"),
+            ("Does a second spread score show the same contraction?", "TODO",
+             "\\pend{L12b}{C1 with the Vendi score in place of $D$}"),
         ]),
         ("Unseen cities, common targets and probes (\\cref{sec:diagnosis})", [
             ("Do the models rank alike on unseen cities and unseen videos?", "Yes",
@@ -849,9 +882,12 @@ def write_ablations():
             ("Does training on a city buy city-specific prediction?", "No",
              "\\nIcGfourLOneCitySep{} of eight L1 gaps, but Motion cosine does (RAW \\nIcGfourMotCityRaw{}, "
              "\\nIcGfourMotCityRawCI{})"),
-            ("Do adapted models beat a per-clip token-median prediction?", "Yes",
-             "skill RAW \\nIcGsixSkillRaw{}, Ours \\nIcGsixSkillOurs{}, LoRA \\nIcGsixSkillLora{}, plain and frozen "
-             "intervals include zero"),
+            # L1 (other_papers/TODOs.md): plain continued pretraining is adapted too and does not pass, so the row names
+            # the three that do and a second row gives plain and frozen
+            ("Do RAW, FactorJEPA and LoRA beat a token-median prediction?", "Yes",
+             "skill RAW \\nIcGsixSkillRaw{}, Ours \\nIcGsixSkillOurs{}, LoRA \\nIcGsixSkillLora{}"),
+            ("Does plain continued pretraining beat a token-median prediction?", "No",
+             "skill \\nIcGsixSkillPlain{}, frozen \\nIcGsixSkillFrozen{}, both intervals include zero"),
             ("Do gains over plain grow with the prediction horizon?", "No",
              "Ours minus plain \\nIcGsixOursFirst{} at the first slot, \\nIcGsixOursLast{} at the fourth"),
             ("Does any forecasting head beat persistence at one second?", "No",
@@ -863,14 +899,30 @@ def write_ablations():
             ("Do RAW and FactorJEPA keep skill on Kinetics-700 clips?", "Yes",
              "skill change $\\times 10^3$: plain \\nRetSkillPlain{}, LoRA \\nRetSkillLora{}, RAW and FactorJEPA intervals "
              "include zero"),
+            ("Does the ladder hold for a second model family?", "TODO",
+             "\\pend{L6b}{plain, RAW, RAW plus the fix and LoRA on a second family, three seeds}"),
+        ]),
+        # owner approval Sun Dec 27 2026: H1 raters 2 and 3, O9 reappearance labels, O14 matched occlusion (N35)
+        ("Labels checked by people (\\cref{sec:benchmark})", [
+            ("Do raters confirm the H1 candidate interactions?", "TODO",
+             "rater 1: \\nIcHOneCandInt{} of \\nIcHOneNCand{} candidates, \\pend{H1}{majority of 3, Fleiss $\\kappa$}"),
+            ("Does a large box overlap mark a hidden road user?", "TODO",
+             "rater 1: \\nIcHOneOverlapOcc{} of \\nIcHOneOverlapN{} pairs with box IoU of at least one half, "
+             "\\pend{H1}{majority of 3}"),
+            ("Is a road user predicted well after a real occlusion?", "TODO",
+             "\\pend{O9}{reappearance times by raters, against a synthetic mask of the same length}"),
+            ("Is DENSEWORLD more occluded than BDD100K and nuScenes?", "TODO",
+             "\\pend{O14}{the same tagger on scene-matched clips}"),
         ]),
     ]
     out = ["% tab_ablations.tex: GENERATED by overleaf/v6_ICML_2027/draft/tools/gen_numbers_icml.py; do not edit by hand.",
            "% Answers rest on the generator's guards; values in numbers_icml.tex and common/numbers.tex.",
-           "\\begin{table*}[t]",
+           "\\begin{table*}[!t]",  # [!t]: taller than the default top fraction since the pending rows (Dec 27)
            "\\caption{Every ablation as a yes/no question, its answer and the evidence. 1B models trained on the 10k set, "
            "scored on unseen-video clips unless the row names another set. Intervals are 95\\%, over seeds when a method "
-           "has several and over source videos otherwise.}",
+           "has several and over source videos otherwise. RAW: the same staged update on raw clips. $D$: feature "
+           "dispersion (\\cref{eq:dispersion}). C1 and C2: the M2 claims that an update lowers $D$ and encoder Motion "
+           "cosine. Red n/a: a check still running, named by its plan row.}",
            "\\label{tab:ablations}",
            "\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}",
            "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{2.75in}c>{\\raggedright\\arraybackslash}p{3.38in}@{}}",
@@ -880,15 +932,100 @@ def write_ablations():
             out.append("\\midrule")
         out.append(f"\\multicolumn{{3}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
         for q, a, e in rows:
-            if len(q.split()) > 12 or not q.endswith("?") or a not in ("Yes", "No"):
+            # TODO: an approved check whose result is pending (owner Sun Dec 27 2026: red n/a until it lands); the
+            # draft is never submitted with one (check_draft.py counts them as open slots)
+            if len(q.split()) > 12 or not q.endswith("?") or a not in ("Yes", "No", "TODO"):
                 raise ValueError(f"ablation row breaks the yes/no format: {q!r} {a!r}")
-            out.append(f"{q} & {'\\textbf{Yes}' if a == 'Yes' else a} & {e} \\\\")
+            cell = {"Yes": "\\textbf{Yes}", "No": "No", "TODO": "\\todona{}"}[a]
+            out.append(f"{q} & {cell} & {e} \\\\")
     out += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
     (OVERLEAF.parent / "knowledge-base/tables/tab_ablations.tex").write_text("\n".join(out) + "\n")
+
+
+def resolve_cfg(name: str) -> dict:
+    """A training config with its 'extends' chain merged, as the trainers read it."""
+    def deep(a, b):
+        out = dict(a)
+        for k, v in b.items():
+            out[k] = deep(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+        return out
+    with open(OVERLEAF.parent / "configs/train" / name) as fh:
+        d = yaml.safe_load(fh) or {}
+    parent = d.pop("extends", None)
+    return deep(resolve_cfg(parent), d) if parent else d
+
+
+def write_settings():
+    """Settings of every 1B method on the 10k set, read from the run configs (L8 and L15 of
+    official_review/other_papers/TODOs.md, plan row T3). Hours are measured only for the staged schedule
+    (overleaf/run_times.json); the other cells print a red n/a until their job logs are read."""
+    rt = load(OVERLEAF / "run_times.json")
+    staged_h = [r for r in rt["run_types"] if r["run_type"].startswith("Training, 1B (V-JEPA 2.1 ViT-g) staged")]
+    if len(staged_h) != 1:
+        raise RuntimeError("run_times.json: expected one 1B staged-schedule row")
+    staged_h = f"{staged_h[0]['median_h']:.1f}"
+    depth = 40  # V-JEPA 2.1 ViT-g (1B) encoder blocks, as the method text states
+    rows = []
+    arms = [("Plain continued pretraining", "pretrain_encoder.yaml"), ("Full fine-tuning", "full_ft_encoder.yaml"),
+            ("LP-FT", "lpft_encoder.yaml"), ("LoRA", "peft_lora_encoder.yaml"), ("DoRA", "peft_dora_encoder.yaml"),
+            ("Auto-RGN", "surgical_autorgn_encoder.yaml"), ("RAW", "surgery_raw_encoder.yaml"),
+            ("FactorJEPA (Ours)", "surgery_3stage_DI_diheavy_encoder.yaml"),
+            ("One-stage RAW", "surgery_raw_onestage_encoder.yaml")]
+    for label, f in arms:
+        c = resolve_cfg(f)
+        o = c["optimization"]
+        sg = c.get("surgery", {})
+        # plain continued pretraining (m09a1) updates its teacher by EMA in code; every other arm names it
+        teacher = sg.get("teacher_mode", "EMA" if f == "pretrain_encoder.yaml" else None)
+        if teacher is None:
+            raise RuntimeError(f"{f}: no surgery.teacher_mode")
+        teacher = {"EMA": "EMA", "FROZEN": "frozen"}[teacher]
+        if f == "pretrain_encoder.yaml":
+            lf = c["layer_freeze"]
+            part = f"blocks {lf['freeze_below']} and up" if lf["enabled"] else "all blocks"
+        elif "peft" in c:
+            part = f"rank-{c['peft']['r']} {'DoRA' if c['peft'].get('use_dora') else 'LoRA'} adapters"
+        elif sg.get("freeze_rule") == "auto_rgn":
+            part = f"{sg['auto_rgn']['k_blocks']} blocks picked by gradient"
+        else:
+            ub = [st["unfreeze_below"] for st in sg["stages"]]
+            ks = sorted({int(u * depth) for u in ub})
+            part = "all blocks" if ks == [depth] else (
+                f"first {ks[0]}, then {ks[-1]} of {depth}" if len(ks) > 1 else f"first {ks[0]} of {depth}")
+            if sg.get("lp_ft_stage0", {}).get("enabled"):  # a linear-probe warm-up of the head comes first
+                part = "probe, then " + part
+        lr = f"{o['lr']:.0e}".replace("e-0", "e-")
+        lr = f"${lr.split('e')[0]}\\times 10^{{{lr.split('e')[1]}}}$"
+        spd = "yes" if o.get("spd", {}).get("enabled") else "no"
+        hours = staged_h if f in ("surgery_raw_encoder.yaml", "surgery_3stage_DI_diheavy_encoder.yaml") else "\\todona{}"
+        rows.append(f"{label} & {teacher} & {part} & {lr} & {o['batch_size']} & {o['max_epochs']['poc']} & {spd} & "
+                    f"{hours} \\\\")
+    wds = {resolve_cfg(f)["optimization"]["weight_decay"] for _, f in arms}
+    if len(wds) != 1:
+        raise RuntimeError(f"methods differ in weight decay {wds}; the caption says they share it")
+    wd = wds.pop()
+    out = ["% tab_settings.tex: GENERATED by tools/gen_numbers_icml.py from configs/train/*.yaml (extends merged) and",
+           "% overleaf/run_times.json; do not edit by hand.",
+           "\\begin{table}[t]",
+           "\\caption{Training settings of every 1B method on the 10k set, read from the run configurations. All share "
+           f"the clips, splits, V-JEPA masks, optimization budget, weight decay ({wd}) and a cosine learning-rate "
+           "schedule. Teacher: target encoder of the prediction loss. SPD: selective projection decay toward "
+           "the start weights. Hours: median wall time of one run on one 96 GB GPU, measured for the staged schedule. "
+           "Red n/a: not yet read from the job logs.}",
+           "\\label{tab:settings}",
+           "\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+           "% direction: none",
+           "% why: settings of each method, not a ranking",
+           "\\begin{tabular}{lllccccc}",
+           "\\toprule",
+           "Method & Teacher & Trained part & Peak lr & Batch & Epochs & SPD & Hours \\\\",
+           "\\midrule"] + rows + ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    (DRAFT / "tab_settings.tex").write_text("\n".join(out) + "\n")
 
 
 write_numbers()
 write_diag()
 write_ladder()
 write_ablations()
+write_settings()
 print(f"wrote {len(MACROS)} macros, tab_diagnosis.tex, tab_ladder.tex in {DRAFT}")

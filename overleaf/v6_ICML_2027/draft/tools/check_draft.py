@@ -24,7 +24,7 @@ PAGE_LIMIT = 8  # kit.json: 8 pages main text; references, impact and AI use sta
 TYPED = re.compile(r"(?<![\w.\\-])(\d+\.\d+|\d{1,3}(?:,\d{3})+|\d{3,})(?![\w.])(?!\\(?:column|line|text)width)")
 TYPED_OK = {"2026", "2027", "2.1"}  # years; 2.1 is the model name V-JEPA 2.1
 IDENTIFYING = re.compile(r"kapilw|wanaskar|github\.com/kapil|arxiv\.org/abs/2608|2608\.01049|factorjepa_anon", re.I)
-SOURCES = ["0_main.tex", "numbers_icml.tex", "tab_diagnosis.tex", "tab_ladder.tex", "tab_positioning.tex",
+SOURCES = ["0_main.tex", "numbers_icml.tex", "tab_diagnosis.tex", "tab_ladder.tex", "tab_positioning.tex", "tab_settings.tex",
            "icml_extra.bib"]
 
 

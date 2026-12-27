@@ -4,6 +4,8 @@
 
 **Data rule (owner Tue Dec 8 2026 ~7:10 PM PST):** no experiment trains on or runs inference over the 115k clips. Every GPU run uses only the 10k stratified subset (its training clips, its 451 validation clips and the 1,702 unseen-video test clips). G3 is dropped and G14 keeps only its 10k runs.
 
+**Owner approvals Sun Dec 27 2026 ~1:30 AM PST (ICWM, every open task of [our reviews](official_review/TODOs.md) and [other papers' reviews](official_review/other_papers/TODOs.md); all CPU tasks approved):** 🖥️ L7 one part off at a time on one-stage RAW, frozen teacher, partial freezing, projection decay, three seeds each (~45 GPU-h, launch by Wed Dec 30) · 🖥️ L6b the ladder on a second model family, on a second GPU (60+ GPU-h, G13) · 🖥️ L9b the fix's 8 coherence rows (~2 GPU-h, G15) · 🖥️ O14 matched BDD100K and nuScenes occlusion (2 to 7 GPU-h, N35) · 🖥️ L12b Vendi score (~3 GPU-h) · 👥 H1 raters 2 and 3 (~6.3 h each) · 👥 H2 · 👥 O9 reappearance labels. The ICWM draft carries each as a red note or red n/a cell; rater 1 finished H1 (300 of 300) Sun Dec 27 1:13 AM PST.
+
 **Due (PST):** 🔁 Continual Tue Dec 8 (freeze Sun Dec 6; accepted Mon Dec 14; website listing only, no poster or camera-ready, owner Fri Dec 18 2026) · 🚗 Human-Centric Fri Dec 25 (freeze Tue Dec 22; submitted, owner Sat Dec 26 2026; results Sat Jan 2) · 🌍 ICWM Sat Jan 9, 3:59 AM (Jan 8 AoE; replaces ICML, owner Fri Dec 25 2026).
 
 🔴 open · ⏳ queued · 🏃 running · ✅ done · ⛔ blocked · ⚪ waiting · 👤 owner · stage 🔬 diagnose, 📐 math, 🧪 benchmark, 🎯 interventions · 💰 🔥 high, 🟢 medium, 🟡 optional, 🔵 deferred

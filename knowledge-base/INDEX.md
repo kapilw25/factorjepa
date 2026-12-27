@@ -1,6 +1,6 @@
 # Knowledge base: every file, one link each
 
-Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Wed Dec 23 2026, 7:15 PM PST.
+Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files with their PDFs, 66 result files). Written by kb_lists.py, Sun Dec 27 2026, 1:37 AM PST.
 
 **Legend:** 🖼️ picture · 📊 table or number file · 📦 result file · 📝 read by an open draft · 🔒 read by a submitted draft only · ⚪ kept, read by no draft
 
@@ -40,9 +40,9 @@ Folder: `knowledge-base/` (128 files: 20 pictures, 42 tables and number files wi
 - 📊 [tables/numbers.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.pdf) · 129 KB · picture of numbers.tex
 - 📝 [tables/numbers.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers.tex) · 22 KB · Cog2Soc 🔒, Continual, Data2AgentEx 🔒, Human-Centric, ICML 2027
 - 📊 [tables/numbers_icml.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.pdf) · 112 KB · picture of numbers_icml.tex
-- 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 55 KB · Human-Centric, ICML 2027
+- 📝 [tables/numbers_icml.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/numbers_icml.tex) · 59 KB · Human-Centric, ICML 2027
 - 📊 [tables/tab_ablations.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.pdf) · 115 KB · picture of tab_ablations.tex
-- 📝 [tables/tab_ablations.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.tex) · 4 KB · ICML 2027
+- 📝 [tables/tab_ablations.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_ablations.tex) · 6 KB · ICML 2027
 - 📊 [tables/tab_cities.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.pdf) · 106 KB · picture of tab_cities.tex
 - 📝 [tables/tab_cities.tex](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_cities.tex) · 2 KB · Data2AgentEx 🔒, ICML 2027
 - 📊 [tables/tab_composition.pdf](https://github.com/kapilw25/factorjepa/blob/main/knowledge-base/tables/tab_composition.pdf) · 69 KB · picture of tab_composition.tex
