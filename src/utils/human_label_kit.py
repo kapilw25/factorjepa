@@ -44,6 +44,11 @@ estimated. Ratings are collected on a private Artifact page; src/utils/human_lab
          items_public.json copied, manifest_private.json with the new mp4_bytes and a "redraw" record) and stops if
          any redrawn item's render facts other than mp4_bytes differ from the manifest's: that would mean other
          frames, windows or boxes, not a redraw.
+  render-copies  draw chosen items again at their source clip's own width (never upscaled; owner, Sat Dec 26 2026:
+         "The page plays 320 BUT, DOWNLOAD the video at HIGHEST QUALITY [640 px or higher] possible"), every overlay
+         pixel size scaled by source width / render.width. Writes <out-dir>/clips/<id>.mp4, sheets and
+         copies_report.json (sizes per item) and stops if any render fact other than id (renamed by blinding),
+         mp4_bytes and size_px differs from the manifest's. The rating page plays the render.width clips; its Download button saves these copies.
 
 The YouTube link per item points at the clip's approximate start in the source video: the corpus clips are a
 contiguous greedy split (src/hf_denseworld_115k/reconstruct.py), so the offset is the sum of the earlier clips'
@@ -104,10 +109,17 @@ venv from `bash setup_env_uv.sh --render-min <venv_dir>`). H1 example, Thu Dec 2
         --items-public $K/kit/items_public.json --config configs/human_label_check.yaml --masks-dir $K/redraw/masks \\
         --shards-dir $K/redraw/clips_local/m00d_download_subset --note "red 5 px under blue 2 px" \\
         --out-dir $K/kit_redraw --workers 8 2>&1 | tee logs/h1_redraw_rerender_$(date +%Y%m%d_%H%M%S).log
+
+USAGE render-copies, full-resolution download copies of the H1 page clips (WHERE: any CPU box, repo root, same venv):
+    python -u src/utils/human_label_kit.py render-copies --manifest $K/manifest_private_blinded.json --ids all \\
+        --config configs/human_label_check.yaml --masks-dir $K/redraw/masks \\
+        --shards-dir $K/redraw/clips_local/m00d_download_subset --note "download copies at source width" \\
+        --out-dir $K/download_copies/h1 --workers 8 2>&1 | tee logs/h1_render_copies_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import copy
 import csv
+import io
 import json
 import subprocess
 import sys
@@ -132,6 +144,8 @@ from utils import human_label_presampled as presampled  # noqa: E402
 
 N_SAMPLED_FRAMES = 16   # m10 decode_video_bytes(num_frames=16): the frame grid every mask / box lives on
 STRATA = ("candidate", "near_negative", "far_negative")
+# render config keys in pixels at render.width: render-copies scales them by source width / render.width
+OVERLAY_PX_KEYS = ("red_thickness", "blue_thickness", "other_thickness", "red_outset_px", "timeline_px")
 
 
 # ── population scan ──────────────────────────────────────────────────────────
@@ -722,6 +736,66 @@ def cmd_rerender(args) -> None:
           f"{sum(sizes) / 1e6:.1f} MB (max {max(sizes) / 1e3:.0f} KB)")
 
 
+def render_item_full_width(job: tuple) -> dict:
+    """render_item at the source clip's own width (never upscaled), every pixel size of the overlay scaled by
+    source width / render.width, so the copy shows the page clip's boxes, pair, window and times in full detail."""
+    item, tar_path, member, mask_path, out_dir, rcfg, groups_of = job
+    with tarfile.open(tar_path) as tf:
+        head = tf.extractfile(member).read()
+    with av.open(io.BytesIO(head)) as c:
+        w0 = int(c.streams.video[0].codec_context.width)
+    if w0 % 2:
+        raise RuntimeError(f"render-copies: {item['clip_key']} is {w0} px wide; libx264 yuv420p needs an even width")
+    k = w0 / rcfg["width"]
+    full = dict(rcfg, width=w0)
+    for key in OVERLAY_PX_KEYS:
+        full[key] = max(1, int(round(rcfg[key] * k)))
+    return render_item((item, tar_path, member, mask_path, out_dir, full, groups_of))
+
+
+def cmd_render_copies(args) -> None:
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    rcfg = cfg["render"]
+    groups_of = {cat: g for g, cats in cfg["category_groups"].items() for cat in cats}
+    man = json.loads(Path(args.manifest).read_text())
+    items = chosen_items(man, args.ids, args.manifest)
+    out = Path(args.out_dir)
+    (out / "clips").mkdir(parents=True, exist_ok=True)
+    (out / "sheets").mkdir(parents=True, exist_ok=True)
+    masks = Path(args.masks_dir)
+    for it in items:
+        pth = masks / (it["clip_key"].replace("/", "__") + ".npz")
+        if not pth.exists():
+            raise RuntimeError(f"render-copies: mask file missing for {it['clip_key']}: {pth}")
+    side = index_shards(Path(args.shards_dir), {it["clip_key"] for it in items})
+    jobs = [(it, side[it["clip_key"]][0], side[it["clip_key"]][1],
+             str(masks / (it["clip_key"].replace("/", "__") + ".npz")), str(out), rcfg, groups_of) for it in items]
+    facts = {}
+    with Pool(args.workers) as pool:
+        for r in tqdm(pool.imap_unordered(render_item_full_width, jobs), total=len(jobs), desc="full-width copies"):
+            facts[r["id"]] = json.loads(json.dumps(r))
+    changed = {}
+    for it in items:
+        diff = sorted(k for k in set(facts[it["id"]]) | set(it["render"])
+                      # id: a blinded manifest renames items (render.id keeps the kit id h268, the item is c021)
+                      if k not in ("id", "mp4_bytes", "size_px") and facts[it["id"]].get(k) != it["render"].get(k))
+        if diff:
+            changed[it["id"]] = {k: [it["render"].get(k), facts[it["id"]].get(k)] for k in diff}
+    if changed:
+        raise RuntimeError(f"render-copies: {len(changed)} items differ from {args.manifest} beyond size (other frames, "
+                           f"windows or boxes), e.g. {dict(list(changed.items())[:2])}")
+    report = {"created": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "from_manifest": str(args.manifest), "note": args.note,
+              "render": rcfg, "overlay_px_scaled": list(OVERLAY_PX_KEYS), "n_items": len(items),
+              "render_facts_equal": "every fact but id, mp4_bytes and size_px equals the source manifest's",
+              "size_px": {i: facts[i]["size_px"] for i in sorted(facts)},
+              "mp4_bytes": {i: facts[i]["mp4_bytes"] for i in sorted(facts)}}
+    (out / "copies_report.json").write_text(json.dumps(report, indent=1))
+    widths = sorted({facts[i]["size_px"][0] for i in facts})
+    sizes = [facts[i]["mp4_bytes"] for i in facts]
+    print(f"render-copies: {len(items)} items at source width ({widths} px), render facts equal the manifest's -> "
+          f"{out}; mp4 total {sum(sizes) / 1e6:.1f} MB (max {max(sizes) / 1e3:.0f} KB)")
+
+
 def cmd_clean(args) -> None:
     policy = resolve_cache_policy_interactive(args.cache_policy)
     guarded_delete(Path(args.out_dir), policy, label="human-label kit scratch")
@@ -783,6 +857,16 @@ def main() -> None:
     rr.add_argument("--note", required=True, help="why the clips are redrawn (kept in the manifest's redraw record)")
     rr.add_argument("--out-dir", required=True)
     rr.add_argument("--workers", type=int, required=True)
+    rc = sub.add_parser("render-copies")
+    rc.add_argument("--manifest", required=True, help="a manifest_private.json whose items carry clip_key, pair and "
+                                                       "render (the page clips' facts)")
+    rc.add_argument("--ids", nargs="+", required=True, help="item ids, or the single word all")
+    rc.add_argument("--config", required=True)
+    rc.add_argument("--masks-dir", required=True)
+    rc.add_argument("--shards-dir", required=True)
+    rc.add_argument("--note", required=True, help="why the copies are made (kept in copies_report.json)")
+    rc.add_argument("--out-dir", required=True)
+    rc.add_argument("--workers", type=int, required=True)
     args = ap.parse_args()
     if args.cmd == "build":
         cmd_build(args)
@@ -794,6 +878,8 @@ def main() -> None:
         cmd_fetch_list(args)
     elif args.cmd == "rerender":
         cmd_rerender(args)
+    elif args.cmd == "render-copies":
+        cmd_render_copies(args)
     else:
         cmd_clean(args)
 
