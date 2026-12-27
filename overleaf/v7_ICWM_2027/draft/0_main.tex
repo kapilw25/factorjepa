@@ -89,12 +89,12 @@ Two findings change how we read such updates. A second, partly frozen update on 
 
 \paragraph{Splits.} The full corpus has a clip-level split into \nAnnotated{} training, \nValClips{} validation and \nTestClips{} test clips, of which \nIcFullClips{} are scored at 115k. A stratified subset of 10k clips, the 10k set, has \nIcTenKTestClips{} test clips. In both a source video can give clips to both sides. Two stricter splits test generalization. The video-disjoint split holds \nHeldoutClips{} clips from \nHeldoutVideos{} source videos that gave no training or validation clip to the 1B-parameter models. The city-disjoint split holds out \nIcCityNames{} (\nIcCityClips{} clips, \nIcCityVideos{} videos). Since \nIcCityPoolHeld{} of the \nIcCityPool{} clips in the 10k training pool come from these cities, we retrain four 1B models without them and score the 10k set's clips from these cities, at most \nIcCityPerVideo{} per video (\nIcGfourClips{} clips, \nIcGfourVideos{} videos). A Western reference set (\nWestClips{} clips, \nWestVideos{} videos, \nWestCities{} cities) tests transfer to a source-like domain.
 
-\paragraph{Density.} A world model calibrated on lane-structured driving data meets a shifted distribution here. Against BDD100K and nuScenes clips grouped by the same scene types, DENSEWORLD has more agents per clip and a larger share of pixels covered by agents on each of the six types compared (\cref{fig:density}). \Cref{tab:density} adds the axes for which a published comparison exists: the mix of road-user types (entropy over six groups, computed with one formula on the published counts) and the share of agents cut by the frame edge are both higher. \pend{O14}{occlusion and interaction pressure on BDD100K and nuScenes with our tagger}
+\paragraph{Density.} A world model calibrated on lane-structured driving data meets a shifted distribution here. Against BDD100K and nuScenes clips grouped by the same scene types, DENSEWORLD has more agents per clip and a larger share of pixels covered by agents on each of the six types compared (\cref{fig:density}). \Cref{tab:density} adds the axes for which a published comparison exists: the mix of road-user types (entropy over six groups, computed with one formula on the published counts) and the share of agents cut by the frame edge are both higher. Interaction pressure counts close pairs per frame, centres under a fifth of the frame width apart, and occlusion the share of road users partly hidden by another. \pend{O14}{occlusion and interaction pressure on BDD100K and nuScenes with our tagger}
 
 % the density table is back in the body (owner HARD RULE Sun Dec 27 2026); its figure stays in the appendix
 \begin{table}[t]
-\begin{minipage}[c]{0.44\textwidth}  % caption beside the table, no empty margins (ICWM layout)
-\caption{Density axes of DENSEWORLD-115k (Ours) against published statistics. Count density and occupancy are higher on all six scene types (\cref{fig:density}). Heterogeneity: entropy (bits) of the road-user group mix, all boxes pooled. Truncation: share of agents whose box touches the frame edge (BDD100K: annotated as extending outside the image). Det.: BDD100K detection set. MOT: its tracking set. Interaction pressure: close pairs per frame (centre distance under a fifth of the frame width). Occlusion: share of road users hidden in part by another. Red n/a: our tagger on scene-matched BDD100K and nuScenes clips, still running. $\cdot$: not published. Bold: the largest value in each row.}
+\begin{minipage}[c]{0.44\textwidth}\small  % caption beside the table, no empty margins (ICWM layout)
+\caption{Density axes of DENSEWORLD-115k (Ours) against published statistics, defined in the text. Det.\ and MOT: the BDD100K detection and tracking sets. Red n/a: our tagger on scene-matched clips, still running. $\cdot$: not published. Bold: the largest value in each row.}
 \label{tab:density}
 \end{minipage}\hfill\begin{minipage}[c]{0.54\textwidth}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -120,8 +120,8 @@ occlusion & \todona{} & \todona{} & \todona{} \\
 \paragraph{A larger check, in progress.} A second check over \nIcHOneCities{} cities (\nIcHOneClips{} clips, blinded to the pair type) also asks whether part of red or blue is hidden behind another road user (\cref{tab:human}). So far \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters has finished. That rater confirms \nIcHOneCandInt{} of the candidate interactions, against \nHumanPrec{} in the first check. Across all three pair types, \nIcHOneOverlapN{} pairs have boxes that overlap by at least half, and the rater calls \nIcHOneOverlapOcc{} of them hidden, which fits one object boxed twice. \pend{H1}{raters 2 and 3} \pend{H2}{a thousand labels, yielding} \pend{O9}{reappearance after real occlusion}
 
 \begin{table}[t]
-\begin{minipage}[c]{0.31\textwidth}  % caption beside the table, no empty margins (ICWM layout)
-\caption{Human checks of automatic pairs, share of Yes by pair type. First check: \nHumanPairs{} pairs, majority of 3 raters, 95\% bias-corrected bootstrap (BCa) intervals, rater agreement (Fleiss $\kappa$, 1 is full) \nHumanKappa{} (interact) and \nIcHumanKappaReal{} (two road users). Second check: \nIcHOneClips{} blinded clips, rater 1 of 3, Wilson 95\% intervals. Near miss: never met the candidate rule but came within twice its distance. Hidden: part of red or blue is behind another road user. $\cdot$: not asked. Red n/a: waits for raters 2 and 3. Bold: the highest value in each column of each check.}
+\begin{minipage}[c]{0.31\textwidth}\small  % caption beside the table, no empty margins (ICWM layout)
+\caption{Human checks of automatic pairs: share of Yes by pair type, 95\% intervals. First check: \nHumanPairs{} pairs, majority of 3 raters, bootstrap (BCa) intervals. Second check: \nIcHOneClips{} blinded clips, rater 1 of 3, Wilson intervals. Near miss: within twice the candidate distance. Hidden: part of either road user is covered. $\cdot$: not asked. Red n/a: raters 2 and 3. Bold: highest per column and check.}
 \label{tab:human}
 \end{minipage}\hfill\begin{minipage}[c]{0.67\textwidth}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -134,6 +134,7 @@ Check & Pair type & Two road users & Hidden & Interact \\
 first & candidate & \nIcHumanReal{} & $\cdot$ & \textbf{\nHumanPrec{}} \nHumanPrecCI{} \\
  & near miss & \textbf{\nIcHumanNearReal{}} & $\cdot$ & \nIcHumanNear{} \nIcHumanNearCI{} \\
  & far & \textbf{\nIcHumanFarReal{}} & $\cdot$ & \nIcHumanFar{} \nIcHumanFarCI{} \\
+ & Fleiss $\kappa$ & \nIcHumanKappaReal{} & $\cdot$ & \nHumanKappa{} \\
 \midrule
 second & candidate (\nIcHOneNCand{}) & \nIcHOneCandReal{} \nIcHOneCandRealCI{} & \nIcHOneCandOcc{} \nIcHOneCandOccCI{} & \textbf{\nIcHOneCandInt{}} \nIcHOneCandIntCI{} \\
  & near miss (\nIcHOneNNear{}) & \nIcHOneNearReal{} \nIcHOneNearRealCI{} & \nIcHOneNearOcc{} \nIcHOneNearOccCI{} & \nIcHOneNearInt{} \nIcHOneNearIntCI{} \\

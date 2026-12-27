@@ -1,6 +1,6 @@
 # Ablation tracker: every ablation and check, and where each draft shows it
 
-Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Sun Dec 27 2026 3:13 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
+Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and on every draft build), last run Sun Dec 27 2026 3:24 AM PST. Do not edit by hand. Inventory: the audit-ablation-coverage profile; drafts read from their built PDFs.
 
 **Legend:** ✅ done or shown · 🔧 running · ⛔ blocked · ⏳ not yet or planned · 🟡 placeholder or early · ❌ missing · ⚪ closed or left out by plan · ❓ no status
 
@@ -23,7 +23,7 @@ Written by kb_ablation_tracker.py (called by kb_tracker.py every 15 minutes and 
 | Seeds 4 and 5 (FactorJEPA, RAW, LoRA) | ✅ done | ❌ missing | ✅ text | ✅ text |
 | M1 variance split by seed, video and clip (N2) | ✅ done | ✅ text | ✅ text | ✅ text |
 | N3 breakdown by scene type | ✅ done | ❌ missing | ✅ table | ✅ text |
-| N14 density axes 3 to 5 | ✅ done | ❌ missing | ✅ text | ✅ table |
+| N14 density axes 3 to 5 | ✅ done | ❌ missing | ✅ text | ✅ text |
 | N15 115k and 2B effects clustered by video (T2) | ✅ done | ❌ missing | ✅ text | ✅ text |
 | M2 tests (shrinkage failed; restated as feature contraction) | ✅ done | ✅ text | ✅ text | ✅ text |
 | N32 Motion cosine on encoder features only | ✅ done | ❌ missing | ✅ table | ✅ table |

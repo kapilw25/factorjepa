@@ -771,7 +771,7 @@ def side_caption(lines, cap_w, tab_w):
     i = next(k for k, ln in enumerate(lines) if ln.startswith("\\begin{table}"))
     j = next(k for k, ln in enumerate(lines) if ln.startswith("\\label{"))
     e = max(k for k, ln in enumerate(lines) if ln.startswith("\\end{table}"))
-    return (lines[:i + 1] + [f"\\begin{{minipage}}[c]{{{cap_w}\\textwidth}}"] + lines[i + 1:j + 1]
+    return (lines[:i + 1] + [f"\\begin{{minipage}}[c]{{{cap_w}\\textwidth}}\\small"] + lines[i + 1:j + 1]
             + [f"\\end{{minipage}}\\hfill\\begin{{minipage}}[c]{{{tab_w}\\textwidth}}"] + lines[j + 1:e]
             + ["\\end{minipage}"] + lines[e:])
 
@@ -781,9 +781,7 @@ def write_diag():
            "\\begin{table}[t]",
            "\\caption{FactorJEPA (Ours) against its strongest rival on 13 diagnostics. The upper four rows measure "
            "prediction, the lower nine temporal coherence and semantics. Each row's rival is the best other method on the "
-           "same test clips, a conservative reference chosen on the test set. Rival: L LoRA, D DoRA, F full fine-tuning, "
-           "C plain continued pretraining, Z frozen backbone. At 115k only LoRA and the frozen backbone were trained or "
-           "scored. $\\downarrow$ or $\\uparrow$: lower or higher is better. 2B$\\cdot$10k: the 2B model adapted on the 10k set, scored on its \\nIcTenKTestClips{} test clips (1B$\\cdot$115k: \\nIcFullClips{}). L1 rows are embedding errors, probe rows accuracies or correlations, all unitless. "
+           "same test clips (key under the table). $\\downarrow$ or $\\uparrow$: lower or higher is better. 2B$\\cdot$10k: the 2B model adapted on the 10k set, scored on its \\nIcTenKTestClips{} test clips (1B$\\cdot$115k: \\nIcFullClips{}). L1 rows are embedding errors, probe rows accuracies or correlations, all unitless. "
            "Motion cosine on encoder features only. \\added{L5}{One training run (seed 1) per cell: the seed term "
            "of each gap is in \\cref{sec:mone}.} Bold: the better of each pair (neither when equal).}",
            "\\label{tab:diagnosis}",
@@ -803,7 +801,9 @@ def write_diag():
         body.append(f"{label} & " + " & ".join(cells) + " \\\\")
         if i == 3:
             body.append("\\midrule")
-    tail = ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    tail = ["\\midrule", "\\multicolumn{7}{@{}p{0.62\\textwidth}@{}}{Rival: L LoRA, D DoRA, F full fine-tuning, C plain continued "
+            "pretraining, Z frozen backbone. At 115k only LoRA and the frozen backbone were trained or scored.} \\\\",
+            "\\bottomrule", "\\end{tabular}", "\\end{table}"]  # key in the table: the side caption stays no taller than the table
     (DRAFT / "tab_diagnosis.tex").write_text("\n".join(side_caption(hdr + body + tail, 0.34, 0.64)) + "\n")
 
 
