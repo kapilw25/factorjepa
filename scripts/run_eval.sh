@@ -404,7 +404,9 @@ encoder_predictor_ckpt_for() {                  # encoder+predictor — Stage 8 
         m09a_*) echo "$(_train_root_for "$bb")/${d}/m09a_ckpt_best.pt" ;;
         # iter18 baselines (m09b/d/e/f) were cp'd from m09c1 → they inherit CHECKPOINT_PREFIX
         # "m09c_ckpt" and write m09c_ckpt_best.pt (verified: every baseline SANITY dir has it).
-        m09b_*|m09c_*|m09d_*|m09e_*|m09f_*) echo "$(_train_root_for "$bb")/${d}/m09c_ckpt_best.pt" ;;
+        # L9b (Dec 27 2026): m09g (G15 RAW plus the dispersion penalty, cp m09c1) writes m09c_ckpt_best.pt too; it was
+        # missing here, so Stages 8/8b skipped the fix's arms with only a warning (tests/test_l9b_fix_coherence_eval.py).
+        m09b_*|m09c_*|m09d_*|m09e_*|m09f_*|m09g_*) echo "$(_train_root_for "$bb")/${d}/m09c_ckpt_best.pt" ;;
         *)      echo "" ;;
     esac
 }

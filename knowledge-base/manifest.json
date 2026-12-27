@@ -2,7 +2,7 @@
  "what": "every file of the knowledge base with its sha256 (written by kb_sync.py)",
  "items": {
   "__pycache__/kb_tex_pdf.cpython-312.pyc": {
-   "sha256": "186cc63dd066bc3b31ce6c617ce2df795ebd215ce5e70ac7b6449c7461cae474",
+   "sha256": "40b5d63216826aaf3f93b0480bda08addcb64310b502628b3d3af8e4437b3d95",
    "bytes": 16800
   },
   "figures/candidates/fig1_real_views.pdf": {
@@ -86,7 +86,7 @@
    "bytes": 177854
   },
   "kb_ablation_tracker.py": {
-   "sha256": "8c5f471d2ac726a502fb0e43c905d7a23788b0f080be3007c3e1d7898c9eb5d4",
+   "sha256": "315ff394a51d85a8575ebae31db54bc1b8de1ebc7417e5efab7a96155c43a81c",
    "bytes": 6092
   },
   "kb_cron.sh": {
@@ -94,15 +94,15 @@
    "bytes": 1102
   },
   "kb_lists.py": {
-   "sha256": "23baab0355f121e4f44deb7b55099c9780767eac3ae16d216c2c0d6e11ae9648",
+   "sha256": "ac2ed5ed22ba541157bfb19b3f3e1b70ad53406cb6972ee7959f9f029e9266b9",
    "bytes": 12449
   },
   "kb_tex_pdf.py": {
-   "sha256": "ae5f0af2aff6930eb5d48c2539fb1e692cd9b03db9f61b9dc0eb3f374491b36f",
+   "sha256": "e0b0e7aa0b3dc139607c3fa08e16c6ab065bb9606bd3770ce50497315f570303",
    "bytes": 8795
   },
   "kb_tracker.py": {
-   "sha256": "69b6eeb1d570cf23466bb9488bda5e7287194619a34d519d52e027c92e3938b7",
+   "sha256": "fc0868423141ffd15cffb24b81ba44c2deaa2d7149fd13bb1ea135528c5fae78",
    "bytes": 14242
   },
   "results/background_swap_1B10k_heldout.json": {
@@ -378,19 +378,19 @@
    "bytes": 22737
   },
   "tables/numbers_icml.pdf": {
-   "sha256": "a2b084bc9d66d3375e367ff0da103c66d1e974ad1752013551d99f01370dfd8e",
-   "bytes": 116292
+   "sha256": "75b4d62efe4ff278d927c954a9c9e055a12a95d3aa4e6a11d51720943af14031",
+   "bytes": 116380
   },
   "tables/numbers_icml.tex": {
-   "sha256": "af79b7de5839bc84fcf1095dc78ee69abef5952062ca341fde50df605d467eb2",
-   "bytes": 60226
+   "sha256": "bc96e5fde63562448f8b6b7299b8c794c95f31b12c987c87bcad067cbec75a90",
+   "bytes": 60951
   },
   "tables/tab_ablations.pdf": {
    "sha256": "110beabf2956e0fe5e0da4cb0c20a45ab54e146d5aa8cd1ebd54be66fb1c9a3b",
    "bytes": 124628
   },
   "tables/tab_ablations.tex": {
-   "sha256": "423e0b56632c52ccd5de225216e60b6ce282cfc6c403c72a416c7b1120cb5382",
+   "sha256": "e703609da8946f4f17d54890a4f2ae1ef37fd2dcf59e17f1f8fb4eacd87d167f",
    "bytes": 6544
   },
   "tables/tab_cities.pdf": {
@@ -418,12 +418,12 @@
    "bytes": 1116
   },
   "tables/tab_diagnosis.pdf": {
-   "sha256": "b518a8bc6146e2ad82f17e4df10099dac88b4f166484ca6239a89e2615910353",
-   "bytes": 93047
+   "sha256": "eb0d4c2244a0b6c0287ecdf0a2e81f9cc329ebb9077718c4a68082a9318dfbc7",
+   "bytes": 93049
   },
   "tables/tab_diagnosis.tex": {
-   "sha256": "7cda0742d96ef0c48a0154fbd5a273b1fb3d018f9bb8245411f64613dc785676",
-   "bytes": 4132
+   "sha256": "576cfe64ac382fd7f1767f14e98642db8c7a527d18c18cf8229ce62800a4b3c0",
+   "bytes": 4165
   },
   "tables/tab_forecast.pdf": {
    "sha256": "b140fa3469c9524b0ccc5187ced9f7e622d66dd2e5a6c56f9a7bdd3741ba4e61",
@@ -438,8 +438,8 @@
    "bytes": 92000
   },
   "tables/tab_ladder.tex": {
-   "sha256": "2a7987d887dbd0ea9d30ed059e8f351446d58ae9b65381ff3bd8528187f300b8",
-   "bytes": 3710
+   "sha256": "ff91acab9147c205e954709853f3a12c85c7849a6ea4ebc35e38d7e086bf10a8",
+   "bytes": 3716
   },
   "tables/tab_ladder_n36.pdf": {
    "sha256": "77b27e2e17ed8516cf06af8415e9e78b3e5d078584750931c9369249a4ea52e5",
@@ -486,7 +486,7 @@
    "bytes": 72975
   },
   "tables/tab_positioning.tex": {
-   "sha256": "7450a5d0c648c6e7ea1979034cb875f2a591ea1d848dd364b7d8a579e38d989a",
+   "sha256": "dd8e50e8cadbdd27dc037955e77f0e9298d48caa4aca1c4c6bfba5030f6bbe38",
    "bytes": 2309
   },
   "tables/tab_retention.pdf": {

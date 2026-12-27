@@ -1,0 +1,423 @@
+{
+  "what": "claim C1 of M2 retested with the Vendi score (plan task L12b)",
+  "scale": "1B 10k arms (seed 1) on the Western reference set",
+  "d_test": "knowledge-base/results/m2v2_western.json",
+  "root": "outputs/western_ref",
+  "arm_prefix": "vjepa_2_1_vitg_",
+  "ci_level": 0.95,
+  "n_resamples": 10000,
+  "bootstrap_seed": 42,
+  "bca_max_n": 50000,
+  "config": {
+    "path": "configs/eval/m2_vendi.yaml",
+    "d_check_abs_tol": 1e-06,
+    "trace_check_abs_tol": 1e-09,
+    "vendi_check_rel_tol": 1e-08
+  },
+  "preregistered": {
+    "written": "Sun Dec 27 2026 3:45 AM PST, before any Vendi score was computed on any encoder feature of this project (the code was tested on synthetic arrays only)",
+    "owner_decision": "Sun Dec 27 2026 (plan task L12b, overleaf/TODOs.md): repeat the C1 contraction test with a second spread score, the Vendi score, on the same pairs, data sets and paired intervals as the D test",
+    "why": "Reviewers of a close paper (Representation Dispersion) asked for a second spread score: an average cosine distance alone does not show spread or diversity. D measures how far the normalised features sit from their mean direction; the Vendi score counts how many directions they spread over.",
+    "what_is_already_known": {
+      "D_test_results": "m2v2_western.json, m2v2_city_heldout.json, m2v2_heldout_seeds1_3.json and m2v2_heldout_seeds4_5.json (this folder): C1 held in every core pair on all four data sets, no contradiction",
+      "vendi": "not computed on any of these features before this file was written"
+    },
+    "definitions": {
+      "features": "the same as the D test: the first model.embed_dim columns of probe_motion_cos/<arm>/pooled_features_test.npy (mean-pooled encoder tokens), L2-normalised per clip, on the D test's clip set (the clips shared by every arm's per-clip files it reads)",
+      "vendi_score": "Friedman and Dieng 2023 (TMLR, arXiv:2210.02410): VS = exp(-sum_j lam_j log lam_j), lam_j the eigenvalues of K/n, K_ab = u_a . u_b the cosine-similarity kernel of the n normalised features; eigenvalues <= 0 dropped as in the reference code (github.com/vertaix/Vendi-Score). VS runs from 1 (one direction) to n (orthogonal features).",
+      "per_clip_split": "h_i = -u_i^T log(C) u_i with C = U^T U / n (same non-zero eigenvalues as K/n); mean_i h_i = log VS exactly, h_i >= 0",
+      "pairs": "the D test's families and pairs: A:B, delta = B minus A; core pairs plain:RAW, plain:FactorJEPA, RAW:FactorJEPA, LoRA:FactorJEPA where the D json lists them, plus the C1-only pair plain:LoRA"
+    },
+    "prediction": {
+      "C1_vendi": "B's encoder features have a lower Vendi score than A's",
+      "test": "mean per-clip delta of h, B - A < 0 (= log(VS_B / VS_A) < 0)",
+      "pairs": "every core pair and plain:LoRA (as C1 of the D test)",
+      "failure": "video-clustered interval wholly above 0 in a core pair"
+    },
+    "intervals_and_pass_rule": {
+      "intervals": "the D test's: 95%, clip BCa (utils.bootstrap.paired_bca) and video-clustered (utils.paired_ladder.video_clustered_ci, whole source videos resampled), 10,000 resamples, seed from configs/pipeline.yaml; each arm's log C held fixed, as the D test holds each arm's centroid fixed",
+      "per_pair": "held = both intervals below 0; contradicted = the video-clustered interval wholly above 0; otherwise not separable (utils.shrinkage_tests.verdict); several seed pairs combined by utils.shrinkage_tests.family_verdict",
+      "per_data_set": "the D test's rule and counts (survive_min_held, fail_below_held from each D json): survives = no core pair contradicts and C1 with the Vendi score holds in at least survive_min_held core pairs; fails = a core pair contradicts, or it holds in fewer than fail_below_held core pairs; otherwise weak (utils.contraction_tests.claim_verdict)",
+      "paper_use": "the paper may say the contraction shows on a second spread score only if C1 with the Vendi score survives on the Western clips and on at least one of the city-disjoint clips or the unseen-video clips of seeds 4 and 5 (the M2 paper gate); a contradicted core pair is reported as a disagreement of the two scores; seeds 1 to 3 on the unseen-video clips are context only (the claim was formed there)"
+    }
+  },
+  "inputs": {
+    "families": {
+      "plain": [
+        "pretrain_encoder"
+      ],
+      "RAW": [
+        "surgery_raw_encoder"
+      ],
+      "FactorJEPA": [
+        "surgical_3stage_DI_diheavy_encoder"
+      ],
+      "LoRA": [
+        "peft_lora_encoder"
+      ]
+    },
+    "core_pairs": [
+      "plain:RAW",
+      "plain:FactorJEPA",
+      "RAW:FactorJEPA",
+      "LoRA:FactorJEPA"
+    ],
+    "c1_only_pairs": [
+      "plain:LoRA"
+    ],
+    "pooled": "probe_motion_cos/{arm}/pooled_features_test.npy:probe_motion_cos/{arm}/clip_keys_test.npy",
+    "l1_metrics_for_the_clip_set": [
+      "future=probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower",
+      "forward=predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower"
+    ],
+    "embed_dim": 1408,
+    "survive_min_held": 3,
+    "fail_below_held": 2
+  },
+  "n_clips": 1555,
+  "n_videos": 60,
+  "arm_values": {
+    "peft_lora_encoder": {
+      "vendi": 2.2579843,
+      "log_vendi": 0.8144725,
+      "vendi_eigvalsh_check": 2.2579843,
+      "dispersion": 0.1295506,
+      "dispersion_d_test": 0.1295506,
+      "top_eigenvalue": 0.8726948,
+      "n_nonzero_eigenvalues": 1408
+    },
+    "pretrain_encoder": {
+      "vendi": 2.4814396,
+      "log_vendi": 0.9088389,
+      "vendi_eigvalsh_check": 2.4814396,
+      "dispersion": 0.142866,
+      "dispersion_d_test": 0.142866,
+      "top_eigenvalue": 0.8595251,
+      "n_nonzero_eigenvalues": 1408
+    },
+    "surgery_raw_encoder": {
+      "vendi": 2.2345712,
+      "log_vendi": 0.8040493,
+      "vendi_eigvalsh_check": 2.2345712,
+      "dispersion": 0.1275809,
+      "dispersion_d_test": 0.1275809,
+      "top_eigenvalue": 0.8746263,
+      "n_nonzero_eigenvalues": 1408
+    },
+    "surgical_3stage_DI_diheavy_encoder": {
+      "vendi": 2.1830829,
+      "log_vendi": 0.780738,
+      "vendi_eigvalsh_check": 2.1830829,
+      "dispersion": 0.1225396,
+      "dispersion_d_test": 0.1225396,
+      "top_eigenvalue": 0.8795687,
+      "n_nonzero_eigenvalues": 1408
+    }
+  },
+  "statistics": [
+    {
+      "pair": "plain:RAW",
+      "seed": 1,
+      "test": "C1_vendi",
+      "metric": "encoder features, Vendi score",
+      "stat": "mean delta B-A of h = log(VS_B / VS_A)",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgery_raw_encoder",
+      "value": -0.1047895,
+      "clip_bca": [
+        -0.110195,
+        -0.099646
+      ],
+      "video_clustered": [
+        -0.12119,
+        -0.089409
+      ],
+      "verdict": "held",
+      "seconds": 0.3,
+      "vendi_ratio_b_over_a": 0.9005141,
+      "vendi_ratio_clip_bca": [
+        0.8956595,
+        0.9051578
+      ],
+      "vendi_ratio_video_clustered": [
+        0.8858656,
+        0.9144715
+      ],
+      "d_test_value": -0.0152851,
+      "d_test_verdict": "held"
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "seed": 1,
+      "test": "C1_vendi",
+      "metric": "encoder features, Vendi score",
+      "stat": "mean delta B-A of h = log(VS_B / VS_A)",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_encoder",
+      "value": -0.1281008,
+      "clip_bca": [
+        -0.13342,
+        -0.123087
+      ],
+      "video_clustered": [
+        -0.143744,
+        -0.113514
+      ],
+      "verdict": "held",
+      "seconds": 0.4,
+      "vendi_ratio_b_over_a": 0.8797647,
+      "vendi_ratio_clip_bca": [
+        0.8750975,
+        0.8841867
+      ],
+      "vendi_ratio_video_clustered": [
+        0.8661094,
+        0.8926917
+      ],
+      "d_test_value": -0.0203264,
+      "d_test_verdict": "held"
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "seed": 1,
+      "test": "C1_vendi",
+      "metric": "encoder features, Vendi score",
+      "stat": "mean delta B-A of h = log(VS_B / VS_A)",
+      "sign": -1,
+      "arm_a": "surgery_raw_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_encoder",
+      "value": -0.0233113,
+      "clip_bca": [
+        -0.024544,
+        -0.022149
+      ],
+      "video_clustered": [
+        -0.027326,
+        -0.019697
+      ],
+      "verdict": "held",
+      "seconds": 0.3,
+      "vendi_ratio_b_over_a": 0.9769583,
+      "vendi_ratio_clip_bca": [
+        0.9757548,
+        0.9780945
+      ],
+      "vendi_ratio_video_clustered": [
+        0.973044,
+        0.9804957
+      ],
+      "d_test_value": -0.0050413,
+      "d_test_verdict": "held"
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "seed": 1,
+      "test": "C1_vendi",
+      "metric": "encoder features, Vendi score",
+      "stat": "mean delta B-A of h = log(VS_B / VS_A)",
+      "sign": -1,
+      "arm_a": "peft_lora_encoder",
+      "arm_b": "surgical_3stage_DI_diheavy_encoder",
+      "value": -0.0337345,
+      "clip_bca": [
+        -0.0361,
+        -0.031462
+      ],
+      "video_clustered": [
+        -0.04225,
+        -0.02624
+      ],
+      "verdict": "held",
+      "seconds": 0.3,
+      "vendi_ratio_b_over_a": 0.9668282,
+      "vendi_ratio_clip_bca": [
+        0.9645438,
+        0.9690278
+      ],
+      "vendi_ratio_video_clustered": [
+        0.9586301,
+        0.9741013
+      ],
+      "d_test_value": -0.0070111,
+      "d_test_verdict": "held"
+    },
+    {
+      "pair": "plain:LoRA",
+      "seed": 1,
+      "test": "C1_vendi",
+      "metric": "encoder features, Vendi score",
+      "stat": "mean delta B-A of h = log(VS_B / VS_A)",
+      "sign": -1,
+      "arm_a": "pretrain_encoder",
+      "arm_b": "peft_lora_encoder",
+      "value": -0.0943663,
+      "clip_bca": [
+        -0.09946,
+        -0.089348
+      ],
+      "video_clustered": [
+        -0.11077,
+        -0.078484
+      ],
+      "verdict": "held",
+      "seconds": 0.2,
+      "vendi_ratio_b_over_a": 0.9099494,
+      "vendi_ratio_clip_bca": [
+        0.9053262,
+        0.9145273
+      ],
+      "vendi_ratio_video_clustered": [
+        0.8951446,
+        0.9245169
+      ],
+      "d_test_value": -0.0133154,
+      "d_test_verdict": "held"
+    }
+  ],
+  "summary": [
+    {
+      "pair": "plain:RAW",
+      "core": true,
+      "predicted": "< 0",
+      "verdict": "held",
+      "d_test_verdict": "held",
+      "agrees_with_d_test": true,
+      "per_seed_log_ratio": [
+        -0.1047895
+      ],
+      "per_seed_vendi_ratio": [
+        0.9005141
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.110195,
+          -0.099646
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.12119,
+          -0.089409
+        ]
+      ]
+    },
+    {
+      "pair": "plain:FactorJEPA",
+      "core": true,
+      "predicted": "< 0",
+      "verdict": "held",
+      "d_test_verdict": "held",
+      "agrees_with_d_test": true,
+      "per_seed_log_ratio": [
+        -0.1281008
+      ],
+      "per_seed_vendi_ratio": [
+        0.8797647
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.13342,
+          -0.123087
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.143744,
+          -0.113514
+        ]
+      ]
+    },
+    {
+      "pair": "RAW:FactorJEPA",
+      "core": true,
+      "predicted": "< 0",
+      "verdict": "held",
+      "d_test_verdict": "held",
+      "agrees_with_d_test": true,
+      "per_seed_log_ratio": [
+        -0.0233113
+      ],
+      "per_seed_vendi_ratio": [
+        0.9769583
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.024544,
+          -0.022149
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.027326,
+          -0.019697
+        ]
+      ]
+    },
+    {
+      "pair": "LoRA:FactorJEPA",
+      "core": true,
+      "predicted": "< 0",
+      "verdict": "held",
+      "d_test_verdict": "held",
+      "agrees_with_d_test": true,
+      "per_seed_log_ratio": [
+        -0.0337345
+      ],
+      "per_seed_vendi_ratio": [
+        0.9668282
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.0361,
+          -0.031462
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.04225,
+          -0.02624
+        ]
+      ]
+    },
+    {
+      "pair": "plain:LoRA",
+      "core": false,
+      "predicted": "< 0",
+      "verdict": "held",
+      "d_test_verdict": "held",
+      "agrees_with_d_test": true,
+      "per_seed_log_ratio": [
+        -0.0943663
+      ],
+      "per_seed_vendi_ratio": [
+        0.9099494
+      ],
+      "per_seed_clip_bca": [
+        [
+          -0.09946,
+          -0.089348
+        ]
+      ],
+      "per_seed_video_clustered": [
+        [
+          -0.11077,
+          -0.078484
+        ]
+      ]
+    }
+  ],
+  "claim": {
+    "core_pairs": {
+      "plain:RAW": "held",
+      "plain:FactorJEPA": "held",
+      "RAW:FactorJEPA": "held",
+      "LoRA:FactorJEPA": "held"
+    },
+    "verdict": "survives (held in 4/4 core pairs)",
+    "d_test_verdict": "survives (held in 4/4 core pairs)"
+  },
+  "interval_note": "each arm's log C is held fixed under resampling, as the D test holds each arm's centroid fixed; the ratio intervals are exp of the log-ratio intervals",
+  "seconds": 8.8
+}

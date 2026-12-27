@@ -407,3 +407,98 @@ cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; 
 grep -h "eval videomae_2_vitg_.* exit\|SKIP eval" logs/l6b_eval_queue_*.log 2>&1 | tee logs/l6b_eval_exits_$(date +%Y%m%d_%H%M%S).log
 python -u src/utils/hf_outputs.py upload-additive outputs/heldout_video 2>&1 | tee logs/upload_heldout_video_l6b_$(date +%Y%m%d_%H%M%S).log
 ```
+
+## 🩹 L9b: the dispersion fix's 8 unscored coherence rows (living plan row G15; owner approved Sun Dec 27 2026)
+
+```bash
+# WHERE: GPU box, in tmux, repo root /root/factorjepa, venv_walkindia, HF_TOKEN from .env. Eval only, no training.
+# Plan task L9b, G15 pass rule (ii). RAW plus the dispersion fix (m09g, seeds 1 to 3, trained Dec 9 to 11, checkpoints on
+# HF) was scored on unseen videos only for Future-frame L1, Forward L1, Mask-ratio slope, Motion cosine and L1 vs delta t.
+# The coherence rows the pass rule compares (frozen against adapted) exist for frozen and RAW seed 1 on the 1B 10k test
+# clips (1,825 clips, outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k), written by run_eval.sh --POC:
+#   temporal order, pace, arrow of time, TCC tau, TCC cycle error   m12f, Stage 8c
+#   action top-1                                                    m12a, Stages 2 (features) and 3 (probe)
+#   exposure bias, rollout drift                                    m12e, Stage 8b (--metric all also gives L1 vs delta t
+#                                                                   on these clips, the 9th coherence row)
+# This block runs those stages for the 3 fix arms with the same command and settings as the other 1B 10k arms.
+# Code fix (Dec 27 2026): run_eval.sh's predictor-checkpoint resolver had no m09g case, so Stages 8 and 8b skipped
+# these arms with only a warning. CPU proof: tests/test_l9b_fix_coherence_eval.py.
+# GPU-h ESTIMATE (overleaf/run_times.json, 0.55 h per held-out eval per arm): 3 x 0.55 = 1.7, about 2 GPU-h. This pass
+# also trains the action probe and the 3 temporal heads on the 10k training clips, which the held-out eval never ran,
+# so it can take longer; not measured.
+# Run it on a GPU that no training uses: every stage sizes its batches (and m12f its TCC pair chunks) from the free
+# VRAM when it starts, so a training beside it can run out of memory.
+set -o pipefail
+cd /root/factorjepa && git pull -q && git log --oneline -1
+source venv_walkindia/bin/activate
+set -a; source .env; set +a
+mkdir -p logs
+
+# Step 0: inputs. Every line must say PRESENT, and the GPU list must show no training process.
+# MISSING data or base checkpoint -> bash scripts/setup_new_box.sh --profile train-10k --skip-env (own tee log);
+# MISSING action_labels.json -> step 1a; MISSING checkpoint files -> step 1b.
+for F in data/eval_10k_local/eval_10k.json data/eval_10k_local/m04d_motion_features/motion_features.npy \
+         checkpoints/vjepa2_1_vitg_384.pt outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k/probe_action/action_labels.json; do
+    if [ -e "$F" ]; then echo "PRESENT $F"; else echo "MISSING $F"; fi
+done 2>&1 | tee logs/l9b_inputs_$(date +%Y%m%d_%H%M%S).log
+for D in m09g_surgery_raw_dispersion_encoder m09g_surgery_raw_dispersion_seed2_encoder m09g_surgery_raw_dispersion_seed3_encoder; do
+    for F in student_encoder.pt m09c_ckpt_best.pt motion_aux_head.pt; do
+        P=outputs/poc/vjepa_2_1_vitg_1B/train/$D/$F
+        if [ -e "$P" ]; then echo "PRESENT $P"; else echo "MISSING $P"; fi
+    done
+done 2>&1 | tee logs/l9b_ckpts_$(date +%Y%m%d_%H%M%S).log
+nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv 2>&1 | tee logs/l9b_gpu_apps_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 1, only for what step 0 printed MISSING. WHERE: GPU box, CPU and network only, /root/factorjepa.
+# 1a: the probe root of the 1B 10k arms (6.8 GB, whole tree): its action_labels.json holds the train / val / test split
+#     and motion classes frozen and RAW were scored with; Stage 1 is skipped in step 2, so it is never rebuilt.
+# 1b: the 3 fix arm folders (whole trees; 8.3 + 30.5 + 8.3 GB, seed 2's folder also keeps its resume anchors).
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+python -u src/utils/hf_outputs.py download-data outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k/probe_action \
+    2>&1 | tee logs/l9b_download_probe_action_$(date +%Y%m%d_%H%M%S).log
+for D in m09g_surgery_raw_dispersion_encoder m09g_surgery_raw_dispersion_seed2_encoder m09g_surgery_raw_dispersion_seed3_encoder; do
+    python -u src/utils/hf_outputs.py download-data outputs/poc/vjepa_2_1_vitg_1B/train/$D 2>&1 | tee logs/l9b_download_${D}_$(date +%Y%m%d_%H%M%S).log
+done
+```
+
+```bash
+# Step 2: the eval, about 2 GPU-h (estimate). WHERE: GPU box, tmux (e.g. tmux new -s l9b), /root/factorjepa.
+# One run_eval.sh per arm, so a failed arm does not stop the next (rerun it alone; CACHE_POLICY_ALL=1 keeps what is done).
+# Stages run: 2 and 3 (action top-1), 8b (m12e, all 6 predictor metrics), 8c (m12f, temporal order, pace, arrow of time,
+# TCC). Skipped: 1 (labels: the HF file of step 1a), 5, 6 and 8 (Motion cosine and Future-frame L1, scored on unseen
+# videos already), 11 (taxonomy), and 4, 7, 9, 9b, 9c, 10, 12, 13 (cross-arm summaries; the session builds the paired
+# intervals on the devbox CPU).
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+for A in surgery_raw_dispersion_encoder surgery_raw_dispersion_seed2_encoder surgery_raw_dispersion_seed3_encoder; do
+    echo "== $(date '+%F %T') eval_10k vjepa_2_1_vitg_$A"
+    ITER18_BACKBONE=vjepa_2_1_vitg EVAL_CORPUS=eval_10k CACHE_POLICY_ALL=1 PT_METRIC=all ET_METRIC=all \
+    SKIP_STAGES=1,4,5,6,7,8,9,9b,9c,10,11,12,13 ./scripts/run_eval.sh --POC --encoders "vjepa_2_1_vitg_$A" \
+        2>&1 | tee "logs/l9b_eval_10k_${A}_$(date +%Y%m%d_%H%M%S).log"
+    echo "== $(date '+%F %T') eval_10k vjepa_2_1_vitg_$A exit ${PIPESTATUS[0]}"
+done 2>&1 | tee logs/l9b_eval_queue_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
+# Step 3: check and upload (no-delete). WHERE: GPU box, after step 2 prints 3 "exit 0" lines.
+# Pass = 27 files listed and no "No such file": per arm the action-probe predictions, the exposure bias, rollout drift
+# and L1 vs delta t arrays, and the temporal order, pace, arrow of time, TCC tau and TCC cycle error arrays.
+# The session then downloads them on the devbox and scores pass rule (ii): each coherence gap of the fix to frozen
+# against RAW's gap, with video-clustered intervals.
+set -o pipefail
+cd /root/factorjepa && source venv_walkindia/bin/activate; set -a; source .env; set +a
+E=outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k
+for A in surgery_raw_dispersion_encoder surgery_raw_dispersion_seed2_encoder surgery_raw_dispersion_seed3_encoder; do
+    V=vjepa_2_1_vitg_$A
+    ls "$E/probe_action/$V/test_predictions.npy" \
+       "$E/predictor_temporal/$V/per_clip_teacher_free.npy" "$E/predictor_temporal/$V/per_clip_rollout.npy" \
+       "$E/predictor_temporal/$V/per_clip_tdist.npy" \
+       "$E/encoder_temporal/$V/per_clip_tov.npy" "$E/encoder_temporal/$V/per_clip_pace.npy" \
+       "$E/encoder_temporal/$V/per_clip_aot.npy" "$E/encoder_temporal/$V/per_clip_tcc_tau.npy" \
+       "$E/encoder_temporal/$V/per_clip_tcc_cycle.npy"
+done 2>&1 | tee logs/l9b_outputs_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/hf_outputs.py upload-additive "$E" 2>&1 | tee logs/upload_eval_10k_l9b_$(date +%Y%m%d_%H%M%S).log
+```

@@ -1,0 +1,27 @@
+{
+  "written": "Sun Dec 27 2026 3:45 AM PST, before any Vendi score was computed on any encoder feature of this project (the code was tested on synthetic arrays only)",
+  "owner_decision": "Sun Dec 27 2026 (plan task L12b, overleaf/TODOs.md): repeat the C1 contraction test with a second spread score, the Vendi score, on the same pairs, data sets and paired intervals as the D test",
+  "why": "Reviewers of a close paper (Representation Dispersion) asked for a second spread score: an average cosine distance alone does not show spread or diversity. D measures how far the normalised features sit from their mean direction; the Vendi score counts how many directions they spread over.",
+  "what_is_already_known": {
+    "D_test_results": "m2v2_western.json, m2v2_city_heldout.json, m2v2_heldout_seeds1_3.json and m2v2_heldout_seeds4_5.json (this folder): C1 held in every core pair on all four data sets, no contradiction",
+    "vendi": "not computed on any of these features before this file was written"
+  },
+  "definitions": {
+    "features": "the same as the D test: the first model.embed_dim columns of probe_motion_cos/<arm>/pooled_features_test.npy (mean-pooled encoder tokens), L2-normalised per clip, on the D test's clip set (the clips shared by every arm's per-clip files it reads)",
+    "vendi_score": "Friedman and Dieng 2023 (TMLR, arXiv:2210.02410): VS = exp(-sum_j lam_j log lam_j), lam_j the eigenvalues of K/n, K_ab = u_a . u_b the cosine-similarity kernel of the n normalised features; eigenvalues <= 0 dropped as in the reference code (github.com/vertaix/Vendi-Score). VS runs from 1 (one direction) to n (orthogonal features).",
+    "per_clip_split": "h_i = -u_i^T log(C) u_i with C = U^T U / n (same non-zero eigenvalues as K/n); mean_i h_i = log VS exactly, h_i >= 0",
+    "pairs": "the D test's families and pairs: A:B, delta = B minus A; core pairs plain:RAW, plain:FactorJEPA, RAW:FactorJEPA, LoRA:FactorJEPA where the D json lists them, plus the C1-only pair plain:LoRA"
+  },
+  "prediction": {
+    "C1_vendi": "B's encoder features have a lower Vendi score than A's",
+    "test": "mean per-clip delta of h, B - A < 0 (= log(VS_B / VS_A) < 0)",
+    "pairs": "every core pair and plain:LoRA (as C1 of the D test)",
+    "failure": "video-clustered interval wholly above 0 in a core pair"
+  },
+  "intervals_and_pass_rule": {
+    "intervals": "the D test's: 95%, clip BCa (utils.bootstrap.paired_bca) and video-clustered (utils.paired_ladder.video_clustered_ci, whole source videos resampled), 10,000 resamples, seed from configs/pipeline.yaml; each arm's log C held fixed, as the D test holds each arm's centroid fixed",
+    "per_pair": "held = both intervals below 0; contradicted = the video-clustered interval wholly above 0; otherwise not separable (utils.shrinkage_tests.verdict); several seed pairs combined by utils.shrinkage_tests.family_verdict",
+    "per_data_set": "the D test's rule and counts (survive_min_held, fail_below_held from each D json): survives = no core pair contradicts and C1 with the Vendi score holds in at least survive_min_held core pairs; fails = a core pair contradicts, or it holds in fewer than fail_below_held core pairs; otherwise weak (utils.contraction_tests.claim_verdict)",
+    "paper_use": "the paper may say the contraction shows on a second spread score only if C1 with the Vendi score survives on the Western clips and on at least one of the city-disjoint clips or the unseen-video clips of seeds 4 and 5 (the M2 paper gate); a contradicted core pair is reported as a disagreement of the two scores; seeds 1 to 3 on the unseen-video clips are context only (the claim was formed there)"
+  }
+}

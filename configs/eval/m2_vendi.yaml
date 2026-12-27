@@ -1,0 +1,9 @@
+# L12b (owner approval Sun Dec 27 2026): the Vendi score as M2's second spread score, claim C1 retested with it.
+# Read by src/utils/vendi_score.py --config. The pairs, families, data root, feature files, clip set and pass-rule counts
+# are NOT here: they come from the D test's result json (--d-test), so both scores run on the same clips and pairs.
+# Bootstrap resamples, interval level and seed come from configs/pipeline.yaml (bootstrap.n_iterations,
+# bootstrap.ci_level, data_prep.default_seed) through utils.bootstrap, as for the D test.
+
+d_check_abs_tol: 1.0e-6       # recomputed arm dispersion D vs the D json's arm_means (rounded there to 7 decimals): the features are the D test's
+trace_check_abs_tol: 1.0e-9   # |sum of the eigenvalues of K/n - 1|: rows are unit vectors, so the trace of K/n is exactly 1
+vendi_check_rel_tol: 1.0e-8   # exp(mean per-clip h) (SVD route) vs exp(entropy of eigvalsh) of the same features, relative
