@@ -330,6 +330,9 @@ class QwenBackend(VLMBackend):
             key = example.get("__key__", "unknown")
 
             tmp_path = os.path.join(tmp_dir, f"{key}.mp4")
+            # Dec 27 2026: N35 shard keys hold slashes (nuscenes/<city>/drive/<log>/<clip>), so the key's folders are
+            # made under tmp_dir; tmp_dir is removed whole at the end of the run.
+            os.makedirs(os.path.dirname(tmp_path), exist_ok=True)
             with open(tmp_path, "wb") as f:
                 f.write(mp4_bytes)
 
@@ -345,13 +348,20 @@ class QwenBackend(VLMBackend):
             text = self.processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
+            # Qwen3-VL input path of the official README (QwenLM/Qwen3-VL, qwen-vl-utils >= 0.0.14): frames come with
+            # their VideoMetadata and video_kwargs holds only do_sample_frames=False. Dec 27 2026: the Qwen2.5-VL path
+            # (a per-video fps LIST in video_kwargs) is refused by transformers 5.x processor validation ("Field 'fps'
+            # expected float, got list"), which made every clip a dummy tag. Patch size read from the processor (16).
             _image_inputs, video_inputs, video_kwargs = process_vision_info(
-                messages, return_video_kwargs=True
+                messages, image_patch_size=self.processor.video_processor.patch_size,
+                return_video_kwargs=True, return_video_metadata=True
             )
+            videos, metadatas = zip(*video_inputs)
 
             return {
                 "text": text,
-                "video_inputs": video_inputs,
+                "video_inputs": list(videos),
+                "video_metadata": list(metadatas),
                 "video_kwargs": video_kwargs,
                 "key": key,
             }
@@ -384,24 +394,22 @@ class QwenBackend(VLMBackend):
 
         # Collect texts and video inputs across the sub-batch
         texts = [pp["text"] for pp in items]
-        all_videos = []
-        all_fps = []
+        all_videos, all_metadata = [], []
         for pp in items:
             all_videos.extend(pp["video_inputs"])
-            all_fps.extend(pp["video_kwargs"].get("fps", []))
+            all_metadata.extend(pp["video_metadata"])
 
-        merged_kwargs = {}
-        if all_fps:
-            merged_kwargs = {"do_sample_frames": False, "fps": all_fps}
-
-        # Batched tokenization + vision processing (left-pad for decoder-only generation)
+        # Batched tokenization + vision processing (left-pad for decoder-only generation). Frames are already resized
+        # by qwen-vl-utils, so do_resize=False, as in the Qwen3-VL README; video_kwargs is {"do_sample_frames": False}.
         self.processor.tokenizer.padding_side = "left"
         inputs = self.processor(
             text=texts,
             videos=all_videos,
+            video_metadata=all_metadata,
             return_tensors="pt",
             padding=True,
-            **merged_kwargs,
+            do_resize=False,
+            **items[0]["video_kwargs"],
         ).to(self.model.device)
 
         # Single batched generate
@@ -435,8 +443,10 @@ class QwenBackend(VLMBackend):
                 inputs = self.processor(
                     text=[pp["text"]],
                     videos=pp["video_inputs"],
+                    video_metadata=pp["video_metadata"],
                     return_tensors="pt",
                     padding=True,
+                    do_resize=False,
                     **pp["video_kwargs"],
                 ).to(self.model.device)
 
@@ -512,6 +522,7 @@ class VideoLLaMA3Backend(VLMBackend):
             key = example.get("__key__", "unknown")
 
             tmp_path = os.path.join(tmp_dir, f"{key}.mp4")
+            os.makedirs(os.path.dirname(tmp_path), exist_ok=True)   # keys with slashes (N35 shards), as in the qwen backend
             with open(tmp_path, "wb") as f:
                 f.write(mp4_bytes)
 

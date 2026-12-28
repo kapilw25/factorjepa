@@ -67,3 +67,7 @@ Append-only. Each row is one file `VM<n>.md`. The PreToolUse hook `surface-visua
 | VM55 | plot-authoring | check and cross U+2713/U+2717 render light in DejaVu Sans Bold; use heavy U+2714/U+2718 |
 | VM56 | plot-authoring | Pillow saves RGB to PDF as JPEG, PDF differs from PNG; write the PDF via matplotlib, check pdfimages |
 | VM57 | data-truth | motion-class direction words rotated 45 degrees (bins start at -pi); trace bins to names before printing |
+| VM58 | plot-authoring | status grid labels done/now inline but leaves 19 of 21 "queued" squares unmarked and unkeyed; every status in the brief needs a mark and a key entry |
+| VM59 | plot-authoring | hatch lines struck the "now" label inside the hatched square (124 hatch px in the label box); give the label a white bbox or use a fill |
+| VM60 | plot-authoring | 0.8 h spacer between stacked bar segments drawn in data units pushed the bar to 120.5 h past the 120 tick; separate with a white edge |
+| VM61 | plot-authoring | explainer solid blue = done while the sibling GPU board's blue = still to run; one status colour map across figures for the same reader |
