@@ -3,12 +3,19 @@
 %   pdflatex appendix && bibtex appendix && pdflatex appendix && pdflatex appendix
 \documentclass{article}
 \input{preamble_icwm}
-\externaldocument{0_main}  % plain xr: label numbers cross over, links do not (xr-hyper printed the file name after every cross reference)
+\usepackage[bottom]{footmisc}  % with \raggedbottom (below) the page-1 footnote and footer stay at the page foot
+% the style's page-1 footer is a bottom float, which \raggedbottom leaves right under the text: set it with the
+% footnotes instead, so it sits at the page foot as in the paper
+\makeatletter\renewcommand{\@notice}{\insert\footins{\footnotesize\@noticestring\par}}\makeatother
+\ifarxiv\externaldocument{0_main_arxiv}\else\externaldocument{0_main}\fi  % plain xr: label numbers cross over, links do not (xr-hyper printed the file name after every cross reference)
 
 \hypersetup{pdftitle={Supplementary Appendix: What Continued Pretraining Gains and Costs in a Video World Model}}
 \begin{document}
+% the appendix is its own PDF and holds the shared files' wide tables, up to 1.3 in wider than the paper's 5.5 in
+% text: it takes a 6.9 in text width so no table runs past the right margin (page check Mon Dec 28 2026)
+\newgeometry{textwidth=6.9in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt}
 \title{Supplementary Appendix:\\ What Continued Pretraining Gains and Costs in a Video World Model}
-\author{\pend{T}{author names and affiliations, owner to confirm}}
+\ifarxiv\input{authors_arxiv}\else\author{\pend{T}{author block printed in the arXiv build}}\fi  % authors_arxiv.tex (owner Mon Dec 28 2026)
 \maketitle
 
 \appendix
@@ -21,6 +28,11 @@
 \let\origtable\table
 \let\endorigtable\endtable
 \renewenvironment{table}[1][]{\origtable[H]}{\endorigtable}
+% the wide tables of the shared files (table*) too: in this one-column layout a table* floated past its section and
+% into the references, and the page-by-page check of the arXiv copy (Mon Dec 28 2026) found a figure pushed over the
+% page foot behind them; \raggedbottom stops a short page from being stretched into wide gaps
+\renewenvironment{table*}[1][]{\origtable[H]}{\endtable}  % \endtable: the closer float's [H] sets inside the group
+\raggedbottom
 
 \section{Corpus Composition}
 \label{app:data}
@@ -31,6 +43,7 @@
 \section{Every Ablation as a Yes/No Question}
 \label{app:ablations}
 % moved from the introduction for the ICWM layout (owner pick Sun Dec 27 2026, "ICWM template, trim")
+\cref{tab:ablations} and \cref{tab:ablationsb} ask each ablation as a yes/no question and give its answer and evidence.
 \input{tab_ablations}
 
 \section{Density Against Driving Datasets}
@@ -82,9 +95,9 @@
 
 \paragraph{Every method pair.} \cref{fig:mgen}, \cref{tab:monegen} and \cref{tab:monegenb} repeat the split for the \nIcGenPairs{} method pairs with paired seeds (FactorJEPA, RAW, LoRA, random views, RAW plus the dispersion penalty and one-stage RAW) on the five diagnostics scored for every seed. Seeds hold a median \nIcGenSeedShareMed{} of the variance of a gap, the seed-level interval excludes zero in \nIcGenSeedExcl{} of \nIcGenComparisons{} comparisons, and the sign changes between seeds in \nIcGenSignChange{}. We found no published video or vision adaptation comparison that releases per-seed results. In the closest public case, the per-seed BERT reproductions of MultiBERTs \cite{sellam2022multiberts}, a one-seed interval excludes zero while the seed-level one does not in \nIcGenPubFlip{} of the \nIcGenPubN{} comparisons we reran.
 
-\begin{figure}[h]
+\begin{figure}[H]  % in place and at most 70% of the page height (at \columnwidth it ran past the page foot)
 \centering
-\includegraphics[width=\columnwidth]{../../../knowledge-base/figures/m1_general.pdf}
+\includegraphics[width=\columnwidth,height=0.7\textheight,keepaspectratio]{../../../knowledge-base/figures/m1_general.pdf}
 \caption{M1 across every method pair with paired seeds (1B, 10k, unseen-video clips): the seed's share of the variance of each gap, and how often one seed's interval excludes zero while the interval over seeds does not.}
 \label{fig:mgen}
 \end{figure}

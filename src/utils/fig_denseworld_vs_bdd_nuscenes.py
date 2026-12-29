@@ -25,7 +25,8 @@ USAGE (paths as in overleaf/v7_ICWM_2027/notes/n35_runbook.md; --series NAME JSO
           data/full_local/density_axes/clip_axes.npz data/full_local/m10_sam_segment/segments.json \\
           data/full_local/tags.json src/hf_denseworld_115k/clips.csv \\
       --series bdd100k knowledge-base/results/density_axes_bdd100k.json \\
-          data/driving_ref/bdd100k/density_axes/clip_axes.npz data/driving_ref/bdd100k/local/m10_sam_segment/segments.json \\
+          data/driving_ref/bdd100k/density_axes_crop/clip_axes.npz \\
+          data/driving_ref/bdd100k/local_crop/m10_sam_segment/segments.json \\
           data/driving_ref/bdd100k/tags.json data/driving_ref/bdd100k/clips.csv \\
       --series nuscenes knowledge-base/results/density_axes_nuscenes.json \\
           data/driving_ref/nuscenes/density_axes/clip_axes.npz data/driving_ref/nuscenes/local/m10_sam_segment/segments.json \\

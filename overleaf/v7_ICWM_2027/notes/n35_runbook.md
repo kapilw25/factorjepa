@@ -14,7 +14,7 @@
 #
 # Code: src/utils/driving_ref.py (prepare-bdd100k, prepare-nuscenes, pack, select), configs/driving_ref.yaml,
 # src/utils/fig_denseworld_vs_bdd_nuscenes.py, src/m04_vlm_tag.py --output-dir, src/utils/density_axes.py
-# --dataset-name / --published-comparison. CPU test: tests/test_n35_driving_ref.py (25 checks, ~30 s).
+# --dataset-name / --published-comparison. CPU test: tests/test_n35_driving_ref.py (41 checks incl. crop-dashboard, 47 s).
 #
 # Scene matching: the scene type of every series is the m04 tagger's (Qwen3-VL-8B, prompt v1.0), the definition
 # DENSEWORLD-115k was split by. The tagger needs a GPU, so the CPU convert steps only apply a documented metadata
@@ -241,6 +241,56 @@ done
 ```
 
 ```bash
+# ===== STEP 6b. BDD100K: crop the dashboard band, segment again (owner pick Mon Dec 28 2026) | [GPU box] =====
+# Why: BDD100K dashcams film the car's own hood and dashboard at the bottom of the frame, and m10 (Grounding DINO +
+# SAM 3) segmented it with the road as one huge road user (clip 00be7020-457a6db4-000: one agent over 68% of the
+# frame). Check on the step 6 run: 64% of the 1,685 matched BDD100K clips hold a road-user box that touches the bottom
+# edge and covers more than a quarter of the frame (nuScenes, roof camera: 2.7%). nuScenes stays as it is. The
+# uncropped BDD100K run stays in data/driving_ref/bdd100k/local/m10_sam_segment for comparison.
+# crop-dashboard (CPU, niced beside the training): the band is measured per source video on every packed clip of the
+# video (configs/driving_ref.yaml dashboard_crop: image edges that stay put in every clip while the scene moves; a
+# video with no moving clip is not measurable and its clips are left out), the matched clips are cut to the rows
+# above the band (same frames and frame rate, libx264 at the source_video settings) and packed into local_crop/ with
+# matched_crop.json and crop_report.json. CPU test: tests/test_n35_driving_ref.py (synthetic dashcam clips).
+set -o pipefail; cd /root/factorjepa; source venv_walkindia/bin/activate
+nice -n 10 python -u src/utils/driving_ref.py crop-dashboard --config configs/driving_ref.yaml --dataset bdd100k \
+    --local-data data/driving_ref/bdd100k/local --metadata data/driving_ref/bdd100k/clips_meta.json \
+    --subset data/driving_ref/bdd100k/matched.json --local-data-out data/driving_ref/bdd100k/local_crop \
+    --subset-out data/driving_ref/bdd100k/matched_crop.json \
+    --report-out data/driving_ref/bdd100k/crop_report.json --cache-policy 1 \
+    2>&1 | tee logs/n35_crop_dashboard_bdd100k_$(date +%Y%m%d_%H%M%S).log
+# runs of Dec 28 2026 on the GPU box (beside the training, 8 niced processes): 1,056 videos, 4,459 clips decoded, 28 to
+# 32 min each. Run 1 cut road in 10 of the 41 videos whose band came out above 40% of the height (distant traffic that
+# slow clips held still passed as a dashboard edge) -> scene_below rule; run 2 then left glossy hoods (reflections below
+# the outline look like moving road) in 12 of the 32 videos it changed -> scene_below.until; run 3 is the one used.
+# Each repeat: --cache-policy 2 (rebuilds local_crop/). Look at cropped frames (original + crop line beside the cropped
+# frame) before the GPU part: touch logs/n35_crop_checked releases the m10 SANITY lane line.
+# GPU part, as lines of /root/lanes/laneG.txt, each GPU step behind bash /root/n35/gpu_gate.sh (step 6 owner rule):
+# m10 SANITY (20 clips) -> look at the 20 overlays in local_crop/m10_sam_segment/m10_overlay_verify: no mask may cover
+# a dashboard or hood (then touch logs/n35_crop_overlays_ok, or logs/n35_crop_overlays_bad to stop the lane) -> m10
+# FULL resumes in the same folder -> masks into tar shards -> extract the compact box records on the box (the masks
+# never leave it; step 7 pulls only the compact records, segments.json and summary.json).
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+bash /root/n35/gpu_gate.sh && python -u src/m10_sam_segment.py --SANITY --train-config configs/train/surgery_3stage_DI_encoder.yaml \
+    --local-data data/driving_ref/bdd100k/local_crop --subset data/driving_ref/bdd100k/matched_crop.json \
+    --tags-json data/driving_ref/bdd100k/tags.json --no-wandb --cache-policy 1 \
+    2>&1 | tee logs/n35_m10_sanity_bdd100k_crop_$(date +%Y%m%d_%H%M%S).log
+until [ -f logs/n35_crop_overlays_ok ] || [ -f logs/n35_crop_overlays_bad ]; do sleep 60; done
+[ -f logs/n35_crop_overlays_ok ] && bash /root/n35/gpu_gate.sh && python -u src/m10_sam_segment.py --FULL \
+    --train-config configs/train/surgery_3stage_DI_encoder.yaml \
+    --local-data data/driving_ref/bdd100k/local_crop --subset data/driving_ref/bdd100k/matched_crop.json \
+    --tags-json data/driving_ref/bdd100k/tags.json --no-wandb --cache-policy 1 \
+    2>&1 | tee logs/n35_m10_full_bdd100k_crop_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/tar_shard.py pack --input-dir data/driving_ref/bdd100k/local_crop/m10_sam_segment/masks \
+    --shard-template "data/driving_ref/bdd100k/local_crop/m10_sam_segment/masks-{shard:05d}.tar" --keep-source \
+    2>&1 | tee logs/n35_tar_masks_bdd100k_crop_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/density_axes.py extract --shards data/driving_ref/bdd100k/local_crop/m10_sam_segment/masks-*.tar \
+    --segments data/driving_ref/bdd100k/local_crop/m10_sam_segment/segments.json \
+    --out-dir data/driving_ref/bdd100k/density_axes_crop/compact \
+    2>&1 | tee logs/n35_density_extract_bdd100k_crop_$(date +%Y%m%d_%H%M%S).log
+```
+
+```bash
 # ===== STEP 7. Measure with the DENSEWORLD-115k thresholds | [devbox] =====
 set -o pipefail; cd /workspace/factorjepa
 GPU="<gpu box ssh alias>"
@@ -261,18 +311,28 @@ for D in bdd100k nuscenes; do
       --segments data/driving_ref/$D/local/m10_sam_segment/segments.json \
       --out-dir data/driving_ref/$D/density_axes/compact 2>&1 | tee logs/n35_density_extract_${D}_$(date +%Y%m%d_%H%M%S).log
 done
+# BDD100K after step 6b (Dec 28 2026): the compact records were extracted on the GPU box; pull them with the cropped
+# run's segments.json, summary.json, subset and crop report (no masks, no clips leave the box)
+rsync -avP --relative \
+    "$GPU":/root/factorjepa/data/driving_ref/./bdd100k/density_axes_crop/compact \
+    "$GPU":/root/factorjepa/data/driving_ref/./bdd100k/local_crop/m10_sam_segment/segments.json \
+    "$GPU":/root/factorjepa/data/driving_ref/./bdd100k/local_crop/m10_sam_segment/summary.json \
+    "$GPU":/root/factorjepa/data/driving_ref/./bdd100k/matched_crop.json \
+    "$GPU":/root/factorjepa/data/driving_ref/./bdd100k/crop_report.json \
+    data/driving_ref/ 2>&1 | tee logs/n35_rsync_bdd100k_crop_from_gpu_$(date +%Y%m%d_%H%M%S).log
 # the same thresholds as knowledge-base/results/density_axes_denseworld115k.json (the figure script refuses to draw
-# when any threshold differs); no published comparison for the reference runs
-/workspace/.venv_tools/bin/python -u src/utils/density_axes.py measure --compact-dir data/driving_ref/bdd100k/density_axes/compact \
-    --segments data/driving_ref/bdd100k/local/m10_sam_segment/segments.json --tags data/driving_ref/bdd100k/tags.json \
+# when any threshold differs); no published comparison for the reference runs. BDD100K is measured on the cropped
+# run (step 6b); the uncropped step 6 run (dashboard segmented as a road user) is not used.
+/workspace/.venv_tools/bin/python -u src/utils/density_axes.py measure --compact-dir data/driving_ref/bdd100k/density_axes_crop/compact \
+    --segments data/driving_ref/bdd100k/local_crop/m10_sam_segment/segments.json --tags data/driving_ref/bdd100k/tags.json \
     --clips-csv data/driving_ref/bdd100k/clips.csv \
     --reference configs/density_axes_reference.yaml --train-config configs/train/surgery_3stage_DI_encoder.yaml \
     --anchor-frames 0 4 8 12 --allow-count-mismatch \
     --dup-iou 0.7 --drop-group-boxes --group-cover 0.8 --group-min-members 2 \
-    --validity-note "No visual or human check of the BDD100K boxes yet; same detector, masks and rules as DENSEWORLD-115k (its check is in density_axes_denseworld115k.json)" \
+    --validity-note "Dashboard band cropped before m10 (Mon Dec 28 2026; src/utils/driving_ref.py crop-dashboard, configs/driving_ref.yaml dashboard_crop). BDD100K dashcams film the car's own hood and dashboard, which m10 had segmented with the road as one road user on the uncropped clips (64% of the 1,685 matched clips held a road-user box touching the bottom edge and covering over a quarter of the frame). Per source video the band is measured on all its packed clips (rows below the highest image edges that stay put in every clip while the scene moves) and the clips keep the rows above it: median 86 of 480 rows removed, 90th percentile 162, 186 of 1,011 videos without a band. The 45 videos (68 clips) whose car never moves were left out (band not measurable): 1,617 clips. Same m10 settings as DENSEWORLD-115k; agent pixels are a share of the cropped frame. Visual check by the analysis agent (one rater, not a human check): crops of about 130 videos and the m10 masks of the 20 SANITY clips (no mask on a dashboard); a few videos lose 30 to 120 rows of near road above the hood. No human check of the boxes." \
     --occlusion-cover 0.3 --overlap-ious 0.3 0.5 --border-px 1 --nn-scale-k 2.0 --workers 12 \
     --dataset-name BDD100K --no-published-comparison \
-    --clip-table data/driving_ref/bdd100k/density_axes/clip_axes.npz \
+    --clip-table data/driving_ref/bdd100k/density_axes_crop/clip_axes.npz \
     --out knowledge-base/results/density_axes_bdd100k.json \
     2>&1 | tee logs/n35_density_measure_bdd100k_$(date +%Y%m%d_%H%M%S).log
 /workspace/.venv_tools/bin/python -u src/utils/density_axes.py measure --compact-dir data/driving_ref/nuscenes/density_axes/compact \
@@ -304,8 +364,8 @@ set -o pipefail; cd /workspace/factorjepa
 /workspace/.venv_tools/bin/python -u src/utils/fig_denseworld_vs_bdd_nuscenes.py --config configs/driving_ref.yaml \
     --series denseworld knowledge-base/results/density_axes_denseworld115k.json data/full_local/density_axes/clip_axes.npz \
         data/full_local/m10_sam_segment/segments.json data/full_local/tags.json src/hf_denseworld_115k/clips.csv \
-    --series bdd100k knowledge-base/results/density_axes_bdd100k.json data/driving_ref/bdd100k/density_axes/clip_axes.npz \
-        data/driving_ref/bdd100k/local/m10_sam_segment/segments.json data/driving_ref/bdd100k/tags.json data/driving_ref/bdd100k/clips.csv \
+    --series bdd100k knowledge-base/results/density_axes_bdd100k.json data/driving_ref/bdd100k/density_axes_crop/clip_axes.npz \
+        data/driving_ref/bdd100k/local_crop/m10_sam_segment/segments.json data/driving_ref/bdd100k/tags.json data/driving_ref/bdd100k/clips.csv \
     --series nuscenes knowledge-base/results/density_axes_nuscenes.json data/driving_ref/nuscenes/density_axes/clip_axes.npz \
         data/driving_ref/nuscenes/local/m10_sam_segment/segments.json data/driving_ref/nuscenes/tags.json data/driving_ref/nuscenes/clips.csv \
     --out-stem knowledge-base/figures/denseworld_vs_bdd_nuscenes_density \

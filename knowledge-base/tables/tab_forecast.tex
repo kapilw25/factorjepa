@@ -11,7 +11,7 @@ RAW & 0.815 [0.775, 0.850] & 0.808 & +2.50 [2.10, 2.93] \\
 Ours & 0.813 [0.772, 0.849] & 0.806 & +2.51 [2.10, 2.93] \\
 LoRA & 0.814 [0.773, 0.849] & 0.796 & \textbf{+2.50 [2.10, 2.92]} \\
 \midrule
-grid alone & 0.656 [0.599, 0.711] & 0.657 & n/a \\
+grid alone & 0.656 [0.599, 0.711] & 0.657 & -- \\
 \bottomrule
 \end{tabular}
 \caption{Road-user probes on unseen videos (1B, 10k, 1,702 clips, 136 videos). Entry: AUROC of a linear probe on the embedding of a clip's first half for a road user entering the camera's path within 1 s or 2 s (1,015 eligible clips), 95\% interval over videos. Grid alone: the same probe on the last observed road-user grid. Grid: future road-user occupancy error minus that of persistence (repeat the last grid), units of $10^{-3}$. Positive means worse than persistence. Bold: the best model in each column (grid alone is a reference).}

@@ -7,9 +7,18 @@
 \usepackage{array}
 \usepackage{xr}  % the appendix is a separate PDF (owner HARD RULE Sun Dec 27 2026); labels cross over
 \usepackage{hyperref}
+% arXiv build (owner Mon Dec 28 2026: "resend Arxiv package ... without any RED colored text or any incomplete values"):
+% jobname 0_main_arxiv or appendix_arxiv (built by ../arxiv/make_arxiv.py). It prints the author block
+% (authors_arxiv.tex) and the "Preprint." footer, hides every slot (\slotsfalse below), drops the rows and paragraphs
+% whose values are still to come, and states that work once, as upcoming work, in the Discussion. The working draft
+% keeps every red slot for tracking.
+\newif\ifarxiv
+\ifnum\pdfstrcmp{\jobname}{\detokenize{0_main_arxiv}}=0 \arxivtrue\fi
+\ifnum\pdfstrcmp{\jobname}{\detokenize{appendix_arxiv}}=0 \arxivtrue\fi
 % ICWM 2027 suggested style v1.1 (owner pick Sun Dec 27 2026: "ICWM template, trim"; kit in icwm2027_kit/, SOURCE.md):
-% NeurIPS-based, one column, author names shown (single-blind), 9 pages with figures and tables
-\usepackage{icwm}
+% NeurIPS-based, one column, author names shown (single-blind), 9 pages with figures and tables. The arXiv copy carries
+% the style's preprint footer, since the conference footer would claim an acceptance.
+\ifarxiv\usepackage[preprint]{icwm}\else\usepackage{icwm}\fi
 \usepackage{xcolor}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -54,6 +63,7 @@
 \newif\ifslots \slotstrue
 % the page gate builds this file as jobname 0_main_pagecheck, which hides every red note and n/a cell
 \ifnum\pdfstrcmp{\jobname}{\detokenize{0_main_pagecheck}}=0 \slotsfalse\fi
+\ifarxiv\slotsfalse\fi
 \newcommand{\slot}[2]{\ifslots\par\smallskip\noindent\fcolorbox{red!70!black}{yellow!12}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Slot #1.} #2}}\par\smallskip\fi}
 \newcommand{\pend}[2]{\ifslots\textcolor{red!70!black}{[#1: #2]}\fi}
 % a table cell whose value waits on an approved plan row (owner Sun Dec 27 2026: red n/a until it lands)
@@ -61,4 +71,8 @@
 % text written for an approved CPU task (owner Sun Dec 27 2026: every task of the open-task list shows in red in the
 % main PDF); black and untagged once \slotsfalse
 \newcommand{\added}[2]{\ifslots\textcolor{red!70!black}{#2~[#1 written]}\else #2\fi}
+% a table row, or caption words, that exist only while a slot is open: with \slotsfalse (page check, arXiv) the row is
+% dropped and the words vanish, so no table is left with a blank cell
+\newcommand{\pendrow}[1]{\ifslots#1\fi}
+\newcommand{\slotnote}[1]{\ifslots#1\fi}
 

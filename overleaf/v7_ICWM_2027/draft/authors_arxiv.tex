@@ -1,0 +1,25 @@
+% authors_arxiv.tex: the author block of the arXiv build (ICWM review is single-blind, so names and affiliations are
+% printed). Order and affiliations as confirmed by the owner Mon Dec 28 2026; no e-mail addresses. Read by 0_main.tex
+% and appendix.tex only when \arxivtrue (jobname 0_main_arxiv or appendix_arxiv), so the working draft and its
+% anonymity gate (tools/check_draft.py) are unchanged. Layout idea from the Continual arXiv source: names with
+% superscript numbers, then the affiliations, and the independent-work footnote on the first author.
+\newcommand{\shubhaffil}{IAIRO, India}  % affiliation of author 3, Shubh Garg (the one place to change it)
+\hypersetup{pdfauthor={Kapil Wanaskar, Gaytri Jena, Shubh Garg, Aman Chadha, Vasu Sharma, Vinija Jain, Amitava Das}}
+\author{%
+  Kapil Wanaskar\textsuperscript{1}\thanks{All authors conducted this work independently, outside their roles and employment at their respective companies.}\,\quad
+  Gaytri Jena\textsuperscript{2}\quad
+  Shubh Garg\textsuperscript{3}\quad
+  Aman Chadha\textsuperscript{4}\\
+  \bfseries Vasu Sharma\textsuperscript{5}\quad
+  Vini{}ja Jain\textsuperscript{6}\quad
+  Amitava Das\textsuperscript{7}\\[4pt]
+  \normalfont\small
+  \textsuperscript{1}San Jose State University, USA\quad
+  \textsuperscript{2}UC Berkeley, USA\quad
+  \textsuperscript{3}\shubhaffil\quad
+  \textsuperscript{4}Apple, USA\\
+  \normalfont\small
+  \textsuperscript{5}PocketFM, USA\quad
+  \textsuperscript{6}Meta, USA\quad
+  \textsuperscript{7}Pragya Lab, BITS Pilani Goa, India%
+}

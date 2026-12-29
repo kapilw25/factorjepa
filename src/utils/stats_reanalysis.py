@@ -625,7 +625,8 @@ def write_ladder_tex(path: Path, res: dict, cfg: dict) -> None:
             seed_lines.append(" & " + " & ".join(ivs) + " \\\\[1pt]")
     rc = res["part1_recount"]
     coh, pre = rc["coherence"], rc["prediction"]
-    pr = res["part1_printed_counts"]
+    # the printed counts stay in the results JSON as a cross-check; the caption, which a reader of the paper sees,
+    # gives the recount only (owner Mon Dec 28 2026: no draft notes in the arXiv copy)
     un = res["part1_unseen_counts"]
     # clip and video counts per column, from the results (upper block: Ours against its rival; lower block: the
     # first contrast of the lower block)
@@ -646,9 +647,9 @@ def write_ladder_tex(path: Path, res: dict, cfg: dict) -> None:
            f"random-effects model with Satterthwaite df (lower block). $^{{\\circ}}$: interval includes "
            f"zero. Recount of the diagnosis table on the same kind of paired interval: in the "
            f"{coh['cells']} temporal coherence and semantics cells the rival is better with an interval that excludes "
-           f"zero in {coh['rival_better_separated']} (printed count {pr['rival']} of {pr['cells']}), "
+           f"zero in {coh['rival_better_separated']}, "
            f"{coh['rival_better_separated_frozen_or_plain']} of them the frozen backbone or plain continued "
-           f"pretraining (printed {pr['frozen_plain']}), and {coh['not_separated']} are not separated. In the "
+           f"pretraining, and {coh['not_separated']} are not separated. In the "
            f"{pre['cells']} prediction cells Ours is better in {pre['ours_better_separated']}, the rival in "
            f"{pre['rival_better_separated']}. On unseen videos Ours is separated from its strongest rival in "
            f"{un['separated']} of {un['cells']} scored diagnostics (Ours better in {un['ours_better']}, the rival in "

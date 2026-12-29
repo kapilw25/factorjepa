@@ -178,7 +178,7 @@ def tab_forecast(res: Path) -> str:
     rows.append(r"\midrule")
     rows.append(f"grid alone & {ref[1.0]['label_probe_auroc']['value']:.3f} "
                 f"{ci(ref[1.0]['label_probe_auroc']['ci_lo'], ref[1.0]['label_probe_auroc']['ci_hi'], 3)} & "
-                f"{ref[2.0]['label_probe_auroc']['value']:.3f} & n/a \\\\")
+                f"{ref[2.0]['label_probe_auroc']['value']:.3f} & -- \\\\")  # does not apply (owner Mon Dec 28 2026: no n/a)
     st = R["stats"]
     cap = (f"Road-user probes on unseen videos (1B, 10k, {st['n_clips']:,} clips, {st['n_videos']} videos). Entry: AUROC of "
            "a linear probe on the embedding of a clip's first half for a road user entering the camera's path within 1 s "

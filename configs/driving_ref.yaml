@@ -57,6 +57,55 @@ datasets:
 pack:
   clips_per_shard: 50         # small shards = more parallel TAR readers in m04 / m10
 
+# crop-dashboard (owner pick "crop and resegment", Mon Dec 28 2026). BDD100K dashcams film the car's own hood and
+# dashboard at the bottom of the frame, and m10 (Grounding DINO + SAM 3) segmented it with the road as one huge road
+# user. The band is measured per source video from the data (every packed clip of the video, decoded at sample_fps):
+# a car edge is an image edge that does not move, in EVERY clip of the video (a scene edge moves in at least one clip
+# while the car drives), by either test below. Per centre column, the band top is the first car-edge run below
+# search_from whose top lies more than cluster_gap below search_from (a run reaching up to search_from is scene: the
+# horizon or a lead vehicle that kept its distance); the candidate crop line is the column_quantile-th percentile of
+# the band tops over the centre columns (a curved hood is highest in the middle). A candidate with moving road right
+# below it (scene_below) is scene and the search goes on below it; crop line = accepted candidate minus margin. The
+# encode uses the source_video settings above (near-lossless). Thresholds picked on 52 videos and then on the 41
+# videos whose first run put the band above 40% of the height (Dec 28 2026, montages checked by eye).
+dashboard_crop:
+  sample_fps: 4               # frames per second decoded from every packed clip of the video
+  centre_cols: [0.1, 0.9]     # column range (fraction of the width) the band is measured on (A-pillars, mirrors and
+                              # vignetted corners sit outside it)
+  stable:                     # test 1: the edge survives averaging over the clip (dashboard, matte hood)
+    blur_px: 5                # box size of the local sums of the ratio below
+    min_ratio: 0.7            # |gradient of the mean frame| / mean |gradient of the frames|
+    min_edge: 24.0            # |gradient of the mean frame| (Sobel 3x3 magnitude, gray levels)
+  persistent:                 # test 2: a near-horizontal edge at the same row in most frames, either polarity (the
+                              # outline of a glossy hood whose reflections move)
+    min_grad: 40.0            # |vertical Sobel| of a frame, and at least its |horizontal Sobel|
+    vtol_px: 2                # +- rows the edge may shake (camera vibration)
+    min_share: 0.8            # share of the clip's frames holding the edge
+  min_width: 0.05             # a car edge belongs to a connected car-edge component at least this wide (fraction of
+                              # the width): the hood outline and the dashboard edges span the frame, scene texture
+                              # that passes a test by chance leaves specks
+  search_from: 0.5            # band tops are searched below this row (fraction of the height; the horizon is above)
+  cluster_gap: 0.04           # rows (fraction of the height) of edge-free gap that end a run of car edges
+  column_quantile: 25         # percentile of the per-column band tops = the candidate crop line
+  moving_texture:             # road and traffic seen while driving: textured and not kept by the mean frame
+    min_grad: 40.0            # mean |gradient| of the frames (Sobel 3x3 magnitude)
+    max_ratio: 0.5            # local |gradient of the mean| / mean |gradient| below this
+  scene_below:                # below a dashboard edge there is car, not road (Dec 28: 41 videos with a band above
+                              # 40% of the height checked by eye; distant traffic held still by slow clips had passed
+                              # as a dashboard edge in 10 of them, the 22 real dashboards there show <= 0.29)
+    rows: 0.1                 # rows (fraction of the height) checked under the candidate, after cluster_gap
+    max_share: 0.3            # moving-texture share there, in every moving clip, that marks the candidate as scene
+    until: 0.7                # only candidates above this row (fraction of the height) are checked: lower down only
+                              # the car holds still in every clip (near objects move fast), and a glossy hood's
+                              # reflections below its outline look like moving road (the rule without this limit left
+                              # the hood in 13 of the 32 videos it changed; the m10 run on uncropped clips had boxed
+                              # at least 6 of those hoods as a car)
+  margin: 0.02                # extra rows (fraction of the height) removed above the crop line
+  scene_rows: [0.25, 0.55]    # rows whose edge stability tells whether the car moved during a clip
+  max_scene_stability: 0.5    # a video none of whose clips is below this has no moving clip: the band is not
+                              # measurable (flagged in the crop report)
+  workers: 8                  # parallel source videos (processes)
+
 # One matching rule for all three series: select applies it to the reference clips before m10, the figure script
 # applies the same rule to DENSEWORLD-115k (tags.json of the 115k release) before it draws.
 match:

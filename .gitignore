@@ -151,3 +151,6 @@ overleaf/v4_AAAI_workshop/feedback/input/prev_acceptances/pdf/
 overleaf/v5_ACL_2027/feedback/input/prev_acceptances/pdf/
 overleaf/v7_ICWM_2027/feedback/input/prev_acceptances/pdf/
 overleaf/v7_ICWM_2027/draft/0_main_pagecheck.*
+# intermediate arXiv builds; the upload PDFs and ZIP live in overleaf/v7_ICWM_2027/arxiv/ (make_arxiv.py)
+overleaf/v7_ICWM_2027/draft/0_main_arxiv.*
+overleaf/v7_ICWM_2027/draft/appendix_arxiv.*

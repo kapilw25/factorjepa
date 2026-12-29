@@ -19,6 +19,9 @@ masks + segments with hand-computable boxes -> src/utils/tar_shard.py pack -> de
 the thresholds of knowledge-base/results/density_axes_denseworld115k.json -> the figure script on DENSEWORLD-like,
 BDD100K and nuScenes series (and its fail-loud threshold check). m04's --output-dir is checked on its source (AST),
 since importing m04 needs torch.
+crop-dashboard (test_crop_dashboard): 5 synthetic source videos of 2 clips each (854x480, 30 fps; a scene texture flows
+down the frame while the car drives) packed by the real pack: a matte dashboard band, a glossy hood whose reflections
+move, no band, a parked car (nothing moves) and a still stripe pattern near the horizon with moving road below it.
 
 Not covered (needs the real data or a GPU): PySceneDetect boundaries on real dashcam video, m04 (Qwen3-VL-8B) and
 m10 (Grounding DINO + SAM 3) on these clips, the real BDD100K container (.mov assumed, .mp4 also accepted) and the
@@ -41,6 +44,8 @@ import traceback
 from pathlib import Path
 
 import numpy as np
+import yaml
+from scipy import ndimage
 
 REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / "src"
@@ -522,10 +527,153 @@ def run_pipeline(tmp: Path) -> None:
         print(f"  kept the test figure in {keep}")
 
 
+# ── crop-dashboard on synthetic dashcam clips ───────────────────────────────────────────────────────────────────────
+
+CROP_FPS, CROP_SEC = 30, 4
+DASH_TOP, HOOD_TOP = 408, 392          # first band row of the matte dashboard video and of the glossy-hood video
+HORIZON_TOP = 282                      # a still stripe pattern near the horizon (distant traffic held still), road below
+CROP_VIDEOS = {"cccc0001-00000001": "dashboard", "cccc0002-00000002": "no_band",
+               "cccc0003-00000003": "static", "cccc0004-00000004": "glossy_hood",
+               "cccc0005-00000005": "horizon_still"}
+
+
+def _texture(rng, h: int, w: int) -> np.ndarray:
+    """Smooth random gray texture (mean 128) standing in for a street scene."""
+    t = ndimage.gaussian_filter(rng.normal(0.0, 1.0, (h, w)), 4.0)
+    return np.clip(128 + 45 * t / t.std(), 0, 255)
+
+
+def _dash_frames(kind: str, clip: int, rng) -> np.ndarray:
+    """CROP_SEC s at CROP_FPS of one synthetic clip (T, H, W) uint8: the scene flows down the frame (the car drives),
+    the band below DASH_TOP / HOOD_TOP stays put. dashboard: dark matte band with fixed stripes; glossy_hood: dark band
+    whose reflections flow up; no_band: scene only; static: nothing moves (a parked car); horizon_still: no band, but a
+    still stripe pattern across the frame at HORIZON_TOP with the moving road below it."""
+    n, tall = CROP_FPS * CROP_SEC, H * 4
+    scene, refl = _texture(rng, tall, W), _texture(rng, tall, W)
+    out = np.empty((n, H, W), np.uint8)
+    for t in range(n):
+        s = 0 if kind == "static" else (7 * (t + clip * n)) % (tall - H)
+        f = scene[tall - H - s:tall - s].copy()
+        if kind in ("dashboard", "static"):
+            f[DASH_TOP:] = 60
+            f[DASH_TOP + 22:DASH_TOP + 26] = 150
+            f[DASH_TOP + 47:DASH_TOP + 50, 200:650] = 170
+        elif kind == "glossy_hood":     # strong reflections: moving texture below the outline, as on a real glossy hood
+            r = refl[s:s + H - HOOD_TOP]
+            f[HOOD_TOP:] = 50 + 0.9 * (r - 128)
+        elif kind == "horizon_still":
+            f[HORIZON_TOP:HORIZON_TOP + 5] = 200
+            f[HORIZON_TOP + 5:HORIZON_TOP + 10] = 40
+        out[t] = f.astype(np.uint8)
+    return out
+
+
+def _encode_gray(frames: np.ndarray, out: Path) -> None:
+    p = subprocess.run(["ffmpeg", "-y", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "gray",
+                        "-s", f"{W}x{H}", "-r", str(CROP_FPS), "-i", "-", "-c:v", "libx264", "-preset", "ultrafast",
+                        "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)],
+                       input=frames.tobytes(), capture_output=True)
+    if p.returncode != 0:
+        raise RuntimeError(p.stderr.decode()[-600:])
+
+
+def test_crop_dashboard(tmp: Path) -> None:
+    """crop-dashboard on 4 synthetic source videos of 2 clips each, packed by the real pack: the band is found from the
+    data (matte dashboard and glossy hood), a video without a band is copied unchanged, a video whose car never moves is
+    not written, and the cropped shards are read by the m04/m10 shard reader with the original clip keys."""
+    rng = np.random.default_rng(0)
+    section = "bdd100k/us/drive"
+    cdir = tmp / "clips" / section
+    cdir.mkdir(parents=True)
+    entries = []
+    for vid, kind in CROP_VIDEOS.items():
+        for i in range(2):
+            _encode_gray(_dash_frames(kind, i, rng), cdir / f"{vid}-{i:03d}.mp4")
+        (cdir / f"{vid}.intervals.json").write_text(json.dumps({"intervals": [[0.0, 4.0], [4.0, 8.0]]}))
+        entries.append({"id": vid, "cluster_id": vid, "window": [0.0, 8.0]})
+    (tmp / "sources.json").write_text(json.dumps({"bdd100k": {"us": {"drive": entries}},
+                                                  "provenance": {"dataset": "BDD100K", "synthetic": True}}))
+    sh([PY, "-u", SRC / "utils" / "driving_ref.py", "pack", "--config", CFG, "--dataset", "bdd100k",
+        "--sources", tmp / "sources.json", "--clips-dir", tmp / "clips", "--local-data", tmp / "local",
+        "--clips-csv", tmp / "clips.csv", "--subset-out", tmp / "all_clips.json",
+        "--metadata-out", tmp / "clips_meta.json", "--cache-policy", "1"])
+    keys = sorted(json.loads((tmp / "all_clips.json").read_text())["clip_keys"])
+    sel = [k for k in keys if not k.endswith("cccc0001-00000001-001.mp4")]   # measured on both clips, 1 written
+    (tmp / "matched.json").write_text(json.dumps({"clip_keys": sel, "n": len(sel)}))
+    cmd = [PY, "-u", SRC / "utils" / "driving_ref.py", "crop-dashboard", "--config", CFG, "--dataset", "bdd100k",
+           "--local-data", tmp / "local", "--metadata", tmp / "clips_meta.json", "--subset", tmp / "matched.json",
+           "--local-data-out", tmp / "local_crop", "--subset-out", tmp / "matched_crop.json",
+           "--report-out", tmp / "crop_report.json", "--cache-policy"]
+    sh(cmd + ["1"])
+    rep = json.loads((tmp / "crop_report.json").read_text())
+    pv = rep["per_video"]
+    margin = round(yaml.safe_load(CFG.read_text())["dashboard_crop"]["margin"] * H)
+    dash, hood = pv["cccc0001-00000001"], pv["cccc0004-00000004"]
+    check("crop-dashboard: matte dashboard band found from the data (every band row removed, at most margin + 8 rows "
+          "of scene lost)", DASH_TOP - margin - 8 <= dash["keep_rows"] <= DASH_TOP and dash["moving"]
+          and dash["n_clips_measured"] == 2 and dash["n_clips_selected"] == 1, str(dash))
+    check("crop-dashboard: glossy hood (strong reflections flow below it) found by its persistent outline",
+          HOOD_TOP - margin - 8 <= hood["keep_rows"] <= HOOD_TOP and hood["moving"]
+          and not hood["rejected_scene_tops"], str(hood))
+    hz = pv["cccc0005-00000005"]
+    check("crop-dashboard: a still structure near the horizon with moving road below is scene, not a band",
+          hz["band_rows"] == 0 and hz["moving"] and len(hz["rejected_scene_tops"]) >= 1
+          and abs(hz["rejected_scene_tops"][0]["top"] - HORIZON_TOP) <= 6, str(hz))
+    check("crop-dashboard: a video without a band keeps all rows; a parked car (nothing moves) is not measurable",
+          pv["cccc0002-00000002"]["band_rows"] == 0 and pv["cccc0002-00000002"]["moving"]
+          and not pv["cccc0003-00000003"]["moving"]
+          and rep["videos_band_not_measurable"]["videos"] == ["cccc0003-00000003"], str(rep["band_frac_of_height"]))
+    want = [k for k in sel if "cccc0003" not in k]
+    q, stop, _ = iter_clips_parallel(str(tmp / "local_crop"), max_queue=16)
+    got = {}
+    while True:
+        item = q.get(timeout=60)
+        if item is None:
+            break
+        got[item[0]] = item[1]
+    stop.set()
+    sub = json.loads((tmp / "matched_crop.json").read_text())
+    check("crop-dashboard: the m04/m10 shard reader yields the selected clips with their keys (parked video dropped)",
+          sorted(got) == sorted(want) and sorted(sub["clip_keys"]) == sorted(want)
+          and sub["n_dropped_band_not_measurable"] == 2, f"{len(got)} read, want {len(want)}")
+    with tarfile.open(tmp / "local" / "m00d_download_subset" / "subset-00000.tar") as tf:
+        orig = {}
+        for m in tf.getmembers():
+            if m.name.endswith(".json"):
+                s = json.loads(tf.extractfile(m).read())
+                orig[f"{s['section']}/{s['video_id']}/{s['source_file']}"] = tf.extractfile(m.name[:-5] + ".mp4").read()
+    k_dash = next(k for k in want if "cccc0001" in k)
+    k_none = next(k for k in want if "cccc0002" in k)
+    (tmp / "probe.mp4").write_bytes(got[k_dash])
+    pc = probe(tmp / "probe.mp4")
+    check("crop-dashboard: cropped clip = full width, keep_rows high, every frame kept at 30 fps",
+          (pc["w"], pc["h"]) == (W, dash["keep_rows"]) and pc["n"] == CROP_FPS * CROP_SEC
+          and abs(pc["fps"] - CROP_FPS) < 0.01, str(pc))
+    check("crop-dashboard: a clip without a band is copied byte for byte", got[k_none] == orig[k_none])
+    with tarfile.open(tmp / "local_crop" / "m00d_download_subset" / "subset-00000.tar") as tf:
+        sides = [json.loads(tf.extractfile(m).read()) for m in tf.getmembers() if m.name.endswith(".json")]
+    check("crop-dashboard: sidecars carry the crop (keep_rows, frame size)",
+          all(s["dashboard_crop"]["frame_hw"] == [H, W] for s in sides)
+          and {s["dashboard_crop"]["keep_rows"] for s in sides if s["video_id"] == "cccc0001-00000001"}
+          == {dash["keep_rows"]})
+    r = sh(cmd + ["1"], expect_fail=True)
+    check("crop-dashboard: refuses to overwrite cropped shards under policy 1", "--cache-policy 2" in r.stderr)
+    (tmp / "bad.json").write_text(json.dumps({"clip_keys": sel + ["bdd100k/us/drive/x/x-000.mp4"]}))
+    r = sh([tmp / "bad.json" if c == tmp / "matched.json" else c for c in cmd] + ["2"], expect_fail=True)
+    check("crop-dashboard: fails loud on a subset clip that is not packed", "not packed" in r.stderr)
+
+
 def main() -> int:
     t0 = time.time()
     print("== m04 --output-dir")
     test_m04_output_dir()
+    print("== crop-dashboard on synthetic dashcam clips")
+    with tempfile.TemporaryDirectory(prefix="n35_crop_test_") as td:
+        try:
+            test_crop_dashboard(Path(td))
+        except Exception:
+            traceback.print_exc()
+            FAILS.append("crop-dashboard raised")
     print("== converter -> m02 -> pack -> select -> density_axes -> figure")
     with tempfile.TemporaryDirectory(prefix="n35_test_") as td:
         try:

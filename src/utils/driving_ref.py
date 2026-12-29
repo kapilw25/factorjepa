@@ -32,6 +32,12 @@ Steps (CPU here; the GPU steps in parentheses are the corpus scripts themselves,
                     and the clip metadata json.
   prune-packed      after pack: checks every shard member against its clip file (byte size) and the manifest against
                     the metadata json, then deletes the source videos and the loose clip .mp4 files (policy 2).
+  crop-dashboard    (BDD100K, owner pick Mon Dec 28 2026: crop and resegment) dashcams film the car's own hood and
+                    dashboard at the bottom of the frame, which m10 segmented with the road as one huge road user. The
+                    band is measured per source video on every packed clip of the video (configs/driving_ref.yaml
+                    dashboard_crop: edges that stay put in every clip), the selected clips are cut to the rows above it
+                    (same frame rate and frame count, libx264 at the source_video settings) and packed into a new
+                    <local-data-out> in the same shard format, with a per-video crop report json.
   (src/m04_vlm_tag.py --FULL --output-dir <dir> tags every packed clip with the DENSEWORLD-115k tagger, Qwen3-VL-8B
    with the same prompt version and taxonomy; GPU.)
   select            m04 tags + pack metadata -> tags.json in the DENSEWORLD-115k schema (sidecar + VLM fields) for
@@ -73,6 +79,12 @@ USAGE (paths are examples; every path is a CLI argument):
         --tags-out data/driving_ref/bdd100k/tags.json --subset-out data/driving_ref/bdd100k/matched.json \\
         --report-out data/driving_ref/bdd100k/match_report.json \\
         2>&1 | tee logs/n35_select_bdd100k_$(date +%Y%m%d_%H%M%S).log
+    python -u src/utils/driving_ref.py crop-dashboard --config configs/driving_ref.yaml --dataset bdd100k \\
+        --local-data data/driving_ref/bdd100k/local --metadata data/driving_ref/bdd100k/clips_meta.json \\
+        --subset data/driving_ref/bdd100k/matched.json --local-data-out data/driving_ref/bdd100k/local_crop \\
+        --subset-out data/driving_ref/bdd100k/matched_crop.json \\
+        --report-out data/driving_ref/bdd100k/crop_report.json --cache-policy 1 \\
+        2>&1 | tee logs/n35_crop_dashboard_bdd100k_$(date +%Y%m%d_%H%M%S).log
 """
 import argparse
 import csv
@@ -86,11 +98,12 @@ import tarfile
 import tempfile
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import yaml
+from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from utils.cache_policy import (  # noqa: E402
@@ -669,6 +682,246 @@ def prune_packed(a) -> None:
         guarded_glob_delete(a.clips_dir / s, "*.mp4", a.cache_policy, label=f"{d['name']} packed clip")
 
 
+# ── crop-dashboard ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+def decode_gray(mp4: bytes, w: int, h: int, fps: float) -> np.ndarray:
+    """Gray frames (T, h, w) uint8 of an mp4 at fps (ffmpeg fps filter); fails loud on a short or broken decode."""
+    with tempfile.NamedTemporaryFile(suffix=".mp4") as f:
+        f.write(mp4)
+        f.flush()
+        res = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", f.name, "-vf", f"fps={fps}", "-f", "rawvideo",
+                              "-pix_fmt", "gray", "pipe:1"], capture_output=True)
+    n = len(res.stdout) // (w * h)
+    if res.returncode != 0 or n == 0 or n * w * h != len(res.stdout):
+        raise RuntimeError(f"ffmpeg gray decode failed ({len(res.stdout)} bytes for {w}x{h}): "
+                           f"{res.stderr.decode(errors='replace')[-400:]}")
+    return np.frombuffer(res.stdout, np.uint8).reshape(n, h, w)
+
+
+def _centre_cols(dc: dict, width: int) -> tuple:
+    return tuple(int(round(c * width)) for c in dc["centre_cols"])
+
+
+def car_edges(frames: np.ndarray, dc: dict) -> tuple:
+    """(car-edge map, moving-texture map, scene stability) of one clip's frames (T, H, W). A car edge does not move
+    during the clip, by either test of the dashboard_crop block: stable (the mean frame keeps the edge: local sums of
+    |gradient of the mean| over mean |gradient| >= stable.min_ratio, and |gradient of the mean| >= stable.min_edge), or
+    persistent (a near-horizontal edge, |d/dy| >= persistent.min_grad and >= |d/dx|, within +-vtol_px rows in >=
+    min_share of the frames, either polarity: the outline of a glossy hood whose reflections move). Moving texture =
+    mean |gradient| >= moving_texture.min_grad with that local ratio < moving_texture.max_ratio (road and traffic seen
+    while driving). Scene stability = median over scene_rows of the row ratio sum |gradient of the mean| / sum mean
+    |gradient| on the centre columns: about 0.2 to 0.35 while the car drives, near 1 when nothing moves."""
+    st, pe, mt = dc["stable"], dc["persistent"], dc["moving_texture"]
+    t, h, w = frames.shape
+    f = frames.astype(np.float32)
+    mag = np.zeros((h, w), np.float32)
+    hits = np.zeros((h, w), np.float32)
+    for fr in f:
+        gx, gy = ndimage.sobel(fr, axis=1), ndimage.sobel(fr, axis=0)
+        mag += np.hypot(gx, gy)
+        edge = ((np.abs(gy) >= pe["min_grad"]) & (np.abs(gy) >= np.abs(gx))).astype(np.uint8)
+        hits += ndimage.maximum_filter1d(edge, 2 * pe["vtol_px"] + 1, axis=0)
+    mag /= t
+    mean = f.mean(axis=0)
+    gm = np.hypot(ndimage.sobel(mean, axis=1), ndimage.sobel(mean, axis=0))
+    ratio = ndimage.uniform_filter(gm, st["blur_px"]) / np.maximum(ndimage.uniform_filter(mag, st["blur_px"]), 1e-6)
+    edges = ((ratio >= st["min_ratio"]) & (gm >= st["min_edge"])) | (hits / t >= pe["min_share"])
+    moving = (mag >= mt["min_grad"]) & (ratio < mt["max_ratio"])
+    c0, c1 = _centre_cols(dc, w)
+    row = gm[:, c0:c1].sum(axis=1) / np.maximum(mag[:, c0:c1].sum(axis=1), 1e-6)
+    r0, r1 = (int(round(x * h)) for x in dc["scene_rows"])
+    return edges, moving, float(np.median(row[r0:r1]))
+
+
+def _band_tops(e: np.ndarray, y0: int, gap: int, c0: int, c1: int) -> np.ndarray:
+    """Per centre column, the top of the first run of car-edge rows below y0 (runs split by > gap edge-free rows) whose
+    top lies more than gap below y0 (a run reaching up to y0 is scene); the frame height where there is none."""
+    h = e.shape[0]
+    tops = np.full(c1 - c0, h)
+    for j in range(c1 - c0):
+        rows = np.flatnonzero(e[y0:, c0 + j]) + y0
+        if rows.size:
+            starts = rows[np.r_[True, np.diff(rows) > gap]]
+            starts = starts[starts - y0 > gap]
+            if starts.size:
+                tops[j] = starts[0]
+    return tops
+
+
+def dashboard_band(maps: list, moving: list, scenes: list, dc: dict) -> dict:
+    """Band of one source video from the car-edge and moving-texture maps of all its clips. A car edge must hold in
+    every clip and belong to a connected car-edge component at least min_width wide (8-connectivity; the hood outline
+    and the dashboard edges span the frame, scene texture that passes a test by chance leaves specks). Band tops per
+    centre column (_band_tops, from search_from down); the candidate crop line is their column_quantile-th percentile (a
+    column without one counts as the frame bottom). Below a dashboard edge there is car, not road: a candidate above
+    scene_below.until whose scene_below.rows under it (after cluster_gap) hold >= scene_below.max_share moving texture
+    in every moving clip (scene stability < max_scene_stability) is scene (distant traffic or the horizon that slow
+    clips held still) and the search restarts at it. Lower in the frame only the car itself holds still in every clip
+    (near objects move fast in the image), so a candidate there is kept even with moving texture below it: the
+    outline of a glossy hood whose reflections move. Crop line = accepted candidate minus margin, rounded down to an
+    even row (yuv420p)."""
+    e = np.logical_and.reduce(maps)
+    h, w = e.shape
+    lab, n = ndimage.label(e, structure=np.ones((3, 3), bool))
+    if n:
+        sl = ndimage.find_objects(lab)
+        wide = np.array([False] + [s[1].stop - s[1].start >= dc["min_width"] * w for s in sl])
+        e = wide[lab]
+    y0, gap = int(round(dc["search_from"] * h)), int(round(dc["cluster_gap"] * h))
+    c0, c1 = _centre_cols(dc, w)
+    sb = dc["scene_below"]
+    mov = [m for m, s in zip(moving, scenes) if s < dc["max_scene_stability"]]
+    rejected = []
+    while True:
+        tops = _band_tops(e, y0, gap, c0, c1)
+        q = float(np.percentile(tops, dc["column_quantile"]))
+        r0 = int(q) + gap
+        r1 = min(h, r0 + int(round(sb["rows"] * h)))
+        if q >= h or q >= sb["until"] * h or r1 <= r0 or not mov:
+            break
+        below = [float(m[r0:r1, c0:c1].mean()) for m in mov]
+        if min(below) < sb["max_share"]:
+            break
+        rejected.append({"top": int(q), "moving_texture_below": round(min(below), 4)})
+        y0 = int(q)
+    keep = h
+    if q < h:
+        keep = int(q) - int(round(dc["margin"] * h))
+        keep -= keep % 2
+    return {"frame_hw": [h, w], "keep_rows": keep, "band_rows": h - keep, "band_frac": round((h - keep) / h, 4),
+            "band_top_quantile": round(q, 1), "share_cols_with_band": round(float((tops < h).mean()), 4),
+            "band_top_p10_p50_p90": [round(float(x), 1) for x in np.percentile(tops, [10, 50, 90])],
+            "rejected_scene_tops": rejected, "scene_stability_per_clip": [round(s, 4) for s in scenes],
+            "moving": bool(min(scenes) < dc["max_scene_stability"])}
+
+
+def crop_mp4(mp4: bytes, keep: int, sv: dict) -> bytes:
+    """The rows 0..keep-1 of every frame, same frames and timestamps, libx264 at the source_video settings (near-lossless:
+    the crop adds almost no second-generation loss to the m02 clip)."""
+    with tempfile.TemporaryDirectory(prefix="n35_crop_") as td:
+        src, out = Path(td) / "in.mp4", Path(td) / "out.mp4"
+        src.write_bytes(mp4)
+        run_ffmpeg(["-i", str(src)], ["-vf", f"crop=iw:{keep}:0:0", "-an", "-c:v", sv["codec"], "-crf", str(sv["crf"]),
+                                      "-preset", sv["preset"], "-pix_fmt", sv["pix_fmt"], "-movflags", "+faststart",
+                                      "-f", "mp4"], out)
+        a, b = probe(src, count_frames=True), probe(out, count_frames=True)
+        if (b["width"], b["height"]) != (a["width"], keep) or b["n_frames"] != a["n_frames"] or b["fps"] != a["fps"]:
+            raise RuntimeError(f"crop to {keep} rows changed the clip: {a} -> {b}")
+        return out.read_bytes()
+
+
+def _crop_video(job: tuple) -> tuple:
+    """Worker (one process per source video): read every packed clip of the video, check its sidecar key, measure the
+    band, crop the selected clips. Returns (source video, band, {clip key: (sidecar, mp4 bytes)})."""
+    vid, clips, sdir, dc, sv = job
+    maps, moving, scenes, n_frames, picked = [], [], [], [], {}
+    for c in clips:
+        with tarfile.open(sdir / c["shard"]) as tar:
+            side = json.loads(tar.extractfile(f"{c['member']}.json").read())
+            mp4 = tar.extractfile(f"{c['member']}.mp4").read()
+        if f"{side['section']}/{side['video_id']}/{side['source_file']}" != c["key"]:
+            raise RuntimeError(f"{c['shard']}:{c['member']} holds {side['source_file']}, metadata says {c['key']}")
+        frames = decode_gray(mp4, c["width"], c["height"], dc["sample_fps"])
+        e, m, s = car_edges(frames, dc)
+        maps.append(e)
+        moving.append(m)
+        scenes.append(s)
+        n_frames.append(len(frames))
+        if c["selected"]:
+            picked[c["key"]] = (side, mp4)
+    band = dashboard_band(maps, moving, scenes, dc)
+    band.update({"n_clips_measured": len(clips), "n_frames_measured": int(sum(n_frames)),
+                 "n_clips_selected": len(picked)})
+    out = {}
+    if band["moving"]:
+        for k, (side, mp4) in picked.items():
+            crop = mp4 if band["band_rows"] == 0 else crop_mp4(mp4, band["keep_rows"], sv)
+            out[k] = ({**side, "dashboard_crop": {"keep_rows": band["keep_rows"], "frame_hw": band["frame_hw"]}}, crop)
+    return vid, band, out
+
+
+def crop_dashboard(a) -> None:
+    a.cache_policy = resolve_cache_policy_interactive(a.cache_policy)
+    cfg = load_cfg(a.config)
+    d = dataset_cfg(cfg, a.dataset)
+    dc, sv, per = cfg["dashboard_crop"], cfg["source_video"], cfg["pack"]["clips_per_shard"]
+    meta = json.loads(a.metadata.read_text())
+    man = json.loads((Path(a.local_data) / artifact("manifest")).read_text())
+    clips = meta["clips"]
+    if meta["dataset"] != a.dataset or man["n_clips"] != len(clips) or len(man["shards"]) != -(-len(clips) // per):
+        raise RuntimeError(f"{a.local_data} manifest ({man['n_clips']} clips, {len(man['shards'])} shards) does not "
+                           f"match {a.metadata} ({meta['dataset']}, {len(clips)} clips at {per} per shard)")
+    sel = json.loads(a.subset.read_text())["clip_keys"]
+    unknown = sorted(set(sel) - {c["clip_key"] for c in clips})
+    if unknown:
+        raise RuntimeError(f"{len(unknown)} --subset clips are not packed in {a.local_data}, e.g. {unknown[:3]}")
+    sel = set(sel)
+    by_src = {}
+    for i, c in enumerate(clips):
+        by_src.setdefault(c["sidecar"]["source_video"], []).append(
+            {"shard": man["shards"][i // per], "member": f"{i:06d}", "width": c["width"], "height": c["height"],
+             "key": c["clip_key"], "selected": c["clip_key"] in sel})
+    sdir = shards_dir(a.local_data)
+    jobs = [(v, cl, sdir, dc, sv) for v, cl in by_src.items() if any(x["selected"] for x in cl)]
+    out_dir = shards_dir(a.local_data_out)
+    glob = artifact("video_shard_glob")
+    if out_dir.exists() and any(out_dir.glob(glob)):
+        if not is_recompute(a.cache_policy):
+            raise RuntimeError(f"{out_dir} already holds {glob} shards; pass --cache-policy 2 to rebuild")
+        guarded_glob_delete(out_dir, glob, a.cache_policy, label=f"{d['name']} cropped video shards (rebuild)")
+    print(f"{d['name']}: {len(sel)} selected clips of {len(jobs)} source videos; measuring each band on all "
+          f"{sum(len(j[1]) for j in jobs)} packed clips of these videos, {dc['workers']} processes")
+    t0, t_last, n_last = time.time(), time.time(), 0
+    bands, cropped = {}, {}
+    with ProcessPoolExecutor(dc["workers"]) as pool:
+        for n, (vid, band, out) in enumerate(pool.map(_crop_video, jobs), 1):
+            bands[vid] = band
+            cropped.update(out)
+            if n % 50 == 0 or n == len(jobs):
+                now = time.time()
+                print(f"  {n}/{len(jobs)} videos, {len(cropped)} clips written; {(n - n_last) / (now - t_last):.2f} "
+                      f"videos/s over the last {n - n_last}", flush=True)
+                t_last, n_last = now, n
+    order = [c["clip_key"] for c in clips if c["clip_key"] in cropped]      # pack order
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shards = []
+    for b in range(0, len(order), per):
+        name = f"subset-{b // per:05d}.tar"
+        with tarfile.open(out_dir / name, "w") as tar:
+            for j, k in enumerate(order[b:b + per]):
+                side, mp4 = cropped[k]
+                for ext, data in (("mp4", mp4), ("json", json.dumps(side, ensure_ascii=False).encode("utf-8"))):
+                    info = tarfile.TarInfo(name=f"{b + j:06d}.{ext}")
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+        shards.append(name)
+    dropped = sorted(k for k in sel if k not in cropped)
+    write_json(Path(a.local_data_out) / artifact("manifest"),
+               {"shards": shards, "n_clips": len(order), "subset": str(a.subset_out), "source_local_data":
+                str(a.local_data), "crop_report": str(a.report_out), "method": f"driving_ref crop-dashboard ({d['block']})"})
+    write_json(a.subset_out, {"clip_keys": order, "n": len(order), "source_subset": str(a.subset),
+                              "n_dropped_band_not_measurable": len(dropped), "crop_report": str(a.report_out)})
+    fr = np.array([b["band_frac"] for b in bands.values() if b["moving"]])
+    not_moving = sorted(v for v, b in bands.items() if not b["moving"])
+    if not order or fr.size == 0:
+        raise RuntimeError(f"no measurable band: {len(not_moving)} of {len(bands)} videos have no moving clip")
+    write_json(a.report_out, {
+        "dataset": a.dataset, "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "local_data": str(a.local_data), "local_data_out": str(a.local_data_out), "subset": str(a.subset),
+        "dashboard_crop": dc, "encode": {k: sv[k] for k in ("codec", "crf", "preset", "pix_fmt")},
+        "n_source_videos": len(bands), "n_clips_selected": len(sel), "n_clips_written": len(order),
+        "videos_band_not_measurable": {"rule": f"no clip with scene stability < {dc['max_scene_stability']} (the car "
+                                               "does not move in any clip): the clips are not written",
+                                       "videos": not_moving, "n_clips_dropped": len(dropped), "clips": dropped},
+        "band_frac_of_height": {"n_videos": int(fr.size), "no_band": int((fr == 0).sum()),
+                                **{f"p{p}": round(float(np.percentile(fr, p)), 4) for p in (0, 10, 25, 50, 75, 90, 100)}},
+        "per_video": bands})
+    print(f"wrote {len(order)} of {len(sel)} selected clips into {len(shards)} shards in {out_dir} "
+          f"({time.time() - t0:.0f} s); band as a share of the height over {fr.size} measured videos: median "
+          f"{np.median(fr):.3f}, p10 {np.percentile(fr, 10):.3f}, p90 {np.percentile(fr, 90):.3f}, {(fr == 0).sum()} "
+          f"without a band; {len(not_moving)} videos not measurable ({len(dropped)} clips not written)")
+
+
 # ── select ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def select(a) -> None:
@@ -770,6 +1023,16 @@ def main():
     w.add_argument("--local-data", type=Path, required=True, help="pack --local-data")
     w.add_argument("--metadata", type=Path, required=True, help="pack --metadata-out")
     add_cache_policy_arg(w)
+    c = sub.add_parser("crop-dashboard", help="measure the dashboard band per source video, crop + repack the subset")
+    c.add_argument("--config", type=Path, required=True)
+    c.add_argument("--dataset", required=True, choices=["bdd100k", "nuscenes"])
+    c.add_argument("--local-data", type=Path, required=True, help="pack --local-data (the packed clips)")
+    c.add_argument("--metadata", type=Path, required=True, help="pack --metadata-out")
+    c.add_argument("--subset", type=Path, required=True, help="clips to crop (select --subset-out)")
+    c.add_argument("--local-data-out", type=Path, required=True, help="new folder for the cropped shards + manifest")
+    c.add_argument("--subset-out", type=Path, required=True, help="the clips written (m10 --subset)")
+    c.add_argument("--report-out", type=Path, required=True, help="per-video crop report json")
+    add_cache_policy_arg(c)
     s = sub.add_parser("select", help="m04 tags + pack metadata -> merged tags.json + scene-matched subset")
     s.add_argument("--config", type=Path, required=True)
     s.add_argument("--dataset", required=True, choices=["bdd100k", "nuscenes"])
@@ -780,7 +1043,8 @@ def main():
     s.add_argument("--report-out", type=Path, required=True)
     a = p.parse_args()
     {"plan-bdd100k": plan_bdd100k, "prepare-bdd100k": prepare_bdd100k, "prepare-nuscenes": prepare_nuscenes,
-     "prune-raw": prune_raw, "pack": pack, "prune-packed": prune_packed, "select": select}[a.cmd](a)
+     "prune-raw": prune_raw, "pack": pack, "prune-packed": prune_packed, "crop-dashboard": crop_dashboard,
+     "select": select}[a.cmd](a)
 
 
 if __name__ == "__main__":
