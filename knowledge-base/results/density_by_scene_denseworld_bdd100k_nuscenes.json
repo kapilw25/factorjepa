@@ -1,0 +1,1352 @@
+{
+ "built_utc": "2026-12-29T02:24:17Z",
+ "config": "configs/driving_ref.yaml",
+ "rule": {
+  "scene_types": [
+   "residential_lane",
+   "promenade",
+   "market",
+   "heritage_tourist",
+   "flyover_underpass",
+   "commercial"
+  ],
+  "capture_modes": [
+   "drive"
+  ],
+  "time_of_day": [
+   "day"
+  ],
+  "scene_type_source": "m04 tagger scene_type (tags.json)"
+ },
+ "thresholds": {
+  "anchor_frames": [
+   0,
+   4,
+   8,
+   12
+  ],
+  "dup_iou": 0.7,
+  "drop_group_boxes": true,
+  "group_cover": 0.8,
+  "group_min_members": 2,
+  "occlusion_cover": 0.3,
+  "overlap_ious": [
+   0.3,
+   0.5
+  ],
+  "border_px": 1,
+  "nn_scale_k": 2.0,
+  "close_frac": 0.2
+ },
+ "intervals": "95% percentile intervals, whole clusters resampled (10000 resamples, seed 42); cluster = clips.csv base_video_id",
+ "metrics": [
+  {
+   "key": "n_agents",
+   "source": "segments",
+   "label": "Agents\nper clip",
+   "scale": 1.0
+  },
+  {
+   "key": "agent_pixel_ratio",
+   "source": "segments",
+   "label": "Agent\npixels (%)",
+   "scale": 100.0
+  },
+  {
+   "key": "occluded_share",
+   "source": "clip_table",
+   "pooled": [
+    "occluded",
+    "n_agents"
+   ],
+   "label": "Occluded\nagents (%)",
+   "scale": 100.0
+  },
+  {
+   "key": "close_pairs",
+   "source": "clip_table",
+   "label": "Close pairs\nper frame",
+   "scale": 1.0
+  },
+  {
+   "key": "agents_per_frame",
+   "source": "clip_table",
+   "label": "Agents per anchor frame (deduplicated)",
+   "scale": 1.0
+  }
+ ],
+ "series": {
+  "denseworld": {
+   "label": "DENSEWORLD-115k",
+   "dataset": "DENSEWORLD-115k",
+   "inputs": {
+    "measure_json": "knowledge-base/results/density_axes_denseworld115k.json",
+    "clip_table": "data/full_local/density_axes/clip_axes.npz",
+    "segments": "data/full_local/m10_sam_segment/segments.json",
+    "tags": "data/full_local/tags.json",
+    "clips_csv": "src/hf_denseworld_115k/clips.csv"
+   },
+   "n_clips_measured": 115687,
+   "all_matched": {
+    "n_clips": 15532,
+    "n_clusters": 198,
+    "metrics": {
+     "n_agents": {
+      "value": 40.109838,
+      "ci_lo": 37.110736,
+      "ci_hi": 43.00154,
+      "n_videos": 198,
+      "n_valid_resamples": 10000,
+      "n_clips": 15532,
+      "median": 36.0,
+      "p10": 8.0,
+      "p90": 77.0,
+      "scale": 1.0
+     },
+     "agent_pixel_ratio": {
+      "value": 11.2454,
+      "ci_lo": 10.1171,
+      "ci_hi": 12.3658,
+      "n_videos": 198,
+      "n_valid_resamples": 10000,
+      "n_clips": 15532,
+      "median": 8.1902,
+      "p10": 1.2375,
+      "p90": 24.965,
+      "scale": 100.0
+     },
+     "occluded_share": {
+      "value": 46.4628,
+      "ci_lo": 45.0598,
+      "ci_hi": 47.8057,
+      "n_videos": 195,
+      "n_valid_resamples": 10000,
+      "scale": 100.0
+     },
+     "close_pairs": {
+      "value": 16.515162,
+      "ci_lo": 14.662514,
+      "ci_hi": 18.434352,
+      "n_videos": 198,
+      "n_valid_resamples": 10000,
+      "n_clips": 15532,
+      "median": 10.75,
+      "p10": 0.5,
+      "p90": 38.5,
+      "scale": 1.0
+     },
+     "agents_per_frame": {
+      "value": 7.622392,
+      "ci_lo": 7.080236,
+      "ci_hi": 8.146531,
+      "n_videos": 198,
+      "n_valid_resamples": 10000,
+      "n_clips": 15532,
+      "median": 7.0,
+      "p10": 1.75,
+      "p90": 14.0,
+      "scale": 1.0
+     }
+    }
+   },
+   "by_scene_type": {
+    "residential_lane": {
+     "n_clips": 4513,
+     "n_clusters": 170,
+     "metrics": {
+      "n_agents": {
+       "value": 27.873033,
+       "ci_lo": 25.235172,
+       "ci_hi": 30.663692,
+       "n_videos": 170,
+       "n_valid_resamples": 10000,
+       "n_clips": 4513,
+       "median": 24.0,
+       "p10": 5.0,
+       "p90": 57.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 8.3533,
+       "ci_lo": 7.4609,
+       "ci_hi": 9.2628,
+       "n_videos": 170,
+       "n_valid_resamples": 10000,
+       "n_clips": 4513,
+       "median": 5.756,
+       "p10": 0.8054,
+       "p90": 18.4539,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 42.185,
+       "ci_lo": 40.8172,
+       "ci_hi": 43.6213,
+       "n_videos": 169,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 8.984323,
+       "ci_lo": 7.812904,
+       "ci_hi": 10.267983,
+       "n_videos": 170,
+       "n_valid_resamples": 10000,
+       "n_clips": 4513,
+       "median": 5.25,
+       "p10": 0.25,
+       "p90": 22.5,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 5.318413,
+       "ci_lo": 4.832361,
+       "ci_hi": 5.822525,
+       "n_videos": 170,
+       "n_valid_resamples": 10000,
+       "n_clips": 4513,
+       "median": 4.75,
+       "p10": 1.0,
+       "p90": 10.25,
+       "scale": 1.0
+      }
+     }
+    },
+    "promenade": {
+     "n_clips": 1292,
+     "n_clusters": 122,
+     "metrics": {
+      "n_agents": {
+       "value": 26.084365,
+       "ci_lo": 20.098218,
+       "ci_hi": 32.43773,
+       "n_videos": 122,
+       "n_valid_resamples": 10000,
+       "n_clips": 1292,
+       "median": 18.0,
+       "p10": 3.0,
+       "p90": 59.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 6.3412,
+       "ci_lo": 5.0942,
+       "ci_hi": 7.5541,
+       "n_videos": 122,
+       "n_valid_resamples": 10000,
+       "n_clips": 1292,
+       "median": 3.992,
+       "p10": 0.4364,
+       "p90": 14.4857,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 39.0972,
+       "ci_lo": 35.1032,
+       "ci_hi": 42.5306,
+       "n_videos": 118,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 10.261997,
+       "ci_lo": 5.536086,
+       "ci_hi": 16.730226,
+       "n_videos": 122,
+       "n_valid_resamples": 10000,
+       "n_clips": 1292,
+       "median": 3.25,
+       "p10": 0.0,
+       "p90": 24.975,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 5.135255,
+       "ci_lo": 3.944533,
+       "ci_hi": 6.426919,
+       "n_videos": 122,
+       "n_valid_resamples": 10000,
+       "n_clips": 1292,
+       "median": 3.75,
+       "p10": 0.75,
+       "p90": 11.25,
+       "scale": 1.0
+      }
+     }
+    },
+    "market": {
+     "n_clips": 1713,
+     "n_clusters": 130,
+     "metrics": {
+      "n_agents": {
+       "value": 61.635727,
+       "ci_lo": 56.06625,
+       "ci_hi": 67.230463,
+       "n_videos": 130,
+       "n_valid_resamples": 10000,
+       "n_clips": 1713,
+       "median": 60.0,
+       "p10": 27.0,
+       "p90": 97.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 19.47,
+       "ci_lo": 16.3919,
+       "ci_hi": 23.5444,
+       "n_videos": 130,
+       "n_valid_resamples": 10000,
+       "n_clips": 1713,
+       "median": 15.5632,
+       "p10": 5.9025,
+       "p90": 40.5876,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 56.0495,
+       "ci_lo": 53.6566,
+       "ci_hi": 58.0777,
+       "n_videos": 116,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 30.3723,
+       "ci_lo": 26.507498,
+       "ci_hi": 34.586219,
+       "n_videos": 130,
+       "n_valid_resamples": 10000,
+       "n_clips": 1713,
+       "median": 25.75,
+       "p10": 5.75,
+       "p90": 58.2,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 11.515908,
+       "ci_lo": 10.59041,
+       "ci_hi": 12.456435,
+       "n_videos": 130,
+       "n_valid_resamples": 10000,
+       "n_clips": 1713,
+       "median": 11.5,
+       "p10": 5.3,
+       "p90": 17.5,
+       "scale": 1.0
+      }
+     }
+    },
+    "heritage_tourist": {
+     "n_clips": 369,
+     "n_clusters": 53,
+     "metrics": {
+      "n_agents": {
+       "value": 35.97832,
+       "ci_lo": 24.059875,
+       "ci_hi": 46.597146,
+       "n_videos": 53,
+       "n_valid_resamples": 10000,
+       "n_clips": 369,
+       "median": 28.0,
+       "p10": 2.0,
+       "p90": 79.4,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 8.1619,
+       "ci_lo": 5.4562,
+       "ci_hi": 10.9823,
+       "n_videos": 53,
+       "n_valid_resamples": 10000,
+       "n_clips": 369,
+       "median": 5.6518,
+       "p10": 0.171,
+       "p90": 21.153,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 46.9087,
+       "ci_lo": 40.2177,
+       "ci_hi": 50.6688,
+       "n_videos": 50,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 15.481707,
+       "ci_lo": 8.660411,
+       "ci_hi": 22.223205,
+       "n_videos": 53,
+       "n_valid_resamples": 10000,
+       "n_clips": 369,
+       "median": 7.75,
+       "p10": 0.0,
+       "p90": 40.3,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 6.794038,
+       "ci_lo": 4.721566,
+       "ci_hi": 8.651157,
+       "n_videos": 53,
+       "n_valid_resamples": 10000,
+       "n_clips": 369,
+       "median": 5.75,
+       "p10": 0.5,
+       "p90": 14.3,
+       "scale": 1.0
+      }
+     }
+    },
+    "flyover_underpass": {
+     "n_clips": 2630,
+     "n_clusters": 140,
+     "metrics": {
+      "n_agents": {
+       "value": 35.560076,
+       "ci_lo": 31.625636,
+       "ci_hi": 39.201058,
+       "n_videos": 140,
+       "n_valid_resamples": 10000,
+       "n_clips": 2630,
+       "median": 33.0,
+       "p10": 8.0,
+       "p90": 67.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 11.4104,
+       "ci_lo": 9.2353,
+       "ci_hi": 14.0265,
+       "n_videos": 140,
+       "n_valid_resamples": 10000,
+       "n_clips": 2630,
+       "median": 7.8409,
+       "p10": 1.0851,
+       "p90": 26.5835,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 44.0377,
+       "ci_lo": 42.1699,
+       "ci_hi": 45.829,
+       "n_videos": 140,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 13.228327,
+       "ci_lo": 11.126799,
+       "ci_hi": 15.315108,
+       "n_videos": 140,
+       "n_valid_resamples": 10000,
+       "n_clips": 2630,
+       "median": 9.0,
+       "p10": 0.5,
+       "p90": 31.5,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 6.879468,
+       "ci_lo": 6.129214,
+       "ci_hi": 7.565072,
+       "n_videos": 140,
+       "n_valid_resamples": 10000,
+       "n_clips": 2630,
+       "median": 6.5,
+       "p10": 1.75,
+       "p90": 12.5,
+       "scale": 1.0
+      }
+     }
+    },
+    "commercial": {
+     "n_clips": 5015,
+     "n_clusters": 167,
+     "metrics": {
+      "n_agents": {
+       "value": 50.072383,
+       "ci_lo": 46.625558,
+       "ci_hi": 53.440591,
+       "n_videos": 167,
+       "n_valid_resamples": 10000,
+       "n_clips": 5015,
+       "median": 47.0,
+       "p10": 19.0,
+       "p90": 83.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 12.4423,
+       "ci_lo": 11.2617,
+       "ci_hi": 13.6547,
+       "n_videos": 167,
+       "n_valid_resamples": 10000,
+       "n_clips": 5015,
+       "median": 9.9537,
+       "p10": 2.9763,
+       "p90": 25.1941,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 46.5721,
+       "ci_lo": 45.3415,
+       "ci_hi": 47.7887,
+       "n_videos": 167,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 21.969641,
+       "ci_lo": 19.429359,
+       "ci_hi": 24.808335,
+       "n_videos": 167,
+       "n_valid_resamples": 10000,
+       "n_clips": 5015,
+       "median": 16.75,
+       "p10": 3.25,
+       "p90": 44.4,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 9.457129,
+       "ci_lo": 8.857228,
+       "ci_hi": 10.040641,
+       "n_videos": 167,
+       "n_valid_resamples": 10000,
+       "n_clips": 5015,
+       "median": 9.0,
+       "p10": 4.0,
+       "p90": 15.0,
+       "scale": 1.0
+      }
+     }
+    }
+   }
+  },
+  "bdd100k": {
+   "label": "BDD100K",
+   "dataset": "BDD100K",
+   "inputs": {
+    "measure_json": "knowledge-base/results/density_axes_bdd100k.json",
+    "clip_table": "data/driving_ref/bdd100k/density_axes_crop/clip_axes.npz",
+    "segments": "data/driving_ref/bdd100k/local_crop/m10_sam_segment/segments.json",
+    "tags": "data/driving_ref/bdd100k/tags.json",
+    "clips_csv": "data/driving_ref/bdd100k/clips.csv"
+   },
+   "n_clips_measured": 1617,
+   "all_matched": {
+    "n_clips": 1617,
+    "n_clusters": 1011,
+    "metrics": {
+     "n_agents": {
+      "value": 49.450835,
+      "ci_lo": 47.971417,
+      "ci_hi": 50.912043,
+      "n_videos": 1011,
+      "n_valid_resamples": 10000,
+      "n_clips": 1617,
+      "median": 49.0,
+      "p10": 17.0,
+      "p90": 79.0,
+      "scale": 1.0
+     },
+     "agent_pixel_ratio": {
+      "value": 17.5031,
+      "ci_lo": 16.6429,
+      "ci_hi": 18.4054,
+      "n_videos": 1011,
+      "n_valid_resamples": 10000,
+      "n_clips": 1617,
+      "median": 14.141,
+      "p10": 3.6738,
+      "p90": 35.6607,
+      "scale": 100.0
+     },
+     "occluded_share": {
+      "value": 45.722,
+      "ci_lo": 44.8032,
+      "ci_hi": 46.6212,
+      "n_videos": 1010,
+      "n_valid_resamples": 10000,
+      "scale": 100.0
+     },
+     "close_pairs": {
+      "value": 18.668831,
+      "ci_lo": 17.839075,
+      "ci_hi": 19.498356,
+      "n_videos": 1011,
+      "n_valid_resamples": 10000,
+      "n_clips": 1617,
+      "median": 16.5,
+      "p10": 3.0,
+      "p90": 37.25,
+      "scale": 1.0
+     },
+     "agents_per_frame": {
+      "value": 8.845238,
+      "ci_lo": 8.605747,
+      "ci_hi": 9.080938,
+      "n_videos": 1011,
+      "n_valid_resamples": 10000,
+      "n_clips": 1617,
+      "median": 9.0,
+      "p10": 3.65,
+      "p90": 13.5,
+      "scale": 1.0
+     }
+    }
+   },
+   "by_scene_type": {
+    "residential_lane": {
+     "n_clips": 577,
+     "n_clusters": 442,
+     "metrics": {
+      "n_agents": {
+       "value": 49.180243,
+       "ci_lo": 46.829079,
+       "ci_hi": 51.530109,
+       "n_videos": 442,
+       "n_valid_resamples": 10000,
+       "n_clips": 577,
+       "median": 49.0,
+       "p10": 15.0,
+       "p90": 78.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 16.2445,
+       "ci_lo": 15.1209,
+       "ci_hi": 17.4066,
+       "n_videos": 442,
+       "n_valid_resamples": 10000,
+       "n_clips": 577,
+       "median": 13.4289,
+       "p10": 2.9078,
+       "p90": 33.4324,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 47.6594,
+       "ci_lo": 46.1408,
+       "ci_hi": 49.1466,
+       "n_videos": 441,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 18.55286,
+       "ci_lo": 17.286379,
+       "ci_hi": 19.831779,
+       "n_videos": 442,
+       "n_valid_resamples": 10000,
+       "n_clips": 577,
+       "median": 16.25,
+       "p10": 2.15,
+       "p90": 36.2,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 8.580156,
+       "ci_lo": 8.216329,
+       "ci_hi": 8.943374,
+       "n_videos": 442,
+       "n_valid_resamples": 10000,
+       "n_clips": 577,
+       "median": 8.75,
+       "p10": 3.25,
+       "p90": 13.25,
+       "scale": 1.0
+      }
+     }
+    },
+    "promenade": {
+     "n_clips": 131,
+     "n_clusters": 75,
+     "metrics": {
+      "n_agents": {
+       "value": 38.832061,
+       "ci_lo": 33.654113,
+       "ci_hi": 44.193592,
+       "n_videos": 75,
+       "n_valid_resamples": 10000,
+       "n_clips": 131,
+       "median": 35.0,
+       "p10": 12.0,
+       "p90": 68.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 10.278,
+       "ci_lo": 8.4705,
+       "ci_hi": 12.2046,
+       "n_videos": 75,
+       "n_valid_resamples": 10000,
+       "n_clips": 131,
+       "median": 8.3766,
+       "p10": 1.7241,
+       "p90": 23.5497,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 42.6858,
+       "ci_lo": 38.5456,
+       "ci_hi": 46.619,
+       "n_videos": 75,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 14.78626,
+       "ci_lo": 11.694831,
+       "ci_hi": 18.298877,
+       "n_videos": 75,
+       "n_valid_resamples": 10000,
+       "n_clips": 131,
+       "median": 12.0,
+       "p10": 1.0,
+       "p90": 28.25,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 7.318702,
+       "ci_lo": 6.436045,
+       "ci_hi": 8.227282,
+       "n_videos": 75,
+       "n_valid_resamples": 10000,
+       "n_clips": 131,
+       "median": 7.25,
+       "p10": 2.25,
+       "p90": 12.25,
+       "scale": 1.0
+      }
+     }
+    },
+    "market": {
+     "n_clips": 11,
+     "n_clusters": 10,
+     "metrics": {
+      "n_agents": {
+       "value": 45.090909,
+       "ci_lo": 26.461538,
+       "ci_hi": 64.1,
+       "n_videos": 10,
+       "n_valid_resamples": 10000,
+       "n_clips": 11,
+       "median": 48.0,
+       "p10": 0.0,
+       "p90": 74.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 24.6712,
+       "ci_lo": 11.2209,
+       "ci_hi": 41.6718,
+       "n_videos": 10,
+       "n_valid_resamples": 10000,
+       "n_clips": 11,
+       "median": 24.4472,
+       "p10": 0.0,
+       "p90": 44.5166,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 53.7356,
+       "ci_lo": 45.1502,
+       "ci_hi": 60.1745,
+       "n_videos": 9,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 18.977273,
+       "ci_lo": 9.576786,
+       "ci_hi": 31.325,
+       "n_videos": 10,
+       "n_valid_resamples": 10000,
+       "n_clips": 11,
+       "median": 14.5,
+       "p10": 0.0,
+       "p90": 29.25,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 7.909091,
+       "ci_lo": 4.711538,
+       "ci_hi": 11.025,
+       "n_videos": 10,
+       "n_valid_resamples": 10000,
+       "n_clips": 11,
+       "median": 8.25,
+       "p10": 0.0,
+       "p90": 13.5,
+       "scale": 1.0
+      }
+     }
+    },
+    "heritage_tourist": {
+     "n_clips": 10,
+     "n_clusters": 9,
+     "metrics": {
+      "n_agents": {
+       "value": 42.3,
+       "ci_lo": 30.0,
+       "ci_hi": 56.0,
+       "n_videos": 9,
+       "n_valid_resamples": 10000,
+       "n_clips": 10,
+       "median": 45.0,
+       "p10": 15.6,
+       "p90": 65.7,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 11.0416,
+       "ci_lo": 5.4199,
+       "ci_hi": 19.2228,
+       "n_videos": 9,
+       "n_valid_resamples": 10000,
+       "n_clips": 10,
+       "median": 6.0814,
+       "p10": 3.0088,
+       "p90": 22.2109,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 41.433,
+       "ci_lo": 35.3801,
+       "ci_hi": 47.6489,
+       "n_videos": 9,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 13.45,
+       "ci_lo": 8.291587,
+       "ci_hi": 19.300139,
+       "n_videos": 9,
+       "n_valid_resamples": 10000,
+       "n_clips": 10,
+       "median": 12.5,
+       "p10": 3.525,
+       "p90": 24.15,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 8.025,
+       "ci_lo": 6.027778,
+       "ci_hi": 10.138889,
+       "n_videos": 9,
+       "n_valid_resamples": 10000,
+       "n_clips": 10,
+       "median": 9.0,
+       "p10": 3.4,
+       "p90": 11.375,
+       "scale": 1.0
+      }
+     }
+    },
+    "flyover_underpass": {
+     "n_clips": 321,
+     "n_clusters": 165,
+     "metrics": {
+      "n_agents": {
+       "value": 43.426791,
+       "ci_lo": 39.80754,
+       "ci_hi": 47.096009,
+       "n_videos": 165,
+       "n_valid_resamples": 10000,
+       "n_clips": 321,
+       "median": 42.0,
+       "p10": 15.0,
+       "p90": 74.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 19.9006,
+       "ci_lo": 17.1698,
+       "ci_hi": 22.9029,
+       "n_videos": 165,
+       "n_valid_resamples": 10000,
+       "n_clips": 321,
+       "median": 14.2945,
+       "p10": 3.5633,
+       "p90": 41.9935,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 44.0194,
+       "ci_lo": 41.8044,
+       "ci_hi": 46.2104,
+       "n_videos": 165,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 14.569315,
+       "ci_lo": 12.814305,
+       "ci_hi": 16.408754,
+       "n_videos": 165,
+       "n_valid_resamples": 10000,
+       "n_clips": 321,
+       "median": 12.0,
+       "p10": 2.0,
+       "p90": 31.75,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 7.859034,
+       "ci_lo": 7.242284,
+       "ci_hi": 8.483886,
+       "n_videos": 165,
+       "n_valid_resamples": 10000,
+       "n_clips": 321,
+       "median": 8.0,
+       "p10": 3.0,
+       "p90": 12.75,
+       "scale": 1.0
+      }
+     }
+    },
+    "commercial": {
+     "n_clips": 567,
+     "n_clusters": 417,
+     "metrics": {
+      "n_agents": {
+       "value": 55.800705,
+       "ci_lo": 53.720389,
+       "ci_hi": 57.882786,
+       "n_videos": 417,
+       "n_valid_resamples": 10000,
+       "n_clips": 567,
+       "median": 56.0,
+       "p10": 28.6,
+       "p90": 85.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 19.0709,
+       "ci_lo": 17.9194,
+       "ci_hi": 20.261,
+       "n_videos": 417,
+       "n_valid_resamples": 10000,
+       "n_clips": 567,
+       "median": 16.8523,
+       "p10": 5.7536,
+       "p90": 36.9496,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 45.2417,
+       "ci_lo": 43.9075,
+       "ci_hi": 46.5828,
+       "n_videos": 417,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 22.090829,
+       "ci_lo": 20.777447,
+       "ci_hi": 23.441985,
+       "n_videos": 417,
+       "n_valid_resamples": 10000,
+       "n_clips": 567,
+       "median": 19.75,
+       "p10": 6.75,
+       "p90": 41.35,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 10.058642,
+       "ci_lo": 9.730483,
+       "ci_hi": 10.388502,
+       "n_videos": 417,
+       "n_valid_resamples": 10000,
+       "n_clips": 567,
+       "median": 10.25,
+       "p10": 5.75,
+       "p90": 14.75,
+       "scale": 1.0
+      }
+     }
+    }
+   }
+  },
+  "nuscenes": {
+   "label": "nuScenes",
+   "dataset": "nuScenes",
+   "inputs": {
+    "measure_json": "knowledge-base/results/density_axes_nuscenes.json",
+    "clip_table": "data/driving_ref/nuscenes/density_axes/clip_axes.npz",
+    "segments": "data/driving_ref/nuscenes/local/m10_sam_segment/segments.json",
+    "tags": "data/driving_ref/nuscenes/tags.json",
+    "clips_csv": "data/driving_ref/nuscenes/clips.csv"
+   },
+   "n_clips_measured": 986,
+   "all_matched": {
+    "n_clips": 986,
+    "n_clusters": 61,
+    "metrics": {
+     "n_agents": {
+      "value": 32.27789,
+      "ci_lo": 26.979222,
+      "ci_hi": 37.470633,
+      "n_videos": 61,
+      "n_valid_resamples": 10000,
+      "n_clips": 986,
+      "median": 26.0,
+      "p10": 4.0,
+      "p90": 71.0,
+      "scale": 1.0
+     },
+     "agent_pixel_ratio": {
+      "value": 5.7784,
+      "ci_lo": 4.8442,
+      "ci_hi": 6.738,
+      "n_videos": 61,
+      "n_valid_resamples": 10000,
+      "n_clips": 986,
+      "median": 4.2338,
+      "p10": 0.471,
+      "p90": 12.8797,
+      "scale": 100.0
+     },
+     "occluded_share": {
+      "value": 47.0081,
+      "ci_lo": 44.2494,
+      "ci_hi": 49.5054,
+      "n_videos": 61,
+      "n_valid_resamples": 10000,
+      "scale": 100.0
+     },
+     "close_pairs": {
+      "value": 9.839249,
+      "ci_lo": 7.851649,
+      "ci_hi": 11.796346,
+      "n_videos": 61,
+      "n_valid_resamples": 10000,
+      "n_clips": 986,
+      "median": 6.25,
+      "p10": 0.0,
+      "p90": 25.625,
+      "scale": 1.0
+     },
+     "agents_per_frame": {
+      "value": 5.584686,
+      "ci_lo": 4.742985,
+      "ci_hi": 6.407023,
+      "n_videos": 61,
+      "n_valid_resamples": 10000,
+      "n_clips": 986,
+      "median": 5.0,
+      "p10": 0.75,
+      "p90": 11.5,
+      "scale": 1.0
+     }
+    }
+   },
+   "by_scene_type": {
+    "residential_lane": {
+     "n_clips": 498,
+     "n_clusters": 56,
+     "metrics": {
+      "n_agents": {
+       "value": 23.230924,
+       "ci_lo": 18.748526,
+       "ci_hi": 28.604497,
+       "n_videos": 56,
+       "n_valid_resamples": 10000,
+       "n_clips": 498,
+       "median": 15.0,
+       "p10": 2.0,
+       "p90": 58.0,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 3.8539,
+       "ci_lo": 3.1355,
+       "ci_hi": 4.7125,
+       "n_videos": 56,
+       "n_valid_resamples": 10000,
+       "n_clips": 498,
+       "median": 2.2323,
+       "p10": 0.2143,
+       "p90": 9.6161,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 48.243,
+       "ci_lo": 44.1909,
+       "ci_hi": 51.6066,
+       "n_videos": 56,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 6.62751,
+       "ci_lo": 4.938245,
+       "ci_hi": 8.631187,
+       "n_videos": 56,
+       "n_valid_resamples": 10000,
+       "n_clips": 498,
+       "median": 2.25,
+       "p10": 0.0,
+       "p90": 19.75,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 4.114458,
+       "ci_lo": 3.377127,
+       "ci_hi": 4.985005,
+       "n_videos": 56,
+       "n_valid_resamples": 10000,
+       "n_clips": 498,
+       "median": 3.0,
+       "p10": 0.25,
+       "p90": 10.0,
+       "scale": 1.0
+      }
+     }
+    },
+    "promenade": {
+     "n_clips": 29,
+     "n_clusters": 19,
+     "metrics": {
+      "n_agents": {
+       "value": 17.586207,
+       "ci_lo": 11.939347,
+       "ci_hi": 25.818182,
+       "n_videos": 19,
+       "n_valid_resamples": 10000,
+       "n_clips": 29,
+       "median": 13.0,
+       "p10": 3.6,
+       "p90": 40.4,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 3.2137,
+       "ci_lo": 1.9845,
+       "ci_hi": 5.0103,
+       "n_videos": 19,
+       "n_valid_resamples": 10000,
+       "n_clips": 29,
+       "median": 1.6334,
+       "p10": 0.2674,
+       "p90": 8.1472,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 26.6833,
+       "ci_lo": 17.7765,
+       "ci_hi": 35.5438,
+       "n_videos": 18,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 3.974138,
+       "ci_lo": 2.243204,
+       "ci_hi": 6.423992,
+       "n_videos": 19,
+       "n_valid_resamples": 10000,
+       "n_clips": 29,
+       "median": 2.25,
+       "p10": 0.0,
+       "p90": 12.2,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 3.456897,
+       "ci_lo": 2.421419,
+       "ci_hi": 4.891418,
+       "n_videos": 19,
+       "n_valid_resamples": 10000,
+       "n_clips": 29,
+       "median": 3.0,
+       "p10": 0.7,
+       "p90": 8.0,
+       "scale": 1.0
+      }
+     }
+    },
+    "market": {
+     "n_clips": 0,
+     "n_clusters": 0,
+     "metrics": {
+      "n_agents": {
+       "value": null,
+       "note": "no clip"
+      },
+      "agent_pixel_ratio": {
+       "value": null,
+       "note": "no clip"
+      },
+      "occluded_share": {
+       "value": null,
+       "note": "no clip"
+      },
+      "close_pairs": {
+       "value": null,
+       "note": "no clip"
+      },
+      "agents_per_frame": {
+       "value": null,
+       "note": "no clip"
+      }
+     }
+    },
+    "heritage_tourist": {
+     "n_clips": 0,
+     "n_clusters": 0,
+     "metrics": {
+      "n_agents": {
+       "value": null,
+       "note": "no clip"
+      },
+      "agent_pixel_ratio": {
+       "value": null,
+       "note": "no clip"
+      },
+      "occluded_share": {
+       "value": null,
+       "note": "no clip"
+      },
+      "close_pairs": {
+       "value": null,
+       "note": "no clip"
+      },
+      "agents_per_frame": {
+       "value": null,
+       "note": "no clip"
+      }
+     }
+    },
+    "flyover_underpass": {
+     "n_clips": 26,
+     "n_clusters": 15,
+     "metrics": {
+      "n_agents": {
+       "value": 35.076923,
+       "ci_lo": 24.740404,
+       "ci_hi": 45.034547,
+       "n_videos": 15,
+       "n_valid_resamples": 10000,
+       "n_clips": 26,
+       "median": 38.0,
+       "p10": 5.0,
+       "p90": 59.5,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 5.374,
+       "ci_lo": 3.6587,
+       "ci_hi": 7.3595,
+       "n_videos": 15,
+       "n_valid_resamples": 10000,
+       "n_clips": 26,
+       "median": 4.0207,
+       "p10": 0.9017,
+       "p90": 11.4027,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 45.2381,
+       "ci_lo": 38.4291,
+       "ci_hi": 52.189,
+       "n_videos": 15,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 11.048077,
+       "ci_lo": 7.024961,
+       "ci_hi": 15.370797,
+       "n_videos": 15,
+       "n_valid_resamples": 10000,
+       "n_clips": 26,
+       "median": 8.875,
+       "p10": 0.375,
+       "p90": 23.125,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 6.057692,
+       "ci_lo": 4.326008,
+       "ci_hi": 7.653241,
+       "n_videos": 15,
+       "n_valid_resamples": 10000,
+       "n_clips": 26,
+       "median": 6.875,
+       "p10": 1.0,
+       "p90": 10.625,
+       "scale": 1.0
+      }
+     }
+    },
+    "commercial": {
+     "n_clips": 433,
+     "n_clusters": 52,
+     "metrics": {
+      "n_agents": {
+       "value": 43.498845,
+       "ci_lo": 38.784459,
+       "ci_hi": 47.424853,
+       "n_videos": 52,
+       "n_valid_resamples": 10000,
+       "n_clips": 433,
+       "median": 40.0,
+       "p10": 11.0,
+       "p90": 76.8,
+       "scale": 1.0
+      },
+      "agent_pixel_ratio": {
+       "value": 8.1878,
+       "ci_lo": 7.2736,
+       "ci_hi": 9.047,
+       "n_videos": 52,
+       "n_valid_resamples": 10000,
+       "n_clips": 433,
+       "median": 6.801,
+       "p10": 1.8311,
+       "p90": 15.9728,
+       "scale": 100.0
+      },
+      "occluded_share": {
+       "value": 46.9412,
+       "ci_lo": 44.1664,
+       "ci_hi": 49.6697,
+       "n_videos": 52,
+       "n_valid_resamples": 10000,
+       "scale": 100.0
+      },
+      "close_pairs": {
+       "value": 13.853349,
+       "ci_lo": 11.91351,
+       "ci_hi": 15.504681,
+       "n_videos": 52,
+       "n_valid_resamples": 10000,
+       "n_clips": 433,
+       "median": 11.5,
+       "p10": 1.3,
+       "p90": 28.75,
+       "scale": 1.0
+      },
+      "agents_per_frame": {
+       "value": 7.389723,
+       "ci_lo": 6.680877,
+       "ci_hi": 7.9549,
+       "n_videos": 52,
+       "n_valid_resamples": 10000,
+       "n_clips": 433,
+       "median": 7.25,
+       "p10": 2.25,
+       "p90": 12.25,
+       "scale": 1.0
+      }
+     }
+    }
+   }
+  }
+ }
+}

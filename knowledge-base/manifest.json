@@ -29,6 +29,14 @@
    "sha256": "aa0c0a79bf46294dd361619a58b360243433ec0b874d4471429ffbf4fbe443bf",
    "bytes": 1558121
   },
+  "figures/denseworld_vs_bdd_nuscenes_density.pdf": {
+   "sha256": "9bb153a0497ab72e93a247886c7c9f21c3c6ae18e7867b11cd84334c6c3ac4a8",
+   "bytes": 35503
+  },
+  "figures/denseworld_vs_bdd_nuscenes_density.png": {
+   "sha256": "1ee42c421cbd035e20986d7d6f1210caf391f3bcfdc183763082a7c2efde4f60",
+   "bytes": 144829
+  },
   "figures/denseworld_vs_west_density_bold.pdf": {
    "sha256": "dfeab07f318e9d0ccaa543b1893cf332d83a2d2881e60f4a27354803ce2b40d8",
    "bytes": 1069171
@@ -113,6 +121,10 @@
    "sha256": "3c4595f69398b706edf84b1b3ec2e47fed1da46c063d41a9949a4a7cece728f9",
    "bytes": 6690
   },
+  "results/density_axes_bdd100k.json": {
+   "sha256": "fe63fbee0ac3505d09e97158703a8f1cda8a18139142182fdb8e25f5e756783f",
+   "bytes": 37125
+  },
   "results/density_axes_denseworld115k.json": {
    "sha256": "41121ab876b07e45efce33c1a613c03ff70ce5ea6a8291638d316bd92cbf4d62",
    "bytes": 72981
@@ -128,6 +140,10 @@
   "results/density_axes_nuscenes.json": {
    "sha256": "5ebf2dc655ab0755196d93e7631e11700e32d7ef374697867573cdb94dd52f0d",
    "bytes": 27616
+  },
+  "results/density_by_scene_denseworld_bdd100k_nuscenes.json": {
+   "sha256": "03d8cf8da38cdf4cba586a700079675cb1fab46cc7b8741ac1335bb01a660802",
+   "bytes": 30329
   },
   "results/density_count_1B10k_heldout.json": {
    "sha256": "e4c9222db8eb3c695760394cda79a4ccf898c6b5abb95567c616f783f443c215",

@@ -278,6 +278,42 @@
 \newcommand{\nIcTruncBddMot}{0.10}  % common/results/density_axes_denseworld115k.json comparison_published.truncation.bdd100k_mot_share
 \newcommand{\nIcClosePairs}{15.3}  % common/results/density_axes_denseworld115k.json comparison_published.interaction_pressure.denseworld_close_pairs_per_frame.all_clips.value
 \newcommand{\nIcAgentClipShare}{93.4\%}  % common/results/density_axes_denseworld115k.json summary.overall.share_clips_with_agents
+\newcommand{\nIcDensMixDw}{1.66}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.pooled_group_entropy_bits.value
+\newcommand{\nIcDensMixDwCI}{[1.60, 1.72]}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.pooled_group_entropy_bits.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensMixBdd}{0.81}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.pooled_group_entropy_bits.value
+\newcommand{\nIcDensMixBddCI}{[0.77, 0.86]}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.pooled_group_entropy_bits.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensMixNus}{0.84}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.pooled_group_entropy_bits.value
+\newcommand{\nIcDensMixNusCI}{[0.77, 0.91]}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.pooled_group_entropy_bits.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensTruncDw}{17.6}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.pooled_agent_shares.truncated_share.value
+\newcommand{\nIcDensTruncDwCI}{[16.8, 18.4]}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.pooled_agent_shares.truncated_share.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensTruncBdd}{16.5}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.pooled_agent_shares.truncated_share.value
+\newcommand{\nIcDensTruncBddCI}{[16.0, 17.1]}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.pooled_agent_shares.truncated_share.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensTruncNus}{14.2}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.pooled_agent_shares.truncated_share.value
+\newcommand{\nIcDensTruncNusCI}{[13.5, 14.9]}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.pooled_agent_shares.truncated_share.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensOccDw}{45.5}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.pooled_agent_shares.occluded_share.value
+\newcommand{\nIcDensOccDwCI}{[44.2, 46.7]}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.pooled_agent_shares.occluded_share.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensOccBdd}{45.7}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.pooled_agent_shares.occluded_share.value
+\newcommand{\nIcDensOccBddCI}{[44.8, 46.6]}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.pooled_agent_shares.occluded_share.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensOccNus}{47.0}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.pooled_agent_shares.occluded_share.value
+\newcommand{\nIcDensOccNusCI}{[44.2, 49.5]}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.pooled_agent_shares.occluded_share.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensCloseDw}{15.1}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.clip_means.close_pairs.value
+\newcommand{\nIcDensCloseDwCI}{[13.4, 16.9]}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.clip_means.close_pairs.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensCloseBdd}{18.7}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.clip_means.close_pairs.value
+\newcommand{\nIcDensCloseBddCI}{[17.8, 19.5]}  % common/results/density_axes_bdd100k.json summary.by_capture_mode.drive.clip_means.close_pairs.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensCloseNus}{9.8}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.clip_means.close_pairs.value
+\newcommand{\nIcDensCloseNusCI}{[7.9, 11.8]}  % common/results/density_axes_nuscenes.json summary.by_capture_mode.drive.clip_means.close_pairs.ci_lo, ci_hi (95%, source videos resampled)
+\newcommand{\nIcDensOccCover}{30\%}  % common/results/density_axes_denseworld115k.json thresholds.occlusion_cover
+\newcommand{\nIcDensDwDriveClips}{32,185}  % common/results/density_axes_denseworld115k.json summary.by_capture_mode.drive.n_clips
+\newcommand{\nIcDensBddClips}{1,617}  % common/results/density_axes_bdd100k.json n_clips
+\newcommand{\nIcDensNusClips}{986}  % common/results/density_axes_nuscenes.json n_clips
+\newcommand{\nIcDensBddStillClips}{68}  % common/results/density_axes_bdd100k.json validity_note (clips of videos whose car never moves)
+\newcommand{\nIcDensTypes}{six}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json rule.scene_types (count)
+\newcommand{\nIcDensNusTypes}{four}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json series.nuscenes.by_scene_type (types with clips)
+\newcommand{\nIcDensBddAgentTypes}{five}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json series.*.by_scene_type.*.metrics.n_agents.value (BDD100K above)
+\newcommand{\nIcDensBddPixTypes}{all six}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json series.*.by_scene_type.*.metrics.agent_pixel_ratio.value (BDD100K above)
+\newcommand{\nIcDensMatchedDwClips}{15,532}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json series.denseworld.all_matched.n_clips
+\newcommand{\nIcDensMatchedBddClips}{1,617}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json series.bdd100k.all_matched.n_clips
+\newcommand{\nIcDensMatchedNusClips}{986}  % common/results/density_by_scene_denseworld_bdd100k_nuscenes.json series.nuscenes.all_matched.n_clips
 \newcommand{\nIcHumanReal}{88\%}  % common/results/human_label_check_yesno.json real_by_stratum.candidate.value
 \newcommand{\nIcHumanNearReal}{100\%}  % common/results/human_label_check_yesno.json real_by_stratum.near_negative.value
 \newcommand{\nIcHumanFarReal}{100\%}  % common/results/human_label_check_yesno.json real_by_stratum.far_negative.value

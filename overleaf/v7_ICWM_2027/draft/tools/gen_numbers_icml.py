@@ -473,6 +473,112 @@ mac("nIcClosePairs", num(cp["interaction_pressure"]["denseworld_close_pairs_per_
 mac("nIcAgentClipShare", pct(100 * DA["summary"]["overall"]["share_clips_with_agents"]),
     f"{DAF} summary.overall.share_clips_with_agents")
 
+# ---------------------------------------------------------------- O14 (N35): the same measurement on BDD100K and nuScenes
+# Owner pick Mon Dec 28 2026 ("Rewrite to measured"): the density text and table state what the like-for-like run shows.
+# Same detector, masks and rules on all three (the thresholds blocks must match); BDD100K and nuScenes hold drive clips
+# only, so DENSEWORLD-115k enters with its drive-through clips (summary.by_capture_mode.drive of each file).
+DENS = {"Dw": (DA, DAF)}
+for key, fname in (("Bdd", "density_axes_bdd100k.json"), ("Nus", "density_axes_nuscenes.json")):
+    DENS[key] = (load(RES / fname), f"{RES_REL}/{fname}")
+for key, (d, _) in DENS.items():
+    if d["thresholds"] != DA["thresholds"]:
+        raise RuntimeError(f"{key}: the density thresholds differ from DENSEWORLD-115k's; the text says same rules")
+for key in ("Bdd", "Nus"):
+    if list(DENS[key][0]["summary"]["by_capture_mode"]) != ["drive"]:
+        raise RuntimeError(f"{key}: expected drive clips only")
+WORD = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+
+def word(n: int) -> str:
+    if n not in WORD:
+        raise ValueError(f"no word for {n}; extend WORD")
+    return WORD[n]
+
+
+def brk(lo: float, hi: float, nd: int) -> str:
+    return f"[{num(lo, nd)}, {num(hi, nd)}]"
+
+
+# (row label, macro stem, path inside summary.by_capture_mode.drive, scale, decimals)
+DENS_ROWS = [("road-user mix (bits)", "Mix", ("pooled_group_entropy_bits",), 1, 2),
+             ("truncated agents (\\%)", "Trunc", ("pooled_agent_shares", "truncated_share"), 100, 1),
+             ("occluded agents (\\%)", "Occ", ("pooled_agent_shares", "occluded_share"), 100, 1),
+             ("close pairs per frame", "Close", ("clip_means", "close_pairs"), 1, 1)]
+DENS_VAL = {}
+for _, stem, path, scale, nd in DENS_ROWS:
+    for key, (d, src) in DENS.items():
+        x = d["summary"]["by_capture_mode"]["drive"]
+        for p in path:
+            x = x[p]
+        DENS_VAL[(stem, key)] = (x["value"] * scale, x["ci_lo"] * scale, x["ci_hi"] * scale)
+        v, lo, hi = DENS_VAL[(stem, key)]
+        loc = f"{src} summary.by_capture_mode.drive.{'.'.join(path)}"
+        mac(f"nIcDens{stem}{key}", num(v, nd), loc + ".value")
+        mac(f"nIcDens{stem}{key}CI", brk(lo, hi, nd), loc + ".ci_lo, ci_hi (95%, source videos resampled)")
+
+
+def apart(a, b):
+    """True when interval a lies wholly above interval b."""
+    return a[1] > b[2]
+
+
+def overlap(a, b):
+    return a[1] <= b[2] and b[1] <= a[2]
+
+
+# the claims of the Density paragraph, refused when the data stop saying them
+if not (apart(DENS_VAL[("Mix", "Dw")], DENS_VAL[("Mix", "Bdd")]) and apart(DENS_VAL[("Mix", "Dw")], DENS_VAL[("Mix", "Nus")])):
+    raise RuntimeError("DENSEWORLD's road-user mix no longer lies above both driving sets")
+if not (DENS_VAL[("Trunc", "Dw")][0] > DENS_VAL[("Trunc", "Bdd")][0] > DENS_VAL[("Trunc", "Nus")][0]):
+    raise RuntimeError("truncated-agent order changed; the text says slightly more on DENSEWORLD")
+if not (overlap(DENS_VAL[("Occ", "Dw")], DENS_VAL[("Occ", "Bdd")]) and overlap(DENS_VAL[("Occ", "Dw")], DENS_VAL[("Occ", "Nus")])):
+    raise RuntimeError("occluded-agent intervals separate; the text says the three are alike")
+if not (apart(DENS_VAL[("Close", "Bdd")], DENS_VAL[("Close", "Dw")]) and apart(DENS_VAL[("Close", "Dw")], DENS_VAL[("Close", "Nus")])):
+    raise RuntimeError("close-pair order changed; the text says BDD100K above DENSEWORLD above nuScenes")
+mac("nIcDensOccCover", pct(100 * DA["thresholds"]["occlusion_cover"], 0), f"{DAF} thresholds.occlusion_cover")
+mac("nIcDensDwDriveClips", thousands(DA["summary"]["by_capture_mode"]["drive"]["n_clips"]),
+    f"{DAF} summary.by_capture_mode.drive.n_clips")
+for key in ("Bdd", "Nus"):
+    d, src = DENS[key]
+    mac(f"nIcDens{key}Clips", thousands(d["n_clips"]), f"{src} n_clips")
+# BDD100K: the dashboard band is cropped per source video; videos whose car never moves are left out (band not measurable)
+m_still = re.search(r"The (\d+) videos \((\d+) clips\) whose car never moves were left out", DENS["Bdd"][0]["validity_note"])
+if not m_still:
+    raise RuntimeError("density_axes_bdd100k.json validity_note no longer states the left-out stationary videos")
+mac("nIcDensBddStillClips", m_still.group(2), f"{DENS['Bdd'][1]} validity_note (clips of videos whose car never moves)")
+
+# per scene type (density_by_scene_denseworld_bdd100k_nuscenes.json, scene-matched day drive clips, Figure A1)
+DSC = load(RES / "density_by_scene_denseworld_bdd100k_nuscenes.json")
+DSCF = f"{RES_REL}/density_by_scene_denseworld_bdd100k_nuscenes.json"
+SC_TYPES = DSC["rule"]["scene_types"]
+
+
+def by_type(series: str, t: str, metric: str):
+    b = DSC["series"][series]["by_scene_type"][t]
+    if not b["n_clips"]:
+        return None
+    x = b["metrics"][metric]
+    return (x["value"], x["ci_lo"], x["ci_hi"])
+
+
+nus_types = [t for t in SC_TYPES if by_type("nuscenes", t, "n_agents")]
+if any(not by_type("bdd100k", t, "n_agents") or not by_type("denseworld", t, "n_agents") for t in SC_TYPES):
+    raise RuntimeError("BDD100K or DENSEWORLD lacks a scene type; the text counts all of them")
+for metric in ("n_agents", "agent_pixel_ratio"):
+    if not all(by_type("denseworld", t, metric)[0] > by_type("nuscenes", t, metric)[0] for t in nus_types):
+        raise RuntimeError(f"DENSEWORLD no longer exceeds nuScenes on {metric} in every shared scene type")
+if not all(apart(by_type("denseworld", t, "agent_pixel_ratio"), by_type("nuscenes", t, "agent_pixel_ratio")) for t in nus_types):
+    raise RuntimeError("an agent-pixel interval of DENSEWORLD and nuScenes overlaps; the text says they are apart")
+mac("nIcDensTypes", word(len(SC_TYPES)), f"{DSCF} rule.scene_types (count)")
+mac("nIcDensNusTypes", word(len(nus_types)), f"{DSCF} series.nuscenes.by_scene_type (types with clips)")
+for stem, metric in (("Agent", "n_agents"), ("Pix", "agent_pixel_ratio")):
+    k = sum(by_type("bdd100k", t, metric)[0] > by_type("denseworld", t, metric)[0] for t in SC_TYPES)
+    mac(f"nIcDensBdd{stem}Types", ("all " if k == len(SC_TYPES) else "") + word(k),
+        f"{DSCF} series.*.by_scene_type.*.metrics.{metric}.value (BDD100K above)")
+for key, series in (("Dw", "denseworld"), ("Bdd", "bdd100k"), ("Nus", "nuscenes")):
+    mac(f"nIcDensMatched{key}Clips", thousands(DSC["series"][series]["all_matched"]["n_clips"]),
+        f"{DSCF} series.{series}.all_matched.n_clips")
+
 # ---------------------------------------------------------------- human check v0 and the H1 sample
 HC = load(RES / "human_label_check_yesno.json")
 HCF = f"{RES_REL}/human_label_check_yesno.json"
@@ -776,6 +882,36 @@ def side_caption(lines, cap_w, tab_w):
             + ["\\end{minipage}"] + lines[e:])
 
 
+def write_density():
+    """Density axes of the three datasets, one measurement (O14, owner pick Mon Dec 28 2026 "Rewrite to measured")."""
+    hdr = ["% tab_density_measured.tex: GENERATED by overleaf/v7_ICWM_2027/draft/tools/gen_numbers_icml.py; do not edit by "
+           "hand. Values: numbers_icml.tex (density_axes_*.json).",
+           "\\begin{table}[t]",
+           "\\caption{Density axes of the drive-through clips of DENSEWORLD-115k (Ours, \\nIcDensDwDriveClips{} clips), "
+           "BDD100K (\\nIcDensBddClips{}) and nuScenes (\\nIcDensNusClips{}), all measured with the same detector, masks "
+           "and rules: mean and 95\\% interval over source videos. Road-user mix: entropy over six road-user groups. "
+           "Truncated: box touches the frame edge. Occluded: another agent's box covers at least \\nIcDensOccCover{} of it. "
+           "Bold: the largest value in each row.}",
+           "\\label{tab:density}",
+           "\\centering\\footnotesize\\setlength{\\tabcolsep}{5pt}",
+           "% direction: none",
+           "% why: a larger value means a denser, more mixed scene, which describes the data and does not rank methods",
+           "\\begin{tabular}{lccc}", "\\toprule",
+           "Axis & Ours & BDD100K & nuScenes \\\\", "\\midrule"]
+    body = []
+    for label, stem, _, _, _ in DENS_ROWS:
+        top = max(("Dw", "Bdd", "Nus"), key=lambda k: DENS_VAL[(stem, k)][0])
+        cells = []
+        for key in ("Dw", "Bdd", "Nus"):
+            v = f"\\nIcDens{stem}{key}{{}}"
+            cells.append((f"\\textbf{{{v}}}" if key == top else v) + f" \\nIcDens{stem}{key}CI{{}}")
+        body.append(f"{label} & " + " & ".join(cells) + " \\\\")
+    tail = ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    # full text width, caption above: three columns of value and interval do not fit beside a side caption (16.8 pt
+    # overfull at 0.65 of the text width, build Mon Dec 28 2026)
+    (OVERLEAF.parent / "knowledge-base/tables/tab_density_measured.tex").write_text("\n".join(hdr + body + tail) + "\n")
+
+
 def write_diag():
     hdr = ["% tab_diagnosis.tex: GENERATED by tools/gen_numbers_icml.py; do not edit by hand. Values: numbers_icml.tex.",
            "\\begin{table}[t]",
@@ -931,8 +1067,9 @@ def write_ablations():
             ("Does the ladder hold for a second model family?", "TODO",
              "\\pend{L6b}{plain, RAW, RAW plus the fix and LoRA on a second family, three seeds}"),
         ]),
-        # owner approval Sun Dec 27 2026: H1 raters 2 and 3, O9 reappearance labels, O14 matched occlusion (N35)
-        ("Labels checked by people (\\cref{sec:benchmark})", [
+        # owner approval Sun Dec 27 2026: H1 raters 2 and 3, O9 reappearance labels, O14 matched occlusion (N35; measured
+        # Mon Dec 28 2026, the row answers from the guarded macros of the density block above)
+        ("The evaluation set (\\cref{sec:benchmark})", [
             ("Do raters confirm the H1 candidate interactions?", "TODO",
              "rater 1: \\nIcHOneCandInt{} of \\nIcHOneNCand{} candidates, \\pend{H1}{majority of 3, Fleiss $\\kappa$}"),
             ("Does a large box overlap mark a hidden road user?", "TODO",
@@ -940,8 +1077,9 @@ def write_ablations():
              "\\pend{H1}{majority of 3}"),
             ("Is a road user predicted well after a real occlusion?", "TODO",
              "\\pend{O9}{reappearance times by raters, against a synthetic mask of the same length}"),
-            ("Is DENSEWORLD more occluded than BDD100K and nuScenes?", "TODO",
-             "\\pend{O14}{the same tagger on scene-matched clips}"),
+            ("Is DENSEWORLD more occluded than BDD100K and nuScenes?", "No",
+             "occluded agents, same detector and rules: Ours \\nIcDensOccDw{}\\% \\nIcDensOccDwCI{} (drive clips), "
+             "BDD100K \\nIcDensOccBdd{}\\% \\nIcDensOccBddCI{}, nuScenes \\nIcDensOccNus{}\\% \\nIcDensOccNusCI{}"),
         ]),
     ]
     # ICWM one-column layout (Sun Dec 27 2026): the table sits in the appendix and is split in two floats, since one
@@ -1098,4 +1236,5 @@ write_diag()
 write_ladder()
 write_ablations()
 write_settings()
+write_density()
 print(f"wrote {len(MACROS)} macros, tab_diagnosis.tex, tab_ladder.tex in {DRAFT}")

@@ -48,11 +48,14 @@
 
 \section{Density Against Driving Datasets}
 \label{app:density}
-\cref{fig:density} compares the density of DENSEWORLD-115k with BDD100K and nuScenes per scene type (\cref{sec:benchmark}, \cref{tab:density}).
+% O14 measured (owner pick Mon Dec 28 2026, "Rewrite to measured"): the like-for-like figure replaces the older
+% two-panel denseworld_vs_west_density_bold.pdf, whose values the new measurement contradicts; the figure is used as
+% drawn (knowledge-base/figures, src/utils/fig_denseworld_vs_bdd_nuscenes.py)
+\cref{fig:density} compares DENSEWORLD-115k with BDD100K and nuScenes per scene type (\cref{sec:benchmark}, \cref{tab:density}). All three are measured with the same detector, masks and rules on day-time drive clips matched by scene type (\nIcDensMatchedDwClips{}, \nIcDensMatchedBddClips{} and \nIcDensMatchedNusClips{} clips). BDD100K dashcams film the car's own hood and dashboard, so every BDD100K clip is cropped above the dashboard band, measured per source video on all of its clips, and the \nIcDensBddStillClips{} clips of videos whose car never moves, where the band cannot be measured, are left out.
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\textwidth]{denseworld_vs_west_density_bold.pdf}
-\caption{Mean agents per clip (top) and share of pixels covered by agents (bottom) per scene type, for DENSEWORLD-115k and a Western reference from BDD100K and nuScenes.}
+\includegraphics[width=0.5\textwidth]{../../../knowledge-base/figures/denseworld_vs_bdd_nuscenes_density.pdf}
+\caption{Agents per clip, share of agent pixels, share of occluded agents and close pairs per frame by scene type, for DENSEWORLD-115k, BDD100K and nuScenes: the same detector, masks and rules on scene-matched day-time drive clips, BDD100K cropped above the dashboard band. Bars: means over clips (occluded agents: share of all agents). Whiskers: 95\% intervals over source videos. A dash: no clips of that type.}
 \label{fig:density}
 \end{figure}
 
