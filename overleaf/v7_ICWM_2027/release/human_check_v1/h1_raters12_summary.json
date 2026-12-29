@@ -1,0 +1,175 @@
+{
+ "what": "H1 human check (300 blinded clips), raters 1 and 2 of 3: Yes when both say Yes, by pair stratum; majority of 3 waits for rater 3",
+ "source": "rating page database (answers/<owner>/items, round H1, practice items dropped), read Mon Dec 28 2026 10:21 PM PST; strata and pair IoU from the private blinded manifest",
+ "questions": {
+  "real": "Are red and blue two different real road users?",
+  "occluded": "Is part of red or blue hidden behind another road user?",
+  "interact": "Do red and blue interact?"
+ },
+ "raters": [
+  "rater1",
+  "rater2"
+ ],
+ "raters_done": 2,
+ "raters_planned": 3,
+ "n_items": 300,
+ "consensus": "strict majority of the raters done (both Yes with 2)",
+ "interval": "Wilson 95%",
+ "agreement": {
+  "real": {
+   "fleiss_kappa": 0.973,
+   "cohen_kappa": 0.973,
+   "same_answer": 296
+  },
+  "occluded": {
+   "fleiss_kappa": 0.914,
+   "cohen_kappa": 0.914,
+   "same_answer": 288
+  },
+  "interact": {
+   "fleiss_kappa": 1.0,
+   "cohen_kappa": 1.0,
+   "same_answer": 300
+  }
+ },
+ "all_three_same": 284,
+ "by_stratum": {
+  "candidate": {
+   "n": 180,
+   "real": {
+    "yes": 72,
+    "pct": 40.0,
+    "ci95": [
+     33.1,
+     47.3
+    ]
+   },
+   "occluded": {
+    "yes": 49,
+    "pct": 27.2,
+    "ci95": [
+     21.2,
+     34.1
+    ]
+   },
+   "interact": {
+    "yes": 2,
+    "pct": 1.1,
+    "ci95": [
+     0.3,
+     4.0
+    ]
+   }
+  },
+  "near_negative": {
+   "n": 72,
+   "real": {
+    "yes": 38,
+    "pct": 52.8,
+    "ci95": [
+     41.4,
+     63.9
+    ]
+   },
+   "occluded": {
+    "yes": 29,
+    "pct": 40.3,
+    "ci95": [
+     29.7,
+     51.8
+    ]
+   },
+   "interact": {
+    "yes": 0,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     5.1
+    ]
+   }
+  },
+  "far_negative": {
+   "n": 48,
+   "real": {
+    "yes": 29,
+    "pct": 60.4,
+    "ci95": [
+     46.3,
+     73.0
+    ]
+   },
+   "occluded": {
+    "yes": 27,
+    "pct": 56.2,
+    "ci95": [
+     42.3,
+     69.3
+    ]
+   },
+   "interact": {
+    "yes": 0,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     7.4
+    ]
+   }
+  },
+  "all": {
+   "n": 300,
+   "real": {
+    "yes": 139,
+    "pct": 46.3,
+    "ci95": [
+     40.8,
+     52.0
+    ]
+   },
+   "occluded": {
+    "yes": 105,
+    "pct": 35.0,
+    "ci95": [
+     29.8,
+     40.6
+    ]
+   },
+   "interact": {
+    "yes": 2,
+    "pct": 0.7,
+    "ci95": [
+     0.2,
+     2.4
+    ]
+   }
+  }
+ },
+ "occluded_by_pair_box_overlap": {
+  "iou=0": {
+   "n": 158,
+   "occluded_yes": 69,
+   "pct": 43.7,
+   "ci95": [
+    36.2,
+    51.5
+   ]
+  },
+  "0<iou<0.5": {
+   "n": 94,
+   "occluded_yes": 36,
+   "pct": 38.3,
+   "ci95": [
+    29.1,
+    48.4
+   ]
+  },
+  "iou>=0.5": {
+   "n": 48,
+   "occluded_yes": 0,
+   "pct": 0.0,
+   "ci95": [
+    0.0,
+    7.4
+   ]
+  }
+ }
+}

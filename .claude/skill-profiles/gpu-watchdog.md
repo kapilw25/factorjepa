@@ -12,6 +12,6 @@ picture of every GPU task with the 15-minute average. Owner update the same day:
  "lane_jobs_glob": "/root/lanes/lane[A-Z].txt",
  "log_dir": "/root/factorjepa/logs",
  "stall_min": 30, "disk_min_gb": 30,
- "alert_util": 25, "alert_minutes": 10,
+ "alert_util": 25, "alert_minutes": 10, "report_minutes": 1440,
  "util_log": "/root/gpu_util.log"}
 ```

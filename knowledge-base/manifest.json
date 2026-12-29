@@ -418,20 +418,20 @@
    "bytes": 22737
   },
   "tables/numbers_icml.pdf": {
-   "sha256": "75b4d62efe4ff278d927c954a9c9e055a12a95d3aa4e6a11d51720943af14031",
-   "bytes": 116380
+   "sha256": "e3299ab5757a192c7fc1c89b5c32e519c11048f0975088c085079d29a4abbbdf",
+   "bytes": 117317
   },
   "tables/numbers_icml.tex": {
-   "sha256": "bc96e5fde63562448f8b6b7299b8c794c95f31b12c987c87bcad067cbec75a90",
-   "bytes": 60951
+   "sha256": "53fb522d088ea60282992277d75f2b615875941ffd787a3548faca1e45fccf67",
+   "bytes": 66697
   },
   "tables/tab_ablations.pdf": {
    "sha256": "110beabf2956e0fe5e0da4cb0c20a45ab54e146d5aa8cd1ebd54be66fb1c9a3b",
    "bytes": 124628
   },
   "tables/tab_ablations.tex": {
-   "sha256": "45f75186831ac162c343c9f58c6868f125a5ee150b22dae2eeb3e5637c0795d4",
-   "bytes": 6675
+   "sha256": "c823805eb296b88ade7f37e0f54b513fdf99541eb9555154e21037a7ccb7762d",
+   "bytes": 6773
   },
   "tables/tab_cities.pdf": {
    "sha256": "8cbac713254175c539bc963e96ebc9ef2062e7d87a1e84e495ab6cfaff28085e",
@@ -456,6 +456,14 @@
   "tables/tab_density_axes.tex": {
    "sha256": "1bd845ebc3f409f2f104b5154d59278d4e238021a276871b77fcf762487485e1",
    "bytes": 1116
+  },
+  "tables/tab_density_measured.pdf": {
+   "sha256": "b456ed50fc5fe36c0c6b65c89ea8970e996d7a55fe9c323121c702461cc8948f",
+   "bytes": 73046
+  },
+  "tables/tab_density_measured.tex": {
+   "sha256": "1dc16077a32e9bcd9469784f5689e2ab65742a612cb65cb56313e880977cdef4",
+   "bytes": 1564
   },
   "tables/tab_diagnosis.pdf": {
    "sha256": "eb0d4c2244a0b6c0287ecdf0a2e81f9cc329ebb9077718c4a68082a9318dfbc7",

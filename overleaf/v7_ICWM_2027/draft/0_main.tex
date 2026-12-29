@@ -115,11 +115,11 @@ Two findings change how we read such updates. A second, partly frozen update on 
 % the second human check (H1) is reported once all three raters finish; until then the clean build (\slotsfalse:
 % page check and arXiv) names it only as upcoming work in the Discussion
 \ifslots
-\paragraph{A larger check, in progress.} A second check over \nIcHOneCities{} cities (\nIcHOneClips{} clips, blinded to the pair type) also asks whether part of red or blue is hidden behind another road user (\cref{tab:human}). So far \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters has finished. That rater confirms \nIcHOneCandInt{} of the candidate interactions, against \nHumanPrec{} in the first check. Across all three pair types, \nIcHOneOverlapN{} pairs have boxes that overlap by at least half, and the rater calls \nIcHOneOverlapOcc{} of them hidden, which fits one object boxed twice. \pend{H1}{raters 2 and 3} \pend{H2}{a thousand labels, yielding} \pend{O9}{reappearance after real occlusion}
+\paragraph{A larger check, in progress.} A second check over \nIcHOneCities{} cities (\nIcHOneClips{} clips, blinded to the pair type) also asks whether part of red or blue is hidden behind another road user (\cref{tab:human}). So far \nIcHOneRatersDone{} of \nIcHOneRatersPlanned{} raters have finished, and they agree closely. Both confirm \nIcHOneCandInt{} of the candidate interactions, against \nHumanPrec{} in the first check. Across all three pair types, \nIcHOneOverlapN{} pairs have boxes that overlap by at least half, and the raters call \nIcHOneOverlapOcc{} of them hidden, which fits one object boxed twice. \pend{H1}{rater 3} \pend{H2}{a thousand labels, yielding} \pend{O9}{reappearance after real occlusion}
 
 \begin{table}[t]
 \begin{minipage}[c]{0.31\textwidth}\small  % caption beside the table, no empty margins (ICWM layout)
-\caption{Human checks of automatic pairs: share of Yes by pair type, 95\% intervals. First check: \nHumanPairs{} pairs, majority of 3 raters, bootstrap (BCa) intervals. Second check: \nIcHOneClips{} blinded clips, rater 1 of 3, Wilson intervals. Near miss: within twice the candidate distance. Hidden: part of either road user is covered. $\cdot$: not asked. Red n/a: raters 2 and 3. Bold: highest per column and check.}
+\caption{Human checks of automatic pairs: share of Yes by pair type, 95\% intervals. First check: \nHumanPairs{} pairs, majority of 3 raters, bootstrap (BCa) intervals. Second check: \nIcHOneClips{} blinded clips, Yes when raters 1 and 2 both say Yes, Wilson intervals, $\kappa$ of these two raters. Near miss: within twice the candidate distance. Hidden: part of either road user is covered. $\cdot$: not asked. Red n/a: rater 3. Bold: highest per column and check.}
 \label{tab:human}
 \end{minipage}\hfill\begin{minipage}[c]{0.67\textwidth}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -138,7 +138,7 @@ second & candidate (\nIcHOneNCand{}) & \nIcHOneCandReal{} \nIcHOneCandRealCI{} &
  & near miss (\nIcHOneNNear{}) & \nIcHOneNearReal{} \nIcHOneNearRealCI{} & \nIcHOneNearOcc{} \nIcHOneNearOccCI{} & \nIcHOneNearInt{} \nIcHOneNearIntCI{} \\
  & far (\nIcHOneNFar{}) & \textbf{\nIcHOneFarReal{}} \nIcHOneFarRealCI{} & \textbf{\nIcHOneFarOcc{}} \nIcHOneFarOccCI{} & \nIcHOneFarInt{} \nIcHOneFarIntCI{} \\
  & majority of 3 & \todona{} & \todona{} & \todona{} \\
- & Fleiss $\kappa$ & \todona{} & \todona{} & \todona{} \\
+ & Fleiss $\kappa$ & \nIcHOneKappaReal{} & \nIcHOneKappaOcc{} & \nIcHOneKappaInt{} \\
 \bottomrule
 \end{tabular}
 \end{minipage}

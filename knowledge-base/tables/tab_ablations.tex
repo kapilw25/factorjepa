@@ -54,8 +54,8 @@ Do RAW and FactorJEPA keep skill on Kinetics-700 clips? & \textbf{Yes} & skill c
 \pendrow{Does the ladder hold for a second model family? & \todona{} & \pend{L6b}{plain, RAW, RAW plus the fix and LoRA on a second family, three seeds} \\}
 \midrule
 \multicolumn{3}{@{}l}{\emph{The evaluation set (\cref{sec:benchmark})}} \\
-\pendrow{Do raters confirm the H1 candidate interactions? & \todona{} & rater 1: \nIcHOneCandInt{} of \nIcHOneNCand{} candidates, \pend{H1}{majority of 3, Fleiss $\kappa$} \\}
-\pendrow{Does a large box overlap mark a hidden road user? & \todona{} & rater 1: \nIcHOneOverlapOcc{} of \nIcHOneOverlapN{} pairs with box IoU of at least one half, \pend{H1}{majority of 3} \\}
+\pendrow{Do raters confirm the H1 candidate interactions? & \todona{} & raters 1 and 2: \nIcHOneCandInt{} of \nIcHOneNCand{} candidates, Fleiss $\kappa$ \nIcHOneKappaInt{}, \pend{H1}{majority of 3} \\}
+\pendrow{Does a large box overlap mark a hidden road user? & \todona{} & raters 1 and 2: \nIcHOneOverlapOcc{} of \nIcHOneOverlapN{} pairs with box IoU of at least one half, \pend{H1}{majority of 3} \\}
 \pendrow{Is a road user predicted well after a real occlusion? & \todona{} & \pend{O9}{reappearance times by raters, against a synthetic mask of the same length} \\}
 Is DENSEWORLD more occluded than BDD100K and nuScenes? & No & occluded agents, same detector and rules: Ours \nIcDensOccDw{}\% \nIcDensOccDwCI{} (drive clips), BDD100K \nIcDensOccBdd{}\% \nIcDensOccBddCI{}, nuScenes \nIcDensOccNus{}\% \nIcDensOccNusCI{} \\
 \bottomrule
