@@ -502,3 +502,62 @@ for A in surgery_raw_dispersion_encoder surgery_raw_dispersion_seed2_encoder sur
 done 2>&1 | tee logs/l9b_outputs_$(date +%Y%m%d_%H%M%S).log
 python -u src/utils/hf_outputs.py upload-additive "$E" 2>&1 | tee logs/upload_eval_10k_l9b_$(date +%Y%m%d_%H%M%S).log
 ```
+
+## 🧮 CPU scoring of L7, L6b and L9b
+
+```bash
+# WHERE: any CPU machine with the outputs/ tree (the GPU box ran L7 and L6b; the devbox ran L9b). Repo root, a venv
+# with numpy, scipy, yaml. L7 and L6b reuse the M1 seed tool and the M2 contraction tool; L9b scores part (ii).
+set -o pipefail
+# L7: one part of one-stage RAW off at a time, three seeds each, on the 1,702 unseen-video clips
+S=surgery_raw_onestage
+python -u src/utils/variance_split.py --root outputs/heldout_video --arm-prefix vjepa_2_1_vitg_ \
+  --family plain=pretrain_encoder,pretrain_encoder,pretrain_encoder \
+  --family RAW=surgery_raw_encoder,surgery_raw_seed2_encoder,surgery_raw_seed3_encoder \
+  --family RAW1stage=${S}_encoder,${S}_seed2_encoder,${S}_seed3_encoder \
+  --family EMAteacher=${S}_emateacher_encoder,${S}_emateacher_seed2_encoder,${S}_emateacher_seed3_encoder \
+  --family AllBlocks=${S}_allblocks_encoder,${S}_allblocks_seed2_encoder,${S}_allblocks_seed3_encoder \
+  --family NoSPD=${S}_nospd_encoder,${S}_nospd_seed2_encoder,${S}_nospd_seed3_encoder \
+  --pairs plain:RAW1stage plain:EMAteacher plain:AllBlocks plain:NoSPD RAW1stage:EMAteacher RAW1stage:AllBlocks RAW1stage:NoSPD plain:RAW \
+  --metric future=probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower \
+  --metric forward=predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower \
+  --metric maskratio=predictor_temporal/{arm}/per_clip_maskratio.npy:predictor_temporal/{arm}/clip_keys_maskratio.npy:lower \
+  --seed-counts 3 5 10 --max-seeds 50 --out knowledge-base/results/l7_onestage_parts_1B10k_heldout.json \
+  2>&1 | tee logs/l7_variance_split_$(date +%Y%m%d_%H%M%S).log
+# L6b: the ladder on VideoMAE V2 g; plain = seed 1, the start of every other run (plain3 = its three seeds, a check)
+P=videomae_2_vitg_; V=videomae_encoder
+python -u src/utils/variance_split.py --root outputs/heldout_video --arm-prefix $P \
+  --family plain=pretrain_$V,pretrain_$V,pretrain_$V \
+  --family plain3=pretrain_$V,pretrain_videomae_seed2_encoder,pretrain_videomae_seed3_encoder \
+  --family RAW=surgery_raw_$V,surgery_raw_videomae_seed2_encoder,surgery_raw_videomae_seed3_encoder \
+  --family Fix=surgery_raw_dispersion_$V,surgery_raw_dispersion_videomae_seed2_encoder,surgery_raw_dispersion_videomae_seed3_encoder \
+  --family LoRA=peft_lora_$V,peft_lora_videomae_seed2_encoder,peft_lora_videomae_seed3_encoder \
+  --pairs plain:RAW plain:LoRA plain:Fix plain3:RAW plain3:LoRA RAW:Fix LoRA:RAW \
+  --metric future=probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower \
+  --metric forward=predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower \
+  --metric maskratio=predictor_temporal/{arm}/per_clip_maskratio.npy:predictor_temporal/{arm}/clip_keys_maskratio.npy:lower \
+  --seed-counts 3 5 10 --max-seeds 50 --out knowledge-base/results/l6b_videomae_ladder_1B10k_heldout.json \
+  2>&1 | tee logs/l6b_variance_split_$(date +%Y%m%d_%H%M%S).log
+python -u src/utils/contraction_tests.py --root outputs/heldout_video --arm-prefix $P \
+  --family plain=pretrain_$V \
+  --family RAW=surgery_raw_$V,surgery_raw_videomae_seed2_encoder,surgery_raw_videomae_seed3_encoder \
+  --family Fix=surgery_raw_dispersion_$V,surgery_raw_dispersion_videomae_seed2_encoder,surgery_raw_dispersion_videomae_seed3_encoder \
+  --family LoRA=peft_lora_$V,peft_lora_videomae_seed2_encoder,peft_lora_videomae_seed3_encoder \
+  --pairs plain:RAW --c1-only-pairs plain:LoRA plain:Fix \
+  --l1-metric future=probe_future_mse/{arm}/per_clip_mse.npy:probe_future_mse/{arm}/clip_keys.npy:lower \
+  --l1-metric forward=predictor_temporal/{arm}/per_clip_causal.npy:predictor_temporal/{arm}/clip_keys_causal.npy:lower \
+  --mcos-metric probe_motion_cos/{arm}/per_clip_motion_cos.npy:probe_motion_cos/{arm}/clip_keys_test.npy:higher \
+  --pooled probe_motion_cos/{arm}/pooled_features_test.npy:probe_motion_cos/{arm}/clip_keys_test.npy \
+  --action-labels outputs/heldout_video/probe_action/action_labels.json --model-config configs/model/videomae2_vitg.yaml \
+  --motion-features data/full_local/m04d_motion_features/motion_features.npy \
+  --motion-paths data/full_local/m04d_motion_features/motion_features.paths.npy \
+  --motion-meta data/full_local/m04d_motion_features/motion_features.meta.json --motion-feature fg_mean_mag \
+  --survive-min-held 1 --fail-below-held 1 --recompute-tol 1e-4 --workers 16 --boot-batch 200 \
+  --prereg knowledge-base/results/m2v2_preregistration.json \
+  --scale-label "VideoMAE V2 g 1B 10k arms, seeds 1 to 3 (plain: seed 1, the start of every other run), on the 1,702 unseen-video clips" \
+  --out knowledge-base/results/l6b_videomae_m2v2_heldout.json 2>&1 | tee logs/l6b_contraction_$(date +%Y%m%d_%H%M%S).log
+# L9b: part (ii) of the preregistered fix, nine coherence rows on the 1B 10k test clips (frozen and RAW seed 1 from HF)
+python -u src/utils/fix_coherence_rows.py --root outputs/poc/vjepa_2_1_vitg_1B/eval/eval_10k \
+  --config configs/eval/fix_coherence_rows.yaml --out knowledge-base/results/l9b_fix_coherence_1B10k.json \
+  2>&1 | tee logs/l9b_fix_coherence_$(date +%Y%m%d_%H%M%S).log
+```

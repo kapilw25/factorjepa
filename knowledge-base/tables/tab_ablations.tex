@@ -15,9 +15,9 @@ Do the views lower encoder Motion cosine in every seed? & \textbf{Yes} & five of
 Are the views flatter than random views in every seed? & \textbf{Yes} & \nIcRvOursRandMaskPcts{}, three-seed interval \nIcRvOursRandMaskCI{} includes zero \\
 Do random views flatten the slope relative to RAW? & No & \nIcRvRandRawMaskPcts{} per seed (\nIcRvRandRawMaskCI{}), Forward L1 worse (\nIcRvRandRawFwdCI{}) \\
 Do the views change how the model uses scene context? & No & background swap: road-user error rise matches RAW's (\nSwapOursRaw{}) \\
-\pendrow{Does the one-stage gain survive without the frozen teacher? & \todona{} & \pend{L7}{one-stage RAW with an EMA teacher, three seeds} \\}
-\pendrow{Does it survive with the whole encoder trained? & \todona{} & \pend{L7}{one-stage RAW with every block trained, three seeds} \\}
-\pendrow{Does it survive without selective projection decay? & \todona{} & \pend{L7}{one-stage RAW without projection decay, three seeds} \\}
+Does the one-stage gain survive without the frozen teacher? & \textbf{Yes} & EMA teacher: Future-frame L1 \nIcLsevenFutEma{} against plain (\nIcLsevenFutEmaCI{}), three seeds \\
+Does it survive with the whole encoder trained? & \textbf{Yes} & every block trained: \nIcLsevenFutAll{} (\nIcLsevenFutAllCI{}), three seeds \\
+Does it survive without selective projection decay? & \textbf{Yes} & no projection decay: \nIcLsevenFutNospd{} (\nIcLsevenFutNospdCI{}), three seeds \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Seeds (M1, \cref{sec:mone})}} \\
 Did three seeds predict the five-seed interval width? & \textbf{Yes} & half-width projected \nIcMOneHalfFivePred{}, measured \nIcMOneHalfMeas{} \\
@@ -28,8 +28,9 @@ Do adapted encoders contract on unseen cities? & \textbf{Yes} & C1 and C2 each h
 Do they contract in seeds trained after the claim? & \textbf{Yes} & C1 and C2 each hold in \nIcMTwoSeedCOne{} of \nIcMTwoSeedPairs{} testable pairs, seeds 4 and 5 \\
 Does the dispersion penalty keep the predictive gain? & \textbf{Yes} & Future-frame L1 \nIcGfifFutPlain{} against plain (\nIcGfifFutPlainCI{}), three seeds \\
 Does the penalty stop contraction on test clips? & No & $D$ \nIcGfifDFix{} against \nIcGfifDRaw{} for RAW (\nIcGfifDFixRawCI{}) \\
-\pendrow{Does the penalty shrink the coherence cost, part (ii)? & \todona{} & \pend{L9b}{eight of the nine coherence rows still to score} \\}
-\pendrow{Does a second spread score show the same contraction? & \todona{} & \pend{L12b}{C1 with the Vendi score in place of $D$} \\}
+Does the penalty shrink the coherence cost, part (ii)? & No & gap to frozen shrinks in \nIcLnineShrink{} of \nIcLnineRows{} rows and widens in \nIcLnineWiden{} \\
+Do VideoMAE V2 encoders contract too? & \textbf{Yes} & C1 in every seed of RAW, LoRA and the fix; RAW's Motion cosine \nIcLsixbRawMot{} \\
+Does a second spread score show the same contraction? & \textbf{Yes} & Vendi score: C1 holds in all core pairs on unseen videos, cities and Western clips, \nIcVendiSeedHeld{} of \nIcVendiSeedPairs{} on seeds 4 and 5 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -51,7 +52,7 @@ Does any forecasting head beat persistence at one second? & No & \nIcFhBeatOne{}
 Does V-JEPA 2.1 lead other frozen encoders on Action top-1? & \textbf{Yes} & \nIcLbActRef{}, every other encoder's interval below it \\
 Does FactorJEPA predict better than plain on Western clips? & \textbf{Yes} & Future-frame L1 \nWestOursPlainFutPct{} lower \\
 Do RAW and FactorJEPA keep skill on Kinetics-700 clips? & \textbf{Yes} & skill change $\times 10^3$: plain \nRetSkillPlain{}, LoRA \nRetSkillLora{}, RAW and FactorJEPA intervals include zero \\
-\pendrow{Does the ladder hold for a second model family? & \todona{} & \pend{L6b}{plain, RAW, RAW plus the fix and LoRA on a second family, three seeds} \\}
+Does the ladder hold for a second model family? & \textbf{Yes} & VideoMAE V2: RAW \nIcLsixbRawFut{} against plain (\nIcLsixbRawFutCI{}), LoRA \nIcLsixbLoraFutCI{} \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{The evaluation set (\cref{sec:benchmark})}} \\
 \pendrow{Do raters confirm the H1 candidate interactions? & No & majority of 3: \nIcHOneCandInt{} of \nIcHOneNCand{} candidates, Fleiss $\kappa$ \nIcHOneKappaInt{} \\}

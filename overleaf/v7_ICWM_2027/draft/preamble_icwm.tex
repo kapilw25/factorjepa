@@ -65,7 +65,8 @@
 \ifnum\pdfstrcmp{\jobname}{\detokenize{0_main_pagecheck}}=0 \slotsfalse\fi
 \ifarxiv\slotsfalse\fi
 \newcommand{\slot}[2]{\ifslots\par\smallskip\noindent\fcolorbox{red!70!black}{yellow!12}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Slot #1.} #2}}\par\smallskip\fi}
-\newcommand{\pend}[2]{\ifslots\textcolor{red!70!black}{[#1: #2]}\fi}
+% hidden (\slotsfalse), a note also eats the space after it, so "x. \pend{..}{..} Y" spaces like the arXiv flat source
+\newcommand{\pend}[2]{\ifslots\textcolor{red!70!black}{[#1: #2]}\else\expandafter\ignorespaces\fi}
 % a table cell whose value waits on an approved plan row (owner Sun Dec 27 2026: red n/a until it lands)
 \newcommand{\todona}{\ifslots\textcolor{red!70!black}{n/a}\fi}
 % text written for a finished CPU task: printed black with no tag (owner Wed Dec 30 2026, "Drop tags, text black":

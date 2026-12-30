@@ -778,6 +778,91 @@ if len({sum(v == "held" for v in WC["claim"][c]["core_pairs"].values()) for c in
 if WC["claim"]["data_set_verdict"] != "survives":
     raise RuntimeError(f"M2 on the city set: {WC['claim']['data_set_verdict']}; the text says it survives")
 
+# ---------------------------------------------------------------- L12b: C1 retested with the Vendi score (preregistered)
+# owner approval Sun Dec 27 2026 (L12b, overleaf/TODOs.md); rule written before any Vendi score was computed
+# (m2v2_vendi_preregistration.json). The text says: C1 holds in every core pair on unseen videos (seeds 1 to 3),
+# unseen cities and Western clips, and in most pairs of seeds 4 and 5 with no pair contradicted.
+VS_SETS = {"Heldout": "m2v2_vendi_heldout_seeds1_3.json", "City": "m2v2_vendi_city_heldout.json",
+           "West": "m2v2_vendi_western.json", "Seed": "m2v2_vendi_heldout_seeds4_5.json"}
+for word, fn in VS_SETS.items():
+    v = load(RES / fn)
+    cp = v["claim"]["core_pairs"]
+    held = sum(x == "held" for x in cp.values())
+    mac(f"nIcVendi{word}Held", str(held), f"{RES_REL}/{fn} claim.core_pairs (held count)")
+    mac(f"nIcVendi{word}Pairs", str(len(cp)), f"{RES_REL}/{fn} claim.core_pairs (count)")
+    contra = [x for x in cp.values() if x == "contradicted" or int((re.search(r"contradicted (\d+)/", x) or [0, 0])[1]) > 0]
+    if contra or v["claim"]["verdict"].startswith("fails"):
+        raise RuntimeError(f"L12b {fn}: a core pair contradicts C1 with the Vendi score; the text says none does")
+    if word != "Seed" and held != len(cp):
+        raise RuntimeError(f"L12b {fn}: C1 with the Vendi score held in {held} of {len(cp)}; the text says all")
+    if word == "Seed" and held * 2 <= len(cp):
+        raise RuntimeError(f"L12b {fn}: C1 with the Vendi score held in {held} of {len(cp)}; the text says most")
+# ---------------------------------------------------------------- L7: one part of one-stage RAW off at a time (3 seeds)
+# owner approval Sun Dec 27 2026 (L7). The text says: every variant keeps a Future-frame L1 gain over plain whose
+# three-seed interval excludes zero, and no variant separates from one-stage RAW on Future-frame or Forward L1.
+L7 = load(RES / "l7_onestage_parts_1B10k_heldout.json")["metrics"]
+L7F = f"{RES_REL}/l7_onestage_parts_1B10k_heldout.json metrics"
+for word, fam in (("Ema", "EMAteacher"), ("All", "AllBlocks"), ("Nospd", "NoSPD"), ("One", "RAW1stage")):
+    q = L7["future"]["pairs"][f"plain:{fam}"]["seed_level"]
+    mac(f"nIcLsevenFut{word}", num(q["mean"], 4, True), f'{L7F}.future.pairs."plain:{fam}".seed_level.mean')
+    mac(f"nIcLsevenFut{word}CI", ci(*q["t_ci"], 4), f'{L7F}.future.pairs."plain:{fam}".seed_level.t_ci')
+    if not q["t_ci"][1] < 0:
+        raise RuntimeError(f"L7 {fam}: the Future-frame L1 gain over plain no longer excludes zero; reword L7")
+    if fam != "RAW1stage":
+        for key in ("future", "forward"):
+            t = L7[key]["pairs"][f"RAW1stage:{fam}"]["seed_level"]["t_ci"]
+            if not t[0] < 0 < t[1]:
+                raise RuntimeError(f"L7 {fam} {key}: now separates from one-stage RAW; the text says none does")
+
+# ---------------------------------------------------------------- L6b: the ladder on VideoMAE V2 g (1B, 10k, 3 seeds)
+# owner approval Sun Dec 27 2026 (L6b, plan row G13). plain = seed 1, the start of every other VideoMAE run (as plain
+# is for V-JEPA 2.1); the text says: RAW lowers Future-frame and Forward L1 below plain with three-seed intervals that
+# exclude zero (also against plain's own three seeds), LoRA does not, and every adapted encoder contracts (C1 in every
+# seed of RAW, LoRA and the fix) while RAW loses encoder Motion cosine in every seed (C2).
+L6 = load(RES / "l6b_videomae_ladder_1B10k_heldout.json")["metrics"]
+L6F = f"{RES_REL}/l6b_videomae_ladder_1B10k_heldout.json metrics"
+for word, key in (("Fut", "future"), ("Fwd", "forward")):
+    q = L6[key]["pairs"]["plain:RAW"]["seed_level"]
+    mac(f"nIcLsixbRaw{word}", num(q["mean"], 4, True), f'{L6F}.{key}.pairs."plain:RAW".seed_level.mean')
+    mac(f"nIcLsixbRaw{word}CI", ci(*q["t_ci"], 4), f'{L6F}.{key}.pairs."plain:RAW".seed_level.t_ci')
+    if not (q["t_ci"][1] < 0 and L6[key]["pairs"]["plain3:RAW"]["seed_level"]["t_ci"][1] < 0):
+        raise RuntimeError(f"L6b {key}: RAW's gain over plain no longer excludes zero; reword L6b")
+    t = L6[key]["pairs"]["plain:LoRA"]["seed_level"]["t_ci"]
+    if t[1] < 0:
+        raise RuntimeError(f"L6b {key}: LoRA now beats plain; the text says it does not")
+q = L6["future"]["pairs"]["plain:RAW"]["seed_level"]
+mac("nIcLsixbRawFutAbs", num(-q["mean"], 3), f'{L6F}.future.pairs."plain:RAW".seed_level.mean (sign flipped: "lowers by")')
+q = L6["future"]["pairs"]["plain:LoRA"]["seed_level"]
+mac("nIcLsixbLoraFutCI", ci(*q["t_ci"], 4), f'{L6F}.future.pairs."plain:LoRA".seed_level.t_ci')
+L6M = load(RES / "l6b_videomae_m2v2_heldout.json")
+L6MF = f"{RES_REL}/l6b_videomae_m2v2_heldout.json"
+for s in L6M["summary"]:
+    want = s["test"] == "C1" or (s["test"] == "C2" and s["pair"] == "plain:RAW")
+    if want and not (s["verdict"] == "held" and all(v[1] < 0 for v in s["per_seed_video_clustered"])):
+        raise RuntimeError(f"L6b {s['pair']} {s['test']}: not held in every seed; the text says it is")
+c2 = next(s for s in L6M["summary"] if s["pair"] == "plain:RAW" and s["test"] == "C2")["per_seed_value"]
+mac("nIcLsixbRawMot", num(sum(c2) / len(c2), 3, True), f"{L6MF} summary[plain:RAW C2].per_seed_value (seed mean)")
+mac("nIcLsixbClips", thousands(L6M["n_clips"]), f"{L6MF} n_clips")
+
+# ---------------------------------------------------------------- L9b: part (ii) of the preregistered fix, nine rows
+# owner approval Sun Dec 27 2026 (L9b). Rows scored on the 1B 10k test clips against RAW seed 1, the only RAW seed with
+# these rows (src/utils/fix_coherence_rows.py). The text names the rows that shrink and widen and says part (ii) fails.
+L9 = load(RES / "l9b_fix_coherence_1B10k.json")
+L9F = f"{RES_REL}/l9b_fix_coherence_1B10k.json"
+c = L9["counts"]
+mac("nIcLnineShrink", NUMW.get(c["shrinks_or_reverses"], str(c["shrinks_or_reverses"])), f"{L9F} counts.shrinks_or_reverses")
+mac("nIcLnineWiden", NUMW.get(c["widens"], str(c["widens"])), f"{L9F} counts.widens")
+mac("nIcLnineRows", NUMW.get(c["rows"], str(c["rows"])), f"{L9F} counts.rows")
+by = {r["row"]: r["row_verdict"] for r in L9["rows"]}
+if {k for k, v in by.items() if v == "held"} != {"horizon", "cycle"} or \
+        {k for k, v in by.items() if v == "contradicted"} != {"exposure", "drift"} or L9["part_ii"] != "fails":
+    raise RuntimeError(f"L9b: rows moved ({by}, part (ii) {L9['part_ii']}); the text names the rows and says it fails")
+
+VH = load(RES / VS_SETS["Heldout"])
+vr = next(s for s in VH["summary"] if s["pair"] == "plain:RAW")["per_seed_vendi_ratio"]
+mac("nIcVendiRawDrop", f"{round(100 * (1 - sum(vr) / len(vr)))}\\%",
+    f"{RES_REL}/{VS_SETS['Heldout']} summary[plain:RAW].per_seed_vendi_ratio (1 minus the seed mean, percent)")
+
 # ---------------------------------------------------------------- G9 part 2: frozen-encoder leaderboard (unseen videos)
 LB = load(RES / "frozen_leaderboard_1B_heldout.json")
 LBF = f"{RES_REL}/frozen_leaderboard_1B_heldout.json"
@@ -1026,12 +1111,12 @@ def write_ablations():
             ("Do the views change how the model uses scene context?", "No",
              "background swap: road-user error rise matches RAW's (\\nSwapOursRaw{})"),
             # owner approval Sun Dec 27 2026 (L7, other_papers/TODOs.md): one part off at a time, three seeds each
-            ("Does the one-stage gain survive without the frozen teacher?", "TODO",
-             "\\pend{L7}{one-stage RAW with an EMA teacher, three seeds}"),
-            ("Does it survive with the whole encoder trained?", "TODO",
-             "\\pend{L7}{one-stage RAW with every block trained, three seeds}"),
-            ("Does it survive without selective projection decay?", "TODO",
-             "\\pend{L7}{one-stage RAW without projection decay, three seeds}"),
+            ("Does the one-stage gain survive without the frozen teacher?", "Yes",
+             "EMA teacher: Future-frame L1 \\nIcLsevenFutEma{} against plain (\\nIcLsevenFutEmaCI{}), three seeds"),
+            ("Does it survive with the whole encoder trained?", "Yes",
+             "every block trained: \\nIcLsevenFutAll{} (\\nIcLsevenFutAllCI{}), three seeds"),
+            ("Does it survive without selective projection decay?", "Yes",
+             "no projection decay: \\nIcLsevenFutNospd{} (\\nIcLsevenFutNospdCI{}), three seeds"),
         ]),
         ("Seeds (M1, \\cref{sec:mone})", [
             ("Did three seeds predict the five-seed interval width?", "Yes",
@@ -1049,10 +1134,13 @@ def write_ablations():
              "Future-frame L1 \\nIcGfifFutPlain{} against plain (\\nIcGfifFutPlainCI{}), three seeds"),
             ("Does the penalty stop contraction on test clips?", "No",
              "$D$ \\nIcGfifDFix{} against \\nIcGfifDRaw{} for RAW (\\nIcGfifDFixRawCI{})"),
-            ("Does the penalty shrink the coherence cost, part (ii)?", "TODO",
-             "\\pend{L9b}{eight of the nine coherence rows still to score}"),
-            ("Does a second spread score show the same contraction?", "TODO",
-             "\\pend{L12b}{C1 with the Vendi score in place of $D$}"),
+            ("Does the penalty shrink the coherence cost, part (ii)?", "No",
+             "gap to frozen shrinks in \\nIcLnineShrink{} of \\nIcLnineRows{} rows and widens in \\nIcLnineWiden{}"),
+            ("Do VideoMAE V2 encoders contract too?", "Yes",
+             "C1 in every seed of RAW, LoRA and the fix; RAW's Motion cosine \\nIcLsixbRawMot{}"),
+            ("Does a second spread score show the same contraction?", "Yes",
+             "Vendi score: C1 holds in all core pairs on unseen videos, cities and Western clips, "
+             "\\nIcVendiSeedHeld{} of \\nIcVendiSeedPairs{} on seeds 4 and 5"),
         ]),
         ("Unseen cities, common targets and probes (\\cref{sec:diagnosis})", [
             ("Do the models rank alike on unseen cities and unseen videos?", "Yes",
@@ -1077,8 +1165,8 @@ def write_ablations():
             ("Do RAW and FactorJEPA keep skill on Kinetics-700 clips?", "Yes",
              "skill change $\\times 10^3$: plain \\nRetSkillPlain{}, LoRA \\nRetSkillLora{}, RAW and FactorJEPA intervals "
              "include zero"),
-            ("Does the ladder hold for a second model family?", "TODO",
-             "\\pend{L6b}{plain, RAW, RAW plus the fix and LoRA on a second family, three seeds}"),
+            ("Does the ladder hold for a second model family?", "Yes",
+             "VideoMAE V2: RAW \\nIcLsixbRawFut{} against plain (\\nIcLsixbRawFutCI{}), LoRA \\nIcLsixbLoraFutCI{}"),
         ]),
         # owner approval Sun Dec 27 2026: H1 raters 2 and 3, O9 reappearance labels, O14 matched occlusion (N35; measured
         # Mon Dec 28 2026, the row answers from the guarded macros of the density block above)

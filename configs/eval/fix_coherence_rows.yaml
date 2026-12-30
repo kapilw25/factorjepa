@@ -1,0 +1,44 @@
+# Plan task L9b (G15 pass rule, part ii): the nine coherence and semantics rows of the diagnosis table, scored for the
+# dispersion fix against RAW on the 1B 10k test clips. Read by src/utils/fix_coherence_rows.py.
+# Owner approval Sun Dec 27 2026 (overleaf/TODOs.md, L9b). Rule as preregistered in the M2 appendix: over the nine rows,
+# the gap between the frozen encoder and the fixed model shrinks or reverses, relative to the same gap for RAW, in more
+# rows than it widens, each row with its video-clustered interval.
+arm_prefix: vjepa_2_1_vitg_
+frozen: frozen
+raw: surgery_raw_encoder                 # RAW seed 1: the only RAW seed scored on these rows at 1B 10k
+fix: [surgery_raw_dispersion_encoder, surgery_raw_dispersion_seed2_encoder, surgery_raw_dispersion_seed3_encoder]
+# values / keys: templates under the eval root with {arm}; dedup_keys: the keys file holds K copies per clip in clip
+# order (m12f writes K examples per clip and averages them into per_clip_*.npy; m12f's own paired stage dedups the same
+# way); direction: higher or lower is better, as in the diagnosis table.
+rows:
+  - {name: order, label: temporal order, values: "encoder_temporal/{arm}/per_clip_tov.npy",
+     keys: "encoder_temporal/{arm}/tov_test_clip_ids.npy", dedup_keys: true, direction: higher}
+  - {name: pace, label: pace, values: "encoder_temporal/{arm}/per_clip_pace.npy",
+     keys: "encoder_temporal/{arm}/pace_test_clip_ids.npy", dedup_keys: true, direction: higher}
+  - {name: action, label: action top-1, values: "probe_action/{arm}/test_predictions.npy",
+     keys: "probe_action/{arm}/test_clip_keys.npy", dedup_keys: false, direction: higher}
+  - {name: arrow, label: arrow of time, values: "encoder_temporal/{arm}/per_clip_aot.npy",
+     keys: "encoder_temporal/{arm}/aot_test_clip_ids.npy", dedup_keys: true, direction: higher}
+  - {name: tau, label: TCC tau, values: "encoder_temporal/{arm}/per_clip_tcc_tau.npy",
+     keys: "encoder_temporal/{arm}/per_clip_tcc_clip_ids.npy", dedup_keys: false, direction: higher}
+  - {name: exposure, label: exposure bias, values: "predictor_temporal/{arm}/per_clip_teacher_free.npy",
+     keys: "predictor_temporal/{arm}/clip_keys_teacher_free.npy", dedup_keys: false, direction: lower}
+  - {name: drift, label: rollout drift, values: "predictor_temporal/{arm}/per_clip_rollout.npy",
+     keys: "predictor_temporal/{arm}/clip_keys_rollout.npy", dedup_keys: false, direction: lower}
+  - {name: horizon, label: L1 vs delta t, values: "predictor_temporal/{arm}/per_clip_tdist.npy",
+     keys: "predictor_temporal/{arm}/clip_keys_tdist.npy", dedup_keys: false, direction: lower}
+  - {name: cycle, label: TCC cycle error, values: "encoder_temporal/{arm}/per_clip_tcc_cycle.npy",
+     keys: "encoder_temporal/{arm}/per_clip_tcc_clip_ids.npy", dedup_keys: false, direction: lower}
+# each arm's saved aggregate mean must match the mean of its per-clip array (guards the alignment)
+parity:
+  abs_tol: 1.0e-4
+  aggregates:
+    order: ["encoder_temporal/{arm}/aggregate_tov.json", mean]
+    pace: ["encoder_temporal/{arm}/aggregate_pace.json", mean]
+    action: ["probe_action/{arm}/test_metrics.json", top1_acc]
+    arrow: ["encoder_temporal/{arm}/aggregate_aot.json", mean]
+    tau: ["encoder_temporal/{arm}/aggregate_tcc.json", kendalls_tau.mean]
+    exposure: ["predictor_temporal/{arm}/aggregate_teacher_free.json", mean]
+    drift: ["predictor_temporal/{arm}/aggregate_rollout.json", mean]
+    horizon: ["predictor_temporal/{arm}/aggregate_tdist.json", mean]
+    cycle: ["encoder_temporal/{arm}/aggregate_tcc.json", cycle_back.mean]

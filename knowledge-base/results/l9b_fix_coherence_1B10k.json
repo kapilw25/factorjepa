@@ -1,0 +1,595 @@
+{
+ "what": "part (ii) of the preregistered dispersion fix (plan task L9b, G15): the nine coherence rows",
+ "root": "/tmp/claude-0/s/745666714285/scratchpad/l9b/root",
+ "config": "configs/eval/fix_coherence_rows.yaml",
+ "arms": {
+  "frozen": "frozen",
+  "RAW": "surgery_raw_encoder",
+  "fix": [
+   "surgery_raw_dispersion_encoder",
+   "surgery_raw_dispersion_seed2_encoder",
+   "surgery_raw_dispersion_seed3_encoder"
+  ]
+ },
+ "ci_level": 0.95,
+ "n_resamples": 10000,
+ "bootstrap_seed": 42,
+ "rule": "pass when the rows whose gap to frozen shrinks or reverses (fix better than RAW in every seed, both intervals) outnumber the rows whose gap widens (video-clustered interval on the worse side in every seed)",
+ "rows": [
+  {
+   "row": "order",
+   "label": "temporal order",
+   "direction": "higher",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.9226027,
+    "RAW": 0.9164384,
+    "surgery_raw_dispersion_encoder": 0.9130137,
+    "surgery_raw_dispersion_seed2_encoder": 0.9139726,
+    "surgery_raw_dispersion_seed3_encoder": 0.9223288
+   },
+   "gap_raw": 0.0061644,
+   "gap_fix_seed_mean": 0.0061644,
+   "frozen_ahead_of_raw": true,
+   "shrink_share_of_raw_gap": 0.0,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": -0.0034247,
+     "clip_bca": [
+      -0.00863,
+      0.001781
+     ],
+     "video_clustered": [
+      -0.011115,
+      0.003819
+     ],
+     "gap_fix": 0.009589,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": -0.0024658,
+     "clip_bca": [
+      -0.008219,
+      0.003562
+     ],
+     "video_clustered": [
+      -0.010064,
+      0.004982
+     ],
+     "gap_fix": 0.0086301,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": 0.0058904,
+     "clip_bca": [
+      0.000411,
+      0.011479
+     ],
+     "video_clustered": [
+      -0.000555,
+      0.012439
+     ],
+     "gap_fix": 0.000274,
+     "verdict": "not separable"
+    }
+   ],
+   "row_verdict": "not separable",
+   "reads": "not separable"
+  },
+  {
+   "row": "pace",
+   "label": "pace",
+   "direction": "higher",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.7285845,
+    "RAW": 0.7015525,
+    "surgery_raw_dispersion_encoder": 0.7276712,
+    "surgery_raw_dispersion_seed2_encoder": 0.7161644,
+    "surgery_raw_dispersion_seed3_encoder": 0.7126941
+   },
+   "gap_raw": 0.027032,
+   "gap_fix_seed_mean": 0.0097412,
+   "frozen_ahead_of_raw": true,
+   "shrink_share_of_raw_gap": 0.6396,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": 0.0261187,
+     "clip_bca": [
+      0.015708,
+      0.03653
+     ],
+     "video_clustered": [
+      0.012118,
+      0.040134
+     ],
+     "gap_fix": 0.0009132,
+     "verdict": "held"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": 0.0146119,
+     "clip_bca": [
+      0.001826,
+      0.027032
+     ],
+     "video_clustered": [
+      -0.003681,
+      0.032666
+     ],
+     "gap_fix": 0.0124201,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": 0.0111416,
+     "clip_bca": [
+      -0.001096,
+      0.023379
+     ],
+     "video_clustered": [
+      -0.006773,
+      0.029401
+     ],
+     "gap_fix": 0.0158904,
+     "verdict": "not separable"
+    }
+   ],
+   "row_verdict": "partial (held 1/3, contradicted 0/3)",
+   "reads": "partial (held 1/3, contradicted 0/3)"
+  },
+  {
+   "row": "action",
+   "label": "action top-1",
+   "direction": "higher",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.4246575,
+    "RAW": 0.48,
+    "surgery_raw_dispersion_encoder": 0.4734247,
+    "surgery_raw_dispersion_seed2_encoder": 0.4739726,
+    "surgery_raw_dispersion_seed3_encoder": 0.4767123
+   },
+   "gap_raw": -0.0553425,
+   "gap_fix_seed_mean": -0.0500457,
+   "frozen_ahead_of_raw": false,
+   "shrink_share_of_raw_gap": null,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": -0.0065753,
+     "clip_bca": [
+      -0.025205,
+      0.012055
+     ],
+     "video_clustered": [
+      -0.024945,
+      0.011932
+     ],
+     "gap_fix": -0.0487671,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": -0.0060274,
+     "clip_bca": [
+      -0.025205,
+      0.012603
+     ],
+     "video_clustered": [
+      -0.028354,
+      0.016464
+     ],
+     "gap_fix": -0.0493151,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": -0.0032877,
+     "clip_bca": [
+      -0.023562,
+      0.016986
+     ],
+     "video_clustered": [
+      -0.027158,
+      0.0209
+     ],
+     "gap_fix": -0.0520548,
+     "verdict": "not separable"
+    }
+   ],
+   "row_verdict": "not separable",
+   "reads": "not separable"
+  },
+  {
+   "row": "arrow",
+   "label": "arrow of time",
+   "direction": "higher",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.9649315,
+    "RAW": 0.9528767,
+    "surgery_raw_dispersion_encoder": 0.9523288,
+    "surgery_raw_dispersion_seed2_encoder": 0.9446575,
+    "surgery_raw_dispersion_seed3_encoder": 0.9517808
+   },
+   "gap_raw": 0.0120548,
+   "gap_fix_seed_mean": 0.0153425,
+   "frozen_ahead_of_raw": true,
+   "shrink_share_of_raw_gap": -0.2727,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": -0.0005479,
+     "clip_bca": [
+      -0.004658,
+      0.003836
+     ],
+     "video_clustered": [
+      -0.004819,
+      0.003741
+     ],
+     "gap_fix": 0.0126027,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": -0.0082192,
+     "clip_bca": [
+      -0.013699,
+      -0.003014
+     ],
+     "video_clustered": [
+      -0.01532,
+      -0.001661
+     ],
+     "gap_fix": 0.020274,
+     "verdict": "contradicted"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": -0.0010959,
+     "clip_bca": [
+      -0.005753,
+      0.003562
+     ],
+     "video_clustered": [
+      -0.006054,
+      0.003521
+     ],
+     "gap_fix": 0.0131507,
+     "verdict": "not separable"
+    }
+   ],
+   "row_verdict": "partial (held 0/3, contradicted 1/3)",
+   "reads": "partial (held 0/3, contradicted 1/3)"
+  },
+  {
+   "row": "tau",
+   "label": "TCC tau",
+   "direction": "higher",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.3337602,
+    "RAW": 0.2892616,
+    "surgery_raw_dispersion_encoder": 0.2964008,
+    "surgery_raw_dispersion_seed2_encoder": 0.2903427,
+    "surgery_raw_dispersion_seed3_encoder": 0.3027765
+   },
+   "gap_raw": 0.0444986,
+   "gap_fix_seed_mean": 0.0372535,
+   "frozen_ahead_of_raw": true,
+   "shrink_share_of_raw_gap": 0.1628,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": 0.0071392,
+     "clip_bca": [
+      0.005645,
+      0.008534
+     ],
+     "video_clustered": [
+      0.005434,
+      0.008882
+     ],
+     "gap_fix": 0.0373594,
+     "verdict": "held"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": 0.0010811,
+     "clip_bca": [
+      -0.000271,
+      0.002421
+     ],
+     "video_clustered": [
+      -0.000618,
+      0.002798
+     ],
+     "gap_fix": 0.0434175,
+     "verdict": "not separable"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": 0.0135149,
+     "clip_bca": [
+      0.01199,
+      0.015003
+     ],
+     "video_clustered": [
+      0.011578,
+      0.015432
+     ],
+     "gap_fix": 0.0309837,
+     "verdict": "held"
+    }
+   ],
+   "row_verdict": "partial (held 2/3, contradicted 0/3)",
+   "reads": "partial (held 2/3, contradicted 0/3)"
+  },
+  {
+   "row": "exposure",
+   "label": "exposure bias",
+   "direction": "lower",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.0439953,
+    "RAW": 0.035267,
+    "surgery_raw_dispersion_encoder": 0.0380695,
+    "surgery_raw_dispersion_seed2_encoder": 0.0358106,
+    "surgery_raw_dispersion_seed3_encoder": 0.0371978
+   },
+   "gap_raw": -0.0087283,
+   "gap_fix_seed_mean": -0.0069693,
+   "frozen_ahead_of_raw": false,
+   "shrink_share_of_raw_gap": null,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": 0.0028025,
+     "clip_bca": [
+      0.002547,
+      0.003059
+     ],
+     "video_clustered": [
+      0.002406,
+      0.003194
+     ],
+     "gap_fix": -0.0059258,
+     "verdict": "contradicted"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": 0.0005436,
+     "clip_bca": [
+      0.000309,
+      0.00078
+     ],
+     "video_clustered": [
+      0.000175,
+      0.000908
+     ],
+     "gap_fix": -0.0081847,
+     "verdict": "contradicted"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": 0.0019308,
+     "clip_bca": [
+      0.001676,
+      0.002181
+     ],
+     "video_clustered": [
+      0.001602,
+      0.002252
+     ],
+     "gap_fix": -0.0067975,
+     "verdict": "contradicted"
+    }
+   ],
+   "row_verdict": "contradicted",
+   "reads": "widens"
+  },
+  {
+   "row": "drift",
+   "label": "rollout drift",
+   "direction": "lower",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.0072619,
+    "RAW": 0.0054863,
+    "surgery_raw_dispersion_encoder": 0.0066128,
+    "surgery_raw_dispersion_seed2_encoder": 0.0059106,
+    "surgery_raw_dispersion_seed3_encoder": 0.0067696
+   },
+   "gap_raw": -0.0017756,
+   "gap_fix_seed_mean": -0.0008309,
+   "frozen_ahead_of_raw": false,
+   "shrink_share_of_raw_gap": null,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": 0.0011264,
+     "clip_bca": [
+      0.001053,
+      0.001198
+     ],
+     "video_clustered": [
+      0.001008,
+      0.001244
+     ],
+     "gap_fix": -0.0006491,
+     "verdict": "contradicted"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": 0.0004242,
+     "clip_bca": [
+      0.000359,
+      0.000486
+     ],
+     "video_clustered": [
+      0.000317,
+      0.000531
+     ],
+     "gap_fix": -0.0013514,
+     "verdict": "contradicted"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": 0.0012833,
+     "clip_bca": [
+      0.001209,
+      0.001354
+     ],
+     "video_clustered": [
+      0.001187,
+      0.001381
+     ],
+     "gap_fix": -0.0004923,
+     "verdict": "contradicted"
+    }
+   ],
+   "row_verdict": "contradicted",
+   "reads": "widens"
+  },
+  {
+   "row": "horizon",
+   "label": "L1 vs delta t",
+   "direction": "lower",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 0.0074393,
+    "RAW": 0.0093125,
+    "surgery_raw_dispersion_encoder": 0.0091296,
+    "surgery_raw_dispersion_seed2_encoder": 0.009029,
+    "surgery_raw_dispersion_seed3_encoder": 0.0089802
+   },
+   "gap_raw": 0.0018732,
+   "gap_fix_seed_mean": 0.001607,
+   "frozen_ahead_of_raw": true,
+   "shrink_share_of_raw_gap": 0.1421,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": -0.0001828,
+     "clip_bca": [
+      -0.000229,
+      -0.000137
+     ],
+     "video_clustered": [
+      -0.000236,
+      -0.00013
+     ],
+     "gap_fix": 0.0016903,
+     "verdict": "held"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": -0.0002835,
+     "clip_bca": [
+      -0.000329,
+      -0.000242
+     ],
+     "video_clustered": [
+      -0.00034,
+      -0.000229
+     ],
+     "gap_fix": 0.0015897,
+     "verdict": "held"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": -0.0003323,
+     "clip_bca": [
+      -0.000392,
+      -0.000277
+     ],
+     "video_clustered": [
+      -0.000401,
+      -0.000268
+     ],
+     "gap_fix": 0.0015409,
+     "verdict": "held"
+    }
+   ],
+   "row_verdict": "held",
+   "reads": "shrinks or reverses"
+  },
+  {
+   "row": "cycle",
+   "label": "TCC cycle error",
+   "direction": "lower",
+   "n_clips": 1825,
+   "means": {
+    "frozen": 2.195203,
+    "RAW": 2.4113433,
+    "surgery_raw_dispersion_encoder": 2.4032126,
+    "surgery_raw_dispersion_seed2_encoder": 2.3974159,
+    "surgery_raw_dispersion_seed3_encoder": 2.3869045
+   },
+   "gap_raw": 0.2161403,
+   "gap_fix_seed_mean": 0.2006413,
+   "frozen_ahead_of_raw": true,
+   "shrink_share_of_raw_gap": 0.0717,
+   "per_seed": [
+    {
+     "arm": "surgery_raw_dispersion_encoder",
+     "delta_fix_minus_raw": -0.0081307,
+     "clip_bca": [
+      -0.011452,
+      -0.004936
+     ],
+     "video_clustered": [
+      -0.011835,
+      -0.004526
+     ],
+     "gap_fix": 0.2080096,
+     "verdict": "held"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed2_encoder",
+     "delta_fix_minus_raw": -0.0139274,
+     "clip_bca": [
+      -0.016732,
+      -0.010985
+     ],
+     "video_clustered": [
+      -0.017173,
+      -0.010702
+     ],
+     "gap_fix": 0.2022128,
+     "verdict": "held"
+    },
+    {
+     "arm": "surgery_raw_dispersion_seed3_encoder",
+     "delta_fix_minus_raw": -0.0244388,
+     "clip_bca": [
+      -0.027647,
+      -0.021109
+     ],
+     "video_clustered": [
+      -0.028201,
+      -0.020566
+     ],
+     "gap_fix": 0.1917014,
+     "verdict": "held"
+    }
+   ],
+   "row_verdict": "held",
+   "reads": "shrinks or reverses"
+  }
+ ],
+ "counts": {
+  "shrinks_or_reverses": 2,
+  "widens": 2,
+  "neither": 5,
+  "rows": 9
+ },
+ "part_ii": "fails",
+ "seconds": 4.7
+}
