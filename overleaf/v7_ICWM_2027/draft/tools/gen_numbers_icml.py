@@ -596,13 +596,17 @@ H1 = load(REL / "human_check_v1/strata_counts_v1.json")
 H1F = "v7_ICWM_2027/release/human_check_v1/strata_counts_v1.json"
 mac("nIcHOneClips", str(H1["n_items"]), f"{H1F} n_items")
 mac("nIcHOneCities", str(len(H1["by_city"])), f"{H1F} by_city (count)")
-# H1 rated by 2 of 3 raters (owner pick Mon Dec 28 2026, "Add rater 2 now"): Yes when raters 1 and 2 both say Yes, per
-# pair stratum with Wilson intervals, and the Fleiss kappa of these two raters. The majority of 3 waits for rater 3; the
-# draft prints it as red n/a until then. (Sun Dec 27 2026: rater 1 alone, h1_rater1_summary.json.)
-HR = load(REL / "human_check_v1/h1_raters12_summary.json")
-HRF = "v7_ICWM_2027/release/human_check_v1/h1_raters12_summary.json"
+# H1 rated by all 3 raters (rater 3 finished Tue Dec 29 2026): Yes when at least 2 of the 3 say Yes, per pair stratum
+# with Wilson intervals, and the Fleiss kappa of the three raters (src/utils/human_check_v1_summary.py). Earlier: rater 1
+# alone (Sun Dec 27, h1_rater1_summary.json), raters 1 and 2 both Yes (Mon Dec 28, h1_raters12_summary.json).
+HR = load(REL / "human_check_v1/h1_raters123_summary.json")
+HRF = "v7_ICWM_2027/release/human_check_v1/h1_raters123_summary.json"
 if HR["n_items"] != H1["n_items"]:
     raise RuntimeError(f"H1 rater summary has {HR['n_items']} items, the sample {H1['n_items']}")
+if HR["raters_done"] != HR["raters_planned"]:  # the draft text and Table 2 say every rater finished
+    raise RuntimeError(f"H1: {HR['raters_done']} of {HR['raters_planned']} raters done; the draft reads all of them")
+if HR["by_stratum"]["candidate"]["interact"]["pct"] >= 50:  # the appendix answers No to "Do raters confirm ...?"
+    raise RuntimeError("H1: raters confirm most candidate interactions; flip the appendix answer and the H1 paragraph")
 WORDS = {1: "one", 2: "two", 3: "three"}
 mac("nIcHOneRatersDone", WORDS[HR["raters_done"]], f"{HRF} raters_done")
 mac("nIcHOneRatersPlanned", WORDS[HR["raters_planned"]], f"{HRF} raters_planned")
@@ -997,6 +1001,12 @@ def write_ladder():
     (DRAFT / "tab_ladder.tex").write_text("\n".join(side_caption(hdr + body + tail, 0.405, 0.575)) + "\n")
 
 
+# Answered checks that print only while slots are shown: the clean build (\slotsfalse: page check and arXiv, owner Mon
+# Dec 28 2026) still names the second human check (H1) only as upcoming work, so its rows stay out of it until the owner
+# moves H1 into that build (rater 3 finished Tue Dec 29 2026).
+SLOTS_ONLY = {"Do raters confirm the H1 candidate interactions?", "Does a large box overlap mark a hidden road user?"}
+
+
 def write_ablations():
     """Every ablation as Check | Answer | Evidence (research-skills check-table-yesno). Each answer rests on a guard
     above (the script stops when the numbers move to the other side), so a rerun cannot keep a stale Yes or No."""
@@ -1073,12 +1083,11 @@ def write_ablations():
         # owner approval Sun Dec 27 2026: H1 raters 2 and 3, O9 reappearance labels, O14 matched occlusion (N35; measured
         # Mon Dec 28 2026, the row answers from the guarded macros of the density block above)
         ("The evaluation set (\\cref{sec:benchmark})", [
-            ("Do raters confirm the H1 candidate interactions?", "TODO",
-             "raters 1 and 2: \\nIcHOneCandInt{} of \\nIcHOneNCand{} candidates, Fleiss $\\kappa$ \\nIcHOneKappaInt{}, "
-             "\\pend{H1}{majority of 3}"),
-            ("Does a large box overlap mark a hidden road user?", "TODO",
-             "raters 1 and 2: \\nIcHOneOverlapOcc{} of \\nIcHOneOverlapN{} pairs with box IoU of at least one half, "
-             "\\pend{H1}{majority of 3}"),
+            # all three raters (Tue Dec 29 2026); answers rest on the two H1 guards above
+            ("Do raters confirm the H1 candidate interactions?", "No",
+             "majority of 3: \\nIcHOneCandInt{} of \\nIcHOneNCand{} candidates, Fleiss $\\kappa$ \\nIcHOneKappaInt{}"),
+            ("Does a large box overlap mark a hidden road user?", "No",
+             "majority of 3: \\nIcHOneOverlapOcc{} of \\nIcHOneOverlapN{} pairs with box IoU of at least one half"),
             ("Is a road user predicted well after a real occlusion?", "TODO",
              "\\pend{O9}{reappearance times by raters, against a synthetic mask of the same length}"),
             ("Is DENSEWORLD more occluded than BDD100K and nuScenes?", "No",
@@ -1118,7 +1127,7 @@ def write_ablations():
                     raise ValueError(f"ablation row breaks the yes/no format: {q!r} {a!r}")
                 cell = {"Yes": "\\textbf{Yes}", "No": "No", "TODO": "\\todona{}"}[a]
                 row = f"{q} & {cell} & {e} \\\\"
-                out.append(f"\\pendrow{{{row}}}" if a == "TODO" else row)
+                out.append(f"\\pendrow{{{row}}}" if a == "TODO" or q in SLOTS_ONLY else row)
         out += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
     (OVERLEAF.parent / "knowledge-base/tables/tab_ablations.tex").write_text("\n".join(out) + "\n")
 
