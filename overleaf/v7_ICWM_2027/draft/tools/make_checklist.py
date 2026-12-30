@@ -15,7 +15,7 @@ ANSWERS = [
      "embedding space and against a token-median prediction, and name the comparison behind the contraction claim "
      "(\\cref{sec:diagnosis,sec:math,sec:interventions})."),
     ("\\answerYes{}", "\\Cref{sec:discussion} has a Limitations paragraph: own-space diagnostics, one model family, "
-     "one-seed results at 2B and 115k, the human check in progress and the fix's unscored rows."),
+     "one-seed results at 2B and 115k, rule-based interaction labels and the fix's unscored rows."),
     ("\\answerYes{}", "Proposition~\\ref{prop:oneseed} states its model and assumptions in \\cref{eq:mone} (independent "
      "zero-mean terms), with a proof sketch, two lines of variance algebra, and the estimator in \\cref{sec:mone}."),
     ("\\answerTODO{}", "\\Cref{sec:benchmark} gives the splits, \\cref{sec:diagnosis} the methods and diagnostics, "

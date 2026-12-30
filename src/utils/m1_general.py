@@ -682,7 +682,7 @@ def write_tex(rows: list, summary: dict, cfg: dict, metrics_info: dict, out_json
             if info["n_clips"] < n_max:
                 notes.append(f"{lab_m} on {info['n_clips']} of the {n_max} test clips")
             for fam in info["families_not_scored"]:
-                notes.append(f"{lab_m} was not scored for {fl[fam]}")  # caption words, not file talk (Dec 28 2026)
+                notes.append(f"No {lab_m} score for {fl[fam]}")  # caption words, not file talk (Dec 28 2026)
         lab = "tab:monegen" + ("" if pi == 0 else chr(ord("a") + pi))
         cap = (rf"M1 on every method pair that shares training seeds, {tab['scope_text']}, part {pi + 1} of "
                rf"{len(part_metrics)}. Gap: B $-$ A, mean over the shared seeds ({scale_tex}), with its 95\% interval "

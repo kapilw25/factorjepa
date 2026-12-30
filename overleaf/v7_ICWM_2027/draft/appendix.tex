@@ -15,7 +15,7 @@
 % text: it takes a 6.9 in text width so no table runs past the right margin (page check Mon Dec 28 2026)
 \newgeometry{textwidth=6.9in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt}
 \title{Supplementary Appendix:\\ What Continued Pretraining Gains and Costs in a Video World Model}
-\ifarxiv\input{authors_arxiv}\else\author{\pend{T}{author block printed in the arXiv build}}\fi  % authors_arxiv.tex (owner Mon Dec 28 2026)
+\ifarxiv\input{authors_arxiv}\else\author{\pend{T}{authors in the arXiv version}}\fi  % authors_arxiv.tex (owner Mon Dec 28 2026)
 \maketitle
 
 \appendix
@@ -63,7 +63,7 @@
 
 \section{Training Settings of Every Method}
 \label{app:settings}
-\cref{tab:settings} lists the settings each 1B method ran with on the 10k set, read from the run configurations.
+\cref{tab:settings} lists the training settings of each 1B method on the 10k set.
 \input{tab_settings}
 
 \section{Positioning Against Video World-Model Suites}
@@ -96,7 +96,7 @@
 
 \paragraph{Other scales.} At 2B, one seed per method, the Mask-ratio gap of \nLadderMaskTwoB{} has a video interval of \nIcTwoBMaskCI{}. Adding the seed variance measured at 1B gives \nIcTwoBMaskProjCI{}, which includes zero. At 115k the FactorJEPA minus LoRA Mask-ratio gap is \nIcFullMaskSeedSDs{} seed standard deviations wide, and the same projection (\nIcFullMaskProjCI{}) excludes zero. Both are projections from the 1B seed term, not measurements at that scale, and with that term at the upper end of its 95\% range the 115k intervals include zero as well.
 
-\paragraph{Every method pair.} \cref{fig:mgen}, \cref{tab:monegen} and \cref{tab:monegenb} repeat the split for the \nIcGenPairs{} method pairs with paired seeds (FactorJEPA, RAW, LoRA, random views, RAW plus the dispersion penalty and one-stage RAW) on the five diagnostics scored for every seed. Seeds hold a median \nIcGenSeedShareMed{} of the variance of a gap, the seed-level interval excludes zero in \nIcGenSeedExcl{} of \nIcGenComparisons{} comparisons, and the sign changes between seeds in \nIcGenSignChange{}. We found no published video or vision adaptation comparison that releases per-seed results. In the closest public case, the per-seed BERT reproductions of MultiBERTs \cite{sellam2022multiberts}, a one-seed interval excludes zero while the seed-level one does not in \nIcGenPubFlip{} of the \nIcGenPubN{} comparisons we reran.
+\paragraph{Every method pair.} \cref{fig:mgen}, \cref{tab:monegen} and \cref{tab:monegenb} repeat the split for the \nIcGenPairs{} method pairs with paired seeds (FactorJEPA, RAW, LoRA, random views, RAW plus the dispersion penalty and one-stage RAW) on the five diagnostics scored for every seed. Seeds hold a median \nIcGenSeedShareMed{} of the variance of a gap, the seed-level interval excludes zero in \nIcGenSeedExcl{} of \nIcGenComparisons{} comparisons, and the sign changes between seeds in \nIcGenSignChange{}. We found no published video or vision adaptation comparison that releases per-seed results. In the closest public case, the per-seed BERT reproductions of MultiBERTs \cite{sellam2022multiberts}, a one-seed interval excludes zero while the seed-level one does not in \nIcGenPubFlip{} of the \nIcGenPubN{} comparisons we reanalyse.
 
 \begin{figure}[H]  % in place and at most 70% of the page height (at \columnwidth it ran past the page foot)
 \centering
@@ -110,7 +110,7 @@
 \label{app:mtwo}
 \cref{tab:mtwo} gives the preregistered tests of feature contraction (C1) and lost motion structure (C2) on the Western clips.
 
-\paragraph{Preregistered fix.} Written down on Tue Dec 8 2026, before any run of the fix. If contraction causes the coherence cost, holding $D$ (\cref{eq:dispersion}) near its starting value during the update should keep the predictive gain and reduce the cost. The fix adds $\lambda\,(D_{\mathrm{batch}} - D_{\mathrm{start}})^2$ to the loss of RAW. $D_{\mathrm{batch}}$ is \cref{eq:dispersion} on the student encoder's L2-normalized mean-pooled features of the training batch, and $D_{\mathrm{start}}$ is the same quantity for the starting encoder on a fixed set of training clips. Everything else is the RAW recipe at 1B on the 10k set. The weight $\lambda$ is chosen on the \nIcTenKValClips{} validation clips of the 10k set only, from one-epoch runs at $\lambda$ of \nIcGfifteenGrid{}: among the values whose validation Future-frame L1 is at most \nIcGfifteenTol{} above that of the run without the penalty (a tenth of the 1B gain of RAW over plain continued pretraining), the one whose validation $D$ is closest to $D_{\mathrm{start}}$. It is fixed before the three training seeds run. The fix passes when both parts hold. (i) It lowers Future-frame L1 below plain continued pretraining on the unseen-video clips, with a 95\% interval that includes the seed term (\cref{sec:mone}) and excludes zero. (ii) Over the nine coherence and semantics rows of \cref{tab:diagnosis}, the gap between the frozen encoder and the fixed model shrinks or reverses, relative to the same gap for RAW, in more rows than it widens, each row with its video-clustered interval. If either part fails we report the fix as run, and M2 then names a correlate of the cost, not its cause.
+\paragraph{Preregistered fix.} We stated this test and its pass rule before any run of the fix. If contraction causes the coherence cost, holding $D$ (\cref{eq:dispersion}) near its starting value during the update should keep the predictive gain and reduce the cost. The fix adds $\lambda\,(D_{\mathrm{batch}} - D_{\mathrm{start}})^2$ to the loss of RAW. $D_{\mathrm{batch}}$ is \cref{eq:dispersion} on the student encoder's L2-normalized mean-pooled features of the training batch, and $D_{\mathrm{start}}$ is the same quantity for the starting encoder on a fixed set of training clips. Everything else is the RAW recipe at 1B on the 10k set. The weight $\lambda$ is chosen on the \nIcTenKValClips{} validation clips of the 10k set only, from one-epoch runs at $\lambda$ of \nIcGfifteenGrid{}: among the values whose validation Future-frame L1 is at most \nIcGfifteenTol{} above that of the run without the penalty (a tenth of the 1B gain of RAW over plain continued pretraining), the one whose validation $D$ is closest to $D_{\mathrm{start}}$. It is fixed before the three training seeds run. The fix passes when both parts hold. (i) It lowers Future-frame L1 below plain continued pretraining on the unseen-video clips, with a 95\% interval that includes the seed term (\cref{sec:mone}) and excludes zero. (ii) Over the nine coherence and semantics rows of \cref{tab:diagnosis}, the gap between the frozen encoder and the fixed model shrinks or reverses, relative to the same gap for RAW, in more rows than it widens, each row with its video-clustered interval. If either part fails, M2 names a correlate of the cost, not its cause.
 \input{../../v4_AAAI_workshop/common/tab_m2}
 
 \section{Transfer to Western Clips, All Methods}
@@ -118,7 +118,7 @@
 \input{../../v4_AAAI_workshop/common/tab_western8}
 
 \section{Retention on the Pretraining Distribution}
-\cref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled with the pipeline of the Indian test set.
+\cref{tab:retention} scores the frozen backbone and all eight methods on Kinetics-700 validation clips, one of V-JEPA 2.1's pretraining sources, cut and labelled in the same way as the Indian test set.
 \input{../../v4_AAAI_workshop/common/tab_retention}
 
 \section{Road-User Probes}

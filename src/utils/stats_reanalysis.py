@@ -645,7 +645,7 @@ def write_ladder_tex(path: Path, res: dict, cfg: dict) -> None:
            f"Second line of each method: 95\\% interval of Ours minus that method in units "
            f"of $10^{{-3}}$, source videos resampled (upper block) or seeds and videos both random, two-way "
            f"random-effects model with Satterthwaite df (lower block). $^{{\\circ}}$: interval includes "
-           f"zero. Recount of the diagnosis table on the same kind of paired interval: in the "
+           f"zero. With the same kind of paired interval on the diagnosis table, in the "
            f"{coh['cells']} temporal coherence and semantics cells the rival is better with an interval that excludes "
            f"zero in {coh['rival_better_separated']}, "
            f"{coh['rival_better_separated_frozen_or_plain']} of them the frozen backbone or plain continued "

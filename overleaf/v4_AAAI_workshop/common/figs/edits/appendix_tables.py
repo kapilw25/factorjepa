@@ -156,7 +156,7 @@ def tab_m2(res: Path) -> str:
            "features (negative: contraction). C2: change in Motion cosine on encoder features only. Units of $10^{-3}$, "
            "95\\% interval over source videos. Yes (bold) when the interval lies below zero. Context: not one of the tests. "
            f"C1 holds in {c1} of {ncore} core pairs, C2 in {c2} of {ncore}. The first preregistered account "
-           f"(median shrinkage of L1 errors) was not supported by its gate: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
+           f"(median shrinkage of L1 errors) was not supported by its pass rule: P1 held in {held_p1} of {n_p1} tests, P3 and P4 in "
            f"{held_p34} of {n_p34}.")
     return HEADER.format(name="tab_m2.tex", src="m2v2_western.json and m2_shrinkage_*.json") + table(
         "tab:mtwo", cap, "@{}lcl@{}", r"Check & Answer & Evidence", rows)
