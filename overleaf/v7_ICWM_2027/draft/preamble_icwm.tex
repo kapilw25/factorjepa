@@ -68,9 +68,9 @@
 \newcommand{\pend}[2]{\ifslots\textcolor{red!70!black}{[#1: #2]}\fi}
 % a table cell whose value waits on an approved plan row (owner Sun Dec 27 2026: red n/a until it lands)
 \newcommand{\todona}{\ifslots\textcolor{red!70!black}{n/a}\fi}
-% text written for an approved CPU task (owner Sun Dec 27 2026: every task of the open-task list shows in red in the
-% main PDF); black and untagged once \slotsfalse
-\newcommand{\added}[2]{\ifslots\textcolor{red!70!black}{#2~[#1 written]}\else #2\fi}
+% text written for a finished CPU task: printed black with no tag (owner Wed Dec 30 2026, "Drop tags, text black":
+% a "[L1 written]" tag read as a status label); open tasks stay red through \pend, \todona and \slot
+\newcommand{\added}[2]{#2}
 % a table row, or caption words, that exist only while a slot is open: with \slotsfalse (page check, arXiv) the row is
 % dropped and the words vanish, so no table is left with a blank cell
 \newcommand{\pendrow}[1]{\ifslots#1\fi}
